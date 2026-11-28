@@ -34,6 +34,8 @@ import com.tazatokri.loyalty.LoyaltyService;
 import com.tazatokri.notification.WhatsAppCloudApiProvider;
 import com.tazatokri.order.CustomerOrder;
 import com.tazatokri.order.CustomerOrderRepository;
+import com.tazatokri.order.OrderDeliveryStatus;
+import com.tazatokri.order.OrderLifecycleAuditService;
 import com.tazatokri.order.OrderPaymentMethod;
 import com.tazatokri.order.OrderStatus;
 import com.tazatokri.payment.CollectionRequest;
@@ -69,6 +71,13 @@ public class DeliveryService {
 
 	@Autowired(required = false)
 	private LoyaltyService loyaltyService;
+
+	@Autowired(required = false)
+	private OrderLifecycleAuditService orderAuditService;
+
+	public void setOrderAuditService(OrderLifecycleAuditService orderAuditService) {
+		this.orderAuditService = orderAuditService;
+	}
 
 	public void setLoyaltyService(LoyaltyService loyaltyService) {
 		this.loyaltyService = loyaltyService;
@@ -334,6 +343,14 @@ public class DeliveryService {
 		a.setAssignedBy(actor.getId());
 		DeliveryAttempt saved = attempts.save(a);
 
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
+		o.setDeliveryStatus(OrderDeliveryStatus.ASSIGNED);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.ASSIGNED.name(), actor.getId(), actor.getPhone(), "STAFF",
+					(wasReassigned ? "Reassigned to " : "Assigned to ") + targetDeliveryUser.getFullName());
+		}
+
 		recordAudit(
 				orderId,
 				saved.getId(),
@@ -366,6 +383,13 @@ public class DeliveryService {
 		if (o.getStatus() == OrderStatus.OUT_FOR_DELIVERY) {
 			o.setStatus(OrderStatus.PACKED);
 		}
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
+		o.setDeliveryStatus(OrderDeliveryStatus.PENDING);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.PENDING.name(), actor.getId(), actor.getPhone(), "STAFF",
+					(note != null && !note.isBlank()) ? note.trim() : "Delivery unassigned by staff");
+		}
 		invalidateActiveOtps(orderId);
 
 		recordAudit(
@@ -394,6 +418,13 @@ public class DeliveryService {
 		String cleanNote = (note == null || note.isBlank()) ? "Package returned to store" : note.trim();
 		latest.setDeliveryNote(cleanNote);
 		DeliveryAttempt saved = attempts.save(latest);
+
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
+		o.setDeliveryStatus(OrderDeliveryStatus.RETURNED_TO_SHOP);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.RETURNED_TO_SHOP.name(), actor.getId(), actor.getPhone(), "STAFF", cleanNote);
+		}
 
 		recordAudit(
 				orderId,
@@ -478,7 +509,17 @@ public class DeliveryService {
 
 		a.setStatus(DeliveryStatus.OUT_FOR_DELIVERY);
 		a.setStartedAt(LocalDateTime.now());
+		OrderStatus prevOrder = o.getStatus();
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
 		o.setStatus(OrderStatus.OUT_FOR_DELIVERY);
+		o.setDeliveryStatus(OrderDeliveryStatus.OUT_FOR_DELIVERY);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "ORDER", prevOrder.name(), OrderStatus.OUT_FOR_DELIVERY.name(),
+					actor.getId(), actor.getPhone(), "DELIVERY", "Delivery started");
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.OUT_FOR_DELIVERY.name(), actor.getId(), actor.getPhone(), "DELIVERY",
+					"Delivery started by " + actor.getFullName());
+		}
 
 		recordAudit(
 				orderId,
@@ -854,7 +895,17 @@ public class DeliveryService {
 
 		a.setStatus(DeliveryStatus.DELIVERED);
 		a.setFinishedAt(LocalDateTime.now());
+		OrderStatus prevOrder = o.getStatus();
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
 		o.setStatus(OrderStatus.DELIVERED);
+		o.setDeliveryStatus(OrderDeliveryStatus.DELIVERED);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "ORDER", prevOrder.name(), OrderStatus.DELIVERED.name(),
+					actor.getId(), actor.getPhone(), "DELIVERY", "Order delivered");
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.DELIVERED.name(), actor.getId(), actor.getPhone(), "DELIVERY",
+					"Order delivered");
+		}
 		invalidateActiveOtps(orderId);
 		if (loyaltyService != null) {
 			loyaltyService.awardForDeliveredOrder(o);
@@ -887,7 +938,17 @@ public class DeliveryService {
 		a.setStatus(DeliveryStatus.FAILED);
 		a.setFinishedAt(LocalDateTime.now());
 		a.setFailureReason(reason.trim());
+		OrderStatus prevOrder = o.getStatus();
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
 		o.setStatus(OrderStatus.PACKED); // back to packed; stock is untouched
+		o.setDeliveryStatus(OrderDeliveryStatus.FAILED);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "ORDER", prevOrder.name(), OrderStatus.PACKED.name(),
+					actor.getId(), actor.getPhone(), "DELIVERY", "Delivery failed: " + reason.trim());
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.FAILED.name(), actor.getId(), actor.getPhone(), "DELIVERY",
+					"Delivery failed: " + reason.trim());
+		}
 		invalidateActiveOtps(orderId);
 
 		recordAudit(

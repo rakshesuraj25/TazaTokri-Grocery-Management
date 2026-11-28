@@ -8,6 +8,7 @@ import { EstimatedAmount, MoneyDisplay } from '@/components/MoneyDisplay'
 import { StatusBadge } from '@/components/StatusBadge'
 import { VegetableImage } from '@/components/VegetableImage'
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { useAuthStore } from '@/features/auth/store'
 import { useTriggerOrderNotification } from '@/features/notifications/hooks'
 import { mapOrderStatusToEvent } from '@/features/notifications/whatsappTemplates'
 import { toApiError } from '@/lib/api'
@@ -36,6 +37,12 @@ export function StaffOrderCard({
 }: StaffOrderCardProps) {
   const { t } = useTranslation()
   const triggerNotif = useTriggerOrderNotification()
+  const activeRole = useAuthStore((s) => s.activeRole)
+  const canCancelOrder =
+    order.status === 'PENDING_PAYMENT' ||
+    order.status === 'PLACED' ||
+    order.status === 'CONFIRMED' ||
+    (order.status === 'PACKED' && activeRole === 'OWNER')
 
   const handleWhatsAppUpdate = () => {
     const eventType = mapOrderStatusToEvent(order.status)
@@ -71,7 +78,18 @@ export function StaffOrderCard({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-display text-lg font-bold">#{order.id}</h2>
+            {order.dailyToken && (
+              <Badge variant="secondary" className="font-mono font-bold">
+                Token #{order.dailyToken}
+              </Badge>
+            )}
             <StatusBadge kind="order" status={order.status} />
+            {order.paymentStatus && (
+              <Badge variant="outline">Pay: {order.paymentStatus}</Badge>
+            )}
+            {order.deliveryStatus && (
+              <Badge variant="outline">Delivery: {order.deliveryStatus.replace(/_/g, ' ')}</Badge>
+            )}
             <Badge variant="outline">{order.paymentMethod}</Badge>
           </div>
           <p className="text-muted-foreground mt-0.5 text-xs">
@@ -174,7 +192,7 @@ export function StaffOrderCard({
           {t('notifications.whatsappUpdateBtn', { defaultValue: 'WhatsApp update' })}
         </Button>
 
-        {order.status !== 'DELIVERED' && order.status !== 'CANCELLED' && (
+        {canCancelOrder && (
           <Button
             variant="ghost"
             size="sm"

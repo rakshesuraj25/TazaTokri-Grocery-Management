@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.InvalidOrderStateException;
 import com.tazatokri.order.CustomerOrder;
+import com.tazatokri.order.OrderLifecycleAuditService;
+import com.tazatokri.order.OrderPaymentStatus;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
 
@@ -22,6 +24,13 @@ public class PaymentService {
 
     private final PaymentRepository payments;
     private final UserRepository users;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private OrderLifecycleAuditService auditService;
+
+    public void setAuditService(OrderLifecycleAuditService auditService) {
+        this.auditService = auditService;
+    }
 
     public PaymentService(PaymentRepository payments, UserRepository users) {
         this.payments = payments;
@@ -42,6 +51,15 @@ public class PaymentService {
                     + due.negate().toPlainString() + " is pending. Ask the owner");
         }
         if (due.signum() == 0) {
+            if (o.getPaymentStatus() != OrderPaymentStatus.SUCCESS) {
+                OrderPaymentStatus prev = o.getPaymentStatus();
+                o.setPaymentStatus(OrderPaymentStatus.SUCCESS);
+                if (auditService != null) {
+                    auditService.recordTransition(o, "PAYMENT", prev != null ? prev.name() : null,
+                            OrderPaymentStatus.SUCCESS.name(), collectorId, null, "DELIVERY",
+                            "Already paid in full");
+                }
+            }
             return;                                   // already paid in full
         }
 
@@ -69,6 +87,14 @@ public class PaymentService {
         p.setCollectedBy(collectorId);
         p.setReference(ref);
         payments.save(p);
+
+        OrderPaymentStatus prevPay = o.getPaymentStatus();
+        o.setPaymentStatus(OrderPaymentStatus.SUCCESS);
+        if (auditService != null) {
+            auditService.recordTransition(o, "PAYMENT", prevPay != null ? prevPay.name() : null,
+                    OrderPaymentStatus.SUCCESS.name(), collectorId, null, "DELIVERY",
+                    "Collected on delivery via " + req.method());
+        }
     }
 
     @Transactional(readOnly = true)

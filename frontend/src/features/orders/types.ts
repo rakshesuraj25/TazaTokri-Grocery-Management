@@ -7,6 +7,30 @@ export type OrderStatus =
   | 'DELIVERED'
   | 'CANCELLED'
 
+export type OrderPaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED' | 'REFUNDED'
+
+export type OrderDeliveryStatus =
+  | 'PENDING'
+  | 'ASSIGNED'
+  | 'OUT_FOR_DELIVERY'
+  | 'DELIVERED'
+  | 'FAILED'
+  | 'RETURNED_TO_SHOP'
+
+export interface OrderHistoryEntry {
+  id: number | string
+  orderId: number | string
+  dailyToken?: string | null
+  dimension: 'ORDER' | 'PAYMENT' | 'DELIVERY' | string
+  previousStatus?: string | null
+  newStatus: string
+  actorUserId?: number | null
+  actorPhone?: string | null
+  actorRole?: string | null
+  reason?: string | null
+  createdAt: string
+}
+
 export type OrderPaymentMethod = 'COD' | 'ONLINE'
 
 export interface PlaceOrderItemInput {
@@ -56,6 +80,11 @@ export interface OrderResponse {
   finalTotal: string | number | null
   createdAt: string
   items: OrderItemResponse[]
+  tokenDate?: string | null
+  tokenNumber?: number | null
+  dailyToken?: string | null
+  paymentStatus?: OrderPaymentStatus | null
+  deliveryStatus?: OrderDeliveryStatus | null
 }
 
 export interface PackOrderItemInput {

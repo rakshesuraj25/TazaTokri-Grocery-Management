@@ -13,6 +13,8 @@ import com.tazatokri.common.InvalidOrderStateException;
 import com.tazatokri.common.ResourceNotFoundException;
 import com.tazatokri.order.CustomerOrder;
 import com.tazatokri.order.CustomerOrderRepository;
+import com.tazatokri.order.OrderLifecycleAuditService;
+import com.tazatokri.order.OrderPaymentStatus;
 import com.tazatokri.order.OrderStatus;
 import com.tazatokri.user.UserRepository;
 
@@ -31,6 +33,13 @@ public class OnlinePaymentService {
     private final UserRepository users;
     private final RazorpayGateway gateway;
     private final PaymentService paymentService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private OrderLifecycleAuditService auditService;
+
+    public void setAuditService(OrderLifecycleAuditService auditService) {
+        this.auditService = auditService;
+    }
 
     public OnlinePaymentService(PaymentRepository payments, CustomerOrderRepository orders,
                                 UserRepository users, RazorpayGateway gateway,
@@ -156,8 +165,17 @@ public class OnlinePaymentService {
             return;
         }
         p.setStatus(PaymentStatus.FAILED);
+        OrderPaymentStatus prevPayStatus = o.getPaymentStatus();
+        o.setPaymentStatus(OrderPaymentStatus.FAILED);
         if (rzpPaymentId != null && !rzpPaymentId.isBlank() && p.getProviderPaymentId() == null) {
             p.setProviderPaymentId(rzpPaymentId);
+        }
+        if (auditService != null) {
+            auditService.recordTransition(o, "PAYMENT",
+                    prevPayStatus != null ? prevPayStatus.name() : null,
+                    OrderPaymentStatus.FAILED.name(),
+                    o.getCustomerId(), null, "CUSTOMER",
+                    reason != null ? reason : "Gateway failure");
         }
         log.info("Marked Razorpay payment {} for order {} as FAILED ({})",
                 p.getReference(), o.getId(), reason != null ? reason : "gateway failure");
@@ -170,9 +188,23 @@ public class OnlinePaymentService {
         }
         p.setStatus(PaymentStatus.SUCCESS);
         p.setProviderPaymentId(rzpPaymentId);
+        OrderPaymentStatus prevPayStatus = o.getPaymentStatus();
+        o.setPaymentStatus(OrderPaymentStatus.SUCCESS);
+        if (auditService != null) {
+            auditService.recordTransition(o, "PAYMENT",
+                    prevPayStatus != null ? prevPayStatus.name() : null,
+                    OrderPaymentStatus.SUCCESS.name(),
+                    o.getCustomerId(), null, "PAYMENT_GATEWAY",
+                    "Razorpay payment captured: " + rzpPaymentId);
+        }
 
         if (o.getStatus() == OrderStatus.PENDING_PAYMENT) {
             o.setStatus(OrderStatus.PLACED);
+            if (auditService != null) {
+                auditService.recordTransition(o, "ORDER",
+                        OrderStatus.PENDING_PAYMENT.name(), OrderStatus.PLACED.name(),
+                        o.getCustomerId(), null, "PAYMENT_GATEWAY", "Online payment verified");
+            }
         } else if (o.getStatus() == OrderStatus.CANCELLED) {
             paymentService.queueRefund(o.getId(), BigDecimal.ZERO);   // paid too late: give it back
         }

@@ -59,12 +59,26 @@ public class OrderService {
     @Autowired(required = false)
     private PromoOfferService promoOfferService;
 
+    @Autowired(required = false)
+    private DailyOrderTokenService tokenService;
+
+    @Autowired(required = false)
+    private OrderLifecycleAuditService auditService;
+
     public void setLoyaltyService(LoyaltyService loyaltyService) {
         this.loyaltyService = loyaltyService;
     }
 
     public void setPromoOfferService(PromoOfferService promoOfferService) {
         this.promoOfferService = promoOfferService;
+    }
+
+    public void setTokenService(DailyOrderTokenService tokenService) {
+        this.tokenService = tokenService;
+    }
+
+    public void setAuditService(OrderLifecycleAuditService auditService) {
+        this.auditService = auditService;
     }
 
     public OrderService(
@@ -349,9 +363,19 @@ public class OrderService {
         order.setDeliveryDate(
                 rules.deliveryDateFor(LocalDateTime.now(clock.withZone(DeliveryRules.IST)))
         );
+        if (tokenService != null) {
+            tokenService.allocateAndAssign(order);
+        }
+
+        order.setPaymentStatus(OrderPaymentStatus.PENDING);
+        order.setDeliveryStatus(OrderDeliveryStatus.PENDING);
 
         // 9. Save order to generate its database ID.
         CustomerOrder saved = orders.save(order);
+        if (auditService != null) {
+            auditService.recordTransition(saved, "ORDER", null, saved.getStatus().name(),
+                    customerId, customerPhone, "CUSTOMER", "Order created");
+        }
         if (redemption.pointsRedeemed() > 0 && loyaltyService != null) {
             loyaltyService.recordRedemptionForOrder(customerId, saved.getId(), redemption);
         }

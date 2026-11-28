@@ -3,6 +3,7 @@ package com.tazatokri.order;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -94,16 +95,49 @@ public class OrderFlowService {
 
     @Transactional(readOnly = true)
     public List<OrderResponse> listForStaff(LocalDate date, OrderStatus status) {
+        return listForStaff(date, status, null);
+    }
 
-        LocalDate d = (date == null) ? LocalDate.now() : date;
+    @Transactional(readOnly = true)
+    public List<OrderResponse> listForStaff(LocalDate date, OrderStatus status, String token) {
+        LocalDate d = (date == null) ? LocalDate.now(com.tazatokri.delivery.DeliveryRules.IST) : date;
+        String normalizedToken = DailyOrderTokenService.normalizeTokenSearch(token);
 
-        List<CustomerOrder> list = (status == null)
-                ? orders.findByDeliveryDateOrderByIdDesc(d)
-                : orders.findByDeliveryDateAndStatusOrderByIdDesc(d, status);
+        List<CustomerOrder> list;
+        if (normalizedToken != null) {
+            list = orders.findByTokenDateAndDailyTokenOrderByIdDesc(d, normalizedToken).stream()
+                    .filter(o -> status == null || o.getStatus() == status)
+                    .toList();
+        } else {
+            list = (status == null)
+                    ? orders.findByDeliveryDateOrderByIdDesc(d)
+                    : orders.findByDeliveryDateAndStatusOrderByIdDesc(d, status);
+        }
 
         return list.stream()
                 .map(o -> OrderResponse.from(o, true))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> tokenHistory(LocalDate from, LocalDate to) {
+        LocalDate todayIst = LocalDate.now(Clock.system(com.tazatokri.delivery.DeliveryRules.IST));
+        LocalDate end = (to == null) ? todayIst : to;
+        LocalDate start = (from == null) ? end.minusDays(6) : from;
+        if (start.isAfter(end)) {
+            throw new BadRequestException("'from' date must not be after 'to' date");
+        }
+        return orders.findByTokenDateBetweenAndTokenNumberIsNotNullOrderByTokenDateDescTokenNumberDesc(start, end)
+                .stream()
+                .map(o -> OrderResponse.from(o, true))
+                .toList();
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private OrderLifecycleAuditService auditService;
+
+    public void setAuditService(OrderLifecycleAuditService auditService) {
+        this.auditService = auditService;
     }
 
     @Transactional(readOnly = true)
@@ -117,16 +151,49 @@ public class OrderFlowService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public List<OrderLifecycleAuditService.OrderHistoryResponse> historyForStaff(Long id) {
+        orders.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
+        return auditService != null ? auditService.historyForOrder(id) : List.of();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderLifecycleAuditService.OrderHistoryResponse> historyForCustomer(Long id, String customerPhone) {
+        Long customerId = users.findByPhone(customerPhone)
+                .orElseThrow(() -> new BadRequestException("Unknown user"))
+                .getId();
+        CustomerOrder o = orders.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
+        if (!o.getCustomerId().equals(customerId)) {
+            throw new ResourceNotFoundException("Order not found: " + id);
+        }
+        return auditService != null ? auditService.historyForOrder(id) : List.of();
+    }
+
     // ---------- confirm ----------
 
     @Transactional
     public OrderResponse confirm(Long id) {
+        return confirm(id, null);
+    }
+
+    @Transactional
+    public OrderResponse confirm(Long id, String actorPhone) {
 
         CustomerOrder o = lock(id);
 
+        OrderStatus prev = o.getStatus();
         requireStatus(o, OrderStatus.PLACED);
+        OrderLifecycleAuditService.validateOrderTransition(prev, OrderStatus.CONFIRMED);
 
         o.setStatus(OrderStatus.CONFIRMED);
+        if (auditService != null) {
+            Long actorId = actorPhone != null
+                    ? users.findByPhone(actorPhone).map(u -> u.getId()).orElse(null)
+                    : null;
+            auditService.recordTransition(o, "ORDER", prev.name(), OrderStatus.CONFIRMED.name(),
+                    actorId, actorPhone, "STAFF", "Order confirmed");
+        }
 
         return OrderResponse.from(o, true);
     }
@@ -138,7 +205,9 @@ public class OrderFlowService {
 
         CustomerOrder o = lock(id);
 
+        OrderStatus prev = o.getStatus();
         requireStatus(o, OrderStatus.CONFIRMED);
+        OrderLifecycleAuditService.validateOrderTransition(prev, OrderStatus.PACKED);
 
         Map<Long, BigDecimal> actual = new HashMap<>();
 
@@ -242,6 +311,13 @@ public class OrderFlowService {
         o.setFinalTotal(netItemsTotal.add(o.getDeliveryFee()));
 
         o.setStatus(OrderStatus.PACKED);
+        if (auditService != null) {
+            Long actorId = actorPhone != null
+                    ? users.findByPhone(actorPhone).map(u -> u.getId()).orElse(null)
+                    : null;
+            auditService.recordTransition(o, "ORDER", OrderStatus.CONFIRMED.name(), OrderStatus.PACKED.name(),
+                    actorId, actorPhone, "STAFF", "Order weighed and packed");
+        }
 
         // Queue refund after calculating the final packed amount.
         paymentService.queueRefund(o.getId(), o.getFinalTotal());
@@ -302,6 +378,8 @@ public class OrderFlowService {
                     "Order cannot be cancelled when it is " + o.getStatus()
             );
         }
+        OrderStatus prevStatus = o.getStatus();
+        OrderLifecycleAuditService.validateOrderTransition(prevStatus, OrderStatus.CANCELLED);
 
         List<OrderItem> items = o.getItems().stream()
                 .sorted(Comparator.comparing(i -> i.getVegetable().getId()))
@@ -332,6 +410,27 @@ public class OrderFlowService {
         o.setCancelReason(
                 (reason == null || reason.isBlank()) ? null : reason.trim()
         );
+
+        OrderPaymentStatus prevPayStatus = o.getPaymentStatus();
+        if (prevPayStatus == OrderPaymentStatus.PENDING || prevPayStatus == OrderPaymentStatus.FAILED) {
+            o.setPaymentStatus(OrderPaymentStatus.CANCELLED);
+        }
+
+        if (auditService != null) {
+            Long actorId = actorPhone != null
+                    ? users.findByPhone(actorPhone).map(u -> u.getId()).orElse(null)
+                    : null;
+            String actorRole = allowed == CANCEL_OWNER ? "OWNER"
+                    : (o.getCustomerId() != null && actorId != null && actorId.equals(o.getCustomerId()) ? "CUSTOMER" : "STAFF");
+            auditService.recordTransition(o, "ORDER", prevStatus.name(), OrderStatus.CANCELLED.name(),
+                    actorId, actorPhone, actorRole, o.getCancelReason());
+            if (o.getPaymentStatus() != prevPayStatus) {
+                auditService.recordTransition(o, "PAYMENT",
+                        prevPayStatus != null ? prevPayStatus.name() : null,
+                        o.getPaymentStatus().name(),
+                        actorId, actorPhone, actorRole, o.getCancelReason());
+            }
+        }
 
         // Queue the refund for the cancelled order.
         paymentService.queueRefund(o.getId(), BigDecimal.ZERO);

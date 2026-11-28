@@ -8,6 +8,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.tazatokri.common.BadRequestException;
+import com.tazatokri.order.CustomerOrder;
+import com.tazatokri.order.CustomerOrderRepository;
+import com.tazatokri.order.OrderLifecycleAuditService;
+import com.tazatokri.order.OrderPaymentStatus;
+import com.tazatokri.order.OrderStatus;
 
 @Service
 public class RefundService {
@@ -17,6 +22,12 @@ public class RefundService {
     private final PaymentRepository payments;
     private final RazorpayGateway gateway;
     private final TransactionTemplate tx;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private CustomerOrderRepository orders;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private OrderLifecycleAuditService auditService;
 
     public RefundService(PaymentRepository payments, RazorpayGateway gateway, TransactionTemplate tx) {
         this.payments = payments;
@@ -56,5 +67,18 @@ public class RefundService {
                 RazorpayGateway.toPaise(r.getAmount()), "refund-" + r.getId());
         r.setStatus(PaymentStatus.SUCCESS);
         r.setReference(refundId);
+        if (orders != null) {
+            orders.findById(r.getOrderId()).ifPresent(o -> {
+                if (o.getStatus() == OrderStatus.CANCELLED) {
+                    OrderPaymentStatus prev = o.getPaymentStatus();
+                    o.setPaymentStatus(OrderPaymentStatus.REFUNDED);
+                    if (auditService != null) {
+                        auditService.recordTransition(o, "PAYMENT",
+                                prev != null ? prev.name() : null, OrderPaymentStatus.REFUNDED.name(),
+                                null, null, "SYSTEM", "Refund processed: " + refundId);
+                    }
+                }
+            });
+        }
     }
 }
