@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -51,15 +52,20 @@ import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.catalog.VegetableRepository;
 import com.tazatokri.catalog.VegetableUnit;
 import com.tazatokri.common.InsufficientStockException;
+import com.tazatokri.common.InvalidOrderStateException;
 import com.tazatokri.delivery.DeliveryRules;
 import com.tazatokri.inventory.InventoryService;
 import com.tazatokri.inventory.MovementType;
 import com.tazatokri.inventory.StockMovementRepository;
 import com.tazatokri.order.CustomerOrderRepository;
+import com.tazatokri.order.DailyOrderCounterRepository;
+import com.tazatokri.order.DailyOrderTokenService;
+import com.tazatokri.order.OrderFlowService;
 import com.tazatokri.order.OrderItemRequest;
 import com.tazatokri.order.OrderPaymentMethod;
 import com.tazatokri.order.OrderResponse;
 import com.tazatokri.order.OrderService;
+import com.tazatokri.order.OrderStatus;
 import com.tazatokri.order.PlaceOrderRequest;
 import com.tazatokri.pricing.PriceSource;
 import com.tazatokri.pricing.VegetablePrice;
@@ -107,6 +113,12 @@ public class Phase6a3RealSpringIntegrationTest {
 
     @Autowired
     private OrderService orderService;
+
+    @Autowired
+    private OrderFlowService orderFlowService;
+
+    @Autowired
+    private DailyOrderCounterRepository dailyOrderCounterRepository;
 
     @Autowired
     private DeliveryRules deliveryRules;
@@ -175,8 +187,9 @@ public class Phase6a3RealSpringIntegrationTest {
         var currentInfo = flyway.info().current();
         assertNotNull(currentInfo, "Current Flyway schema info must not be null");
         assertEquals(0, flyway.info().pending().length, "All Flyway migrations must be applied");
-        assertTrue(Integer.parseInt(currentInfo.getVersion().getVersion()) >= 9,
-                "Database must be at latest schema version (>= 9), found: " + currentInfo.getVersion().getVersion());
+        assertTrue(Integer.parseInt(currentInfo.getVersion().getVersion()) >= 10,
+                "Database must be at latest schema version (>= 10 including V10 daily tokens), found: "
+                        + currentInfo.getVersion().getVersion());
 
         // Verify safety preconditions
         try (Connection conn = getDirectConnection(); Statement stmt = conn.createStatement()) {
@@ -494,5 +507,186 @@ public class Phase6a3RealSpringIntegrationTest {
         assertEquals(today, deliveryRules.deliveryDateFor(t17_59), "Order before 18:00 cutoff must be scheduled for TODAY");
         assertEquals(tomorrow, deliveryRules.deliveryDateFor(t18_00), "Order at 18:00 cutoff must be scheduled for TOMORROW");
         assertEquals(tomorrow, deliveryRules.deliveryDateFor(t18_01), "Order after 18:00 cutoff must be scheduled for TOMORROW");
+    }
+
+    @Test
+    @Order(4)
+    void test04_verifyRealMySQLDailyOrderTokenLifecycleAndConcurrency() throws Exception {
+        // 1. Verify V10 schema objects exist on real MySQL 8.4
+        try (Connection conn = getDirectConnection(); Statement stmt = conn.createStatement()) {
+            try (ResultSet rs = stmt.executeQuery(
+                    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '"
+                            + EXPECTED_DB + "' AND table_name = 'daily_order_counters'")) {
+                assertTrue(rs.next());
+                assertEquals(1, rs.getInt(1), "daily_order_counters table must exist after V10");
+            }
+            try (ResultSet rs = stmt.executeQuery(
+                    "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = '"
+                            + EXPECTED_DB + "' AND table_name = 'orders' AND index_name = 'uk_orders_daily_token'")) {
+                assertTrue(rs.next());
+                assertTrue(rs.getInt(1) >= 3, "uk_orders_daily_token unique index must exist on orders");
+            }
+        }
+
+        // Ensure test customer/address/vegetable from test02 exist or use dedicated token-test records
+        Long custUserId = 99941L;
+        Long addrId = 99941L;
+        Long vegId = 99941L;
+        Long unitId = 99941L;
+        String custPhone = "9777799941";
+
+        try (Connection conn = getDirectConnection(); Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate("INSERT IGNORE INTO users (id, full_name, phone, email, password_hash, active, created_at) "
+                    + "VALUES (" + custUserId + ", 'Token Test Customer', '" + custPhone + "', 'token99941@test.local', 'hash', 1, NOW())");
+            stmt.executeUpdate("INSERT IGNORE INTO user_roles (user_id, role) VALUES (" + custUserId + ", 'CUSTOMER')");
+            stmt.executeUpdate("INSERT IGNORE INTO addresses (id, user_id, label, line1, pincode, default_address, active, created_at) "
+                    + "VALUES (" + addrId + ", " + custUserId + ", 'Home', 'Token Test Lane', '411026', 1, 1, NOW())");
+            stmt.executeUpdate("INSERT IGNORE INTO categories (id, name, active) VALUES (9993, 'Phase6a3 Test Cat', 1)");
+            stmt.executeUpdate("INSERT IGNORE INTO vegetables (id, name_en, category_id, base_unit, active, available, created_at, updated_at) "
+                    + "VALUES (" + vegId + ", 'Token Test Onion', 9993, 'KG', 1, 1, NOW(), NOW())");
+            stmt.executeUpdate("INSERT IGNORE INTO vegetable_units (id, vegetable_id, label, quantity_in_base_unit, default_option, active) "
+                    + "VALUES (" + unitId + ", " + vegId + ", '1 KG', 1.000, 1, 1)");
+            stmt.executeUpdate("INSERT INTO vegetable_prices (vegetable_id, price_per_unit, source, note, created_by, created_at) "
+                    + "VALUES (" + vegId + ", 160.00, 'MANUAL', 'Token Test Price', " + custUserId + ", NOW())");
+            stmt.executeUpdate("INSERT INTO stock_movements (vegetable_id, type, quantity, reference_type, note, created_by, created_at) "
+                    + "VALUES (" + vegId + ", 'PURCHASE', 50.000, 'PURCHASE', 'Token Test Stock', " + custUserId + ", NOW())");
+        }
+
+        // 2. Sequential allocation & Asia/Kolkata date check
+        OrderResponse seq1 = orderService.place(
+                new PlaceOrderRequest("TOK-SEQ-1", addrId, OrderPaymentMethod.COD,
+                        List.of(new OrderItemRequest(vegId, unitId, 1))),
+                custPhone);
+        assertNotNull(seq1.tokenDate());
+        assertNotNull(seq1.tokenNumber());
+        assertNotNull(seq1.dailyToken());
+        assertEquals(LocalDate.now(DeliveryRules.IST), seq1.tokenDate());
+
+        // 3. Concurrent allocation across 6 threads against real MySQL INSERT IGNORE + FOR UPDATE
+        int threads = 6;
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch ready = new CountDownLatch(1);
+        List<Future<OrderResponse>> futures = new ArrayList<>();
+        for (int i = 0; i < threads; i++) {
+            final int idx = i;
+            futures.add(pool.submit(() -> {
+                ready.await();
+                return orderService.place(
+                        new PlaceOrderRequest("TOK-CONC-" + idx, addrId, OrderPaymentMethod.COD,
+                                List.of(new OrderItemRequest(vegId, unitId, 1))),
+                        custPhone);
+            }));
+        }
+        ready.countDown();
+
+        Set<Integer> concurrentNumbers = new java.util.HashSet<>();
+        for (Future<OrderResponse> f : futures) {
+            OrderResponse r = f.get();
+            assertNotNull(r.dailyToken());
+            concurrentNumbers.add(r.tokenNumber());
+        }
+        pool.shutdown();
+        assertEquals(threads, concurrentNumbers.size(), "All concurrent MySQL orders must receive unique token numbers");
+
+        int maxBeforeRollback = concurrentNumbers.stream().mapToInt(Integer::intValue).max().orElseThrow();
+
+        // 4. Transaction rollback: oversell fails AFTER token assignment -> counter must NOT advance
+        assertThrows(InsufficientStockException.class, () -> orderService.place(
+                new PlaceOrderRequest("TOK-ROLLBACK-1", addrId, OrderPaymentMethod.COD,
+                        List.of(new OrderItemRequest(vegId, unitId, 500))),
+                custPhone));
+
+        try (Connection conn = getDirectConnection(); Statement stmt = conn.createStatement()) {
+            try (ResultSet rs = stmt.executeQuery(
+                    "SELECT last_token_number FROM daily_order_counters WHERE business_date = '"
+                            + seq1.tokenDate() + "' AND branch_code = 'DEFAULT'")) {
+                assertTrue(rs.next());
+                assertEquals(maxBeforeRollback, rs.getInt(1),
+                        "Rolled-back order must also roll back daily_order_counters increment");
+            }
+            try (ResultSet rs = stmt.executeQuery(
+                    "SELECT COUNT(*) FROM orders WHERE client_ref = 'TOK-ROLLBACK-1'")) {
+                assertTrue(rs.next());
+                assertEquals(0, rs.getInt(1));
+            }
+        }
+
+        // 5. Cancelled order retains its token and next order does not reuse it
+        OrderResponse cancelled = orderFlowService.cancelByCustomer(seq1.id(), "Cancelled in DB test", custPhone);
+        assertEquals(OrderStatus.CANCELLED, cancelled.status());
+        assertEquals(seq1.dailyToken(), cancelled.dailyToken());
+
+        // 6. Restart durability: fresh DailyOrderTokenService instance continues from persisted counter
+        DailyOrderTokenService restartedTokenService = new DailyOrderTokenService(dailyOrderCounterRepository);
+        orderService.setTokenService(restartedTokenService);
+
+        OrderResponse afterRestart = orderService.place(
+                new PlaceOrderRequest("TOK-AFTER-RESTART-1", addrId, OrderPaymentMethod.COD,
+                        List.of(new OrderItemRequest(vegId, unitId, 1))),
+                custPhone);
+        assertEquals(maxBeforeRollback + 1, afterRestart.tokenNumber(),
+                "Token sequence must continue monotonically after restart and never reuse cancelled tokens");
+    }
+
+    @Test
+    @Order(5)
+    void test05_verifyRealMySQLOrderLifecycleV11AndAuditRollback() throws Exception {
+        // 1. Verify V11 schema objects exist on real MySQL 8.4
+        try (Connection conn = getDirectConnection(); Statement stmt = conn.createStatement()) {
+            try (ResultSet rs = stmt.executeQuery(
+                    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '"
+                            + EXPECTED_DB + "' AND table_name = 'order_status_history'")) {
+                assertTrue(rs.next());
+                assertEquals(1, rs.getInt(1), "order_status_history table must exist after V11");
+            }
+            try (ResultSet rs = stmt.executeQuery(
+                    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '"
+                            + EXPECTED_DB + "' AND table_name = 'orders' AND column_name IN ('payment_status', 'delivery_status')")) {
+                assertTrue(rs.next());
+                assertEquals(2, rs.getInt(1), "orders.payment_status and delivery_status must exist after V11");
+            }
+        }
+
+        // 2. Verify concurrent confirm under real MySQL pessimistic lock: only 1 succeeds
+        Long custUserId = 99941L;
+        Long addrId = 99941L;
+        Long vegId = 99941L;
+        Long unitId = 99941L;
+        String custPhone = "9777799941";
+        OrderResponse order = orderService.place(
+                new PlaceOrderRequest("LC-CONC-1", addrId, OrderPaymentMethod.COD,
+                        List.of(new OrderItemRequest(vegId, unitId, 1))),
+                custPhone);
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(1);
+        Future<Boolean> c1 = pool.submit(() -> {
+            ready.await();
+            try {
+                orderFlowService.confirm(order.id(), custPhone);
+                return true;
+            } catch (InvalidOrderStateException ex) {
+                return false;
+            }
+        });
+        Future<Boolean> c2 = pool.submit(() -> {
+            ready.await();
+            try {
+                orderFlowService.confirm(order.id(), custPhone);
+                return true;
+            } catch (InvalidOrderStateException ex) {
+                return false;
+            }
+        });
+        ready.countDown();
+        int confirmWins = (c1.get() ? 1 : 0) + (c2.get() ? 1 : 0);
+        pool.shutdown();
+        assertEquals(1, confirmWins, "Only one concurrent confirm may succeed on real MySQL");
+
+        // 3. Verify failed invalid transition does not create misleading audit entries
+        int historyBeforeFail = orderFlowService.historyForStaff(order.id()).size();
+        assertThrows(InvalidOrderStateException.class, () -> orderFlowService.confirm(order.id(), custPhone));
+        int historyAfterFail = orderFlowService.historyForStaff(order.id()).size();
+        assertEquals(historyBeforeFail, historyAfterFail, "Failed transition must not add audit entries");
     }
 }

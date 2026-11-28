@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, BookmarkPlus, Printer, RotateCcw, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ErrorState } from '@/components/EmptyState'
@@ -279,14 +280,29 @@ export default function CustomerOrderDetailPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="font-organic text-2xl font-bold">#{order.id}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-organic text-2xl font-bold">#{order.id}</h1>
+              {order.dailyToken && (
+                <Badge variant="secondary" className="font-mono font-bold">
+                  Token #{order.dailyToken}
+                </Badge>
+              )}
+            </div>
             <p className="text-muted-foreground text-xs">
               {t('orders.deliveryDate', { date: fmtDate(order.deliveryDate) })}
             </p>
           </div>
         </div>
 
-        <StatusBadge kind="order" status={order.status} />
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <StatusBadge kind="order" status={order.status} />
+          {order.paymentStatus && (
+            <Badge variant="outline">Pay: {order.paymentStatus}</Badge>
+          )}
+          {order.deliveryStatus && (
+            <Badge variant="outline">Delivery: {order.deliveryStatus.replace(/_/g, ' ')}</Badge>
+          )}
+        </div>
       </div>
 
       <Card className="p-4">

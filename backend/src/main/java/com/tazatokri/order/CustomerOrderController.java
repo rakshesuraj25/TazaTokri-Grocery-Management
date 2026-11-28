@@ -62,6 +62,14 @@ public class CustomerOrderController {
         return service.get(id, auth.getName());
     }
 
+    @GetMapping("/{id}/history")
+    public List<OrderLifecycleAuditService.OrderHistoryResponse> history(
+            @PathVariable Long id,
+            Authentication auth) {
+
+        return flow.historyForCustomer(id, auth.getName());
+    }
+
     // 4. Cancel customer's order
     @PostMapping("/{id}/cancel")
     public OrderResponse cancel(

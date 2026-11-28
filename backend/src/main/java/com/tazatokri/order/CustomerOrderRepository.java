@@ -36,6 +36,13 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
 
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     List<CustomerOrder> findByDeliveryDateAndStatusOrderByIdDesc(LocalDate date, OrderStatus status);
+
+    @EntityGraph(attributePaths = {"items", "items.vegetable"})
+    List<CustomerOrder> findByTokenDateAndDailyTokenOrderByIdDesc(LocalDate tokenDate, String dailyToken);
+
+    @EntityGraph(attributePaths = {"items", "items.vegetable"})
+    List<CustomerOrder> findByTokenDateBetweenAndTokenNumberIsNotNullOrderByTokenDateDescTokenNumberDesc(
+            LocalDate from, LocalDate to);
     
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     List<CustomerOrder> findWithDetailsByIdIn(Collection<Long> ids);
