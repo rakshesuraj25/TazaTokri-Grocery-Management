@@ -136,6 +136,9 @@ public class OrderFlowService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private OrderLifecycleAuditService auditService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private OrderEventsService orderEventsService;
+
     public void setAuditService(OrderLifecycleAuditService auditService) {
         this.auditService = auditService;
     }
@@ -195,6 +198,9 @@ public class OrderFlowService {
                     actorId, actorPhone, "STAFF", "Order confirmed");
         }
 
+        if (orderEventsService != null) {
+            orderEventsService.publishAfterCommit(o, "ORDER_CONFIRMED");
+        }
         return OrderResponse.from(o, true);
     }
 
@@ -322,6 +328,9 @@ public class OrderFlowService {
         // Queue refund after calculating the final packed amount.
         paymentService.queueRefund(o.getId(), o.getFinalTotal());
 
+        if (orderEventsService != null) {
+            orderEventsService.publishAfterCommit(o, "ORDER_CONFIRMED");
+        }
         return OrderResponse.from(o, true);
     }
 
@@ -443,6 +452,9 @@ public class OrderFlowService {
             promoOfferService.releaseRedemptionForCancelledOrder(o.getId());
         }
 
+        if (orderEventsService != null) {
+            orderEventsService.publishAfterCommit(o, "ORDER_CONFIRMED");
+        }
         return OrderResponse.from(o, true);
     }
 

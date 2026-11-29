@@ -39,6 +39,8 @@ public class DailyOrderTokenService {
         LocalDateTime nowIst = LocalDateTime.now(istClock);
         String branch = normalizeBranch(order.getBranchCode());
 
+        // ON DUPLICATE KEY UPDATE acquires an exclusive X-lock directly (unlike INSERT IGNORE's shared S-lock),
+        // avoiding S-to-X lock-upgrade deadlocks while keeping everything in a single transaction & JDBC connection.
         counters.ensureCounterRow(businessDate, branch, nowIst);
         DailyOrderCounter counter = counters.lockCounter(businessDate, branch)
                 .orElseThrow(() -> new IllegalStateException(

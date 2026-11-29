@@ -11,6 +11,7 @@ import { StaffDeliveryBoardPanel } from '@/features/delivery/components/StaffDel
 import { todayIST } from '@/lib/dates'
 import { toApiError } from '@/lib/api'
 import { useConfirmOrder, useStaffOrders } from '../hooks'
+import { useOrderLiveUpdates } from '../useOrderLiveUpdates'
 import type { OrderResponse, OrderStatus } from '../types'
 import {
   AssignDeliveryDialog,
@@ -31,6 +32,7 @@ const STATUS_FILTERS: Array<OrderStatus | 'ALL'> = [
 
 export default function StaffOrdersPage() {
   const { t } = useTranslation()
+  useOrderLiveUpdates('ops')
   const [date, setDate] = useState<string>(() => todayIST())
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'ALL'>('ALL')
   const [search, setSearch] = useState('')
@@ -51,11 +53,13 @@ export default function StaffOrdersPage() {
 
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase()
+    const tokenQ = q.replace(/^#/, '')
     const list = orders.data ?? []
     if (!q) return list
     return list.filter(
       (o) =>
         String(o.id).toLowerCase().includes(q) ||
+        (o.dailyToken && o.dailyToken.toLowerCase().includes(tokenQ)) ||
         o.deliveryAddress.toLowerCase().includes(q) ||
         o.deliveryPincode.toLowerCase().includes(q) ||
         o.items.some((item) => item.vegetableName.toLowerCase().includes(q)),

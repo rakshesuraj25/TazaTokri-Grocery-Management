@@ -12,9 +12,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageHeader } from '@/components/PageHeader'
 import { Stat } from '@/components/Stat'
+import { accountApi } from '@/features/auth/api'
 import { ALL_ROLES } from '@/features/auth/roles'
 import { passwordSchema, phoneSchema } from '@/features/auth/schemas'
 import { useAuthStore } from '@/features/auth/store'
+import { normalizeRoles } from '@/features/auth/roles'
 import type { Role } from '@/features/auth/types'
 import { useDeliveryPeople } from '@/features/delivery/hooks'
 import { toApiError } from '@/lib/api'
@@ -32,10 +34,53 @@ type RegisterForm = z.infer<typeof registerSchema>
 export default function UsersPage() {
   const { t } = useTranslation()
   const currentUser = useAuthStore((s) => s.user)
+  const setUser = useAuthStore((s) => s.setUser)
   const registerUser = useRegisterUser()
   const deliveryPeople = useDeliveryPeople()
   const [serverError, setServerError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
+  const [ownerNewPhone, setOwnerNewPhone] = useState('')
+  const [ownerPassword, setOwnerPassword] = useState('')
+  const [ownerPhoneError, setOwnerPhoneError] = useState<string | null>(null)
+  const [ownerPhoneSaving, setOwnerPhoneSaving] = useState(false)
+
+  const handleOwnerPhoneUpdate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setOwnerPhoneError(null)
+    const trimmed = ownerNewPhone.trim()
+    if (!/^[6-9]\d{9}$/.test(trimmed)) {
+      setOwnerPhoneError('Enter a valid 10-digit Indian mobile number')
+      return
+    }
+    if (!ownerPassword) {
+      setOwnerPhoneError('Current password is required')
+      return
+    }
+    setOwnerPhoneSaving(true)
+    try {
+      const res = await accountApi.updateOwnerPhone({
+        newPhone: trimmed,
+        currentPassword: ownerPassword,
+      })
+      setUser(
+        {
+          userId: res.user.id,
+          fullName: res.user.fullName,
+          phone: res.user.phone,
+          roles: normalizeRoles(res.user.roles),
+          expiresInMinutes: res.expiresInMinutes,
+        },
+        res.token,
+      )
+      toast.success(res.message)
+      setOwnerNewPhone('')
+      setOwnerPassword('')
+    } catch (err) {
+      setOwnerPhoneError(toApiError(err).message)
+    } finally {
+      setOwnerPhoneSaving(false)
+    }
+  }
 
   const {
     register,
@@ -310,6 +355,56 @@ export default function UsersPage() {
           </CardContent>
         </Card>
       </div>
+
+      {currentUser?.roles.includes('OWNER') && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Phone className="text-primary size-5" aria-hidden />
+              {t('staff.users.ownerPhoneTitle', { defaultValue: 'Owner Personal Mobile Number' })}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleOwnerPhoneUpdate} noValidate className="grid gap-4 sm:grid-cols-3 sm:items-end">
+              <div className="space-y-1.5">
+                <Label htmlFor="owner-new-phone">
+                  {t('account.newPhone', { defaultValue: 'New 10-digit mobile' })}
+                </Label>
+                <Input
+                  id="owner-new-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  placeholder="9876543210"
+                  value={ownerNewPhone}
+                  onChange={(e) => setOwnerNewPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="owner-phone-password">
+                  {t('auth.currentPassword', { defaultValue: 'Current password' })}
+                </Label>
+                <Input
+                  id="owner-phone-password"
+                  type="password"
+                  value={ownerPassword}
+                  onChange={(e) => setOwnerPassword(e.target.value)}
+                />
+              </div>
+              <Button type="submit" disabled={ownerPhoneSaving}>
+                {ownerPhoneSaving
+                  ? t('common.saving', { defaultValue: 'Updating…' })
+                  : t('staff.users.updateOwnerPhone', { defaultValue: 'Update Personal Phone' })}
+              </Button>
+              {ownerPhoneError && (
+                <p role="alert" className="bg-tomato-light text-tomato rounded-lg p-3 text-sm sm:col-span-3">
+                  {ownerPhoneError}
+                </p>
+              )}
+            </form>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }

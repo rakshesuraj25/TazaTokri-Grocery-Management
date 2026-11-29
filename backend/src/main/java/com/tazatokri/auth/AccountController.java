@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,6 +43,14 @@ public class AccountController {
             @Valid @RequestBody AccountSecurityService.ConfirmPhoneChangeRequest request,
             Authentication auth) {
         return accountSecurityService.confirmPhoneChange(auth.getName(), request);
+    }
+
+    @PutMapping("/phone")
+    @PreAuthorize("hasRole('OWNER')")
+    public AccountSecurityService.PhoneUpdateResponse updateOwnerPhone(
+            @Valid @RequestBody AccountSecurityService.ChangePhoneRequest request,
+            Authentication auth) {
+        return accountSecurityService.updateOwnerPhoneDirect(auth.getName(), request);
     }
 
     @PostMapping("/email/request-verification")

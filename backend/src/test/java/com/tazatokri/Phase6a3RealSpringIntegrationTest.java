@@ -53,6 +53,7 @@ import com.tazatokri.catalog.VegetableRepository;
 import com.tazatokri.catalog.VegetableUnit;
 import com.tazatokri.common.InsufficientStockException;
 import com.tazatokri.common.InvalidOrderStateException;
+import com.tazatokri.common.SentryErrorReporter;
 import com.tazatokri.delivery.DeliveryRules;
 import com.tazatokri.inventory.InventoryService;
 import com.tazatokri.inventory.MovementType;
@@ -150,6 +151,9 @@ public class Phase6a3RealSpringIntegrationTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired(required = false)
+    private SentryErrorReporter sentryErrorReporter;
+
     @Autowired
     private jakarta.servlet.Filter springSecurityFilterChain;
 
@@ -167,6 +171,18 @@ public class Phase6a3RealSpringIntegrationTest {
 
     private static Connection getDirectConnection() throws Exception {
         return DriverManager.getConnection(JDBC_URL, USER, PASS);
+    }
+
+    private static void cleanupCustomerOrders(Statement stmt, long customerId) throws Exception {
+        String orderIdsSubquery = "SELECT id FROM orders WHERE customer_id = " + customerId;
+        stmt.executeUpdate("DELETE FROM order_status_history WHERE order_id IN (" + orderIdsSubquery + ")");
+        stmt.executeUpdate("DELETE FROM order_items WHERE order_id IN (" + orderIdsSubquery + ")");
+        stmt.executeUpdate("DELETE FROM loyalty_transactions WHERE order_id IN (" + orderIdsSubquery + ")");
+        stmt.executeUpdate("DELETE FROM promo_redemptions WHERE order_id IN (" + orderIdsSubquery + ")");
+        stmt.executeUpdate("DELETE FROM notification_logs WHERE order_id IN (" + orderIdsSubquery + ")");
+        stmt.executeUpdate("DELETE FROM delivery_attempts WHERE order_id IN (" + orderIdsSubquery + ")");
+        stmt.executeUpdate("DELETE FROM payments WHERE order_id IN (" + orderIdsSubquery + ")");
+        stmt.executeUpdate("DELETE FROM orders WHERE customer_id = " + customerId);
     }
 
     @BeforeAll
@@ -319,8 +335,7 @@ public class Phase6a3RealSpringIntegrationTest {
 
         // Clean & Seed test catalog, pricing, user, addresses, and stock
         try (Connection conn = getDirectConnection(); Statement stmt = conn.createStatement()) {
-            stmt.executeUpdate("DELETE FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE customer_id = " + custUserId + ")");
-            stmt.executeUpdate("DELETE FROM orders WHERE customer_id = " + custUserId);
+            cleanupCustomerOrders(stmt, custUserId);
             stmt.executeUpdate("DELETE FROM stock_movements WHERE vegetable_id = " + vegId);
             stmt.executeUpdate("DELETE FROM vegetable_units WHERE vegetable_id = " + vegId);
             stmt.executeUpdate("DELETE FROM vegetable_prices WHERE vegetable_id = " + vegId);
@@ -388,6 +403,14 @@ public class Phase6a3RealSpringIntegrationTest {
                 .header("Authorization", customerJwt)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(reqAboveMin)))
+                .andDo(result -> {
+                    int s = result.getResponse().getStatus();
+                    if (s != 201) {
+                        System.err.println("TEST02_DIAGNOSTIC status=" + s
+                                + " body=" + result.getResponse().getContentAsString()
+                                + " sentryEvents=" + (sentryErrorReporter != null ? sentryErrorReporter.getRecentEvents() : "null"));
+                    }
+                })
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.subtotal").value(160.00))
@@ -528,16 +551,17 @@ public class Phase6a3RealSpringIntegrationTest {
             }
         }
 
-        // Ensure test customer/address/vegetable from test02 exist or use dedicated token-test records
-        Long custUserId = 99941L;
-        Long addrId = 99941L;
-        Long vegId = 99941L;
-        Long unitId = 99941L;
-        String custPhone = "9777799941";
+        // Use dedicated token-test records (distinct IDs from test02 to avoid PK collisions with INSERT IGNORE)
+        Long custUserId = 99951L;
+        Long addrId = 99951L;
+        Long vegId = 99951L;
+        Long unitId = 99951L;
+        String custPhone = "9777799951";
 
         try (Connection conn = getDirectConnection(); Statement stmt = conn.createStatement()) {
+            cleanupCustomerOrders(stmt, custUserId);
             stmt.executeUpdate("INSERT IGNORE INTO users (id, full_name, phone, email, password_hash, active, created_at) "
-                    + "VALUES (" + custUserId + ", 'Token Test Customer', '" + custPhone + "', 'token99941@test.local', 'hash', 1, NOW())");
+                    + "VALUES (" + custUserId + ", 'Token Test Customer', '" + custPhone + "', 'token99951@test.local', 'hash', 1, NOW())");
             stmt.executeUpdate("INSERT IGNORE INTO user_roles (user_id, role) VALUES (" + custUserId + ", 'CUSTOMER')");
             stmt.executeUpdate("INSERT IGNORE INTO addresses (id, user_id, label, line1, pincode, default_address, active, created_at) "
                     + "VALUES (" + addrId + ", " + custUserId + ", 'Home', 'Token Test Lane', '411026', 1, 1, NOW())");
@@ -562,8 +586,8 @@ public class Phase6a3RealSpringIntegrationTest {
         assertNotNull(seq1.dailyToken());
         assertEquals(LocalDate.now(DeliveryRules.IST), seq1.tokenDate());
 
-        // 3. Concurrent allocation across 6 threads against real MySQL INSERT IGNORE + FOR UPDATE
-        int threads = 6;
+        // 3. Concurrent allocation across 12 threads against real MySQL FOR UPDATE without InnoDB deadlock
+        int threads = 12;
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch ready = new CountDownLatch(1);
         List<Future<OrderResponse>> futures = new ArrayList<>();
@@ -648,40 +672,53 @@ public class Phase6a3RealSpringIntegrationTest {
         }
 
         // 2. Verify concurrent confirm under real MySQL pessimistic lock: only 1 succeeds
-        Long custUserId = 99941L;
-        Long addrId = 99941L;
-        Long vegId = 99941L;
-        Long unitId = 99941L;
-        String custPhone = "9777799941";
+        Long custUserId = 99951L;
+        Long addrId = 99951L;
+        Long vegId = 99951L;
+        Long unitId = 99951L;
+        String custPhone = "9777799951";
+        try (Connection conn = getDirectConnection(); Statement stmt = conn.createStatement()) {
+            cleanupCustomerOrders(stmt, custUserId);
+        }
         OrderResponse order = orderService.place(
                 new PlaceOrderRequest("LC-CONC-1", addrId, OrderPaymentMethod.COD,
                         List.of(new OrderItemRequest(vegId, unitId, 1))),
                 custPhone);
+        assertEquals(OrderStatus.PLACED, order.status(),
+                "Freshly placed COD order must start in PLACED status before concurrent confirm");
 
         ExecutorService pool = Executors.newFixedThreadPool(2);
         CountDownLatch ready = new CountDownLatch(1);
-        Future<Boolean> c1 = pool.submit(() -> {
+        Future<String> c1 = pool.submit(() -> {
             ready.await();
             try {
                 orderFlowService.confirm(order.id(), custPhone);
-                return true;
-            } catch (InvalidOrderStateException ex) {
-                return false;
+                return "SUCCESS";
+            } catch (Exception ex) {
+                return ex.getClass().getName() + ": " + ex.getMessage();
             }
         });
-        Future<Boolean> c2 = pool.submit(() -> {
+        Future<String> c2 = pool.submit(() -> {
             ready.await();
             try {
                 orderFlowService.confirm(order.id(), custPhone);
-                return true;
-            } catch (InvalidOrderStateException ex) {
-                return false;
+                return "SUCCESS";
+            } catch (Exception ex) {
+                return ex.getClass().getName() + ": " + ex.getMessage();
             }
         });
         ready.countDown();
-        int confirmWins = (c1.get() ? 1 : 0) + (c2.get() ? 1 : 0);
+        String r1 = c1.get();
+        String r2 = c2.get();
         pool.shutdown();
-        assertEquals(1, confirmWins, "Only one concurrent confirm may succeed on real MySQL");
+        System.out.println("Concurrent confirm results: c1=" + r1 + " | c2=" + r2);
+        int confirmWins = ("SUCCESS".equals(r1) ? 1 : 0) + ("SUCCESS".equals(r2) ? 1 : 0);
+        int conflictLosses = (r1.startsWith(InvalidOrderStateException.class.getName()) ? 1 : 0)
+                + (r2.startsWith(InvalidOrderStateException.class.getName()) ? 1 : 0);
+        assertEquals(1, confirmWins,
+                "Only one concurrent confirm may succeed on real MySQL (c1=" + r1 + ", c2=" + r2 + ")");
+        assertEquals(1, conflictLosses,
+                "The losing concurrent confirm must fail with InvalidOrderStateException (c1=" + r1 + ", c2=" + r2 + ")");
 
         // 3. Verify failed invalid transition does not create misleading audit entries
         int historyBeforeFail = orderFlowService.historyForStaff(order.id()).size();
