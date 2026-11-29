@@ -195,7 +195,7 @@ class OrderLifecyclePhase1BTests {
 
             DailyOrderCounterRepository counterRepo = proxy(DailyOrderCounterRepository.class, (p, m, a) -> switch (m.getName()) {
                 case "ensureCounterRow" -> {
-                    LocalDate d = (LocalDate) a[0];
+                    LocalDate d = LocalDate.parse(a[0].toString());
                     String branch = (String) a[1];
                     LocalDateTime updatedAt = (LocalDateTime) a[2];
                     counterStore.putIfAbsent(new DailyOrderCounter.CounterId(d, branch),
@@ -203,7 +203,17 @@ class OrderLifecyclePhase1BTests {
                     yield null;
                 }
                 case "lockCounter" -> Optional.ofNullable(counterStore.get(
-                        new DailyOrderCounter.CounterId((LocalDate) a[0], (String) a[1])));
+                        new DailyOrderCounter.CounterId(LocalDate.parse(a[0].toString()), (String) a[1])));
+                case "updateTokenNumber" -> {
+                    DailyOrderCounter existing = counterStore.get(
+                            new DailyOrderCounter.CounterId(LocalDate.parse(a[0].toString()), (String) a[1]));
+                    if (existing == null) {
+                        yield 0;
+                    }
+                    existing.setLastTokenNumber((int) a[2]);
+                    existing.setUpdatedAt((LocalDateTime) a[3]);
+                    yield 1;
+                }
                 case "save" -> {
                     DailyOrderCounter c = (DailyOrderCounter) a[0];
                     counterStore.put(new DailyOrderCounter.CounterId(c.getBusinessDate(), c.getBranchCode()), c);

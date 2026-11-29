@@ -139,7 +139,7 @@ class DailyOrderTokenTests {
 
             counterRepo = proxy(DailyOrderCounterRepository.class, (p, m, a) -> switch (m.getName()) {
                 case "ensureCounterRow" -> {
-                    LocalDate d = (LocalDate) a[0];
+                    LocalDate d = LocalDate.parse(a[0].toString());
                     String branch = (String) a[1];
                     LocalDateTime updatedAt = (LocalDateTime) a[2];
                     counterStore.putIfAbsent(new DailyOrderCounter.CounterId(d, branch),
@@ -147,9 +147,22 @@ class DailyOrderTokenTests {
                     yield null;
                 }
                 case "lockCounter" -> {
-                    LocalDate d = (LocalDate) a[0];
+                    LocalDate d = LocalDate.parse(a[0].toString());
                     String branch = (String) a[1];
                     yield Optional.ofNullable(counterStore.get(new DailyOrderCounter.CounterId(d, branch)));
+                }
+                case "updateTokenNumber" -> {
+                    LocalDate d = LocalDate.parse(a[0].toString());
+                    String branch = (String) a[1];
+                    int nextNum = (int) a[2];
+                    LocalDateTime updatedAt = (LocalDateTime) a[3];
+                    DailyOrderCounter existing = counterStore.get(new DailyOrderCounter.CounterId(d, branch));
+                    if (existing == null) {
+                        yield 0;
+                    }
+                    existing.setLastTokenNumber(nextNum);
+                    existing.setUpdatedAt(updatedAt);
+                    yield 1;
                 }
                 case "save" -> {
                     DailyOrderCounter c = (DailyOrderCounter) a[0];
@@ -278,7 +291,7 @@ class DailyOrderTokenTests {
         assertTrue(hasTokenUnique, "CustomerOrder must declare uk_orders_daily_token(token_date, branch_code, token_number)");
 
         Method ensureMethod = DailyOrderCounterRepository.class.getMethod(
-                "ensureCounterRow", LocalDate.class, String.class, LocalDateTime.class);
+                "ensureCounterRow", String.class, String.class, LocalDateTime.class);
         Query ensureQuery = ensureMethod.getAnnotation(Query.class);
         assertNotNull(ensureQuery);
         assertTrue(ensureQuery.nativeQuery());
@@ -286,11 +299,18 @@ class DailyOrderTokenTests {
                 "ensureCounterRow must use ON DUPLICATE KEY UPDATE to acquire an X-lock directly without S-to-X deadlock");
 
         Method lockMethod = DailyOrderCounterRepository.class.getMethod(
-                "lockCounter", LocalDate.class, String.class);
+                "lockCounter", String.class, String.class);
         Query lockQuery = lockMethod.getAnnotation(Query.class);
         assertNotNull(lockQuery);
         assertTrue(lockQuery.nativeQuery());
         assertTrue(lockQuery.value().toUpperCase().contains("FOR UPDATE"));
+
+        Method updateMethod = DailyOrderCounterRepository.class.getMethod(
+                "updateTokenNumber", String.class, String.class, int.class, LocalDateTime.class);
+        Query updateQuery = updateMethod.getAnnotation(Query.class);
+        assertNotNull(updateQuery);
+        assertTrue(updateQuery.nativeQuery());
+        assertTrue(updateQuery.value().toUpperCase().contains("UPDATE DAILY_ORDER_COUNTERS"));
     }
 
     @Test

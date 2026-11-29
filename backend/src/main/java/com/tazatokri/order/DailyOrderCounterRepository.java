@@ -18,7 +18,7 @@ public interface DailyOrderCounterRepository extends JpaRepository<DailyOrderCou
             ON DUPLICATE KEY UPDATE last_token_number = last_token_number
             """, nativeQuery = true)
     void ensureCounterRow(
-            @Param("businessDate") LocalDate businessDate,
+            @Param("businessDate") String businessDate,
             @Param("branchCode") String branchCode,
             @Param("updatedAt") LocalDateTime updatedAt);
 
@@ -28,6 +28,18 @@ public interface DailyOrderCounterRepository extends JpaRepository<DailyOrderCou
             FOR UPDATE
             """, nativeQuery = true)
     Optional<DailyOrderCounter> lockCounter(
-            @Param("businessDate") LocalDate businessDate,
+            @Param("businessDate") String businessDate,
             @Param("branchCode") String branchCode);
+
+    @Modifying
+    @Query(value = """
+            UPDATE daily_order_counters
+            SET last_token_number = :nextNumber, updated_at = :updatedAt
+            WHERE business_date = :businessDate AND branch_code = :branchCode
+            """, nativeQuery = true)
+    int updateTokenNumber(
+            @Param("businessDate") String businessDate,
+            @Param("branchCode") String branchCode,
+            @Param("nextNumber") int nextNumber,
+            @Param("updatedAt") LocalDateTime updatedAt);
 }
