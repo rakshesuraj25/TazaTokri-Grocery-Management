@@ -434,16 +434,24 @@ public class OrderService {
                 .orElseThrow(() -> new BadRequestException("Unknown user"))
                 .getId();
 
-        return orders.findByCustomerId(
-                        customerId,
-                        PageRequest.of(
-                                page,
-                                20,
-                                Sort.by(Sort.Direction.DESC, "id")
-                        )
-                )
+        int safePage = Math.max(0, page);
+        List<Long> ids = orders.findIdsByCustomerId(
+                customerId,
+                PageRequest.of(safePage, 20)
+        ).getContent();
+
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, CustomerOrder> byId = orders.findWithDetailsByIdIn(ids).stream()
+                .collect(Collectors.toMap(CustomerOrder::getId, o -> o, (a, b) -> a));
+
+        return ids.stream()
+                .map(byId::get)
+                .filter(java.util.Objects::nonNull)
                 .map(o -> OrderResponse.from(o, true))
-                .getContent();
+                .toList();
     }
 
     @Transactional

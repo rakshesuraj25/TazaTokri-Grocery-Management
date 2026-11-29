@@ -22,8 +22,10 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     Optional<CustomerOrder> findWithDetailsByIdAndCustomerId(Long id, Long customerId);
 
-    @EntityGraph(attributePaths = {"items", "items.vegetable"})
-    Page<CustomerOrder> findByCustomerId(Long customerId, Pageable pageable);
+    @Query(
+            value = "select o.id from CustomerOrder o where o.customerId = :customerId order by o.id desc",
+            countQuery = "select count(o) from CustomerOrder o where o.customerId = :customerId")
+    Page<Long> findIdsByCustomerId(@Param("customerId") Long customerId, Pageable pageable);
     
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     Optional<CustomerOrder> findWithDetailsById(Long id);

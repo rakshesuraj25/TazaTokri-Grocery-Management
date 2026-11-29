@@ -72,6 +72,7 @@ describe('Customer Loyalty & Rewards', () => {
       freeDeliveryAbove: 300,
       cutoffTime: '18:00',
       storeOpen: true,
+      onlinePaymentAvailable: false,
     })
   })
 

@@ -933,6 +933,11 @@ class TazatokriBackendApplicationTests {
                     return Optional.ofNullable(vegMap.get((Long) a[0]));
                 case "findByActiveTrueOrderByNameEnAsc":
                     return List.of(onion, tomato);
+                case "findWithDetailsByIdIn":
+                    return ((java.util.Collection<?>) a[0]).stream()
+                            .map(id -> vegMap.get((Long) id))
+                            .filter(java.util.Objects::nonNull)
+                            .toList();
                 default:
                     throw new UnsupportedOperationException(m.getName());
             }

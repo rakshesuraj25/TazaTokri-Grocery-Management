@@ -1,5 +1,6 @@
 package com.tazatokri.catalog;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +23,9 @@ public interface VegetableRepository extends JpaRepository<Vegetable, Long> {
 
     @EntityGraph(attributePaths = {"category", "units"})
     Optional<Vegetable> findWithDetailsById(Long id);
+
+    @EntityGraph(attributePaths = {"units"})
+    List<Vegetable> findWithDetailsByIdIn(Collection<Long> ids);
     
     @Query(value = "SELECT * FROM vegetables WHERE id = :id FOR UPDATE", nativeQuery = true)
     Optional<Vegetable> findByIdForUpdate(@Param("id") Long id);

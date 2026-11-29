@@ -17,6 +17,7 @@ const STORE_SETTINGS = {
   deliveryFee: 30,
   freeDeliveryAbove: 300,
   pincodes: ['411001'],
+  onlinePaymentAvailable: true,
 }
 
 const ADDRESSES = [
