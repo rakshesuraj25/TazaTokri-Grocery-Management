@@ -65,6 +65,9 @@ public class OrderService {
     @Autowired(required = false)
     private OrderLifecycleAuditService auditService;
 
+    @Autowired(required = false)
+    private OrderEventsService orderEventsService;
+
     public void setLoyaltyService(LoyaltyService loyaltyService) {
         this.loyaltyService = loyaltyService;
     }
@@ -396,6 +399,9 @@ public class OrderService {
             );
         }
 
+        if (orderEventsService != null) {
+            orderEventsService.publishAfterCommit(saved, "ORDER_PLACED");
+        }
         return OrderResponse.from(saved, true);
     }
 

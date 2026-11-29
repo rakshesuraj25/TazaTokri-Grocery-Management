@@ -294,6 +294,33 @@ public class AccountSecurityService {
                 jwtService.getExpirationMinutes());
     }
 
+    @Transactional
+    public PhoneUpdateResponse updateOwnerPhoneDirect(String authenticatedPhone, ChangePhoneRequest request) {
+        User user = loadActiveUser(authenticatedPhone);
+        if (!user.getRoles().contains(Role.OWNER)) {
+            throw new BadRequestException("Only shop owner accounts can update personal phone directly");
+        }
+        verifyCurrentPassword(user, request.currentPassword());
+
+        String newPhone = request.newPhone().trim();
+        if (newPhone.equals(user.getPhone())) {
+            throw new BadRequestException("New mobile number must be different from your current mobile number");
+        }
+        if (userRepository.existsByPhone(newPhone)) {
+            throw new DuplicateResourceException("Phone already registered");
+        }
+
+        user.setPhone(newPhone);
+        User saved = userRepository.save(user);
+        String freshToken = jwtService.generateToken(saved);
+
+        return new PhoneUpdateResponse(
+                "Owner mobile number updated successfully",
+                toUserResponse(saved),
+                freshToken,
+                jwtService.getExpirationMinutes());
+    }
+
     @Transactional(readOnly = true)
     public VerificationChallengeResponse requestEmailVerification(String authenticatedPhone, ChangeEmailRequest request) {
         pruneExpired();

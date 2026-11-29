@@ -13,6 +13,7 @@ import com.tazatokri.common.InvalidOrderStateException;
 import com.tazatokri.common.ResourceNotFoundException;
 import com.tazatokri.order.CustomerOrder;
 import com.tazatokri.order.CustomerOrderRepository;
+import com.tazatokri.order.OrderEventsService;
 import com.tazatokri.order.OrderLifecycleAuditService;
 import com.tazatokri.order.OrderPaymentStatus;
 import com.tazatokri.order.OrderStatus;
@@ -36,6 +37,9 @@ public class OnlinePaymentService {
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private OrderLifecycleAuditService auditService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private OrderEventsService orderEventsService;
 
     public void setAuditService(OrderLifecycleAuditService auditService) {
         this.auditService = auditService;
@@ -177,6 +181,9 @@ public class OnlinePaymentService {
                     o.getCustomerId(), null, "CUSTOMER",
                     reason != null ? reason : "Gateway failure");
         }
+        if (orderEventsService != null) {
+            orderEventsService.publishAfterCommit(o, "PAYMENT_FAILED");
+        }
         log.info("Marked Razorpay payment {} for order {} as FAILED ({})",
                 p.getReference(), o.getId(), reason != null ? reason : "gateway failure");
     }
@@ -207,6 +214,9 @@ public class OnlinePaymentService {
             }
         } else if (o.getStatus() == OrderStatus.CANCELLED) {
             paymentService.queueRefund(o.getId(), BigDecimal.ZERO);   // paid too late: give it back
+        }
+        if (orderEventsService != null) {
+            orderEventsService.publishAfterCommit(o, "PAYMENT_CAPTURED");
         }
     }
 

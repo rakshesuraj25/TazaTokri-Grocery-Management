@@ -13,8 +13,9 @@ public interface DailyOrderCounterRepository extends JpaRepository<DailyOrderCou
 
     @Modifying
     @Query(value = """
-            INSERT IGNORE INTO daily_order_counters (business_date, branch_code, last_token_number, updated_at)
+            INSERT INTO daily_order_counters (business_date, branch_code, last_token_number, updated_at)
             VALUES (:businessDate, :branchCode, 0, :updatedAt)
+            ON DUPLICATE KEY UPDATE last_token_number = last_token_number
             """, nativeQuery = true)
     void ensureCounterRow(
             @Param("businessDate") LocalDate businessDate,

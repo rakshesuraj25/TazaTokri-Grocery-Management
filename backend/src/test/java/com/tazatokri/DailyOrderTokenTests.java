@@ -282,7 +282,8 @@ class DailyOrderTokenTests {
         Query ensureQuery = ensureMethod.getAnnotation(Query.class);
         assertNotNull(ensureQuery);
         assertTrue(ensureQuery.nativeQuery());
-        assertTrue(ensureQuery.value().toUpperCase().contains("INSERT IGNORE"));
+        assertTrue(ensureQuery.value().toUpperCase().contains("ON DUPLICATE KEY UPDATE"),
+                "ensureCounterRow must use ON DUPLICATE KEY UPDATE to acquire an X-lock directly without S-to-X deadlock");
 
         Method lockMethod = DailyOrderCounterRepository.class.getMethod(
                 "lockCounter", LocalDate.class, String.class);
