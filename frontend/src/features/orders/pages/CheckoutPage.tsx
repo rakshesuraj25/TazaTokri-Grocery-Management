@@ -270,7 +270,7 @@ export default function CheckoutPage() {
           <CheckoutPaymentStep
             activeStep={step === 2}
             paymentMethod={paymentMethod}
-            onlineDisabled={onlineDisabled}
+            onlineDisabled={onlineDisabled || settings?.onlinePaymentAvailable !== true}
             onSelectMethod={(method) => {
               setPaymentMethod(method)
               setStep(3)

@@ -8,9 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SavedBasketRepository extends JpaRepository<SavedBasket, Long> {
 
-    @EntityGraph(attributePaths = {"items", "items.vegetable", "items.vegetable.units"})
+    @EntityGraph(attributePaths = {"items", "items.vegetable"})
     List<SavedBasket> findByCustomerIdOrderByUpdatedAtDescIdDesc(Long customerId);
 
-    @EntityGraph(attributePaths = {"items", "items.vegetable", "items.vegetable.units"})
+    @EntityGraph(attributePaths = {"items", "items.vegetable"})
     Optional<SavedBasket> findWithDetailsByIdAndCustomerId(Long id, Long customerId);
 }

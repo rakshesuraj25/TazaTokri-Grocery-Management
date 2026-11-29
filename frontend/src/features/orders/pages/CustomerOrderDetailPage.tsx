@@ -14,6 +14,7 @@ import { VegetableImage } from '@/components/VegetableImage'
 import { useCartStore } from '@/features/cart/store'
 import { useAuthStore } from '@/features/auth/store'
 import { usePublicVegetables } from '@/features/catalog/hooks'
+import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { SaveCurrentBasketDialog } from '@/features/baskets/components/SaveCurrentBasketDialog'
 import { CustomerOrderWhatsAppBar } from '@/features/notifications/components/CustomerOrderWhatsAppBar'
 import { PAYMENT_POLL_INTERVAL_MS } from '@/lib/businessRules'
@@ -94,11 +95,13 @@ export default function CustomerOrderDetailPage() {
   const { id } = useParams<{ id: string }>()
   const [polling, setPolling] = useState(false)
   const [payError, setPayError] = useState<string | null>(null)
+  const [onlineUnavailableFromError, setOnlineUnavailableFromError] = useState(false)
   const [skippedNotice, setSkippedNotice] = useState<string[]>([])
   const [saveBasketOpen, setSaveBasketOpen] = useState(false)
   const [receiptOpen, setReceiptOpen] = useState(false)
 
   const orderQuery = useCustomerOrder(id, polling ? PAYMENT_POLL_INTERVAL_MS : false)
+  const { settings } = usePublicStoreSettings()
   const catalog = usePublicVegetables()
   const cancelOrder = useCancelCustomerOrder()
   const startPay = useStartOnlinePayment()
@@ -127,9 +130,10 @@ export default function CustomerOrderDetailPage() {
   }
 
   const order = orderQuery.data
+  const onlineUnavailable = onlineUnavailableFromError || settings?.onlinePaymentAvailable !== true
 
   const handlePayNow = async () => {
-    if (payingRef.current || startPay.isPending || verifyPay.isPending) return
+    if (onlineUnavailable || payingRef.current || startPay.isPending || verifyPay.isPending) return
     payingRef.current = true
     setPayError(null)
     const isLoaded = await loadRazorpayScript()
@@ -232,9 +236,14 @@ export default function CustomerOrderDetailPage() {
       onError: (err) => {
         payingRef.current = false
         const apiErr = toApiError(err)
-        setPayError(
+        const unavailable =
           apiErr.status === 400 &&
-            apiErr.message.toLowerCase().includes('online payment is not available')
+          apiErr.message.toLowerCase().includes('online payment is not available')
+        if (unavailable) {
+          setOnlineUnavailableFromError(true)
+        }
+        setPayError(
+          unavailable
             ? t('checkout.onlineUnavailableNow', {
                 defaultValue: 'Online payment is not available right now',
               })
@@ -330,6 +339,7 @@ export default function CustomerOrderDetailPage() {
         <PendingPaymentCard
           createdAt={order.createdAt}
           loading={startPay.isPending || verifyPay.isPending}
+          onlineUnavailable={onlineUnavailable}
           onPayNow={handlePayNow}
         />
       )}

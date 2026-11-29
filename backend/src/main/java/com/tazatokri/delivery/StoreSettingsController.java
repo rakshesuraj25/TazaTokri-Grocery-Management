@@ -4,11 +4,14 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.tazatokri.payment.RazorpayGateway;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
@@ -27,15 +30,28 @@ public class StoreSettingsController {
             BigDecimal deliveryFee,
             BigDecimal freeDeliveryAbove,
             String cutoffTime,
-            boolean storeOpen) {
-        static StoreSettingsDto from(DeliveryRules.Snapshot s) {
+            boolean storeOpen,
+            boolean onlinePaymentAvailable) {
+
+        public StoreSettingsDto(
+                List<String> pincodes,
+                BigDecimal minOrder,
+                BigDecimal deliveryFee,
+                BigDecimal freeDeliveryAbove,
+                String cutoffTime,
+                boolean storeOpen) {
+            this(pincodes, minOrder, deliveryFee, freeDeliveryAbove, cutoffTime, storeOpen, false);
+        }
+
+        static StoreSettingsDto from(DeliveryRules.Snapshot s, boolean onlinePaymentAvailable) {
             return new StoreSettingsDto(
                     s.pincodes(),
                     s.minOrder(),
                     s.fee(),
                     s.freeAbove(),
                     s.cutoff().format(TIME_FMT),
-                    s.storeOpen());
+                    s.storeOpen(),
+                    onlinePaymentAvailable);
         }
     }
 
@@ -61,15 +77,26 @@ public class StoreSettingsController {
             boolean storeOpen) {}
 
     private final DeliveryRules rules;
+    private final RazorpayGateway razorpayGateway;
 
     public StoreSettingsController(DeliveryRules rules) {
+        this(rules, null);
+    }
+
+    @Autowired
+    public StoreSettingsController(DeliveryRules rules, @Autowired(required = false) RazorpayGateway razorpayGateway) {
         this.rules = rules;
+        this.razorpayGateway = razorpayGateway;
+    }
+
+    private boolean isOnlinePaymentAvailable() {
+        return razorpayGateway != null && razorpayGateway.isConfigured();
     }
 
     @GetMapping("/api/owner/settings")
     @PreAuthorize("hasRole('OWNER')")
     public StoreSettingsDto getOwnerSettings() {
-        return StoreSettingsDto.from(rules.getSnapshot());
+        return StoreSettingsDto.from(rules.getSnapshot(), isOnlinePaymentAvailable());
     }
 
     @PutMapping("/api/owner/settings")
@@ -82,11 +109,11 @@ public class StoreSettingsController {
                 req.freeDeliveryAbove(),
                 req.cutoffTime(),
                 req.storeOpen());
-        return StoreSettingsDto.from(updated);
+        return StoreSettingsDto.from(updated, isOnlinePaymentAvailable());
     }
 
     @GetMapping("/api/public/store-settings")
     public StoreSettingsDto getPublicSettings() {
-        return StoreSettingsDto.from(rules.getSnapshot());
+        return StoreSettingsDto.from(rules.getSnapshot(), isOnlinePaymentAvailable());
     }
 }

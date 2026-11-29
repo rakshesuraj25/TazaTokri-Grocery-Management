@@ -106,6 +106,7 @@ describe('Customer Journey — Store Settings & Checkout Validation', () => {
       freeDeliveryAbove: 300,
       cutoffTime: '18:00',
       storeOpen: false,
+      onlinePaymentAvailable: false,
     })
 
     renderWithQuery(<CheckoutPage />)
@@ -124,6 +125,7 @@ describe('Customer Journey — Store Settings & Checkout Validation', () => {
       freeDeliveryAbove: 300,
       cutoffTime: '18:00',
       storeOpen: true,
+      onlinePaymentAvailable: false,
     })
 
     renderWithQuery(<CheckoutPage />)
@@ -141,6 +143,7 @@ describe('Customer Journey — Store Settings & Checkout Validation', () => {
       freeDeliveryAbove: 300,
       cutoffTime: '18:00',
       storeOpen: true,
+      onlinePaymentAvailable: false,
     })
     const postSpy = vi.spyOn(api, 'post').mockResolvedValue({
       id: 99,

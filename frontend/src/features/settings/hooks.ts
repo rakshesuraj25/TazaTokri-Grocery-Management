@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DEFAULT_STORE_RULES } from '@/lib/businessRules'
 import { storeSettingsApi } from './api'
-import type { StoreSettings } from './types'
+import type { StoreSettings, UpdateStoreSettingsRequest } from './types'
 
 export const storeSettingsKeys = {
   owner: ['owner', 'settings'] as const,
@@ -15,6 +15,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   freeDeliveryAbove: DEFAULT_STORE_RULES.freeDeliveryAbove,
   cutoffTime: DEFAULT_STORE_RULES.cutoffTime,
   storeOpen: DEFAULT_STORE_RULES.storeOpen,
+  onlinePaymentAvailable: false,
 }
 
 export function useStoreSettings() {
@@ -40,7 +41,7 @@ export function usePublicStoreSettings() {
 export function useUpdateStoreSettings() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: StoreSettings) => storeSettingsApi.update(body),
+    mutationFn: (body: UpdateStoreSettingsRequest) => storeSettingsApi.update(body),
     onSuccess: (updated) => {
       qc.setQueryData(storeSettingsKeys.owner, updated)
       qc.setQueryData(storeSettingsKeys.public, updated)

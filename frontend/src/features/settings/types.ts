@@ -5,4 +5,7 @@ export interface StoreSettings {
   freeDeliveryAbove: number
   cutoffTime: string
   storeOpen: boolean
+  onlinePaymentAvailable: boolean
 }
+
+export type UpdateStoreSettingsRequest = Omit<StoreSettings, 'onlinePaymentAvailable'>

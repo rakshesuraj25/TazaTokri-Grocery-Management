@@ -37,6 +37,7 @@ describe('StoreSettingsPage', () => {
       freeDeliveryAbove: 300,
       cutoffTime: '18:00',
       storeOpen: true,
+      onlinePaymentAvailable: false,
     })
   })
 
@@ -77,6 +78,7 @@ describe('StoreSettingsPage', () => {
       freeDeliveryAbove: 400,
       cutoffTime: '19:00',
       storeOpen: true,
+      onlinePaymentAvailable: false,
     })
     renderPage()
 
