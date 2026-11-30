@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -57,69 +58,34 @@ function riskBadgeVariant(risk: StockoutRisk): 'destructive' | 'secondary' | 'ou
   return 'outline'
 }
 
-function riskLabel(risk: StockoutRisk): string {
-  if (risk === 'CRITICAL') return 'Critical'
-  if (risk === 'HIGH') return 'Low Stock'
-  if (risk === 'LOW') return 'Healthy'
-  return 'No Sales Data'
-}
-
-function purchaseActionBadge(action?: PurchaseAction) {
-  if (action === 'BUY_TODAY') {
-    return <Badge variant="destructive">Buy today</Badge>
-  }
-  if (action === 'PURCHASE_SOON') {
-    return <Badge variant="default">Purchase soon</Badge>
-  }
-  if (action === 'REDUCE_PURCHASE') {
-    return (
-      <Badge variant="outline" className="border-amber-500 text-amber-700">
-        Reduce purchase
-      </Badge>
-    )
-  }
-  if (action === 'STOCK_SUFFICIENT') {
-    return <Badge variant="secondary">Stock sufficient</Badge>
-  }
-  return <Badge variant="outline">Not enough sales data</Badge>
-}
-
-function demandCategoryLabel(category?: DemandCategory): string | null {
-  if (!category) return null
-  if (category === 'SELLING_WELL') return 'Selling well'
-  if (category === 'INCREASING_DEMAND') return 'Increasing demand'
-  if (category === 'DECREASING_DEMAND') return 'Decreasing demand'
-  if (category === 'SLOW_MOVING') return 'Slow-moving'
-  if (category === 'NO_SALES_HISTORY') return 'No sales history'
-  return 'Insufficient sales data'
-}
-
 function TrendBadge({ trend }: { trend: SalesTrend }) {
+  const { t } = useTranslation()
   if (trend === 'INCREASING') {
     return (
       <Badge variant="default" className="gap-1 bg-emerald-600 text-white">
-        <ArrowUpRight className="size-3" /> Increasing
+        <ArrowUpRight className="size-3" /> {t('insights.increasing')}
       </Badge>
     )
   }
   if (trend === 'DECREASING') {
     return (
       <Badge variant="destructive" className="gap-1">
-        <ArrowDownRight className="size-3" /> Decreasing
+        <ArrowDownRight className="size-3" /> {t('insights.decreasing')}
       </Badge>
     )
   }
   if (trend === 'STABLE') {
     return (
       <Badge variant="secondary" className="gap-1">
-        <Minus className="size-3" /> Steady
+        <Minus className="size-3" /> {t('insights.steady')}
       </Badge>
     )
   }
-  return <Badge variant="outline">No Sales Data</Badge>
+  return <Badge variant="outline">{t('insights.noSalesData')}</Badge>
 }
 
 export default function InventoryInsightsPage() {
+  const { t } = useTranslation()
   const [horizon, setHorizon] = useState<PlanningHorizon>(7)
   const [search, setSearch] = useState('')
   const [riskFilter, setRiskFilter] = useState<RiskFilter>('ALL')
@@ -130,6 +96,43 @@ export default function InventoryInsightsPage() {
 
   const query = useInventoryInsights(horizon)
   const data = query.data
+
+  const riskLabel = (risk: StockoutRisk): string => {
+    if (risk === 'CRITICAL') return t('insights.riskCritical')
+    if (risk === 'HIGH') return t('overview.alertLowStock')
+    if (risk === 'LOW') return t('insights.riskHealthy')
+    return t('insights.noSalesData')
+  }
+
+  const purchaseActionBadge = (action?: PurchaseAction) => {
+    if (action === 'BUY_TODAY') {
+      return <Badge variant="destructive">{t('insights.actionBuyToday')}</Badge>
+    }
+    if (action === 'PURCHASE_SOON') {
+      return <Badge variant="default">{t('insights.actionPurchaseSoon')}</Badge>
+    }
+    if (action === 'REDUCE_PURCHASE') {
+      return (
+        <Badge variant="outline" className="border-amber-500 text-amber-700">
+          {t('insights.actionReducePurchase')}
+        </Badge>
+      )
+    }
+    if (action === 'STOCK_SUFFICIENT') {
+      return <Badge variant="secondary">{t('insights.actionStockSufficient')}</Badge>
+    }
+    return <Badge variant="outline">{t('insights.actionNotEnoughData')}</Badge>
+  }
+
+  const demandCategoryLabel = (category?: DemandCategory): string | null => {
+    if (!category) return null
+    if (category === 'SELLING_WELL') return t('insights.catSellingWell')
+    if (category === 'INCREASING_DEMAND') return t('insights.increasingDemand')
+    if (category === 'DECREASING_DEMAND') return t('insights.decreasingDemand')
+    if (category === 'SLOW_MOVING') return t('insights.catSlowMoving')
+    if (category === 'NO_SALES_HISTORY') return t('insights.catNoHistory')
+    return t('insights.actionNotEnoughData')
+  }
 
   const filteredProducts = useMemo(() => {
     const items = data?.products ?? []
@@ -178,11 +181,18 @@ export default function InventoryInsightsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5">
       <PageHeader
-        title="Inventory Forecasting & Demand Insights"
-        breadcrumbs={[{ label: 'Inventory' }, { label: 'Demand Insights' }]}
+        title={t('insights.title')}
+        breadcrumbs={[
+          { label: t('insights.inventoryBreadcrumb') },
+          { label: t('nav.demandInsights') },
+        ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="bg-muted inline-flex rounded-full p-1" role="group" aria-label="Planning horizon">
+            <div
+              className="bg-muted inline-flex rounded-full p-1"
+              role="group"
+              aria-label={t('insights.planningHorizon')}
+            >
               {([3, 7, 14] as PlanningHorizon[]).map((days) => (
                 <Button
                   key={days}
@@ -192,13 +202,13 @@ export default function InventoryInsightsPage() {
                   className="rounded-full text-xs"
                   onClick={() => setHorizon(days)}
                 >
-                  {days} Days
+                  {t('insights.daysLabel', { days })}
                 </Button>
               ))}
             </div>
             <Button asChild size="sm" variant="outline" className="rounded-full">
               <Link to="/staff/purchases/new">
-                <ShoppingBag className="size-4" /> New Purchase
+                <ShoppingBag className="size-4" /> {t('insights.newPurchase')}
               </Link>
             </Button>
           </div>
@@ -207,7 +217,7 @@ export default function InventoryInsightsPage() {
 
       {query.isLoading ? (
         <Card className="rounded-3xl p-6 text-center text-sm text-muted-foreground">
-          Loading demand insights...
+          {t('insights.loading')}
         </Card>
       ) : query.isError ? (
         <ErrorState
@@ -216,45 +226,51 @@ export default function InventoryInsightsPage() {
         />
       ) : !data || data.products.length === 0 ? (
         <EmptyState
-          title="No active products found"
-          description="Add active vegetables to start tracking demand and stockout risk."
+          title={t('insights.noActiveTitle')}
+          description={t('insights.noActiveDesc')}
         />
       ) : (
         <>
           {/* Summary KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             <Stat
-              label="Actively Selling"
+              label={t('insights.activelySelling')}
               value={data.activelySellingCount}
-              hint={`of ${data.totalActiveProducts} active`}
+              hint={t('insights.ofActive', { count: data.totalActiveProducts })}
             />
             <Stat
-              label="At Risk of Stockout"
+              label={t('insights.atRiskStockout')}
               value={data.atRiskCount}
-              hint={`${data.criticalRiskCount} critical · ${data.highRiskCount} low stock`}
+              hint={t('insights.riskBreakdownHint', {
+                critical: data.criticalRiskCount,
+                high: data.highRiskCount,
+              })}
               tone={data.criticalRiskCount > 0 ? 'danger' : undefined}
             />
             <Stat
-              label="Slow-Moving / Falling"
+              label={t('insights.slowMovingFalling')}
               value={data.lowDemandCount}
               hint={
                 data.noSalesHistoryCount !== undefined
-                  ? `${data.noSalesHistoryCount} without enough sales data`
+                  ? t('insights.noSalesDataCount', { count: data.noSalesHistoryCount })
                   : undefined
               }
             />
-            <Stat label="Available Inventory" value={unitSummaryText} />
+            <Stat label={t('insights.availableInventory')} value={unitSummaryText} />
             <Stat
-              label="Est. Inventory Value"
+              label={t('insights.estInventoryValue')}
               value={
                 data.estimatedInventoryValue !== null
                   ? formatMoney(data.estimatedInventoryValue)
-                  : 'N/A'
+                  : t('insights.na')
               }
               hint={
                 data.valuedProductsCount > 0
-                  ? `${data.valuedProductsCount} valued · ${data.uncostedProductsCount} uncosted`
-                  : 'No reliable cost data'
+                  ? t('insights.valuedHint', {
+                      valued: data.valuedProductsCount,
+                      uncosted: data.uncostedProductsCount,
+                    })
+                  : t('insights.noCostData')
               }
             />
           </div>
@@ -264,13 +280,13 @@ export default function InventoryInsightsPage() {
             <Card className="rounded-3xl border">
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <TrendingUp className="size-4" /> Best-Selling Vegetables (Last 30 Days)
+                  <TrendingUp className="size-4" /> {t('insights.bestSelling30d')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 {chartData.length === 0 ? (
                   <p className="text-muted-foreground py-8 text-center text-sm">
-                    No completed sales in the last 30 days.
+                    {t('insights.noSales30d')}
                   </p>
                 ) : (
                   <div className="h-56 w-full">
@@ -280,8 +296,18 @@ export default function InventoryInsightsPage() {
                         <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                         <YAxis tick={{ fontSize: 12 }} />
                         <Tooltip />
-                        <Bar dataKey="sold30d" name="Sold (30d)" fill="#15803d" radius={[6, 6, 0, 0]} />
-                        <Bar dataKey="stock" name="Current Stock" fill="#94a3b8" radius={[6, 6, 0, 0]} />
+                        <Bar
+                          dataKey="sold30d"
+                          name={t('insights.sold30dSeries')}
+                          fill="#15803d"
+                          radius={[6, 6, 0, 0]}
+                        />
+                        <Bar
+                          dataKey="stock"
+                          name={t('insights.currentStockSeries')}
+                          fill="#94a3b8"
+                          radius={[6, 6, 0, 0]}
+                        />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -291,16 +317,19 @@ export default function InventoryInsightsPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Card className="rounded-3xl border p-4">
-                <h3 className="mb-2 text-sm font-bold text-emerald-700">Increasing Demand</h3>
+                <h3 className="mb-2 text-sm font-bold text-emerald-700">
+                  {t('insights.increasingDemand')}
+                </h3>
                 {data.increasingDemand.length === 0 ? (
-                  <p className="text-muted-foreground text-xs">No products trending up.</p>
+                  <p className="text-muted-foreground text-xs">{t('insights.noTrendingUp')}</p>
                 ) : (
                   <ul className="space-y-1.5 text-xs">
                     {data.increasingDemand.map((p) => (
                       <li key={p.vegetableId} className="flex items-center justify-between">
                         <span className="font-medium">{p.name}</span>
                         <span className="text-emerald-700">
-                          {formatQty(p.avgDailyLast7d)} {p.unit}/d
+                          {formatQty(p.avgDailyLast7d)} {p.unit}
+                          {t('insights.perDayShort')}
                         </span>
                       </li>
                     ))}
@@ -309,16 +338,19 @@ export default function InventoryInsightsPage() {
               </Card>
 
               <Card className="rounded-3xl border p-4">
-                <h3 className="mb-2 text-sm font-bold text-rose-700">Decreasing Demand</h3>
+                <h3 className="mb-2 text-sm font-bold text-rose-700">
+                  {t('insights.decreasingDemand')}
+                </h3>
                 {data.decreasingDemand.length === 0 ? (
-                  <p className="text-muted-foreground text-xs">No products trending down.</p>
+                  <p className="text-muted-foreground text-xs">{t('insights.noTrendingDown')}</p>
                 ) : (
                   <ul className="space-y-1.5 text-xs">
                     {data.decreasingDemand.map((p) => (
                       <li key={p.vegetableId} className="flex items-center justify-between">
                         <span className="font-medium">{p.name}</span>
                         <span className="text-rose-700">
-                          {formatQty(p.avgDailyLast7d)} {p.unit}/d
+                          {formatQty(p.avgDailyLast7d)} {p.unit}
+                          {t('insights.perDayShort')}
                         </span>
                       </li>
                     ))}
@@ -327,10 +359,11 @@ export default function InventoryInsightsPage() {
               </Card>
 
               <Card className="rounded-3xl border p-4 sm:col-span-2">
-                <h3 className="mb-2 text-sm font-bold">Slow-Moving & Wastage Risk</h3>
-                {data.slowMoving.length === 0 && (!data.wastageRiskProducts || data.wastageRiskProducts.length === 0) ? (
+                <h3 className="mb-2 text-sm font-bold">{t('insights.slowMovingWastage')}</h3>
+                {data.slowMoving.length === 0 &&
+                (!data.wastageRiskProducts || data.wastageRiskProducts.length === 0) ? (
                   <p className="text-muted-foreground text-xs">
-                    No slow-moving or overstocked items flagged right now.
+                    {t('insights.noSlowOrOverstocked')}
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -338,21 +371,31 @@ export default function InventoryInsightsPage() {
                       <div className="flex flex-wrap gap-2">
                         {data.slowMoving.map((p) => (
                           <Badge key={p.vegetableId} variant="outline" className="text-xs">
-                            {p.name}: {formatQty(p.totalQtySold30d)} {p.unit} sold (30d)
+                            {p.name}:{' '}
+                            {t('insights.sold30dBadge', {
+                              qty: formatQty(p.totalQtySold30d),
+                              unit: p.unit,
+                            })}
                           </Badge>
                         ))}
                       </div>
                     )}
                     {data.wastageRiskProducts && data.wastageRiskProducts.length > 0 && (
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-medium text-amber-700">Overstocked (reduce buying):</span>
+                        <span className="text-xs font-medium text-amber-700">
+                          {t('insights.overstockedLabel')}
+                        </span>
                         {data.wastageRiskProducts.map((p) => (
                           <Badge
                             key={`waste-${p.vegetableId}`}
                             variant="outline"
                             className="border-amber-500 text-xs text-amber-700"
                           >
-                            {p.name} ({p.daysRemaining !== null ? `${p.daysRemaining}d stock` : 'Overstocked'})
+                            {p.name} (
+                            {p.daysRemaining !== null
+                              ? t('insights.daysStock', { days: p.daysRemaining })
+                              : t('insights.overstockedBadge')}
+                            )
                           </Badge>
                         ))}
                       </div>
@@ -370,51 +413,54 @@ export default function InventoryInsightsPage() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search products or unit..."
+                placeholder={t('insights.searchPlaceholder')}
                 className="rounded-full pl-9"
               />
             </div>
             <select
-              aria-label="Filter by stockout risk"
+              aria-label={t('insights.filterRiskAria')}
               value={riskFilter}
               onChange={(e) => setRiskFilter(e.target.value as RiskFilter)}
               className="border-input bg-background h-10 rounded-full border px-3 text-xs font-medium"
             >
-              <option value="ALL">All Stock Levels</option>
-              <option value="CRITICAL">Critical (1–2d)</option>
-              <option value="HIGH">Low Stock (3–5d)</option>
-              <option value="LOW">Healthy Stock</option>
-              <option value="NO_DATA">No Sales Data</option>
+              <option value="ALL">{t('insights.allStockLevels')}</option>
+              <option value="CRITICAL">{t('insights.criticalDays')}</option>
+              <option value="HIGH">{t('insights.lowStockDays')}</option>
+              <option value="LOW">{t('insights.healthyStock')}</option>
+              <option value="NO_DATA">{t('insights.noSalesData')}</option>
             </select>
             <select
-              aria-label="Filter by sales trend"
+              aria-label={t('insights.filterTrendAria')}
               value={trendFilter}
               onChange={(e) => setTrendFilter(e.target.value as TrendFilter)}
               className="border-input bg-background h-10 rounded-full border px-3 text-xs font-medium"
             >
-              <option value="ALL">All Trends</option>
-              <option value="INCREASING">Increasing</option>
-              <option value="STABLE">Steady</option>
-              <option value="DECREASING">Decreasing</option>
-              <option value="NO_DATA">No Sales Data</option>
+              <option value="ALL">{t('insights.allTrends')}</option>
+              <option value="INCREASING">{t('insights.increasing')}</option>
+              <option value="STABLE">{t('insights.steady')}</option>
+              <option value="DECREASING">{t('insights.decreasing')}</option>
+              <option value="NO_DATA">{t('insights.noSalesData')}</option>
             </select>
             <select
-              aria-label="Sort products"
+              aria-label={t('insights.sortAria')}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
               className="border-input bg-background h-10 rounded-full border px-3 text-xs font-medium"
             >
-              <option value="RISK_ASC">Highest Risk First</option>
-              <option value="SUGGESTED_DESC">Highest Suggested Buy</option>
-              <option value="SOLD_DESC">Most Sold (30d)</option>
-              <option value="STOCK_ASC">Lowest Stock First</option>
-              <option value="NAME_ASC">Name (A–Z)</option>
+              <option value="RISK_ASC">{t('insights.sortRisk')}</option>
+              <option value="SUGGESTED_DESC">{t('insights.sortSuggested')}</option>
+              <option value="SOLD_DESC">{t('insights.sortSold')}</option>
+              <option value="STOCK_ASC">{t('insights.sortStock')}</option>
+              <option value="NAME_ASC">{t('insights.sortName')}</option>
             </select>
           </div>
 
           {/* Product Forecast Table */}
           {filteredProducts.length === 0 ? (
-            <EmptyState title="No matching products" description="Try adjusting your filters." />
+            <EmptyState
+              title={t('insights.noMatchTitle')}
+              description={t('insights.noMatchDesc')}
+            />
           ) : (
             <div className="space-y-2.5">
               {filteredProducts.map((p: ProductDemandInsight) => {
@@ -442,13 +488,26 @@ export default function InventoryInsightsPage() {
                           )}
                         </div>
                         <p className="text-muted-foreground text-xs">
-                          Stock: <strong>{formatQty(p.currentStock)} {p.unit}</strong> · Sold (7d):{' '}
-                          <strong>{formatQty(p.totalQtySold7d)} {p.unit}</strong> · Sold (30d):{' '}
-                          <strong>{formatQty(p.totalQtySold30d)} {p.unit}</strong> ({p.orderCount30d}{' '}
-                          orders) · Avg/day: <strong>{formatQty(p.avgDailyDemand)} {p.unit}</strong> ·
-                          Days left:{' '}
+                          {t('overview.stockLabel')}:{' '}
                           <strong>
-                            {p.daysRemaining !== null ? `${p.daysRemaining}d` : 'N/A'}
+                            {formatQty(p.currentStock)} {p.unit}
+                          </strong>{' '}
+                          · {t('insights.sold7d')}{' '}
+                          <strong>
+                            {formatQty(p.totalQtySold7d)} {p.unit}
+                          </strong>{' '}
+                          · {t('insights.sold30d')}{' '}
+                          <strong>
+                            {formatQty(p.totalQtySold30d)} {p.unit}
+                          </strong>{' '}
+                          ({t('insights.ordersCount', { count: p.orderCount30d })}) ·{' '}
+                          {t('insights.avgDay')}{' '}
+                          <strong>
+                            {formatQty(p.avgDailyDemand)} {p.unit}
+                          </strong>{' '}
+                          · {t('insights.daysLeftLabel')}{' '}
+                          <strong>
+                            {p.daysRemaining !== null ? `${p.daysRemaining}d` : t('insights.na')}
                           </strong>
                         </p>
                       </div>
@@ -459,7 +518,7 @@ export default function InventoryInsightsPage() {
                             htmlFor={`buy-${p.vegetableId}`}
                             className="text-muted-foreground text-xs font-medium"
                           >
-                            Buy ({p.unit}):
+                            {t('insights.buyLabel', { unit: p.unit })}
                           </label>
                           <Input
                             id={`buy-${p.vegetableId}`}
@@ -477,13 +536,13 @@ export default function InventoryInsightsPage() {
                           />
                         </div>
                         <Button asChild size="sm" variant="outline" className="rounded-full text-xs">
-                          <Link to="/staff/purchases/new">Purchase</Link>
+                          <Link to="/staff/purchases/new">{t('overview.purchaseBtn')}</Link>
                         </Button>
                         <Button
                           type="button"
                           size="sm"
                           variant="ghost"
-                          aria-label={`Toggle details for ${p.name}`}
+                          aria-label={t('insights.toggleDetailsAria', { name: p.name })}
                           onClick={() =>
                             setExpandedId(isExpanded ? null : p.vegetableId)
                           }
@@ -500,17 +559,34 @@ export default function InventoryInsightsPage() {
                     {isExpanded && (
                       <div className="mt-3 space-y-1.5 border-t pt-3 text-xs">
                         <p className="font-medium text-foreground">
-                          Recommendation: {p.recommendationReason}
+                          {t('insights.recommendation')} {p.recommendationReason}
                         </p>
                         <div className="text-muted-foreground flex flex-wrap gap-4">
-                          <span>7-day avg: {formatQty(p.avgDailyLast7d)} {p.unit}/day</span>
-                          <span>30-day avg: {formatQty(p.avgDailyLast30d)} {p.unit}/day</span>
                           <span>
-                            {data.planningHorizonDays}-day forecast demand:{' '}
-                            {formatQty(p.forecastDemand)} {p.unit}
+                            {t('insights.sevenDayAvg', {
+                              qty: formatQty(p.avgDailyLast7d),
+                              unit: p.unit,
+                            })}
+                          </span>
+                          <span>
+                            {t('insights.thirtyDayAvg', {
+                              qty: formatQty(p.avgDailyLast30d),
+                              unit: p.unit,
+                            })}
+                          </span>
+                          <span>
+                            {t('insights.forecastDemand', {
+                              days: data.planningHorizonDays,
+                              qty: formatQty(p.forecastDemand),
+                              unit: p.unit,
+                            })}
                           </span>
                           {p.estimatedStockValue !== null && (
-                            <span>Est. stock value: {formatMoney(p.estimatedStockValue)}</span>
+                            <span>
+                              {t('insights.estStockValue', {
+                                amount: formatMoney(p.estimatedStockValue),
+                              })}
+                            </span>
                           )}
                         </div>
                       </div>

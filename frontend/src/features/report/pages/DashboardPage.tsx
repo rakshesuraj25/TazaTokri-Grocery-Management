@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -35,34 +36,38 @@ function alertBadgeVariant(
   return 'secondary'
 }
 
-function alertLabel(alertType: InventoryAlertItem['alertType']): string {
-  switch (alertType) {
-    case 'OUT_OF_STOCK':
-      return 'Out of Stock'
-    case 'CRITICAL_RISK':
-      return 'Critical Risk'
-    case 'HIGH_RISK':
-      return 'High Risk'
-    case 'LOW_STOCK':
-      return 'Low Stock'
-  }
-}
-
 export default function DashboardPage() {
+  const { t } = useTranslation()
   const overview = useBusinessOverview()
   const data = overview.data
+
+  const alertLabel = (alertType: InventoryAlertItem['alertType']): string => {
+    switch (alertType) {
+      case 'OUT_OF_STOCK':
+        return t('overview.alertOutOfStock')
+      case 'CRITICAL_RISK':
+        return t('overview.alertCriticalRisk')
+      case 'HIGH_RISK':
+        return t('overview.alertHighRisk')
+      case 'LOW_STOCK':
+        return t('overview.alertLowStock')
+    }
+  }
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 px-3.5 py-4 sm:px-6 sm:py-6">
       <PageHeader
-        title="Business Overview"
+        title={t('overview.title')}
         serif
-        breadcrumbs={[{ label: 'Owner' }, { label: 'Business Overview' }]}
+        breadcrumbs={[
+          { label: t('overview.ownerBreadcrumb') },
+          { label: t('overview.title') },
+        ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {data?.kpis.date && (
               <Badge variant="outline" className="rounded-full px-3 py-1 text-xs">
-                Today: {fmtDate(data.kpis.date)}
+                {t('overview.todayBadge', { date: fmtDate(data.kpis.date) })}
               </Badge>
             )}
             <Button
@@ -74,7 +79,7 @@ export default function DashboardPage() {
               disabled={overview.isFetching}
             >
               <RefreshCw className={`size-4 ${overview.isFetching ? 'animate-spin' : ''}`} />
-              Refresh
+              {t('common.refresh')}
             </Button>
           </div>
         }
@@ -84,12 +89,12 @@ export default function DashboardPage() {
         <div className="space-y-4">
           <StatGridSkeleton count={6} />
           <Card className="rounded-3xl p-6 text-center text-sm text-muted-foreground">
-            Loading business overview...
+            {t('overview.loading')}
           </Card>
         </div>
       ) : overview.isError || !data ? (
         <ErrorState
-          message={overview.error ? toApiError(overview.error).message : 'Failed to load overview'}
+          message={overview.error ? toApiError(overview.error).message : t('overview.loadFailed')}
           onRetry={() => void overview.refetch()}
         />
       ) : (
@@ -98,7 +103,7 @@ export default function DashboardPage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <Card className="border-border rounded-2xl border p-4 shadow-[var(--shadow-card)]">
               <p className="text-muted-foreground truncate text-xs font-medium tracking-wide uppercase">
-                Today&apos;s Sales
+                {t('overview.todaysSales')}
               </p>
               <p className="font-display money-num text-foreground mt-1 text-2xl leading-none font-extrabold">
                 {formatMoney(data.kpis.todaySales)}
@@ -107,74 +112,83 @@ export default function DashboardPage() {
                 {data.kpis.salesChangePercent !== null ? (
                   Number(data.kpis.salesChangeAmount) >= 0 ? (
                     <span className="text-primary inline-flex items-center font-semibold">
-                      <ArrowUpRight className="size-3.5" />+{data.kpis.salesChangePercent}% vs
-                      yesterday
+                      <ArrowUpRight className="size-3.5" />+{data.kpis.salesChangePercent}%{' '}
+                      {t('overview.vsYesterday')}
                     </span>
                   ) : (
                     <span className="text-tomato inline-flex items-center font-semibold">
                       <ArrowDownRight className="size-3.5" />
-                      {data.kpis.salesChangePercent}% vs yesterday
+                      {data.kpis.salesChangePercent}% {t('overview.vsYesterday')}
                     </span>
                   )
                 ) : (
                   <span className="text-muted-foreground">
-                    Yesterday: {formatMoney(data.kpis.yesterdaySales)}
+                    {t('overview.yesterdayAmount', {
+                      amount: formatMoney(data.kpis.yesterdaySales),
+                    })}
                   </span>
                 )}
               </div>
             </Card>
-            <Stat label="Today's Orders" value={data.kpis.todayOrders} />
+            <Stat label={t('overview.todaysOrders')} value={data.kpis.todayOrders} />
             <Stat
-              label="Pending Orders"
+              label={t('overview.pendingOrders')}
               value={data.kpis.pendingOrders}
               tone={data.kpis.pendingOrders > 0 ? 'warning' : undefined}
             />
-            <Stat label="Completed Orders" value={data.kpis.completedOrders} tone="positive" />
             <Stat
-              label="Cancelled Orders"
+              label={t('overview.completedOrders')}
+              value={data.kpis.completedOrders}
+              tone="positive"
+            />
+            <Stat
+              label={t('overview.cancelledOrders')}
               value={data.kpis.cancelledOrders}
               tone={data.kpis.cancelledOrders > 0 ? 'danger' : undefined}
             />
-            <Stat label="Average Order Value" value={formatMoney(data.kpis.averageOrderValue)} />
+            <Stat
+              label={t('overview.avgOrderValue')}
+              value={formatMoney(data.kpis.averageOrderValue)}
+            />
           </div>
 
           {/* 2. Quick Actions */}
           <Card className="border-border rounded-2xl border p-4 shadow-[var(--shadow-card)]">
-            <h2 className="mb-3 text-sm font-bold">Quick Actions</h2>
+            <h2 className="mb-3 text-sm font-bold">{t('overview.quickActions')}</h2>
             <div className="flex flex-wrap gap-2">
               <Button asChild size="sm" className="rounded-full">
                 <Link to="/staff/catalog/new">
-                  <Plus className="size-4" /> Add Vegetable
+                  <Plus className="size-4" /> {t('overview.addVegetable')}
                 </Link>
               </Button>
               <Button asChild size="sm" variant="outline" className="rounded-full">
                 <Link to="/staff/purchases/new">
-                  <ShoppingBag className="size-4" /> Create Purchase
+                  <ShoppingBag className="size-4" /> {t('overview.createPurchase')}
                 </Link>
               </Button>
               <Button asChild size="sm" variant="outline" className="rounded-full">
                 <Link to="/staff/orders">
-                  <ClipboardList className="size-4" /> View Orders
+                  <ClipboardList className="size-4" /> {t('overview.viewOrders')}
                 </Link>
               </Button>
               <Button asChild size="sm" variant="outline" className="rounded-full">
                 <Link to="/staff/stock">
-                  <Warehouse className="size-4" /> Manage Inventory
+                  <Warehouse className="size-4" /> {t('overview.manageInventory')}
                 </Link>
               </Button>
               <Button asChild size="sm" variant="outline" className="rounded-full">
                 <Link to="/staff/cash-closing">
-                  <Calculator className="size-4" /> Cash Closing
+                  <Calculator className="size-4" /> {t('nav.cashClosing')}
                 </Link>
               </Button>
               <Button asChild size="sm" variant="outline" className="rounded-full">
                 <Link to="/staff/suppliers">
-                  <Truck className="size-4" /> Suppliers
+                  <Truck className="size-4" /> {t('nav.suppliers')}
                 </Link>
               </Button>
               <Button asChild size="sm" variant="outline" className="rounded-full">
                 <Link to="/staff/users">
-                  <Users className="size-4" /> Customer Management
+                  <Users className="size-4" /> {t('overview.customerManagement')}
                 </Link>
               </Button>
             </div>
@@ -185,23 +199,23 @@ export default function DashboardPage() {
             <Card className="border-border rounded-2xl border shadow-[var(--shadow-card)]">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <Package className="size-4" /> Order Overview (Today)
+                  <Package className="size-4" /> {t('overview.orderOverviewToday')}
                 </CardTitle>
                 <Button asChild variant="ghost" size="sm" className="text-xs">
-                  <Link to="/staff/orders">Manage Orders</Link>
+                  <Link to="/staff/orders">{t('overview.manageOrders')}</Link>
                 </Button>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {[
-                  { label: 'Pending Confirmation', count: data.orderStatus.pendingConfirmation },
-                  { label: 'Confirmed', count: data.orderStatus.confirmed },
-                  { label: 'Preparing', count: data.orderStatus.preparing },
-                  { label: 'Out for Delivery', count: data.orderStatus.outForDelivery },
-                  { label: 'Delivered', count: data.orderStatus.delivered },
-                  { label: 'Cancelled', count: data.orderStatus.cancelled },
+                  { key: 'pendingConfirmation', label: t('overview.pendingConfirmation'), count: data.orderStatus.pendingConfirmation },
+                  { key: 'confirmed', label: t('overview.confirmed'), count: data.orderStatus.confirmed },
+                  { key: 'preparing', label: t('overview.preparing'), count: data.orderStatus.preparing },
+                  { key: 'outForDelivery', label: t('overview.outForDelivery'), count: data.orderStatus.outForDelivery },
+                  { key: 'delivered', label: t('overview.delivered'), count: data.orderStatus.delivered },
+                  { key: 'cancelled', label: t('overview.cancelled'), count: data.orderStatus.cancelled },
                 ].map((s) => (
                   <Link
-                    key={s.label}
+                    key={s.key}
                     to="/staff/orders"
                     className="hover:bg-muted/60 rounded-2xl border p-3 transition-colors"
                   >
@@ -215,39 +229,49 @@ export default function DashboardPage() {
             <Card className="rounded-3xl border">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <Banknote className="size-4" /> Financial Overview
+                  <Banknote className="size-4" /> {t('overview.financialOverview')}
                 </CardTitle>
                 <Button asChild variant="ghost" size="sm" className="text-xs">
-                  <Link to="/staff/cash-closing">Cash Closing</Link>
+                  <Link to="/staff/cash-closing">{t('nav.cashClosing')}</Link>
                 </Button>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 <div className="rounded-2xl border p-3">
-                  <span className="text-muted-foreground block text-xs">Today&apos;s Cash Sales</span>
+                  <span className="text-muted-foreground block text-xs">
+                    {t('overview.todaysCashSales')}
+                  </span>
                   <span className="font-display text-base font-bold">
                     {formatMoney(data.financials.todayCashSales)}
                   </span>
                 </div>
                 <div className="rounded-2xl border p-3">
-                  <span className="text-muted-foreground block text-xs">Digital Sales</span>
+                  <span className="text-muted-foreground block text-xs">
+                    {t('overview.digitalSales')}
+                  </span>
                   <span className="font-display text-base font-bold">
                     {formatMoney(data.financials.todayDigitalSales)}
                   </span>
                 </div>
                 <div className="rounded-2xl border p-3">
-                  <span className="text-muted-foreground block text-xs">COD Collected</span>
+                  <span className="text-muted-foreground block text-xs">
+                    {t('overview.codCollected')}
+                  </span>
                   <span className="font-display text-base font-bold">
                     {formatMoney(data.financials.codCollected)}
                   </span>
                 </div>
                 <div className="rounded-2xl border p-3">
-                  <span className="text-muted-foreground block text-xs">COD Settled to Shop</span>
+                  <span className="text-muted-foreground block text-xs">
+                    {t('overview.codSettledToShop')}
+                  </span>
                   <span className="font-display text-base font-bold text-emerald-700">
                     {formatMoney(data.financials.codSettledToShop)}
                   </span>
                 </div>
                 <div className="rounded-2xl border p-3">
-                  <span className="text-muted-foreground block text-xs">Pending COD</span>
+                  <span className="text-muted-foreground block text-xs">
+                    {t('overview.pendingCod')}
+                  </span>
                   <span className="font-display text-base font-bold text-amber-700">
                     {formatMoney(data.financials.codPendingSettlement)}
                   </span>
@@ -256,7 +280,9 @@ export default function DashboardPage() {
                   to="/staff/suppliers"
                   className="hover:bg-muted/60 rounded-2xl border p-3 transition-colors"
                 >
-                  <span className="text-muted-foreground block text-xs">Supplier Payable</span>
+                  <span className="text-muted-foreground block text-xs">
+                    {t('overview.supplierPayable')}
+                  </span>
                   <span className="font-display text-base font-bold text-rose-700">
                     {formatMoney(data.financials.supplierOutstandingPayable)}
                   </span>
@@ -270,17 +296,17 @@ export default function DashboardPage() {
             <Card className="rounded-3xl border">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <AlertTriangle className="size-4 text-amber-600" /> Inventory Alerts
+                  <AlertTriangle className="size-4 text-amber-600" /> {t('overview.inventoryAlerts')}
                 </CardTitle>
                 <Button asChild variant="ghost" size="sm" className="text-xs">
-                  <Link to="/staff/inventory-insights">Demand Insights</Link>
+                  <Link to="/staff/inventory-insights">{t('nav.demandInsights')}</Link>
                 </Button>
               </CardHeader>
               <CardContent>
                 {data.inventoryAlerts.length === 0 ? (
                   <EmptyState
-                    title="No inventory alerts"
-                    description="All active products have healthy stock levels."
+                    title={t('overview.noInventoryAlerts')}
+                    description={t('overview.healthyStockDesc')}
                   />
                 ) : (
                   <div className="space-y-2">
@@ -297,18 +323,18 @@ export default function DashboardPage() {
                             </Badge>
                           </div>
                           <p className="text-muted-foreground mt-0.5">
-                            Stock: {formatQty(alert.currentStock)} {alert.unit}
+                            {t('overview.stockLabel')}: {formatQty(alert.currentStock)} {alert.unit}
                             {alert.daysRemaining !== null
-                              ? ` · Est. ${alert.daysRemaining}d left`
+                              ? ` · ${t('overview.daysLeft', { days: alert.daysRemaining })}`
                               : ''}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
                           <Button asChild size="sm" variant="outline" className="h-7 rounded-full text-xs">
-                            <Link to="/staff/purchases/new">Purchase</Link>
+                            <Link to="/staff/purchases/new">{t('overview.purchaseBtn')}</Link>
                           </Button>
                           <Button asChild size="sm" variant="ghost" className="h-7 rounded-full text-xs">
-                            <Link to="/staff/stock">Stock</Link>
+                            <Link to="/staff/stock">{t('overview.stockBtn')}</Link>
                           </Button>
                         </div>
                       </div>
@@ -321,17 +347,17 @@ export default function DashboardPage() {
             <Card className="rounded-3xl border">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <TrendingUp className="size-4 text-emerald-700" /> Top-Selling Products Today
+                  <TrendingUp className="size-4 text-emerald-700" /> {t('overview.topSellingToday')}
                 </CardTitle>
                 <Button asChild variant="ghost" size="sm" className="text-xs">
-                  <Link to="/staff/reports">Full Reports</Link>
+                  <Link to="/staff/reports">{t('overview.fullReports')}</Link>
                 </Button>
               </CardHeader>
               <CardContent>
                 {data.topSellingToday.length === 0 ? (
                   <EmptyState
-                    title="No sales recorded today"
-                    description="Top-selling vegetables for today will appear here."
+                    title={t('overview.noSalesToday')}
+                    description={t('overview.topSellingEmptyDesc')}
                   />
                 ) : (
                   <div className="space-y-2">
@@ -347,7 +373,10 @@ export default function DashboardPage() {
                           <div>
                             <span className="font-bold">{item.name}</span>
                             <p className="text-muted-foreground">
-                              {formatQty(item.quantitySold)} {item.unit} sold
+                              {t('overview.qtySold', {
+                                qty: formatQty(item.quantitySold),
+                                unit: item.unit,
+                              })}
                             </p>
                           </div>
                         </div>
@@ -363,13 +392,13 @@ export default function DashboardPage() {
           {/* 5. Recent Activity */}
           <Card className="rounded-3xl border">
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">Recent Activity</CardTitle>
+              <CardTitle className="text-base">{t('overview.recentActivity')}</CardTitle>
             </CardHeader>
             <CardContent>
               {data.recentActivity.length === 0 ? (
                 <EmptyState
-                  title="No recent activity"
-                  description="Recent orders, purchases, stock movements, and supplier payments appear here."
+                  title={t('overview.noRecentActivity')}
+                  description={t('overview.recentActivityEmptyDesc')}
                 />
               ) : (
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

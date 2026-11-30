@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -19,20 +20,17 @@ import { formatMoney } from '@/lib/money'
 import { useRecordSupplierPayment, useSupplierDetail, useUpdateSupplierStatus } from '../hooks'
 import type { SupplierPaymentMethod } from '../types'
 
-const paymentSchema = z.object({
-  purchaseId: z.string().optional(),
-  amount: z
-    .string()
-    .trim()
-    .refine((v) => !Number.isNaN(Number(v)) && Number(v) > 0, 'Amount must be greater than zero'),
-  paymentMethod: z.enum(['CASH', 'UPI', 'BANK_TRANSFER', 'OTHER']),
-  paymentDate: z.string().min(1, 'Payment date is required'),
-  referenceNumber: z.string().trim().max(80).optional(),
-  notes: z.string().trim().max(500).optional(),
-})
-type PaymentFormValues = z.infer<typeof paymentSchema>
+interface PaymentFormValues {
+  purchaseId?: string
+  amount: string
+  paymentMethod: 'CASH' | 'UPI' | 'BANK_TRANSFER' | 'OTHER'
+  paymentDate: string
+  referenceNumber?: string
+  notes?: string
+}
 
 export default function SupplierDetailPage() {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const detail = useSupplierDetail(id)
   const recordPayment = useRecordSupplierPayment()
@@ -44,6 +42,25 @@ export default function SupplierDetailPage() {
     typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
       : `pay-${Date.now()}-${Math.random()}`,
+  )
+
+  const paymentSchema = useMemo(
+    () =>
+      z.object({
+        purchaseId: z.string().optional(),
+        amount: z
+          .string()
+          .trim()
+          .refine(
+            (v) => !Number.isNaN(Number(v)) && Number(v) > 0,
+            t('suppliers.errAmount'),
+          ),
+        paymentMethod: z.enum(['CASH', 'UPI', 'BANK_TRANSFER', 'OTHER']),
+        paymentDate: z.string().min(1, t('suppliers.errDate')),
+        referenceNumber: z.string().trim().max(80).optional(),
+        notes: z.string().trim().max(500).optional(),
+      }),
+    [t],
   )
 
   const {
@@ -66,7 +83,7 @@ export default function SupplierDetailPage() {
   if (detail.isLoading) {
     return (
       <div className="mx-auto max-w-6xl p-5 text-sm text-muted-foreground">
-        Loading supplier details...
+        {t('suppliers.loading')}
       </div>
     )
   }
@@ -75,7 +92,7 @@ export default function SupplierDetailPage() {
     return (
       <div className="mx-auto max-w-6xl p-5">
         <ErrorState
-          message={detail.error ? toApiError(detail.error).message : 'Supplier not found'}
+          message={detail.error ? toApiError(detail.error).message : t('suppliers.notFound')}
           onRetry={() => detail.refetch()}
         />
       </div>
@@ -91,7 +108,7 @@ export default function SupplierDetailPage() {
     setServerError(null)
     const outstanding = Number(summary.outstandingPayable)
     if (Number(values.amount) > outstanding) {
-      setServerError(`Amount exceeds outstanding payable (${formatMoney(outstanding)})`)
+      setServerError(t('suppliers.exceedsPayable', { amount: formatMoney(outstanding) }))
       return
     }
     try {
@@ -107,7 +124,7 @@ export default function SupplierDetailPage() {
           idempotencyKey,
         },
       })
-      toast.success('Supplier payment recorded')
+      toast.success(t('suppliers.paymentRecordedToast'))
       reset({
         purchaseId: '',
         amount: '',
@@ -131,15 +148,15 @@ export default function SupplierDetailPage() {
       <PageHeader
         title={summary.name}
         breadcrumbs={[
-          { label: 'Buy' },
-          { label: 'Suppliers', to: '/staff/suppliers' },
+          { label: t('staff.groups.buy') },
+          { label: t('nav.suppliers'), to: '/staff/suppliers' },
           { label: summary.name },
         ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="outline" size="sm" className="rounded-full">
               <Link to="/staff/suppliers">
-                <ArrowLeft className="size-4" /> Back
+                <ArrowLeft className="size-4" /> {t('common.back')}
               </Link>
             </Button>
             <Button
@@ -149,14 +166,18 @@ export default function SupplierDetailPage() {
               className="rounded-full"
               onClick={async () => {
                 await toggleStatus.mutateAsync({ id: summary.id, active: !summary.active })
-                toast.success(summary.active ? 'Supplier deactivated' : 'Supplier activated')
+                toast.success(
+                  summary.active
+                    ? t('suppliers.deactivatedToast')
+                    : t('suppliers.activatedToast'),
+                )
               }}
             >
-              {summary.active ? 'Deactivate' : 'Activate'}
+              {summary.active ? t('suppliers.deactivateBtn') : t('suppliers.activateBtn')}
             </Button>
             <Button asChild size="sm" className="rounded-full">
               <Link to="/staff/purchases/new">
-                <ShoppingBag className="size-4" /> New Purchase
+                <ShoppingBag className="size-4" /> {t('insights.newPurchase')}
               </Link>
             </Button>
           </div>
@@ -166,7 +187,7 @@ export default function SupplierDetailPage() {
       <Card className="rounded-3xl border p-4">
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <Badge variant={summary.active ? 'default' : 'secondary'}>
-            {summary.active ? 'Active' : 'Inactive'}
+            {summary.active ? t('riders.filterActive') : t('riders.inactiveBadge')}
           </Badge>
           <Badge variant="outline">{summary.type.replace('_', ' ')}</Badge>
           {summary.phone && (
@@ -184,12 +205,15 @@ export default function SupplierDetailPage() {
       </Card>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <Stat label="Purchase Count" value={summary.purchaseCount} />
-        <Stat label="Total Purchases" value={formatMoney(summary.totalPurchases)} />
-        <Stat label="Total Payments" value={formatMoney(summary.totalPayments)} />
-        <Stat label="Outstanding Payable" value={formatMoney(summary.outstandingPayable)} />
+        <Stat label={t('suppliers.purchaseCount')} value={summary.purchaseCount} />
+        <Stat label={t('suppliers.totalPurchases')} value={formatMoney(summary.totalPurchases)} />
+        <Stat label={t('suppliers.totalPayments')} value={formatMoney(summary.totalPayments)} />
         <Stat
-          label="Last Purchase"
+          label={t('suppliers.outstandingPayable')}
+          value={formatMoney(summary.outstandingPayable)}
+        />
+        <Stat
+          label={t('suppliers.lastPurchase')}
           value={summary.lastPurchaseDate ? fmtDate(summary.lastPurchaseDate) : '—'}
         />
       </div>
@@ -198,7 +222,7 @@ export default function SupplierDetailPage() {
         {/* Record Payment Form */}
         <Card className="h-fit rounded-3xl border p-5">
           <h2 className="mb-3 flex items-center gap-2 text-base font-bold">
-            <IndianRupee className="size-4" /> Record Supplier Payment
+            <IndianRupee className="size-4" /> {t('suppliers.recordPaymentTitle')}
           </h2>
           <form onSubmit={handleSubmit(onSubmitPayment)} className="space-y-3" noValidate>
             {serverError && (
@@ -207,23 +231,25 @@ export default function SupplierDetailPage() {
               </p>
             )}
             <div className="space-y-1">
-              <Label htmlFor="pay-purchase">Related Purchase (optional)</Label>
+              <Label htmlFor="pay-purchase">{t('suppliers.relatedPurchase')}</Label>
               <select
                 id="pay-purchase"
                 {...register('purchaseId')}
                 className="border-input bg-background h-10 w-full rounded-xl border px-3 text-sm"
               >
-                <option value="">General supplier payment</option>
+                <option value="">{t('suppliers.generalPayment')}</option>
                 {unpaidPurchases.map((p) => (
                   <option key={p.id} value={String(p.id)}>
-                    #{p.id} {p.invoiceNumber ? `(${p.invoiceNumber})` : ''} — Due{' '}
-                    {formatMoney(p.outstandingAmount ?? p.totalCost)}
+                    #{p.id} {p.invoiceNumber ? `(${p.invoiceNumber})` : ''} —{' '}
+                    {t('suppliers.dueAmount', {
+                      amount: formatMoney(p.outstandingAmount ?? p.totalCost),
+                    })}
                   </option>
                 ))}
               </select>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="pay-amount">Amount (₹) *</Label>
+              <Label htmlFor="pay-amount">{t('suppliers.amountInput')}</Label>
               <Input
                 id="pay-amount"
                 type="number"
@@ -235,37 +261,45 @@ export default function SupplierDetailPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <Label htmlFor="pay-method">Method *</Label>
+                <Label htmlFor="pay-method">{t('suppliers.methodInput')}</Label>
                 <select
                   id="pay-method"
                   {...register('paymentMethod')}
                   className="border-input bg-background h-10 w-full rounded-xl border px-3 text-sm"
                 >
-                  <option value="CASH">Cash</option>
-                  <option value="UPI">UPI</option>
-                  <option value="BANK_TRANSFER">Bank Transfer</option>
-                  <option value="OTHER">Other</option>
+                  <option value="CASH">{t('suppliers.methodCash')}</option>
+                  <option value="UPI">{t('staff.sale.upi')}</option>
+                  <option value="BANK_TRANSFER">{t('suppliers.methodBank')}</option>
+                  <option value="OTHER">{t('suppliers.methodOther')}</option>
                 </select>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="pay-date">Date *</Label>
+                <Label htmlFor="pay-date">{t('suppliers.dateInput')}</Label>
                 <Input id="pay-date" type="date" {...register('paymentDate')} />
               </div>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="pay-ref">Reference Number</Label>
-              <Input id="pay-ref" placeholder="UTR / Cheque / Receipt #" {...register('referenceNumber')} />
+              <Label htmlFor="pay-ref">{t('suppliers.refNumber')}</Label>
+              <Input
+                id="pay-ref"
+                placeholder={t('suppliers.refPlaceholder')}
+                {...register('referenceNumber')}
+              />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="pay-notes">Notes</Label>
-              <Input id="pay-notes" placeholder="Optional notes" {...register('notes')} />
+              <Label htmlFor="pay-notes">{t('suppliers.notesLabel')}</Label>
+              <Input
+                id="pay-notes"
+                placeholder={t('suppliers.notesPlaceholder')}
+                {...register('notes')}
+              />
             </div>
             <Button
               type="submit"
               className="w-full rounded-full"
               disabled={recordPayment.isPending || Number(summary.outstandingPayable) <= 0}
             >
-              {recordPayment.isPending ? 'Recording...' : 'Record Payment'}
+              {recordPayment.isPending ? t('suppliers.recordingBtn') : t('suppliers.recordPaymentBtn')}
             </Button>
           </form>
         </Card>
@@ -280,7 +314,7 @@ export default function SupplierDetailPage() {
               className="rounded-full"
               onClick={() => setTab('purchases')}
             >
-              Purchase History ({purchases.length})
+              {t('suppliers.purchaseHistoryTab', { count: purchases.length })}
             </Button>
             <Button
               type="button"
@@ -289,13 +323,16 @@ export default function SupplierDetailPage() {
               className="rounded-full"
               onClick={() => setTab('payments')}
             >
-              Payment Ledger ({payments.length})
+              {t('suppliers.paymentLedgerTab', { count: payments.length })}
             </Button>
           </div>
 
           {tab === 'purchases' ? (
             purchases.length === 0 ? (
-              <EmptyState title="No purchases recorded" description="Purchases from this supplier appear here." />
+              <EmptyState
+                title={t('suppliers.noPurchasesTitle')}
+                description={t('suppliers.noPurchasesDesc')}
+              />
             ) : (
               <div className="space-y-2.5">
                 {purchases.map((p) => (
@@ -303,10 +340,12 @@ export default function SupplierDetailPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <Link to={`/staff/purchases/${p.id}`} className="font-bold hover:underline">
-                          Purchase #{p.id} {p.invoiceNumber ? `• ${p.invoiceNumber}` : ''}
+                          {t('suppliers.purchaseTitle', { id: p.id })}{' '}
+                          {p.invoiceNumber ? `• ${p.invoiceNumber}` : ''}
                         </Link>
                         <p className="text-muted-foreground text-xs">
-                          {fmtDate(p.purchaseDate)} • {p.items.length} item(s)
+                          {fmtDate(p.purchaseDate)} •{' '}
+                          {t('suppliers.itemsCount', { count: p.items.length })}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -321,7 +360,10 @@ export default function SupplierDetailPage() {
               </div>
             )
           ) : payments.length === 0 ? (
-            <EmptyState title="No payments recorded" description="Recorded supplier payments appear here." />
+            <EmptyState
+              title={t('suppliers.noPaymentsTitle')}
+              description={t('suppliers.noPaymentsDesc')}
+            />
           ) : (
             <div className="space-y-2.5">
               {payments.map((pay) => (
@@ -329,16 +371,23 @@ export default function SupplierDetailPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="font-bold">
-                        {formatMoney(pay.amount)} via {pay.paymentMethod.replace('_', ' ')}
+                        {t('suppliers.viaMethod', {
+                          amount: formatMoney(pay.amount),
+                          method: pay.paymentMethod.replace('_', ' '),
+                        })}
                       </p>
                       <p className="text-muted-foreground text-xs">
                         {fmtDate(pay.paymentDate)}
-                        {pay.purchaseId ? ` • Purchase #${pay.purchaseId}` : ' • General Payment'}
-                        {pay.referenceNumber ? ` • Ref: ${pay.referenceNumber}` : ''}
+                        {pay.purchaseId
+                          ? ` • ${t('suppliers.purchaseTitle', { id: pay.purchaseId })}`
+                          : ` • ${t('suppliers.generalPaymentLabel')}`}
+                        {pay.referenceNumber
+                          ? ` • ${t('suppliers.refShort', { ref: pay.referenceNumber })}`
+                          : ''}
                       </p>
                       {pay.notes && <p className="text-muted-foreground mt-1 text-xs">{pay.notes}</p>}
                     </div>
-                    <Badge variant="outline">Recorded</Badge>
+                    <Badge variant="outline">{t('suppliers.recordedBadge')}</Badge>
                   </div>
                 </Card>
               ))}

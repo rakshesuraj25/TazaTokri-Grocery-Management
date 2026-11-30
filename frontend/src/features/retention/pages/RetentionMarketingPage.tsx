@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Award,
   Megaphone,
@@ -44,6 +45,7 @@ import {
 type DatePreset = 'TODAY' | 'LAST_7' | 'LAST_30' | 'THIS_MONTH' | 'CUSTOM'
 
 export default function RetentionMarketingPage() {
+  const { t } = useTranslation()
   const today = useMemo(() => todayIST(), [])
   const [preset, setPreset] = useState<DatePreset>('LAST_30')
   const [fromDate, setFromDate] = useState(() => addDaysIST(today, -29))
@@ -82,6 +84,23 @@ export default function RetentionMarketingPage() {
   const [maxUsesPerCustomer, setMaxUsesPerCustomer] = useState('1')
   const [enabled, setEnabled] = useState(true)
   const [formError, setFormError] = useState<string | null>(null)
+
+  const segmentLabel = (seg: CustomerSegment | 'ALL') => {
+    switch (seg) {
+      case 'ALL':
+        return t('retention.segAll')
+      case 'HIGH_VALUE':
+        return t('retention.segHighValue')
+      case 'REPEAT':
+        return t('retention.segRepeat')
+      case 'NEW':
+        return t('retention.segNew')
+      case 'INACTIVE':
+        return t('retention.segInactive')
+      case 'ACTIVE':
+        return t('retention.segActive')
+    }
+  }
 
   const handlePreset = (next: DatePreset) => {
     setPreset(next)
@@ -150,15 +169,15 @@ export default function RetentionMarketingPage() {
     const perCust = Number(maxUsesPerCustomer || 1)
 
     if (!name.trim() || !code.trim()) {
-      setFormError('Offer name and promo code are required.')
+      setFormError(t('retention.errRequired'))
       return
     }
     if (!Number.isFinite(val) || val <= 0) {
-      setFormError('Discount value must be greater than 0.')
+      setFormError(t('retention.errValue'))
       return
     }
     if (discountType === 'PERCENTAGE' && val > 100) {
-      setFormError('Percentage discount cannot exceed 100%.')
+      setFormError(t('retention.errPctMax'))
       return
     }
 
@@ -183,7 +202,7 @@ export default function RetentionMarketingPage() {
 
     mutation
       .then(() => {
-        toast.success(editing ? 'Promo offer updated' : 'Promo offer created')
+        toast.success(editing ? t('retention.updatedToast') : t('retention.createdToast'))
         setDialogOpen(false)
       })
       .catch((err) => setFormError(toApiError(err).message))
@@ -195,12 +214,15 @@ export default function RetentionMarketingPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5">
       <PageHeader
-        title="Customer Retention & Marketing"
-        breadcrumbs={[{ label: 'Team' }, { label: 'Retention & Promos' }]}
+        title={t('retention.title')}
+        breadcrumbs={[
+          { label: t('settings.teamBreadcrumb') },
+          { label: t('nav.retentionPromos') },
+        ]}
         actions={
           <Button type="button" size="sm" className="rounded-full" onClick={openCreate}>
             <Plus className="size-4" aria-hidden />
-            New Promo Offer
+            {t('retention.newPromoBtn')}
           </Button>
         }
       />
@@ -210,11 +232,11 @@ export default function RetentionMarketingPage() {
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
-              ['TODAY', 'Today'],
-              ['LAST_7', 'Last 7 days'],
-              ['LAST_30', 'Last 30 days'],
-              ['THIS_MONTH', 'This month'],
-              ['CUSTOM', 'Custom'],
+              ['TODAY', t('reports.presetToday')],
+              ['LAST_7', t('reports.presetLast7')],
+              ['LAST_30', t('reports.presetLast30')],
+              ['THIS_MONTH', t('reports.presetThisMonth')],
+              ['CUSTOM', t('reports.presetCustom')],
             ] as const
           ).map(([key, label]) => (
             <Button
@@ -232,16 +254,16 @@ export default function RetentionMarketingPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Input
                 type="date"
-                aria-label="From date"
+                aria-label={t('reports.fromDate')}
                 value={fromDate}
                 max={toDate}
                 onChange={(e) => e.target.value && setFromDate(e.target.value)}
                 className="h-8 w-36 text-xs"
               />
-              <span className="text-muted-foreground text-xs">to</span>
+              <span className="text-muted-foreground text-xs">{t('reports.toSeparator')}</span>
               <Input
                 type="date"
-                aria-label="To date"
+                aria-label={t('reports.toDate')}
                 value={toDate}
                 min={fromDate}
                 max={today}
@@ -265,28 +287,28 @@ export default function RetentionMarketingPage() {
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat
-              label="Total Customers"
+              label={t('retention.totalCustomers')}
               value={String(dash.totalCustomers)}
-              hint={`New in period: ${dash.newCustomersInPeriod}`}
+              hint={t('retention.newInPeriod', { count: dash.newCustomersInPeriod })}
               icon={<Users className="size-5" />}
             />
             <Stat
-              label="Repeat Customers"
+              label={t('retention.repeatCustomers')}
               value={`${dash.repeatCustomers} (${dash.repeatPurchaseRate}%)`}
-              hint={`Avg orders: ${dash.averageOrderFrequency}`}
+              hint={t('retention.avgOrdersHint', { avg: dash.averageOrderFrequency })}
               icon={<Repeat className="size-5" />}
               tone="positive"
             />
             <Stat
-              label="High-Value"
+              label={t('retention.highValue')}
               value={String(dash.highValueCustomers)}
-              hint={`Avg spend: ${formatMoney(dash.averageLifetimeSpend)}`}
+              hint={t('retention.avgSpendHint', { amount: formatMoney(dash.averageLifetimeSpend) })}
               icon={<Award className="size-5" />}
             />
             <Stat
-              label="Inactive Customers"
+              label={t('retention.inactiveCustomers')}
               value={String(dash.inactiveCustomers)}
-              hint={`>= ${dash.inactiveDaysThreshold} days since order`}
+              hint={t('retention.daysSinceOrder', { days: dash.inactiveDaysThreshold })}
               icon={<UserCheck className="size-5" />}
               tone={dash.inactiveCustomers > 0 ? 'warning' : 'neutral'}
             />
@@ -296,17 +318,17 @@ export default function RetentionMarketingPage() {
           <Card>
             <CardHeader className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-base">Customer Segmentation & Insights</CardTitle>
+                <CardTitle className="text-base">{t('retention.segmentationTitle')}</CardTitle>
                 <div className="flex flex-wrap items-center gap-2">
                   <select
-                    aria-label="Sort customers"
+                    aria-label={t('retention.sortAria')}
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as 'spend' | 'orders' | 'recent')}
                     className="border-input bg-card h-8 rounded-lg border px-2 text-xs"
                   >
-                    <option value="spend">Sort: Highest Spend</option>
-                    <option value="orders">Sort: Most Orders</option>
-                    <option value="recent">Sort: Most Recent</option>
+                    <option value="spend">{t('retention.sortSpend')}</option>
+                    <option value="orders">{t('retention.sortOrders')}</option>
+                    <option value="recent">{t('retention.sortRecent')}</option>
                   </select>
                 </div>
               </div>
@@ -315,8 +337,8 @@ export default function RetentionMarketingPage() {
                 <div className="relative flex-1 sm:max-w-xs">
                   <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                   <Input
-                    aria-label="Search customers"
-                    placeholder="Search name or mobile"
+                    aria-label={t('retention.searchAria')}
+                    placeholder={t('retention.searchPlaceholder')}
                     value={search}
                     onChange={(e) => {
                       setSearch(e.target.value)
@@ -339,7 +361,7 @@ export default function RetentionMarketingPage() {
                           setPage(0)
                         }}
                       >
-                        {seg.replaceAll('_', ' ')}
+                        {segmentLabel(seg)}
                       </Button>
                     ),
                   )}
@@ -350,8 +372,8 @@ export default function RetentionMarketingPage() {
               {dash.customers.length === 0 ? (
                 <EmptyState
                   icon={<Users className="size-7" aria-hidden />}
-                  title="No matching customers"
-                  description="Try clearing the segment or search filter."
+                  title={t('retention.noCustomersTitle')}
+                  description={t('retention.noCustomersDesc')}
                 />
               ) : (
                 <div className="space-y-3">
@@ -359,13 +381,13 @@ export default function RetentionMarketingPage() {
                     <table className="w-full min-w-[640px] text-left text-sm">
                       <thead className="bg-muted/50 text-xs uppercase">
                         <tr>
-                          <th className="px-3 py-2">Customer</th>
-                          <th className="px-3 py-2">Segment</th>
-                          <th className="px-3 py-2 text-right">Orders</th>
-                          <th className="px-3 py-2 text-right">Total Spend</th>
-                          <th className="px-3 py-2 text-right">AOV</th>
-                          <th className="px-3 py-2 text-right">Loyalty</th>
-                          <th className="px-3 py-2">Last Order</th>
+                          <th className="px-3 py-2">{t('retention.colCustomer')}</th>
+                          <th className="px-3 py-2">{t('retention.colSegment')}</th>
+                          <th className="px-3 py-2 text-right">{t('retention.colOrders')}</th>
+                          <th className="px-3 py-2 text-right">{t('retention.colTotalSpend')}</th>
+                          <th className="px-3 py-2 text-right">{t('retention.colAov')}</th>
+                          <th className="px-3 py-2 text-right">{t('retention.colLoyalty')}</th>
+                          <th className="px-3 py-2">{t('retention.colLastOrder')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y">
@@ -385,7 +407,7 @@ export default function RetentionMarketingPage() {
                                       : 'secondary'
                                 }
                               >
-                                {c.segment.replaceAll('_', ' ')}
+                                {segmentLabel(c.segment)}
                               </Badge>
                             </td>
                             <td className="px-3 py-2 text-right">{c.totalOrders}</td>
@@ -395,11 +417,15 @@ export default function RetentionMarketingPage() {
                             <td className="px-3 py-2 text-right">
                               <MoneyDisplay value={c.averageOrderValue} />
                             </td>
-                            <td className="px-3 py-2 text-right text-xs">{c.loyaltyBalance} pts</td>
+                            <td className="px-3 py-2 text-right text-xs">
+                              {t('reports.ptsUnit', { count: c.loyaltyBalance })}
+                            </td>
                             <td className="text-muted-foreground px-3 py-2 text-xs">
                               {c.lastOrderDate
-                                ? `${fmtDate(c.lastOrderDate)} (${c.daysSinceLastOrder}d ago)`
-                                : 'Never'}
+                                ? `${fmtDate(c.lastOrderDate)} (${t('retention.daysAgo', {
+                                    days: c.daysSinceLastOrder,
+                                  })})`
+                                : t('retention.never')}
                             </td>
                           </tr>
                         ))}
@@ -408,7 +434,10 @@ export default function RetentionMarketingPage() {
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">
-                      Showing {dash.customers.length} of {dash.totalMatchingCustomers} customers
+                      {t('retention.showingCount', {
+                        shown: dash.customers.length,
+                        total: dash.totalMatchingCustomers,
+                      })}
                     </span>
                     <div className="flex gap-2">
                       <Button
@@ -418,7 +447,7 @@ export default function RetentionMarketingPage() {
                         disabled={page === 0}
                         onClick={() => setPage((p) => Math.max(0, p - 1))}
                       >
-                        Previous
+                        {t('retention.prevBtn')}
                       </Button>
                       <Button
                         type="button"
@@ -427,7 +456,7 @@ export default function RetentionMarketingPage() {
                         disabled={(page + 1) * dash.size >= dash.totalMatchingCustomers}
                         onClick={() => setPage((p) => p + 1)}
                       >
-                        Next
+                        {t('retention.nextBtn')}
                       </Button>
                     </div>
                   </div>
@@ -443,15 +472,15 @@ export default function RetentionMarketingPage() {
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <Megaphone className="text-primary size-4" aria-hidden />
-            Promotional Offers
+            {t('retention.promosTitle')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {promos.length === 0 ? (
             <EmptyState
               icon={<Tag className="size-7" aria-hidden />}
-              title="No promotional offers yet"
-              description="Create a percentage or fixed discount promo code for your customers."
+              title={t('retention.noPromosTitle')}
+              description={t('retention.noPromosDesc')}
             />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -464,7 +493,7 @@ export default function RetentionMarketingPage() {
                       </Badge>
                       <Switch
                         checked={offer.enabled}
-                        aria-label={`Toggle ${offer.code}`}
+                        aria-label={t('retention.toggleOfferAria', { code: offer.code })}
                         onCheckedChange={(val) =>
                           togglePromo.mutate({ id: offer.id, enabled: val })
                         }
@@ -473,15 +502,19 @@ export default function RetentionMarketingPage() {
                     <p className="font-display font-bold">{offer.name}</p>
                     <p className="text-primary text-xs font-semibold">
                       {offer.discountType === 'PERCENTAGE'
-                        ? `${offer.discountValue}% off`
-                        : `${formatMoney(offer.discountValue)} off`}
-                      {offer.maxDiscountAmount ? ` (max ${formatMoney(offer.maxDiscountAmount)})` : ''}
-                      {offer.minOrderAmount > 0 ? ` · Min ${formatMoney(offer.minOrderAmount)}` : ''}
+                        ? t('retention.pctOff', { val: offer.discountValue })
+                        : t('retention.flatOff', { val: formatMoney(offer.discountValue) })}
+                      {offer.maxDiscountAmount
+                        ? ` ${t('retention.maxDiscHint', { amount: formatMoney(offer.maxDiscountAmount) })}`
+                        : ''}
+                      {offer.minOrderAmount > 0
+                        ? ` · ${t('retention.minHint', { amount: formatMoney(offer.minOrderAmount) })}`
+                        : ''}
                     </p>
                     <p className="text-muted-foreground text-xs">
-                      Used: {offer.totalUsed}
-                      {offer.maxTotalUses ? ` / ${offer.maxTotalUses}` : ''} · Per customer:{' '}
-                      {offer.maxUsesPerCustomer}
+                      {t('retention.usedCount', { count: offer.totalUsed })}
+                      {offer.maxTotalUses ? ` / ${offer.maxTotalUses}` : ''} ·{' '}
+                      {t('retention.perCustomer', { count: offer.maxUsesPerCustomer })}
                     </p>
                     <p className="text-muted-foreground text-[11px]">
                       {fmtDate(offer.startsAt)} – {fmtDate(offer.expiresAt)}
@@ -494,7 +527,7 @@ export default function RetentionMarketingPage() {
                     className="rounded-full"
                     onClick={() => openEdit(offer)}
                   >
-                    Edit Offer
+                    {t('retention.editOfferBtn')}
                   </Button>
                 </Card>
               ))}
@@ -506,7 +539,11 @@ export default function RetentionMarketingPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing ? `Edit Offer: ${editing.code}` : 'Create Promo Offer'}</DialogTitle>
+            <DialogTitle>
+              {editing
+                ? t('retention.editOfferTitle', { code: editing.code })
+                : t('retention.createOfferTitle')}
+            </DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSaveOffer} noValidate className="space-y-3">
             {formError && (
@@ -516,11 +553,11 @@ export default function RetentionMarketingPage() {
             )}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <Label htmlFor="promo-name">Offer name</Label>
+                <Label htmlFor="promo-name">{t('retention.offerNameLabel')}</Label>
                 <Input id="promo-name" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="promo-code">Promo code</Label>
+                <Label htmlFor="promo-code">{t('retention.promoCodeLabel')}</Label>
                 <Input
                   id="promo-code"
                   value={code}
@@ -529,7 +566,7 @@ export default function RetentionMarketingPage() {
               </div>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="promo-desc">Description (optional)</Label>
+              <Label htmlFor="promo-desc">{t('retention.descOptional')}</Label>
               <Input
                 id="promo-desc"
                 value={description}
@@ -538,19 +575,19 @@ export default function RetentionMarketingPage() {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1">
-                <Label htmlFor="promo-type">Type</Label>
+                <Label htmlFor="promo-type">{t('retention.typeLabel')}</Label>
                 <select
                   id="promo-type"
                   value={discountType}
                   onChange={(e) => setDiscountType(e.target.value as PromoDiscountType)}
                   className="border-input bg-card h-10 w-full rounded-lg border px-2 text-sm"
                 >
-                  <option value="PERCENTAGE">Percentage (%)</option>
-                  <option value="FIXED">Fixed (₹)</option>
+                  <option value="PERCENTAGE">{t('retention.typePct')}</option>
+                  <option value="FIXED">{t('retention.typeFixed')}</option>
                 </select>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="promo-val">Discount value</Label>
+                <Label htmlFor="promo-val">{t('retention.discountValueLabel')}</Label>
                 <Input
                   id="promo-val"
                   type="number"
@@ -561,7 +598,7 @@ export default function RetentionMarketingPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="promo-min">Min order (₹)</Label>
+                <Label htmlFor="promo-min">{t('retention.minOrderLabel')}</Label>
                 <Input
                   id="promo-min"
                   type="number"
@@ -575,7 +612,7 @@ export default function RetentionMarketingPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {discountType === 'PERCENTAGE' && (
                 <div className="space-y-1">
-                  <Label htmlFor="promo-max-disc">Max discount (₹)</Label>
+                  <Label htmlFor="promo-max-disc">{t('retention.maxDiscountLabel')}</Label>
                   <Input
                     id="promo-max-disc"
                     type="number"
@@ -586,18 +623,18 @@ export default function RetentionMarketingPage() {
                 </div>
               )}
               <div className="space-y-1">
-                <Label htmlFor="promo-max-uses">Max total uses</Label>
+                <Label htmlFor="promo-max-uses">{t('retention.maxTotalUsesLabel')}</Label>
                 <Input
                   id="promo-max-uses"
                   type="number"
                   min="1"
-                  placeholder="Unlimited"
+                  placeholder={t('retention.unlimitedPlaceholder')}
                   value={maxTotalUses}
                   onChange={(e) => setMaxTotalUses(e.target.value)}
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="promo-per-cust">Per customer</Label>
+                <Label htmlFor="promo-per-cust">{t('retention.perCustomerLabel')}</Label>
                 <Input
                   id="promo-per-cust"
                   type="number"
@@ -609,7 +646,7 @@ export default function RetentionMarketingPage() {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <Label htmlFor="promo-start">Starts at</Label>
+                <Label htmlFor="promo-start">{t('retention.startsAtLabel')}</Label>
                 <Input
                   id="promo-start"
                   type="datetime-local"
@@ -618,7 +655,7 @@ export default function RetentionMarketingPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="promo-end">Expires at</Label>
+                <Label htmlFor="promo-end">{t('retention.expiresAtLabel')}</Label>
                 <Input
                   id="promo-end"
                   type="datetime-local"
@@ -629,10 +666,10 @@ export default function RetentionMarketingPage() {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={createPromo.isPending || updatePromo.isPending}>
-                Save Offer
+                {t('retention.saveOfferBtn')}
               </Button>
             </DialogFooter>
           </form>

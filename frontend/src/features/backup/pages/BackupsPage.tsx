@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
   CheckCircle2,
@@ -38,6 +39,7 @@ function formatBytes(bytes: number): string {
 }
 
 export default function BackupsPage() {
+  const { t } = useTranslation()
   const dashboard = useBackupDashboard()
   const createBackup = useCreateBackup()
   const verifyBackup = useVerifyBackup()
@@ -69,7 +71,7 @@ export default function BackupsPage() {
     setActionError(null)
     try {
       const created = await createBackup.mutateAsync(notes)
-      toast.success(`Backup created & verified (${formatBytes(created.fileSizeBytes)})`)
+      toast.success(t('backups.createdToast', { size: formatBytes(created.fileSizeBytes) }))
       setNotes('')
     } catch (err) {
       setActionError(toApiError(err).message)
@@ -81,9 +83,9 @@ export default function BackupsPage() {
     try {
       const res = await verifyBackup.mutateAsync(b.backupId)
       if (res.verificationStatus === 'VERIFIED') {
-        toast.success('Backup integrity verified')
+        toast.success(t('backups.verifiedToast'))
       } else {
-        toast.error(res.verificationMessage || 'Backup verification failed')
+        toast.error(res.verificationMessage || t('backups.verifyFailedToast'))
       }
     } catch (err) {
       setActionError(toApiError(err).message)
@@ -105,7 +107,7 @@ export default function BackupsPage() {
     try {
       await backupApi.downloadBackup(backupId)
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Download failed')
+      setActionError(err instanceof Error ? err.message : t('backups.downloadFailed'))
     }
   }
 
@@ -115,8 +117,11 @@ export default function BackupsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5">
       <PageHeader
-        title="Backup & Restore Readiness"
-        breadcrumbs={[{ label: 'Owner' }, { label: 'Backups' }]}
+        title={t('backups.title')}
+        breadcrumbs={[
+          { label: t('overview.ownerBreadcrumb') },
+          { label: t('nav.backups') },
+        ]}
         actions={
           <Button
             type="button"
@@ -125,7 +130,7 @@ export default function BackupsPage() {
             className="rounded-full"
             onClick={() => void dashboard.refetch()}
           >
-            <RefreshCw className="size-4" /> Refresh
+            <RefreshCw className="size-4" /> {t('common.refresh')}
           </Button>
         }
       />
@@ -134,23 +139,29 @@ export default function BackupsPage() {
         <StatGridSkeleton count={4} />
       ) : dashboard.isError || !d ? (
         <ErrorState
-          message={dashboard.error ? toApiError(dashboard.error).message : 'Failed to load backups'}
+          message={dashboard.error ? toApiError(dashboard.error).message : t('backups.loadFailed')}
           onRetry={() => void dashboard.refetch()}
         />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Total Backups" value={d.totalBackups} />
-            <Stat label="Verified Backups" value={d.verifiedBackups} tone="positive" />
+            <Stat label={t('backups.totalBackups')} value={d.totalBackups} />
+            <Stat label={t('backups.verifiedBackups')} value={d.verifiedBackups} tone="positive" />
             <Stat
-              label="Latest Backup"
-              value={latest ? fmtDateTime(latest.createdAt) : 'None'}
-              hint={latest ? `Status: ${latest.status}` : 'Create your first backup'}
+              label={t('backups.latestBackup')}
+              value={latest ? fmtDateTime(latest.createdAt) : t('backups.none')}
+              hint={
+                latest
+                  ? t('backups.statusHint', { status: latest.status })
+                  : t('backups.createFirstHint')
+              }
             />
             <Stat
-              label="Latest Size & Check"
+              label={t('backups.latestSizeCheck')}
               value={latest ? formatBytes(latest.fileSizeBytes) : '—'}
-              hint={latest ? `Integrity: ${latest.verificationStatus}` : undefined}
+              hint={
+                latest ? t('backups.integrityHint', { status: latest.verificationStatus }) : undefined
+              }
             />
           </div>
 
@@ -158,18 +169,15 @@ export default function BackupsPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
                 <h2 className="flex items-center gap-2 text-base font-bold">
-                  <DatabaseBackup className="size-4" /> Create Manual Snapshot Backup
+                  <DatabaseBackup className="size-4" /> {t('backups.createTitle')}
                 </h2>
-                <p className="text-muted-foreground text-xs">
-                  Generates a read-only JSON/ZIP snapshot (excluding credentials &amp; secrets) and
-                  verifies its SHA-256 checksum before marking complete.
-                </p>
+                <p className="text-muted-foreground text-xs">{t('backups.createDesc')}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Input
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Optional backup note..."
+                  placeholder={t('backups.notePlaceholder')}
                   className="w-60"
                 />
                 <Button
@@ -179,7 +187,7 @@ export default function BackupsPage() {
                   onClick={handleCreate}
                 >
                   <HardDrive className="size-4" />
-                  {createBackup.isPending ? 'Creating & Verifying...' : 'Create Backup'}
+                  {createBackup.isPending ? t('backups.creatingBtn') : t('backups.createBtn')}
                 </Button>
               </div>
             </div>
@@ -202,12 +210,12 @@ export default function BackupsPage() {
                 <div>
                   <h3 className="flex items-center gap-2 text-base font-bold">
                     <AlertTriangle className="size-4 text-amber-600" />
-                    Restore Readiness: {readiness.backupId.slice(0, 8)}...
+                    {t('backups.readinessTitle', { id: readiness.backupId.slice(0, 8) })}
                   </h3>
                   <p className="text-muted-foreground text-xs">{readiness.compatibility}</p>
                 </div>
                 <Badge variant={readiness.valid ? 'default' : 'destructive'}>
-                  {readiness.valid ? 'Ready for Manual Restore' : 'Not Ready'}
+                  {readiness.valid ? t('backups.readyBadge') : t('backups.notReadyBadge')}
                 </Badge>
               </div>
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs font-medium text-amber-900">
@@ -223,49 +231,49 @@ export default function BackupsPage() {
 
           <Card className="rounded-3xl border">
             <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2 pb-3">
-              <CardTitle className="text-base">Backup History</CardTitle>
+              <CardTitle className="text-base">{t('backups.historyTitle')}</CardTitle>
               <div className="flex flex-wrap items-center gap-2">
                 <select
-                  aria-label="Filter by backup status"
+                  aria-label={t('backups.filterStatusAria')}
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as 'ALL' | BackupStatus)}
                   className="border-input bg-background h-9 rounded-full border px-3 text-xs"
                 >
-                  <option value="ALL">All Status</option>
-                  <option value="COMPLETED">Completed</option>
-                  <option value="FAILED">Failed</option>
-                  <option value="PENDING">Pending</option>
+                  <option value="ALL">{t('backups.allStatus')}</option>
+                  <option value="COMPLETED">{t('backups.completed')}</option>
+                  <option value="FAILED">{t('backups.failed')}</option>
+                  <option value="PENDING">{t('reports.pending')}</option>
                 </select>
                 <select
-                  aria-label="Filter by verification"
+                  aria-label={t('backups.filterVerifyAria')}
                   value={verifyFilter}
                   onChange={(e) =>
                     setVerifyFilter(e.target.value as 'ALL' | BackupVerificationStatus)
                   }
                   className="border-input bg-background h-9 rounded-full border px-3 text-xs"
                 >
-                  <option value="ALL">All Verification</option>
-                  <option value="VERIFIED">Verified</option>
-                  <option value="FAILED">Failed</option>
-                  <option value="PENDING">Pending</option>
+                  <option value="ALL">{t('backups.allVerify')}</option>
+                  <option value="VERIFIED">{t('backups.verified')}</option>
+                  <option value="FAILED">{t('backups.failed')}</option>
+                  <option value="PENDING">{t('reports.pending')}</option>
                 </select>
                 <select
-                  aria-label="Sort backups"
+                  aria-label={t('backups.sortAria')}
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as 'NEWEST' | 'OLDEST' | 'LARGEST')}
                   className="border-input bg-background h-9 rounded-full border px-3 text-xs"
                 >
-                  <option value="NEWEST">Newest First</option>
-                  <option value="OLDEST">Oldest First</option>
-                  <option value="LARGEST">Largest Size</option>
+                  <option value="NEWEST">{t('backups.newestFirst')}</option>
+                  <option value="OLDEST">{t('backups.oldestFirst')}</option>
+                  <option value="LARGEST">{t('backups.largestSize')}</option>
                 </select>
               </div>
             </CardHeader>
             <CardContent>
               {filteredHistory.length === 0 ? (
                 <EmptyState
-                  title="No backups found"
-                  description="Create a manual snapshot backup to get started."
+                  title={t('backups.emptyTitle')}
+                  description={t('backups.emptyDesc')}
                 />
               ) : (
                 <div className="space-y-2.5">
@@ -293,7 +301,8 @@ export default function BackupsPage() {
                           <Badge variant="outline">{b.backupType.replace('_', ' ')}</Badge>
                         </div>
                         <p className="text-muted-foreground">
-                          {fmtDateTime(b.createdAt)} · Size: {formatBytes(b.fileSizeBytes)}
+                          {fmtDateTime(b.createdAt)} ·{' '}
+                          {t('backups.sizeLabel', { size: formatBytes(b.fileSizeBytes) })}
                           {b.notes ? ` · ${b.notes}` : ''}
                         </p>
                       </div>
@@ -306,7 +315,7 @@ export default function BackupsPage() {
                           onClick={() => handleVerify(b)}
                           disabled={verifyBackup.isPending}
                         >
-                          <ShieldCheck className="size-3.5" /> Verify
+                          <ShieldCheck className="size-3.5" /> {t('backups.verifyBtn')}
                         </Button>
                         <Button
                           type="button"
@@ -315,7 +324,7 @@ export default function BackupsPage() {
                           className="h-8 rounded-full text-xs"
                           onClick={() => handleCheckReadiness(b.backupId)}
                         >
-                          Restore Readiness
+                          {t('backups.readinessBtn')}
                         </Button>
                         {b.status === 'COMPLETED' && b.verificationStatus === 'VERIFIED' && (
                           <Button
@@ -324,7 +333,7 @@ export default function BackupsPage() {
                             className="h-8 rounded-full text-xs"
                             onClick={() => handleDownload(b.backupId)}
                           >
-                            <Download className="size-3.5" /> Download
+                            <Download className="size-3.5" /> {t('backups.downloadBtn')}
                           </Button>
                         )}
                       </div>

@@ -154,6 +154,8 @@ export function BusinessIntelligencePanel() {
               })}
               value={formatInr(bi.inventoryValuation.totalEstimatedValue)}
               hint={t('bi.inventoryValueHint', {
+                costed: bi.inventoryValuation.costedVegetablesCount,
+                uncosted: bi.inventoryValuation.uncostedVegetablesCount,
                 defaultValue: `${bi.inventoryValuation.costedVegetablesCount} costed · ${bi.inventoryValuation.uncostedVegetablesCount} uncosted`,
               })}
               tone="neutral"

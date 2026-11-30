@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'
+import i18n from '@/i18n'
 
 interface Props {
   children: ReactNode
@@ -34,15 +35,15 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="bg-tomato-light rounded-full p-4">
             <AlertTriangle className="text-tomato h-10 w-10" />
           </div>
-          <h2 className="font-display text-xl font-bold">Something went wrong</h2>
+          <h2 className="font-display text-xl font-bold">{i18n.t('errors.somethingWentWrong')}</h2>
           <p className="text-muted-foreground max-w-sm text-sm">
-            {this.state.error?.message ?? 'An unexpected error occurred.'}
+            {this.state.error?.message ?? i18n.t('errors.unexpectedError')}
           </p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
             className="bg-primary text-white mt-2 rounded-lg px-6 py-2 text-sm font-medium"
           >
-            Try again
+            {i18n.t('errors.tryAgain')}
           </button>
         </div>
       )
