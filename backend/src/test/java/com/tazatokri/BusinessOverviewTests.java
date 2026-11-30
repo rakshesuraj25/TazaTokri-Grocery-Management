@@ -15,16 +15,21 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.tazatokri.catalog.UnitType;
 import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.catalog.VegetableRepository;
 import com.tazatokri.inventory.InventoryInsightsService;
+import com.tazatokri.inventory.MovementType;
+import com.tazatokri.inventory.StockMovement;
 import com.tazatokri.inventory.StockMovementRepository;
+import com.tazatokri.order.CustomerOrder;
 import com.tazatokri.order.CustomerOrderRepository;
 import com.tazatokri.order.OrderStatus;
 import com.tazatokri.payment.PaymentMethod;
@@ -34,16 +39,14 @@ import com.tazatokri.purchase.PurchaseItemRepository;
 import com.tazatokri.purchase.PurchaseRepository;
 import com.tazatokri.purchase.PurchaseStatus;
 import com.tazatokri.purchase.Supplier;
+import com.tazatokri.purchase.SupplierPayment;
+import com.tazatokri.purchase.SupplierPaymentMethod;
 import com.tazatokri.purchase.SupplierPaymentRepository;
-import com.tazatokri.purchase.SupplierRepository;
-import com.tazatokri.purchase.SupplierService;
-import com.tazatokri.report.BusinessAnalyticsService;
 import com.tazatokri.report.BusinessOverviewService;
 import com.tazatokri.report.ReportController;
 import com.tazatokri.sales.SaleItemRepository;
 import com.tazatokri.sales.SalePaymentMethod;
 import com.tazatokri.sales.SaleRepository;
-import com.tazatokri.user.UserRepository;
 
 class BusinessOverviewTests {
 
@@ -101,7 +104,7 @@ class BusinessOverviewTests {
         });
 
         CustomerOrderRepository orderRepo = proxy(CustomerOrderRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "findValidOrdersBetween" -> List.of();
+            case "findRecentValidOrders" -> List.of();
             case "summarizeByStatusBetween" -> List.of(
                     statusRow(OrderStatus.PLACED, 2L, "500.00"),
                     statusRow(OrderStatus.CONFIRMED, 1L, "250.00"),
@@ -138,27 +141,14 @@ class BusinessOverviewTests {
         PurchaseRepository purchaseRepo = proxy(PurchaseRepository.class, (p, m, a) -> switch (m.getName()) {
             case "totalSpendBetween" -> BigDecimal.ZERO;
             case "findTop3ByOrderByPurchaseDateDescIdDesc" -> List.of();
-            case "summarizeAllSupplierPurchases" -> List.of(new PurchaseRepository.SupplierPurchaseProjection() {
-                @Override public Long getSupplierId() { return 1L; }
-                @Override public long getPurchaseCount() { return 2L; }
-                @Override public BigDecimal getTotalPurchases() { return new BigDecimal("1000.00"); }
-                @Override public LocalDate getLastPurchaseDate() { return today; }
-            });
+            case "sumAllCompletedPurchases" -> new BigDecimal("1000.00");
             default -> throw new UnsupportedOperationException("PurchaseRepository." + m.getName());
         });
 
         SupplierPaymentRepository supplierPayRepo = proxy(SupplierPaymentRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "findAll" -> new PageImpl<>(List.of());
-            case "summarizeAllSupplierPayments" -> List.of(new SupplierPaymentRepository.SupplierPaidProjection() {
-                @Override public Long getSupplierId() { return 1L; }
-                @Override public BigDecimal getTotalPaid() { return new BigDecimal("350.00"); }
-            });
+            case "findTop3ByOrderByIdDesc" -> List.of();
+            case "sumAllPayments" -> new BigDecimal("350.00");
             default -> throw new UnsupportedOperationException("SupplierPaymentRepository." + m.getName());
-        });
-
-        SupplierRepository supplierRepo = proxy(SupplierRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "findAll" -> List.of(new com.tazatokri.purchase.Supplier() {{ setId(1L); setName("Mandi"); setActive(true); }});
-            default -> throw new UnsupportedOperationException(m.getName());
         });
 
         VegetableRepository vegRepo = proxy(VegetableRepository.class, (p, m, a) -> switch (m.getName()) {
@@ -173,7 +163,7 @@ class BusinessOverviewTests {
                 @Override public BigDecimal getQty() { return BigDecimal.ZERO; }
             });
             case "wastageBetween" -> List.of();
-            case "findAll" -> new PageImpl<>(List.of());
+            case "findTop3ByOrderByIdDesc" -> List.of();
             default -> throw new UnsupportedOperationException("StockMovementRepository." + m.getName());
         });
 
@@ -182,17 +172,12 @@ class BusinessOverviewTests {
             default -> throw new UnsupportedOperationException(m.getName());
         });
 
-        BusinessAnalyticsService analyticsService = new BusinessAnalyticsService(
-                saleRepo, saleItemRepo, orderRepo, paymentRepo, purchaseRepo, vegRepo, movRepo, FIXED_CLOCK);
         InventoryInsightsService insightsService = new InventoryInsightsService(
                 vegRepo, movRepo, orderRepo, saleItemRepo, purItemRepo, FIXED_CLOCK);
-        SupplierService supplierService = new SupplierService(
-                supplierRepo, purchaseRepo, supplierPayRepo,
-                proxy(UserRepository.class, (p, m, a) -> null));
 
         BusinessOverviewService overviewService = new BusinessOverviewService(
-                analyticsService, insightsService, supplierService,
-                orderRepo, vegRepo, purchaseRepo, movRepo, supplierPayRepo, FIXED_CLOCK);
+                insightsService, orderRepo, saleRepo, saleItemRepo,
+                paymentRepo, purchaseRepo, movRepo, supplierPayRepo, FIXED_CLOCK);
 
         BusinessOverviewService.BusinessOverviewResponse res = overviewService.overview();
 
@@ -249,27 +234,21 @@ class BusinessOverviewTests {
             default -> List.of();
         });
         PurchaseRepository purchaseRepo = proxy(PurchaseRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "totalSpendBetween" -> BigDecimal.ZERO;
+            case "totalSpendBetween", "sumAllCompletedPurchases" -> BigDecimal.ZERO;
             case "findTop3ByOrderByPurchaseDateDescIdDesc" -> List.of();
             default -> List.of();
         });
         SupplierPaymentRepository supplierPayRepo = proxy(SupplierPaymentRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "findAll" -> new PageImpl<>(List.of());
+            case "sumAllPayments" -> BigDecimal.ZERO;
             default -> List.of();
         });
-        SupplierRepository supplierRepo = proxy(SupplierRepository.class, (p, m, a) -> List.of());
         VegetableRepository vegRepo = proxy(VegetableRepository.class, (p, m, a) -> List.of());
-        StockMovementRepository movRepo = proxy(StockMovementRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "findAll" -> new PageImpl<>(List.of());
-            default -> List.of();
-        });
+        StockMovementRepository movRepo = proxy(StockMovementRepository.class, (p, m, a) -> List.of());
         PurchaseItemRepository purItemRepo = proxy(PurchaseItemRepository.class, (p, m, a) -> List.of());
 
         BusinessOverviewService service = new BusinessOverviewService(
-                new BusinessAnalyticsService(saleRepo, saleItemRepo, orderRepo, paymentRepo, purchaseRepo, vegRepo, movRepo, FIXED_CLOCK),
                 new InventoryInsightsService(vegRepo, movRepo, orderRepo, saleItemRepo, purItemRepo, FIXED_CLOCK),
-                new SupplierService(supplierRepo, purchaseRepo, supplierPayRepo, proxy(UserRepository.class, (p, m, a) -> null)),
-                orderRepo, vegRepo, purchaseRepo, movRepo, supplierPayRepo, FIXED_CLOCK);
+                orderRepo, saleRepo, saleItemRepo, paymentRepo, purchaseRepo, movRepo, supplierPayRepo, FIXED_CLOCK);
 
         BusinessOverviewService.BusinessOverviewResponse res = service.overview();
         assertNull(res.kpis().salesChangePercent());
@@ -312,29 +291,23 @@ class BusinessOverviewTests {
             default -> List.of();
         });
         PurchaseRepository purchaseRepo = proxy(PurchaseRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "totalSpendBetween" -> BigDecimal.ZERO;
+            case "totalSpendBetween", "sumAllCompletedPurchases" -> BigDecimal.ZERO;
             case "findTop3ByOrderByPurchaseDateDescIdDesc" -> List.of(p1);
             case "findAllByOrderByPurchaseDateDescIdDesc" ->
                     throw new AssertionError("Dashboard overview must not call paginated collection fetch");
             default -> List.of();
         });
         SupplierPaymentRepository supplierPayRepo = proxy(SupplierPaymentRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "findAll" -> new PageImpl<>(List.of());
+            case "sumAllPayments" -> BigDecimal.ZERO;
             default -> List.of();
         });
-        SupplierRepository supplierRepo = proxy(SupplierRepository.class, (p, m, a) -> List.of());
         VegetableRepository vegRepo = proxy(VegetableRepository.class, (p, m, a) -> List.of());
-        StockMovementRepository movRepo = proxy(StockMovementRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "findAll" -> new PageImpl<>(List.of());
-            default -> List.of();
-        });
+        StockMovementRepository movRepo = proxy(StockMovementRepository.class, (p, m, a) -> List.of());
         PurchaseItemRepository purItemRepo = proxy(PurchaseItemRepository.class, (p, m, a) -> List.of());
 
         BusinessOverviewService service = new BusinessOverviewService(
-                new BusinessAnalyticsService(saleRepo, saleItemRepo, orderRepo, paymentRepo, purchaseRepo, vegRepo, movRepo, FIXED_CLOCK),
                 new InventoryInsightsService(vegRepo, movRepo, orderRepo, saleItemRepo, purItemRepo, FIXED_CLOCK),
-                new SupplierService(supplierRepo, purchaseRepo, supplierPayRepo, proxy(UserRepository.class, (p, m, a) -> null)),
-                orderRepo, vegRepo, purchaseRepo, movRepo, supplierPayRepo, FIXED_CLOCK);
+                orderRepo, saleRepo, saleItemRepo, paymentRepo, purchaseRepo, movRepo, supplierPayRepo, FIXED_CLOCK);
 
         BusinessOverviewService.BusinessOverviewResponse res = service.overview();
         assertEquals(1, res.recentActivity().size());
@@ -344,6 +317,224 @@ class BusinessOverviewTests {
         assertEquals("COMPLETED", item.subtitle());
         assertEquals(new BigDecimal("1250.50"), item.amount());
         assertEquals("/staff/purchases/42", item.link());
+    }
+
+    @Test
+    void overviewUsesFocusedQueriesWithoutDuplicatesPaginatedCountsOrFullSupplierDashboard() throws Exception {
+        Method recentOrdersMethod = CustomerOrderRepository.class.getMethod(
+                "findRecentValidOrders", LocalDateTime.class, LocalDateTime.class, Pageable.class);
+        assertNull(recentOrdersMethod.getAnnotation(org.springframework.data.jpa.repository.EntityGraph.class));
+
+        Method top3Movements = StockMovementRepository.class.getMethod("findTop3ByOrderByIdDesc");
+        org.springframework.data.jpa.repository.EntityGraph movGraph =
+                top3Movements.getAnnotation(org.springframework.data.jpa.repository.EntityGraph.class);
+        assertNotNull(movGraph);
+        assertEquals(List.of("vegetable"), List.of(movGraph.attributePaths()));
+
+        Method top3Payments = SupplierPaymentRepository.class.getMethod("findTop3ByOrderByIdDesc");
+        org.springframework.data.jpa.repository.EntityGraph payGraph =
+                top3Payments.getAnnotation(org.springframework.data.jpa.repository.EntityGraph.class);
+        assertNotNull(payGraph);
+        assertEquals(List.of("supplier"), List.of(payGraph.attributePaths()));
+
+        Vegetable tomato = new Vegetable();
+        tomato.setId(1L);
+        tomato.setNameEn("Tomato");
+        tomato.setBaseUnit(UnitType.KG);
+        tomato.setActive(true);
+
+        AtomicInteger totalQueries = new AtomicInteger();
+        AtomicInteger vegQueries = new AtomicInteger();
+        AtomicInteger recentOrderLimit = new AtomicInteger(-1);
+
+        SaleRepository saleRepo = proxy(SaleRepository.class, (p, m, a) -> {
+            totalQueries.incrementAndGet();
+            return switch (m.getName()) {
+                case "summarizeByPayment" -> List.of();
+                default -> throw new UnsupportedOperationException("SaleRepository." + m.getName());
+            };
+        });
+        SaleItemRepository saleItemRepo = proxy(SaleItemRepository.class, (p, m, a) -> {
+            totalQueries.incrementAndGet();
+            return List.of();
+        });
+        CustomerOrderRepository orderRepo = proxy(CustomerOrderRepository.class, (p, m, a) -> {
+            totalQueries.incrementAndGet();
+            return switch (m.getName()) {
+                case "findValidOrdersBetween" ->
+                        throw new AssertionError("Overview must use findRecentValidOrders with LIMIT 3");
+                case "findRecentValidOrders" -> {
+                    recentOrderLimit.set(((Pageable) a[2]).getPageSize());
+                    yield List.of();
+                }
+                default -> List.of();
+            };
+        });
+        PaymentRepository paymentRepo = proxy(PaymentRepository.class, (p, m, a) -> {
+            totalQueries.incrementAndGet();
+            return switch (m.getName()) {
+                case "sumCashSettledBetween", "sumPendingCashTotal" -> BigDecimal.ZERO;
+                case "sumSuccessfulCollectionsByMethodBetween" -> List.of();
+                default -> throw new UnsupportedOperationException("PaymentRepository." + m.getName());
+            };
+        });
+        PurchaseRepository purchaseRepo = proxy(PurchaseRepository.class, (p, m, a) -> {
+            totalQueries.incrementAndGet();
+            return switch (m.getName()) {
+                case "sumAllCompletedPurchases" -> BigDecimal.ZERO;
+                case "findTop3ByOrderByPurchaseDateDescIdDesc" -> List.of();
+                case "summarizeAllSupplierPurchases" ->
+                        throw new AssertionError("Overview must not load full supplier purchase breakdown");
+                default -> throw new UnsupportedOperationException("PurchaseRepository." + m.getName());
+            };
+        });
+        SupplierPaymentRepository supplierPayRepo = proxy(SupplierPaymentRepository.class, (p, m, a) -> {
+            totalQueries.incrementAndGet();
+            return switch (m.getName()) {
+                case "sumAllPayments" -> BigDecimal.ZERO;
+                case "findTop3ByOrderByIdDesc" -> List.of();
+                case "findAll", "summarizeAllSupplierPayments" ->
+                        throw new AssertionError("Overview must not call paginated findAll or full supplier payments");
+                default -> throw new UnsupportedOperationException("SupplierPaymentRepository." + m.getName());
+            };
+        });
+        VegetableRepository vegRepo = proxy(VegetableRepository.class, (p, m, a) -> {
+            totalQueries.incrementAndGet();
+            vegQueries.incrementAndGet();
+            return List.of(tomato);
+        });
+        StockMovementRepository movRepo = proxy(StockMovementRepository.class, (p, m, a) -> {
+            totalQueries.incrementAndGet();
+            return switch (m.getName()) {
+                case "findAll" -> throw new AssertionError("Overview must not call paginated StockMovement.findAll");
+                case "stockOfActiveVegetables", "findTop3ByOrderByIdDesc" -> List.of();
+                default -> throw new UnsupportedOperationException("StockMovementRepository." + m.getName());
+            };
+        });
+        PurchaseItemRepository purItemRepo = proxy(PurchaseItemRepository.class, (p, m, a) -> {
+            totalQueries.incrementAndGet();
+            return List.of();
+        });
+
+        BusinessOverviewService service = new BusinessOverviewService(
+                new InventoryInsightsService(vegRepo, movRepo, orderRepo, saleItemRepo, purItemRepo, FIXED_CLOCK),
+                orderRepo, saleRepo, saleItemRepo, paymentRepo, purchaseRepo, movRepo, supplierPayRepo, FIXED_CLOCK);
+
+        service.overview();
+
+        assertEquals(22, totalQueries.get());
+        assertEquals(1, vegQueries.get());
+        assertEquals(3, recentOrderLimit.get());
+    }
+
+    @Test
+    void overviewPreservesRecentActivityOrderingLimitAndFinancialCalculations() {
+        Vegetable tomato = new Vegetable();
+        tomato.setId(1L);
+        tomato.setNameEn("Tomato");
+        tomato.setBaseUnit(UnitType.KG);
+        tomato.setActive(true);
+
+        Supplier supplier = new Supplier();
+        supplier.setId(7L);
+        supplier.setName("Sahyadri Farms");
+
+        CustomerOrder o1 = new CustomerOrder();
+        o1.setId(101L);
+        o1.setStatus(OrderStatus.DELIVERED);
+        o1.setFinalTotal(new BigDecimal("300.00"));
+        o1.setCreatedAt(LocalDateTime.of(2026, 11, 21, 15, 0));
+
+        CustomerOrder o2 = new CustomerOrder();
+        o2.setId(102L);
+        o2.setStatus(OrderStatus.PLACED);
+        o2.setEstimatedTotal(new BigDecimal("180.00"));
+        o2.setCreatedAt(LocalDateTime.of(2026, 11, 21, 11, 0));
+
+        CustomerOrder o3 = new CustomerOrder();
+        o3.setId(103L);
+        o3.setStatus(OrderStatus.CONFIRMED);
+        o3.setEstimatedTotal(new BigDecimal("220.00"));
+        o3.setCreatedAt(LocalDateTime.of(2026, 11, 21, 8, 0));
+
+        Purchase p1 = new Purchase();
+        p1.setId(42L);
+        p1.setSupplier(supplier);
+        p1.setStatus(PurchaseStatus.COMPLETED);
+        p1.setTotalCost(new BigDecimal("1250.5"));
+        p1.setCreatedAt(LocalDateTime.of(2026, 11, 21, 14, 0));
+
+        Purchase p2 = new Purchase();
+        p2.setId(41L);
+        p2.setSupplier(supplier);
+        p2.setStatus(PurchaseStatus.COMPLETED);
+        p2.setTotalCost(new BigDecimal("400.00"));
+        p2.setCreatedAt(LocalDateTime.of(2026, 11, 21, 9, 0));
+
+        StockMovement m1 = new StockMovement(tomato, MovementType.PURCHASE, new BigDecimal("25"), "PURCHASE", 42L, null, 1L);
+        ReflectionTestUtils.setField(m1, "id", 201L);
+        ReflectionTestUtils.setField(m1, "createdAt", LocalDateTime.of(2026, 11, 21, 13, 0));
+
+        StockMovement m2 = new StockMovement(tomato, MovementType.WASTAGE, new BigDecimal("-2"), null, null, "spoiled", 1L);
+        ReflectionTestUtils.setField(m2, "id", 202L);
+        ReflectionTestUtils.setField(m2, "createdAt", LocalDateTime.of(2026, 11, 21, 7, 0));
+
+        SupplierPayment sp1 = new SupplierPayment();
+        sp1.setId(301L);
+        sp1.setSupplier(supplier);
+        sp1.setPaymentMethod(SupplierPaymentMethod.UPI);
+        sp1.setAmount(new BigDecimal("500.00"));
+        sp1.setCreatedAt(LocalDateTime.of(2026, 11, 21, 12, 0));
+
+        SupplierPayment sp2 = new SupplierPayment();
+        sp2.setId(302L);
+        sp2.setSupplier(supplier);
+        sp2.setPaymentMethod(SupplierPaymentMethod.CASH);
+        sp2.setAmount(new BigDecimal("200.00"));
+        sp2.setCreatedAt(LocalDateTime.of(2026, 11, 21, 6, 0));
+
+        SaleRepository saleRepo = proxy(SaleRepository.class, (p, m, a) -> List.of());
+        SaleItemRepository saleItemRepo = proxy(SaleItemRepository.class, (p, m, a) -> List.of());
+        CustomerOrderRepository orderRepo = proxy(CustomerOrderRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "findRecentValidOrders" -> List.of(o1, o2, o3);
+            default -> List.of();
+        });
+        PaymentRepository paymentRepo = proxy(PaymentRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "sumCashSettledBetween", "sumPendingCashTotal" -> BigDecimal.ZERO;
+            default -> List.of();
+        });
+        PurchaseRepository purchaseRepo = proxy(PurchaseRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "sumAllCompletedPurchases" -> new BigDecimal("1650.50");
+            case "findTop3ByOrderByPurchaseDateDescIdDesc" -> List.of(p1, p2);
+            default -> List.of();
+        });
+        SupplierPaymentRepository supplierPayRepo = proxy(SupplierPaymentRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "sumAllPayments" -> new BigDecimal("700.00");
+            case "findTop3ByOrderByIdDesc" -> List.of(sp1, sp2);
+            default -> List.of();
+        });
+        VegetableRepository vegRepo = proxy(VegetableRepository.class, (p, m, a) -> List.of(tomato));
+        StockMovementRepository movRepo = proxy(StockMovementRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "findTop3ByOrderByIdDesc" -> List.of(m1, m2);
+            default -> List.of();
+        });
+        PurchaseItemRepository purItemRepo = proxy(PurchaseItemRepository.class, (p, m, a) -> List.of());
+
+        BusinessOverviewService service = new BusinessOverviewService(
+                new InventoryInsightsService(vegRepo, movRepo, orderRepo, saleItemRepo, purItemRepo, FIXED_CLOCK),
+                orderRepo, saleRepo, saleItemRepo, paymentRepo, purchaseRepo, movRepo, supplierPayRepo, FIXED_CLOCK);
+
+        BusinessOverviewService.BusinessOverviewResponse res = service.overview();
+        assertEquals(new BigDecimal("950.50"), res.financials().supplierOutstandingPayable());
+        assertEquals(8, res.recentActivity().size());
+        assertEquals("Order #101", res.recentActivity().get(0).title());
+        assertEquals("Purchase #42 (Sahyadri Farms)", res.recentActivity().get(1).title());
+        assertEquals("Tomato (PURCHASE)", res.recentActivity().get(2).title());
+        assertEquals("Paid Sahyadri Farms", res.recentActivity().get(3).title());
+        assertEquals("Order #102", res.recentActivity().get(4).title());
+        assertEquals("Purchase #41 (Sahyadri Farms)", res.recentActivity().get(5).title());
+        assertEquals("Order #103", res.recentActivity().get(6).title());
+        assertEquals("Tomato (WASTAGE)", res.recentActivity().get(7).title());
     }
 
     private static CustomerOrderRepository.StatusSummary statusRow(OrderStatus status, long cnt, String total) {

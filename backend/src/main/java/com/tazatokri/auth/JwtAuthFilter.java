@@ -10,7 +10,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
 
 import io.jsonwebtoken.Claims;
@@ -79,13 +78,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
         Number userIdNum = claims.get("userId", Number.class);
         if (userIdNum != null) {
-            return userRepository.findById(userIdNum.longValue())
-                    .filter(User::isActive)
-                    .map(u -> subject.equals(u.getPhone()))
+            return userRepository.findAuthValidityById(userIdNum.longValue())
+                    .filter(UserRepository.AuthValidityProjection::isActive)
+                    .map(v -> subject.equals(v.getPhone()))
                     .orElse(false);
         }
-        return userRepository.findByPhone(subject)
-                .map(User::isActive)
+        return userRepository.findAuthValidityByPhone(subject)
+                .map(UserRepository.AuthValidityProjection::isActive)
                 .orElse(false);
     }
 }

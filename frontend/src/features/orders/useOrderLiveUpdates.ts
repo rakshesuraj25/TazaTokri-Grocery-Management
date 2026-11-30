@@ -32,6 +32,7 @@ export function useOrderLiveUpdates(scope: 'ops' | 'customer', enabled = true) {
       void queryClient.invalidateQueries({ queryKey: ['delivery'] })
       void queryClient.invalidateQueries({ queryKey: ['customer-orders'] })
       void queryClient.invalidateQueries({ queryKey: ['business-overview'] })
+      void queryClient.invalidateQueries({ queryKey: ['report', 'overview'] })
     }
 
     const connect = async () => {

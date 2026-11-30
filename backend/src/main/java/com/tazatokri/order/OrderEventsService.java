@@ -115,4 +115,19 @@ public class OrderEventsService {
     public int activeSubscribers() {
         return subscribers.size();
     }
+
+    @org.springframework.scheduling.annotation.Scheduled(initialDelay = 25_000, fixedDelay = 25_000)
+    public void sendHeartbeat() {
+        if (subscribers.isEmpty()) {
+            return;
+        }
+        for (Subscriber sub : subscribers) {
+            try {
+                sub.emitter().send(SseEmitter.event().comment("keepalive"));
+            } catch (Exception ex) {
+                log.debug("Removing closed SSE subscriber during keepalive: {}", ex.getMessage());
+                subscribers.remove(sub);
+            }
+        }
+    }
 }

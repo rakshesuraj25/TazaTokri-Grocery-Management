@@ -89,6 +89,10 @@ public interface PurchaseRepository extends JpaRepository<Purchase, Long> {
             + "where p.supplier.id = :supplierId and p.status = com.tazatokri.purchase.PurchaseStatus.COMPLETED")
     BigDecimal sumCompletedBySupplier(@Param("supplierId") Long supplierId);
 
+    @Query("select coalesce(sum(p.totalCost), 0) from Purchase p "
+            + "where p.status = com.tazatokri.purchase.PurchaseStatus.COMPLETED")
+    BigDecimal sumAllCompletedPurchases();
+
     @Query("select p.supplier.id as supplierId, count(p.id) as purchaseCount, "
             + "coalesce(sum(p.totalCost), 0) as totalPurchases, max(p.purchaseDate) as lastPurchaseDate "
             + "from Purchase p where p.status = com.tazatokri.purchase.PurchaseStatus.COMPLETED "

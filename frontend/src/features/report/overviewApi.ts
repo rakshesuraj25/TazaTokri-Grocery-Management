@@ -76,5 +76,6 @@ export function useBusinessOverview() {
   return useQuery({
     queryKey: ['report', 'overview'],
     queryFn: () => reportOverviewApi.getOverview(),
+    refetchOnWindowFocus: false,
   })
 }

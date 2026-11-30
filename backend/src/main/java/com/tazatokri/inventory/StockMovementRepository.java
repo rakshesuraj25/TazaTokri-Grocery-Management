@@ -16,6 +16,9 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, Lo
 	@Query("select coalesce(sum(m.quantity), 0) from StockMovement m where m.vegetable.id = :vegId")
 	BigDecimal currentStock(@Param("vegId") Long vegId);
 
+	@EntityGraph(attributePaths = "vegetable")
+	List<StockMovement> findTop3ByOrderByIdDesc();
+
 	Page<StockMovement> findByVegetableId(Long vegetableId, Pageable pageable);
 
 	@EntityGraph(attributePaths = "vegetable")

@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { authApi } from './api'
 import { normalizeRoles, postLoginPath } from './roles'
 import { useAuthStore } from './store'
-import type { ChangePasswordRequest, LoginRequest, SignupRequest } from './types'
+import type { ChangePasswordRequest, LoginRequest, MeResponse, SignupRequest } from './types'
 
 export const authKeys = {
   me: ['auth', 'me'] as const,
@@ -21,18 +21,26 @@ export function useLogin(next?: string | null) {
 
   return useMutation({
     mutationFn: (data: LoginRequest) => authApi.login(data),
-    onSuccess: (res) => {
+    onSuccess: (res, vars) => {
       const roles = normalizeRoles(res.roles)
       qc.clear() // never show the previous user's cached data
       setUser(
         {
           userId: res.userId,
           fullName: res.fullName,
+          phone: vars.phone,
           roles,
           expiresInMinutes: res.expiresInMinutes,
         },
         res.token,
       )
+      // Seed /api/me cache from login response to avoid an immediate redundant /api/me round-trip.
+      qc.setQueryData<MeResponse>(authKeys.me, {
+        userId: res.userId,
+        fullName: res.fullName,
+        phone: vars.phone,
+        roles,
+      })
       toast.success(t('auth.loginSuccess'))
       navigate(postLoginPath(roles, next), { replace: true })
     },

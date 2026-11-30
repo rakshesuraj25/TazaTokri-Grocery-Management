@@ -9,6 +9,17 @@ import org.springframework.data.repository.query.Param;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
+    interface AuthValidityProjection {
+        boolean isActive();
+        String getPhone();
+    }
+
+    @Query("select u.active as active, u.phone as phone from User u where u.id = :id")
+    Optional<AuthValidityProjection> findAuthValidityById(@Param("id") Long id);
+
+    @Query("select u.active as active, u.phone as phone from User u where u.phone = :phone")
+    Optional<AuthValidityProjection> findAuthValidityByPhone(@Param("phone") String phone);
+
     Optional<User> findByPhone(String phone);
 
     boolean existsByPhone(String phone);

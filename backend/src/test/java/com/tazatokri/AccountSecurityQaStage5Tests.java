@@ -147,6 +147,12 @@ class AccountSecurityQaStage5Tests {
         activeUser.setActive(true);
 
         UserRepository userRepo = proxy(UserRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "findAuthValidityById" -> activeUser.getId().equals(a[0])
+                    ? Optional.of(authValidity(activeUser))
+                    : Optional.empty();
+            case "findAuthValidityByPhone" -> activeUser.getPhone().equals(a[0])
+                    ? Optional.of(authValidity(activeUser))
+                    : Optional.empty();
             case "findById" -> activeUser.getId().equals(a[0]) ? Optional.of(activeUser) : Optional.empty();
             case "findByPhone" -> activeUser.getPhone().equals(a[0]) ? Optional.of(activeUser) : Optional.empty();
             default -> throw new UnsupportedOperationException("UserRepository." + m.getName());
@@ -299,5 +305,12 @@ class AccountSecurityQaStage5Tests {
         assertFalse(message.contains("SELECT"));
         assertFalse(message.contains("password_hash"));
         assertEquals("An unexpected server error occurred. Please try again later.", message);
+    }
+
+    private static UserRepository.AuthValidityProjection authValidity(User user) {
+        return new UserRepository.AuthValidityProjection() {
+            @Override public boolean isActive() { return user.isActive(); }
+            @Override public String getPhone() { return user.getPhone(); }
+        };
     }
 }
