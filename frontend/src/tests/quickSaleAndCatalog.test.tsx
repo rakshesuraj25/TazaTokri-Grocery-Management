@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { VegetableImage } from '@/components/VegetableImage'
+import { QuickSaleCatalogPanel } from '@/features/sales/components/QuickSaleCatalogPanel'
 import { QuickSaleTile } from '@/features/sales/components/QuickSaleTile'
 import { QuickSaleBill, type BillLine } from '@/features/sales/components/QuickSaleBill'
 import type { StaffCatalogItem } from '@/features/catalog/types'
@@ -170,5 +171,157 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
       />,
     )
     expect(screen.getByRole('button', { name: /save|complete|record/i })).toBeDisabled()
+  })
+
+  it('uses compact responsive thumbnail sizing on QuickSaleTile and disables missing-price or unavailable items', () => {
+    const noPriceItem: StaffCatalogItem = {
+      ...sweetCornItem,
+      id: 44,
+      nameEn: 'Fresh Spinach',
+      pricePerUnit: null,
+      stock: '8.000',
+      available: true,
+    }
+    const unavailableItem: StaffCatalogItem = {
+      ...sweetCornItem,
+      id: 45,
+      nameEn: 'Green Peas',
+      pricePerUnit: '60.00',
+      stock: '5.000',
+      available: false,
+    }
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <QuickSaleTile
+          item={sweetCornItem}
+          inBillQty="1.000"
+          onAddQty={vi.fn()}
+          onToggleAvailable={vi.fn()}
+        />
+      </MemoryRouter>,
+    )
+
+    const card = screen.getByTestId('quick-sale-card-36')
+    expect(card).toHaveAttribute('aria-disabled', 'false')
+    const thumbWrapper = screen.getByRole('img', { name: /Sweet Corn/i }).closest('[data-vegetable-slug]')
+    expect(thumbWrapper?.className).toContain('!size-20')
+    expect(thumbWrapper?.className).toContain('sm:!size-[90px]')
+    expect(screen.getByRole('button', { name: /1 piece/i })).toHaveAttribute('aria-pressed', 'true')
+
+    rerender(
+      <MemoryRouter>
+        <QuickSaleTile item={noPriceItem} onAddQty={vi.fn()} onToggleAvailable={vi.fn()} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByTestId('quick-sale-card-44')).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('link', { name: /set price/i })).toHaveAttribute('href', '/staff/pricing')
+    expect(screen.getByRole('button', { name: /1 piece/i })).toBeDisabled()
+
+    rerender(
+      <MemoryRouter>
+        <QuickSaleTile item={unavailableItem} onAddQty={vi.fn()} onToggleAvailable={vi.fn()} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByTestId('quick-sale-card-45')).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: /1 piece/i })).toBeDisabled()
+  })
+
+  it('renders responsive QuickSaleCatalogPanel grid, category selection, loading/error/empty states', () => {
+    const onSearchChange = vi.fn()
+    const onCategoryChange = vi.fn()
+    const onRetry = vi.fn()
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <QuickSaleCatalogPanel
+          search=""
+          onSearchChange={onSearchChange}
+          category="ALL"
+          onCategoryChange={onCategoryChange}
+          categories={['ALL', 'Roots & Tubers', 'Everyday Vegetables']}
+          isLoading={false}
+          isError={false}
+          onRetry={onRetry}
+          filtered={[sweetCornItem, zeroStockItem]}
+          syncedLines={[{ item: sweetCornItem, quantity: '2.000' }]}
+          onAddQty={vi.fn()}
+          onToggleAvailable={vi.fn()}
+        />
+      </MemoryRouter>,
+    )
+
+    const grid = screen.getByTestId('quick-sale-grid')
+    expect(grid.className).toContain('grid-cols-1')
+    expect(grid.className).toContain('sm:grid-cols-2')
+    expect(grid.className).toContain('lg:grid-cols-3')
+    expect(grid.className).toContain('2xl:grid-cols-4')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Roots & Tubers' }))
+    expect(onCategoryChange).toHaveBeenCalledWith('Roots & Tubers')
+
+    rerender(
+      <MemoryRouter>
+        <QuickSaleCatalogPanel
+          search="missing"
+          onSearchChange={onSearchChange}
+          category="Roots & Tubers"
+          onCategoryChange={onCategoryChange}
+          categories={['ALL', 'Roots & Tubers']}
+          isLoading={false}
+          isError={false}
+          onRetry={onRetry}
+          filtered={[]}
+          syncedLines={[]}
+          onAddQty={vi.fn()}
+          onToggleAvailable={vi.fn()}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.getByTestId('empty-state')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /clear filters/i }))
+    expect(onSearchChange).toHaveBeenCalledWith('')
+    expect(onCategoryChange).toHaveBeenCalledWith('ALL')
+
+    rerender(
+      <MemoryRouter>
+        <QuickSaleCatalogPanel
+          search=""
+          onSearchChange={onSearchChange}
+          category="ALL"
+          onCategoryChange={onCategoryChange}
+          categories={['ALL']}
+          isLoading={true}
+          isError={false}
+          onRetry={onRetry}
+          filtered={[]}
+          syncedLines={[]}
+          onAddQty={vi.fn()}
+          onToggleAvailable={vi.fn()}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.getByTestId('quick-sale-skeleton-grid')).toBeInTheDocument()
+
+    rerender(
+      <MemoryRouter>
+        <QuickSaleCatalogPanel
+          search=""
+          onSearchChange={onSearchChange}
+          category="ALL"
+          onCategoryChange={onCategoryChange}
+          categories={['ALL']}
+          isLoading={false}
+          isError={true}
+          onRetry={onRetry}
+          filtered={[]}
+          syncedLines={[]}
+          onAddQty={vi.fn()}
+          onToggleAvailable={vi.fn()}
+        />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /retry|try again/i }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
   })
 })

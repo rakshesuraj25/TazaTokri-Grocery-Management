@@ -23,12 +23,15 @@ export default function QuickSalePage() {
   const ctrl = useQuickSaleController()
   const [aiDialogOpen, setAiDialogOpen] = useState(false)
 
+  const syncedCount = ctrl.syncedLines.length
+  const setMobileSheetOpen = ctrl.setMobileSheetOpen
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && ctrl.syncedLines.length > 0) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && syncedCount > 0) {
         e.preventDefault()
         if (window.matchMedia('(max-width: 1023px)').matches) {
-          ctrl.setMobileSheetOpen(true)
+          setMobileSheetOpen(true)
         } else {
           document.querySelector<HTMLButtonElement>('[data-testid="quick-sale-submit"]')?.focus()
         }
@@ -36,10 +39,10 @@ export default function QuickSalePage() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [ctrl])
+  }, [setMobileSheetOpen, syncedCount])
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-3.5 py-4 pb-28 sm:px-6 lg:pb-6">
+    <div className="mx-auto max-w-7xl space-y-4 px-3.5 py-4 pb-36 sm:px-6 lg:pb-6">
       <Tabs defaultValue="pos" className="space-y-4">
         <PageHeader
           serif

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Check, Plus } from 'lucide-react'
@@ -19,7 +19,7 @@ interface QuickSaleTileProps {
   onToggleAvailable: (id: string | number, value: boolean) => void
 }
 
-export function QuickSaleTile({
+export const QuickSaleTile = memo(function QuickSaleTile({
   item,
   inBillQty,
   onAddQty,
@@ -33,6 +33,7 @@ export function QuickSaleTile({
   const hasPrice = item.pricePerUnit !== null && dec(item.pricePerUnit).gt(0)
   const hasStock = dec(item.stock).gt(0)
   const canSell = hasPrice && hasStock && item.available
+  const isInBill = Boolean(inBillQty && dec(inBillQty).gt(0))
   const unitLabel = t(`units.${item.baseUnit}`, { defaultValue: item.baseUnit })
   const sortedOptions = useMemo(
     () =>
@@ -43,10 +44,7 @@ export function QuickSaleTile({
   )
 
   const defaultOpt = sortedOptions.find((o) => o.defaultOption) ?? sortedOptions[0]
-  const activeUnitId =
-    inBillQty && dec(inBillQty).gt(0)
-      ? (lastTappedUnitId ?? defaultOpt?.unitId ?? null)
-      : null
+  const activeUnitId = isInBill ? (lastTappedUnitId ?? defaultOpt?.unitId ?? null) : null
 
   const triggerAdd = (qty: string, unitId?: string | number) => {
     if (!canSell) return
@@ -58,53 +56,31 @@ export function QuickSaleTile({
 
   return (
     <Card
+      data-testid={`quick-sale-card-${item.id}`}
       aria-disabled={!canSell}
-      className={`flex h-full flex-col justify-between overflow-hidden transition-shadow duration-200 ${
-        inBillQty ? 'ring-primary bg-primary/[0.03] ring-2 shadow-sm' : ''
-      } ${!hasStock ? 'bg-surface-subtle/60 opacity-55' : !canSell ? 'opacity-75' : ''}`}
+      className={`flex h-full flex-col justify-between gap-2.5 overflow-hidden p-3 transition-shadow duration-200 ${
+        isInBill ? 'ring-primary bg-primary/[0.03] ring-2 shadow-sm' : 'shadow-xs'
+      } ${!hasStock ? 'bg-surface-subtle/60 opacity-60' : !canSell ? 'opacity-75' : ''}`}
     >
-      <div>
+      {/* Compact horizontal product header: 80px mobile / 90px desktop thumbnail + info */}
+      <div className="flex items-start gap-3">
         <div
           onClick={() =>
             defaultOpt && triggerAdd(String(defaultOpt.quantityInBaseUnit), defaultOpt.unitId)
           }
-          className={`relative ${canSell && defaultOpt ? 'cursor-pointer' : ''}`}
+          className={`shrink-0 ${canSell && defaultOpt ? 'cursor-pointer' : ''}`}
         >
           <VegetableImage
             nameEn={item.nameEn}
             imageUrl={item.imageUrl}
             category={item.category}
             alt={name(item)}
-            size="card"
-            className={`rounded-none border-x-0 border-t-0 ${bump ? 'animate-bump' : ''}`}
+            size="lg"
+            className={`!size-20 rounded-xl sm:!size-[90px] ${bump ? 'animate-bump' : ''}`}
           />
-
-          <div className="absolute top-2 left-2 flex flex-wrap gap-1">
-            {hasStock ? (
-              <Badge
-                variant={isLowStock(item.stock, item.baseUnit) ? 'warning' : 'secondary'}
-                className="bg-card/95 shadow-sm backdrop-blur-sm"
-              >
-                {formatQty(item.stock)} {unitLabel}
-              </Badge>
-            ) : (
-              <Badge variant="destructive" className="shadow-sm">
-                {t('staff.sale.outOfStockBadge')}
-              </Badge>
-            )}
-          </div>
-
-          {inBillQty && dec(inBillQty).gt(0) && (
-            <Badge
-              variant="default"
-              className="absolute bottom-2 left-2 shadow-sm"
-            >
-              +{formatQty(inBillQty)} {unitLabel}
-            </Badge>
-          )}
         </div>
 
-        <div className="space-y-2 p-3.5 pb-2">
+        <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex items-start justify-between gap-2">
             <div
               onClick={() =>
@@ -112,11 +88,11 @@ export function QuickSaleTile({
               }
               className={`min-w-0 flex-1 ${canSell && defaultOpt ? 'cursor-pointer' : ''}`}
             >
-              <h3 className="font-display text-foreground break-words text-base leading-snug font-bold">
+              <h3 className="font-display text-foreground line-clamp-2 text-[15px] leading-snug font-bold">
                 {name(item)}
               </h3>
               {subtitle(item) && (
-                <p className="text-muted-foreground mt-0.5 break-words text-xs leading-snug">
+                <p className="text-muted-foreground mt-0.5 truncate text-xs leading-tight">
                   {subtitle(item)}
                 </p>
               )}
@@ -134,14 +110,14 @@ export function QuickSaleTile({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             {hasPrice ? (
-              <span className="font-display text-primary text-base font-extrabold">
+              <span className="font-display text-primary text-base leading-none font-extrabold">
                 <MoneyDisplay value={item.pricePerUnit!} />{' '}
                 <span className="text-muted-foreground text-xs font-medium">/ {unitLabel}</span>
               </span>
             ) : (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <Badge variant="warning">{t('staff.sale.noPriceBadge')}</Badge>
                 <Link
                   to="/staff/pricing"
@@ -152,15 +128,39 @@ export function QuickSaleTile({
               </div>
             )}
 
-            {!item.available && hasStock && (
-              <Badge variant="outline">{t('staff.sale.unavailable')}</Badge>
-            )}
+            <div className="flex flex-wrap items-center gap-1">
+              {hasStock ? (
+                <Badge
+                  variant={isLowStock(item.stock, item.baseUnit) ? 'warning' : 'secondary'}
+                  className="text-[11px]"
+                >
+                  {formatQty(item.stock)} {unitLabel}
+                </Badge>
+              ) : (
+                <Badge variant="destructive" className="text-[11px]">
+                  {t('staff.sale.outOfStockBadge')}
+                </Badge>
+              )}
+              {!item.available && hasStock && (
+                <Badge variant="outline" className="text-[11px]">
+                  {t('staff.sale.unavailable')}
+                </Badge>
+              )}
+            </div>
           </div>
+
+          {isInBill && (
+            <div>
+              <Badge variant="default" className="text-[11px] font-bold">
+                +{formatQty(inBillQty!)} {unitLabel}
+              </Badge>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Non-truncated one-handed quick-tap size chips (>=44px touch targets) */}
-      <div className="flex flex-wrap gap-2 px-3.5 pb-3.5 pt-1">
+      {/* Touch-friendly (>=44px) unit shortcut buttons */}
+      <div className="flex flex-wrap gap-1.5">
         {sortedOptions.map((opt) => {
           const isSelected = activeUnitId !== null && String(activeUnitId) === String(opt.unitId)
           return (
@@ -170,7 +170,7 @@ export function QuickSaleTile({
               disabled={!canSell}
               onClick={() => triggerAdd(String(opt.quantityInBaseUnit), opt.unitId)}
               aria-pressed={isSelected}
-              className={`touch-target inline-flex min-h-11 flex-1 basis-[calc(50%-0.25rem)] items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40 sm:text-sm ${
+              className={`touch-target inline-flex min-h-11 min-w-[4.5rem] flex-1 items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40 sm:text-sm ${
                 isSelected
                   ? 'border-primary bg-primary text-primary-foreground ring-primary/25 ring-2 shadow-sm'
                   : 'border-border bg-secondary text-secondary-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary'
@@ -185,4 +185,4 @@ export function QuickSaleTile({
       </div>
     </Card>
   )
-}
+})

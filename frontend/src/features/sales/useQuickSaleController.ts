@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useStaffCatalog, useToggleAvailability } from '@/features/catalog/hooks'
@@ -58,7 +58,7 @@ export function useQuickSaleController() {
     [syncedLines],
   )
 
-  const handleAddQty = (item: StaffCatalogItem, baseQty: string) => {
+  const handleAddQty = useCallback((item: StaffCatalogItem, baseQty: string) => {
     setSubmitError(null)
     setLines((prev) => {
       const existing = prev.find((l) => String(l.item.id) === String(item.id))
@@ -70,7 +70,7 @@ export function useQuickSaleController() {
       }
       return [...prev, { item, quantity: toApiQty(baseQty) }]
     })
-  }
+  }, [])
 
   const handleChangeQty = (vegId: string | number, nextQty: string) => {
     setSubmitError(null)
@@ -124,27 +124,31 @@ export function useQuickSaleController() {
     )
   }
 
-  const handleToggleAvail = (id: string | number, value: boolean) => {
-    toggleAvail.mutate(
-      { id, value },
-      {
-        onSuccess: () => {
-          toast.success(
-            value
-              ? t('staff.sale.markedAvailable', { defaultValue: 'Marked available today' })
-              : t('staff.sale.markedUnavailable', { defaultValue: 'Marked unavailable today' }),
-            {
-              duration: 5000,
-              action: {
-                label: t('common.undo', { defaultValue: 'Undo' }),
-                onClick: () => toggleAvail.mutate({ id, value: !value }),
+  const toggleAvailMutate = toggleAvail.mutate
+  const handleToggleAvail = useCallback(
+    (id: string | number, value: boolean) => {
+      toggleAvailMutate(
+        { id, value },
+        {
+          onSuccess: () => {
+            toast.success(
+              value
+                ? t('staff.sale.markedAvailable', { defaultValue: 'Marked available today' })
+                : t('staff.sale.markedUnavailable', { defaultValue: 'Marked unavailable today' }),
+              {
+                duration: 5000,
+                action: {
+                  label: t('common.undo', { defaultValue: 'Undo' }),
+                  onClick: () => toggleAvailMutate({ id, value: !value }),
+                },
               },
-            },
-          )
+            )
+          },
         },
-      },
-    )
-  }
+      )
+    },
+    [t, toggleAvailMutate],
+  )
 
   const handleRepeatLastBill = () => {
     if (!lastBill?.length) return
