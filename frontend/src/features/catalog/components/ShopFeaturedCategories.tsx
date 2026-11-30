@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Sparkles } from 'lucide-react'
 import { VegetableImage } from '@/components/VegetableImage'
 import { getCategoryTheme } from '@/lib/categoryTheme'
+import { translateCategory } from '@/lib/i18nFormatters'
 import { cn } from '@/lib/utils'
 import type { PublicVegetable } from '../types'
 
@@ -78,7 +79,9 @@ export function ShopFeaturedCategories({
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-foreground truncate text-[15px] font-semibold">{cat}</p>
+                <p className="text-foreground truncate text-[15px] font-semibold">
+                  {translateCategory(cat, t)}
+                </p>
                 <p className="text-brand-muted money-num text-xs">
                   {t('shop.categoryCount', {
                     count: items.length,

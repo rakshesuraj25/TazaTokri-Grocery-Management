@@ -191,7 +191,7 @@ export function MarkdownPriceDialog({ target, onClose }: MarkdownPriceDialogProp
                 id="markdown-reason-input"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="End-of-day freshness clearance"
+                placeholder={t('pricing.markdownPlaceholder')}
                 required
               />
             </div>

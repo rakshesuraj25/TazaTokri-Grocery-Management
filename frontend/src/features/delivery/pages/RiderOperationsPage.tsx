@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
+import { translateDeliveryStatus } from '@/lib/i18nFormatters'
 import { Stat } from '@/components/Stat'
 import { useAuthStore } from '@/features/auth/store'
 import { fmtDate, fmtTime } from '@/lib/dates'
@@ -283,7 +284,7 @@ export default function RiderOperationsPage() {
                           : 'secondary'
                     }
                   >
-                    {att.status.replaceAll('_', ' ')}
+                    {translateDeliveryStatus(att.status, t)}
                   </Badge>
                 </li>
               ))}

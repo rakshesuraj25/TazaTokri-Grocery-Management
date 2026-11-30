@@ -186,14 +186,14 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                 ))}
               </div>
               <Input
-                aria-label="Recipient name"
-                placeholder="Recipient name (e.g. Customer, Mother, Guard)"
+                aria-label={t('delivery.recipientNameAria')}
+                placeholder={t('delivery.recipientNamePlaceholder')}
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
               />
               <Input
-                aria-label="Delivery note (optional)"
-                placeholder="Optional note (e.g. Left at gate)"
+                aria-label={t('delivery.noteAria')}
+                placeholder={t('delivery.notePlaceholder')}
                 value={deliveryNote}
                 onChange={(e) => setDeliveryNote(e.target.value)}
               />
@@ -203,7 +203,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
             {dec(order.amountToCollect).gt(0) ? (
               <div className="space-y-3 rounded-xl border p-3.5">
                 <div className="bg-turmeric-light text-turmeric-foreground flex items-center justify-between rounded-xl px-3.5 py-2.5">
-                  <span className="text-sm font-semibold">Amount to Collect</span>
+                  <span className="text-sm font-semibold">{t('delivery.amountToCollect')}</span>
                   <span className="font-display text-xl font-extrabold">
                     {formatMoney(order.amountToCollect)}
                   </span>
@@ -217,7 +217,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                     onClick={() => setCollectMethod('CASH')}
                   >
                     <Banknote className="size-4" />
-                    Cash
+                    {t('enums.paymentMethod.CASH')}
                   </Button>
                   <Button
                     type="button"
@@ -226,7 +226,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                     onClick={() => setCollectMethod('UPI_QR')}
                   >
                     <QrCode className="size-4" />
-                    UPI
+                    {t('enums.paymentMethod.UPI')}
                   </Button>
                 </div>
 
@@ -237,7 +237,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                       id="del-ref"
                       value={upiRef}
                       onChange={(e) => setUpiRef(e.target.value)}
-                      placeholder="UTR / Transaction ID"
+                      placeholder={t('delivery.upiRefPlaceholder')}
                       required
                     />
                   </div>
@@ -408,10 +408,10 @@ export function FailOrderDialog({ order, onClose }: FailOrderDialogProps) {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="fail-note">Note (optional)</Label>
+              <Label htmlFor="fail-note">{t('delivery.failNoteLabel')}</Label>
               <Input
                 id="fail-note"
-                placeholder="Any helpful details..."
+                placeholder={t('delivery.failNotePlaceholder')}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />

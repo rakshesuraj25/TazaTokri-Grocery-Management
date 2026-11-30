@@ -73,7 +73,7 @@ export default function CategoriesPage() {
               <Input
                 id="cat-name"
                 aria-invalid={!!errors.name}
-                placeholder="Leafy Greens"
+                placeholder={t('categories.leafyGreens')}
                 {...register('name')}
               />
             </div>

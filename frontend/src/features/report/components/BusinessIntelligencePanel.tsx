@@ -15,6 +15,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Stat } from '@/components/Stat'
 import { addDaysIST, fmtDate, todayIST } from '@/lib/dates'
+import { translateUnit } from '@/lib/i18nFormatters'
 import { formatInr, formatQty } from '@/lib/money'
 import {
   MarkdownPriceDialog,
@@ -442,11 +443,11 @@ export function BusinessIntelligencePanel() {
                         ) : null}
                       </td>
                       <td className="py-2 pr-3 text-right whitespace-nowrap">
-                        {formatQty(row.currentStock)} {row.baseUnit}
+                        {formatQty(row.currentStock)} {translateUnit(row.baseUnit, t)}
                       </td>
                       <td className="py-2 pr-3 text-right whitespace-nowrap">
                         {row.unitLandedCost !== null ? (
-                          `${formatInr(row.unitLandedCost)} / ${row.baseUnit}`
+                          `${formatInr(row.unitLandedCost)} / ${translateUnit(row.baseUnit, t)}`
                         ) : (
                           <span className="text-muted-foreground italic">
                             {t('bi.costUnavailable', {
@@ -507,7 +508,7 @@ export function BusinessIntelligencePanel() {
                       <td className="py-2 pr-2 font-medium">
                         {m.nameEn}{' '}
                         <span className="text-muted-foreground text-[10px]">
-                          ({m.baseUnit})
+                          ({translateUnit(m.baseUnit, t)})
                         </span>
                       </td>
                       <td className="py-2 pr-2 text-right">
@@ -621,7 +622,7 @@ export function BusinessIntelligencePanel() {
                               <span className="font-bold">
                                 {formatQty(b.estimatedRemainingQuantity)}
                               </span>{' '}
-                              / {formatQty(b.receivedQuantity)} {b.baseUnit}
+                              / {formatQty(b.receivedQuantity)} {translateUnit(b.baseUnit, t)}
                             </td>
                             <td className="py-2 pr-2 text-right whitespace-nowrap">
                               {formatInr(b.landedCostPerUnit)} /{' '}

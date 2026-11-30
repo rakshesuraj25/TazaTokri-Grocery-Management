@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useSetPrice } from '@/features/pricing/hooks'
 import { toApiError } from '@/lib/api'
+import { translateUnit } from '@/lib/i18nFormatters'
 import type { BaseUnit } from '../types'
 
 export interface QuickPriceTarget {
@@ -76,7 +77,10 @@ export function QuickPriceDialog({ target, onClose }: QuickPriceDialogProps) {
           </DialogTitle>
           <DialogDescription>
             {target
-              ? t('pricing.quickPriceDesc', { unit: target.baseUnit, name: target.name })
+              ? t('pricing.quickPriceDesc', {
+                  unit: translateUnit(target.baseUnit, t),
+                  name: target.name,
+                })
               : ''}
           </DialogDescription>
         </DialogHeader>
@@ -93,7 +97,9 @@ export function QuickPriceDialog({ target, onClose }: QuickPriceDialogProps) {
 
           <div className="space-y-1.5">
             <Label htmlFor="quick-price-input">
-              {t('pricing.sellingPricePerUnit', { unit: target?.baseUnit ?? 'unit' })}
+              {t('pricing.sellingPricePerUnit', {
+                unit: target?.baseUnit ? translateUnit(target.baseUnit, t) : t('units.PIECE'),
+              })}
             </Label>
             <Input
               id="quick-price-input"

@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { getCategoryTheme } from '@/lib/categoryTheme'
+import { translateCategory } from '@/lib/i18nFormatters'
 
 export type StockFilter = 'all' | 'in_stock' | 'low' | 'out' | 'available'
 export type StockSort = 'name' | 'stockAsc' | 'stockDesc'
@@ -111,7 +112,7 @@ export function StockToolbar({
                 }`}
               >
                 <span aria-hidden className={`size-2 rounded-full ${active ? 'bg-primary-foreground' : theme.barClass}`} />
-                <span>{cat}</span>
+                <span>{translateCategory(cat, t)}</span>
               </button>
             )
           })}

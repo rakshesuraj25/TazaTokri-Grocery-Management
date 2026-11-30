@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { getCategoryTheme } from '@/lib/categoryTheme'
+import { translateCategory } from '@/lib/i18nFormatters'
 
 export type CatalogStatusFilter = 'all' | 'available' | 'hidden_stocked' | 'out' | 'noprice'
 
@@ -81,7 +82,7 @@ export function CatalogToolbar({
                   className={`size-2 rounded-full ${active ? 'bg-primary-foreground' : theme.barClass}`}
                 />
               )}
-              <span>{c === 'ALL' ? t('common.all') : c}</span>
+              <span>{c === 'ALL' ? t('common.all') : translateCategory(c, t)}</span>
             </button>
           )
         })}

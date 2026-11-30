@@ -135,7 +135,7 @@ export function QuickSaleBill({
                     <button
                       type="button"
                       onClick={() => stepQty(line, -1)}
-                      aria-label="Decrease quantity"
+                      aria-label={t('staff.sale.decreaseQtyAria')}
                       className="touch-target bg-secondary text-secondary-foreground inline-flex items-center justify-center rounded-lg"
                     >
                       <Minus className="size-4" />
@@ -154,7 +154,7 @@ export function QuickSaleBill({
                     <button
                       type="button"
                       onClick={() => stepQty(line, 1)}
-                      aria-label="Increase quantity"
+                      aria-label={t('staff.sale.increaseQtyAria')}
                       className="touch-target bg-secondary text-secondary-foreground inline-flex items-center justify-center rounded-lg"
                     >
                       <Plus className="size-4" />

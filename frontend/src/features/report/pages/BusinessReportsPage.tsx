@@ -30,6 +30,7 @@ import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
 import { Stat } from '@/components/Stat'
 import { addDaysIST, fmtDate, todayIST } from '@/lib/dates'
+import { translatePaymentChannelLabel } from '@/lib/i18nFormatters'
 import { formatMoney, formatQty } from '@/lib/money'
 import { useBusinessAnalytics, type BusinessAnalyticsReport } from '../analyticsApi'
 
@@ -303,7 +304,13 @@ export default function BusinessReportsPage() {
               <CardContent className="space-y-4">
                 <div className="h-44">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={report.paymentBreakdown} layout="vertical">
+                    <BarChart
+                      data={report.paymentBreakdown.map((p) => ({
+                        ...p,
+                        label: translatePaymentChannelLabel(p.label, t),
+                      }))}
+                      layout="vertical"
+                    >
                       <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
                       <XAxis type="number" fontSize={11} />
                       <YAxis type="category" dataKey="label" width={120} fontSize={11} />
@@ -321,7 +328,8 @@ export default function BusinessReportsPage() {
                   {report.paymentBreakdown.map((p) => (
                     <div key={p.channel} className="flex items-center justify-between px-3 py-2">
                       <span>
-                        {p.label} <span className="text-muted-foreground">({p.count})</span>
+                        {translatePaymentChannelLabel(p.label, t)}{' '}
+                        <span className="text-muted-foreground">({p.count})</span>
                       </span>
                       <MoneyDisplay value={p.amount} className="font-semibold" />
                     </div>

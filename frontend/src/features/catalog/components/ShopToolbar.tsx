@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, Heart, Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { getCategoryTheme } from '@/lib/categoryTheme'
+import { translateCategory } from '@/lib/i18nFormatters'
 import type { ShopSortOption } from '../shopHelpers'
 
 interface ShopToolbarProps {
@@ -97,7 +98,7 @@ export function ShopToolbar({
                   className={`size-2 rounded-full ${active ? 'bg-primary-foreground' : theme.barClass}`}
                 />
               )}
-              <span>{cat === 'ALL' ? t('common.all') : cat}</span>
+              <span>{cat === 'ALL' ? t('common.all') : translateCategory(cat, t)}</span>
             </button>
           )
         })}

@@ -93,7 +93,7 @@ export default function PurchasesPage() {
                   size="sm"
                   variant={view === 'cards' ? 'default' : 'ghost'}
                   onClick={() => setView('cards')}
-                  aria-label="Cards view"
+                  aria-label={t('purchases.cardsView')}
                   className="rounded-full"
                 >
                   <LayoutGrid className="size-4" />
@@ -103,7 +103,7 @@ export default function PurchasesPage() {
                   size="sm"
                   variant={view === 'table' ? 'default' : 'ghost'}
                   onClick={() => setView('table')}
-                  aria-label="Table view"
+                  aria-label={t('purchases.tableView')}
                   className="rounded-full"
                 >
                   <Table2 className="size-4" />
@@ -187,27 +187,27 @@ export default function PurchasesPage() {
             </div>
             <Input
               type="date"
-              aria-label="From date"
+              aria-label={t('purchases.fromDate')}
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
               className="w-auto"
             />
             <Input
               type="date"
-              aria-label="To date"
+              aria-label={t('purchases.toDate')}
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
               className="w-auto"
             />
             <select
-              aria-label="Filter status"
+              aria-label={t('purchases.filterStatus')}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as '' | 'COMPLETED' | 'CANCELLED')}
               className="border-input bg-card h-10 rounded-lg border px-3 text-sm"
             >
-              <option value="">All Status</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="CANCELLED">Cancelled</option>
+              <option value="">{t('purchases.allStatus')}</option>
+              <option value="COMPLETED">{t('purchases.statusCompleted')}</option>
+              <option value="CANCELLED">{t('purchases.statusCancelled')}</option>
             </select>
           </div>
 

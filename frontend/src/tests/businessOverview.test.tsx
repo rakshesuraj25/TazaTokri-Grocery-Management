@@ -102,7 +102,7 @@ describe('Business Overview Dashboard', () => {
     expect(screen.getByText('Tomato')).toBeInTheDocument()
     expect(screen.getByText('Out of Stock')).toBeInTheDocument()
     expect(screen.getByText('Onion')).toBeInTheDocument()
-    expect(screen.getByText('25 KG sold')).toBeInTheDocument()
+    expect(screen.getByText(/25 kg sold/i)).toBeInTheDocument()
 
     // Quick action links
     expect(screen.getByRole('link', { name: /add vegetable/i })).toHaveAttribute(

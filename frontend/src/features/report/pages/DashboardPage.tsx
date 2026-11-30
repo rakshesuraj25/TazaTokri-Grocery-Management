@@ -25,6 +25,7 @@ import { Stat } from '@/components/Stat'
 import { StatGridSkeleton } from '@/components/Skeletons'
 import { toApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
+import { translateUnit } from '@/lib/i18nFormatters'
 import { formatMoney, formatQty } from '@/lib/money'
 import { useBusinessOverview, type InventoryAlertItem } from '../overviewApi'
 
@@ -323,7 +324,8 @@ export default function DashboardPage() {
                             </Badge>
                           </div>
                           <p className="text-muted-foreground mt-0.5">
-                            {t('overview.stockLabel')}: {formatQty(alert.currentStock)} {alert.unit}
+                            {t('overview.stockLabel')}: {formatQty(alert.currentStock)}{' '}
+                            {translateUnit(alert.unit, t)}
                             {alert.daysRemaining !== null
                               ? ` · ${t('overview.daysLeft', { days: alert.daysRemaining })}`
                               : ''}
@@ -375,7 +377,7 @@ export default function DashboardPage() {
                             <p className="text-muted-foreground">
                               {t('overview.qtySold', {
                                 qty: formatQty(item.quantitySold),
-                                unit: item.unit,
+                                unit: translateUnit(item.unit, t),
                               })}
                             </p>
                           </div>

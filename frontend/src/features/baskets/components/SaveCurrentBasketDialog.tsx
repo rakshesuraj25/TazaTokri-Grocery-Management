@@ -125,7 +125,7 @@ export function SaveCurrentBasketDialog({
               id="basket-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Weekly Vegetable Basket"
+              placeholder={t('baskets.namePlaceholder')}
             />
             <div className="flex flex-wrap gap-1.5">
               {PRESET_NAMES.map((preset) => (

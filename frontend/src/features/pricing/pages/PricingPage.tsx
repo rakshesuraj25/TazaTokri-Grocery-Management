@@ -14,6 +14,7 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { getCategoryTheme } from '@/lib/categoryTheme'
+import { translateCategory } from '@/lib/i18nFormatters'
 import { useStaffCatalog } from '@/features/catalog/hooks'
 import { ProductsTabs } from '@/features/catalog/components/ProductsTabs'
 import { matchesVegetableSearch } from '@/features/catalog/shopHelpers'
@@ -189,7 +190,7 @@ export default function PricingPage() {
                     }`}
                   />
                 )}
-                <span>{cat === 'ALL' ? t('common.all') : cat}</span>
+                <span>{cat === 'ALL' ? t('common.all') : translateCategory(cat, t)}</span>
               </button>
             )
           })}
