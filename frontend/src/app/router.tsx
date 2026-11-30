@@ -2,11 +2,16 @@ import { lazy, Suspense, type ReactElement } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { CustomerLayout } from '@/components/layout/CustomerLayout'
-import { StaffLayout } from '@/components/layout/StaffLayout'
-import { DeliveryLayout } from '@/components/layout/DeliveryLayout'
 import { RouteGuard } from '@/components/RouteGuard'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { PageLoader } from '@/components/PageLoader'
+
+const StaffLayout = lazy(() =>
+  import('@/components/layout/StaffLayout').then((m) => ({ default: m.StaffLayout })),
+)
+const DeliveryLayout = lazy(() =>
+  import('@/components/layout/DeliveryLayout').then((m) => ({ default: m.DeliveryLayout })),
+)
 
 // Lazy-load pages by role area for code splitting
 const LandingPage = lazy(() => import('@/features/landing/pages/LandingPage'))
@@ -107,7 +112,7 @@ export const router = createBrowserRouter([
     element: <RouteGuard requiredRoles={['OWNER', 'STAFF']} />,
     children: [
       {
-        element: <StaffLayout />,
+        element: wrap(<StaffLayout />),
         children: [
           { path: '/staff', element: <Navigate to="/staff/sale" replace /> },
           { path: '/staff/sale', element: wrap(<QuickSalePage />) },
@@ -152,7 +157,7 @@ export const router = createBrowserRouter([
     element: <RouteGuard requiredRoles={['DELIVERY']} />,
     children: [
       {
-        element: <DeliveryLayout />,
+        element: wrap(<DeliveryLayout />),
         children: [
           { path: '/delivery', element: wrap(<DeliveryOrdersPage />) },
         ],

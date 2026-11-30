@@ -307,6 +307,34 @@ class AccountSecurityQaStage5Tests {
         assertEquals("An unexpected server error occurred. Please try again later.", message);
     }
 
+    @Test
+    void globalExceptionHandlerMapsAuthorizationAndClientErrorsWithoutReturning500() {
+        GlobalExceptionHandler handler = new GlobalExceptionHandler();
+
+        var forbidden = handler.handleAccessDenied(
+                new org.springframework.security.access.AccessDeniedException("Access Denied"));
+        assertEquals(HttpStatus.FORBIDDEN, forbidden.getStatusCode());
+        assertEquals("Access denied", forbidden.getBody().get("message"));
+
+        var authDenied = handler.handleAccessDenied(
+                new org.springframework.security.authorization.AuthorizationDeniedException("Access Denied"));
+        assertEquals(HttpStatus.FORBIDDEN, authDenied.getStatusCode());
+        assertEquals("Access denied", authDenied.getBody().get("message"));
+
+        var unauthorized = handler.handleAuthentication(
+                new org.springframework.security.authentication.BadCredentialsException("Bad credentials"));
+        assertEquals(HttpStatus.UNAUTHORIZED, unauthorized.getStatusCode());
+
+        var methodNotAllowed = handler.handleMethodNotSupported(
+                new org.springframework.web.HttpRequestMethodNotSupportedException("DELETE"));
+        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, methodNotAllowed.getStatusCode());
+
+        var notFound = handler.handleNoResource(
+                new org.springframework.web.servlet.resource.NoResourceFoundException(
+                        org.springframework.http.HttpMethod.GET, "/api", "missing"));
+        assertEquals(HttpStatus.NOT_FOUND, notFound.getStatusCode());
+    }
+
     private static UserRepository.AuthValidityProjection authValidity(User user) {
         return new UserRepository.AuthValidityProjection() {
             @Override public boolean isActive() { return user.isActive(); }

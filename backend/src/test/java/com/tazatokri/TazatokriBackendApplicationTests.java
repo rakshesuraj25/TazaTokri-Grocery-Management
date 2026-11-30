@@ -453,6 +453,13 @@ class TazatokriBackendApplicationTests {
                 Long id = (Long) args[0];
                 return id.equals(10L) ? Optional.of(tomato) : Optional.empty();
             }
+            if ("findAllById".equals(method.getName())) {
+                List<Vegetable> found = new ArrayList<>();
+                for (Object rawId : (Iterable<?>) args[0]) {
+                    if (Long.valueOf(10L).equals(rawId)) found.add(tomato);
+                }
+                return found;
+            }
             throw new UnsupportedOperationException(method.getName());
         });
 
@@ -510,6 +517,16 @@ class TazatokriBackendApplicationTests {
             if ("findFirstByVegetableIdOrderByIdDesc".equals(method.getName())) {
                 return Optional.of(new VegetablePrice(tomato, new BigDecimal("40.00"),
                         PriceSource.MANUAL, "Counter rate", 7L));
+            }
+            if ("findLatestForVegetables".equals(method.getName())) {
+                List<VegetablePrice> list = new ArrayList<>();
+                for (Object rawId : (Iterable<?>) args[0]) {
+                    if (Long.valueOf(10L).equals(rawId)) {
+                        list.add(new VegetablePrice(tomato, new BigDecimal("40.00"),
+                                PriceSource.MANUAL, "Counter rate", 7L));
+                    }
+                }
+                return list;
             }
             throw new UnsupportedOperationException(method.getName());
         });
@@ -2406,6 +2423,14 @@ class TazatokriBackendApplicationTests {
             if ("findByIdForUpdate".equals(m.getName()) || "findById".equals(m.getName()) || "findWithDetailsById".equals(m.getName())) {
                 return Optional.ofNullable(vegMap.get((Long) a[0]));
             }
+            if ("findAllById".equals(m.getName())) {
+                List<Vegetable> found = new ArrayList<>();
+                for (Object rawId : (Iterable<?>) a[0]) {
+                    Vegetable v = vegMap.get((Long) rawId);
+                    if (v != null) found.add(v);
+                }
+                return found;
+            }
             if ("findAll".equals(m.getName())) return new ArrayList<>(vegMap.values());
             throw new UnsupportedOperationException(m.getName());
         });
@@ -2413,6 +2438,14 @@ class TazatokriBackendApplicationTests {
         VegetablePriceRepository priceRepo = stub(VegetablePriceRepository.class, (p, m, a) -> {
             if ("findFirstByVegetableIdOrderByIdDesc".equals(m.getName()) || "findLatestByVegetableId".equals(m.getName())) {
                 return Optional.ofNullable(priceMap.get((Long) a[0]));
+            }
+            if ("findLatestForVegetables".equals(m.getName())) {
+                List<VegetablePrice> found = new ArrayList<>();
+                for (Object rawId : (Iterable<?>) a[0]) {
+                    VegetablePrice vp = priceMap.get((Long) rawId);
+                    if (vp != null) found.add(vp);
+                }
+                return found;
             }
             throw new UnsupportedOperationException(m.getName());
         });

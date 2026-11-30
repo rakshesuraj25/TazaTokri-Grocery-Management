@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -44,6 +44,10 @@ export function QuickSaleCatalogPanel({
   const [highlightedIdx, setHighlightedIdx] = useState(0)
 
   const clampedIdx = filtered.length > 0 ? Math.min(highlightedIdx, filtered.length - 1) : 0
+  const qtyByVegId = useMemo(
+    () => new Map(syncedLines.map((l) => [String(l.item.id), l.quantity])),
+    [syncedLines],
+  )
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -159,9 +163,12 @@ export function QuickSaleCatalogPanel({
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-3.5 min-[420px]:grid-cols-2 xl:grid-cols-3">
+        <div
+          data-testid="quick-sale-skeleton-grid"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 2xl:grid-cols-4"
+        >
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="skeleton h-64 rounded-2xl" />
+            <div key={i} className="skeleton h-[152px] rounded-2xl" />
           ))}
         </div>
       ) : isError ? (
@@ -185,9 +192,12 @@ export function QuickSaleCatalogPanel({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3.5 min-[420px]:grid-cols-2 xl:grid-cols-3">
+        <div
+          data-testid="quick-sale-grid"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 2xl:grid-cols-4"
+        >
           {filtered.map((item, idx) => {
-            const line = syncedLines.find((l) => String(l.item.id) === String(item.id))
+            const inBillQty = qtyByVegId.get(String(item.id))
             const isHighlighted = search.trim().length > 0 && idx === clampedIdx
             return (
               <div
@@ -196,7 +206,7 @@ export function QuickSaleCatalogPanel({
               >
                 <QuickSaleTile
                   item={item}
-                  inBillQty={line?.quantity}
+                  inBillQty={inBillQty}
                   onAddQty={onAddQty}
                   onToggleAvailable={onToggleAvailable}
                 />
