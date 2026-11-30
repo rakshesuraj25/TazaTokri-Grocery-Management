@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +35,15 @@ public class OrderEventsService {
             String eventType,
             Instant emittedAt) {}
 
-    private record Subscriber(SseEmitter emitter, Long customerIdOrNullForOps) {}
+    private record Subscriber(SseEmitter emitter, Long customerIdOrNullForOps, AtomicBoolean closed) {
+        boolean markClosedAndRemove(List<Subscriber> subscribers) {
+            if (closed.compareAndSet(false, true)) {
+                subscribers.remove(this);
+                return true;
+            }
+            return false;
+        }
+    }
 
     private final List<Subscriber> subscribers = new CopyOnWriteArrayList<>();
 
@@ -46,24 +55,29 @@ public class OrderEventsService {
         return register(customerId);
     }
 
+    protected SseEmitter createEmitter(long timeoutMs) {
+        return new SseEmitter(timeoutMs);
+    }
+
     private SseEmitter register(Long customerIdOrNullForOps) {
-        SseEmitter emitter = new SseEmitter(EMITTER_TIMEOUT_MS);
-        Subscriber sub = new Subscriber(emitter, customerIdOrNullForOps);
+        SseEmitter emitter = createEmitter(EMITTER_TIMEOUT_MS);
+        Subscriber sub = new Subscriber(emitter, customerIdOrNullForOps, new AtomicBoolean(false));
         subscribers.add(sub);
-        emitter.onCompletion(() -> subscribers.remove(sub));
+        emitter.onCompletion(() -> sub.markClosedAndRemove(subscribers));
         emitter.onTimeout(() -> {
-            subscribers.remove(sub);
-            emitter.complete();
+            sub.markClosedAndRemove(subscribers);
+            completeQuietly(emitter);
         });
-        emitter.onError(ex -> subscribers.remove(sub));
+        emitter.onError(ex -> sub.markClosedAndRemove(subscribers));
 
         try {
             emitter.send(SseEmitter.event()
                     .name("connected")
                     .data(Map.of("connectedAt", Instant.now().toString())));
-        } catch (IOException ex) {
-            subscribers.remove(sub);
-            emitter.completeWithError(ex);
+        } catch (IOException | IllegalStateException ex) {
+            log.debug("Closing SSE subscriber after initial send failure: {}", ex.getMessage());
+            sub.markClosedAndRemove(subscribers);
+            completeQuietly(emitter);
         }
         return emitter;
     }
@@ -96,6 +110,9 @@ public class OrderEventsService {
 
     void dispatch(OrderEvent event) {
         for (Subscriber sub : subscribers) {
+            if (sub.closed().get()) {
+                continue;
+            }
             if (sub.customerIdOrNullForOps() != null
                     && !sub.customerIdOrNullForOps().equals(event.customerId())) {
                 continue;
@@ -105,9 +122,14 @@ public class OrderEventsService {
                         .id(event.orderId() + "-" + event.emittedAt().toEpochMilli())
                         .name("order-updated")
                         .data(event));
+            } catch (IOException | IllegalStateException ex) {
+                log.debug("Removing disconnected SSE subscriber after send failure: {}", ex.getMessage());
+                sub.markClosedAndRemove(subscribers);
+                completeQuietly(sub.emitter());
             } catch (Exception ex) {
-                log.debug("Removing closed SSE subscriber after send failure: {}", ex.getMessage());
-                subscribers.remove(sub);
+                log.warn("Removing SSE subscriber after unexpected send error: {}", ex.getMessage(), ex);
+                sub.markClosedAndRemove(subscribers);
+                completeQuietly(sub.emitter());
             }
         }
     }
@@ -122,12 +144,28 @@ public class OrderEventsService {
             return;
         }
         for (Subscriber sub : subscribers) {
+            if (sub.closed().get()) {
+                continue;
+            }
             try {
                 sub.emitter().send(SseEmitter.event().comment("keepalive"));
+            } catch (IOException | IllegalStateException ex) {
+                log.debug("Removing disconnected SSE subscriber during keepalive: {}", ex.getMessage());
+                sub.markClosedAndRemove(subscribers);
+                completeQuietly(sub.emitter());
             } catch (Exception ex) {
-                log.debug("Removing closed SSE subscriber during keepalive: {}", ex.getMessage());
-                subscribers.remove(sub);
+                log.warn("Removing SSE subscriber after unexpected keepalive error: {}", ex.getMessage(), ex);
+                sub.markClosedAndRemove(subscribers);
+                completeQuietly(sub.emitter());
             }
+        }
+    }
+
+    private static void completeQuietly(SseEmitter emitter) {
+        try {
+            emitter.complete();
+        } catch (Exception ignored) {
+            // Emitter may already be completed or its async context closed after client disconnect
         }
     }
 }
