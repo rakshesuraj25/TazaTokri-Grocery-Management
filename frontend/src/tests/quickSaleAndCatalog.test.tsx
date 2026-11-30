@@ -254,8 +254,7 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
     const grid = screen.getByTestId('quick-sale-grid')
     expect(grid.className).toContain('grid-cols-1')
     expect(grid.className).toContain('sm:grid-cols-2')
-    expect(grid.className).toContain('lg:grid-cols-3')
-    expect(grid.className).toContain('2xl:grid-cols-4')
+    expect(grid.className).toContain('2xl:grid-cols-3')
 
     fireEvent.click(screen.getByRole('button', { name: 'Roots & Tubers' }))
     expect(onCategoryChange).toHaveBeenCalledWith('Roots & Tubers')

@@ -99,7 +99,7 @@ export default function QuickSalePage() {
         />
 
         <TabsContent value="pos">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px]">
             <QuickSaleCatalogPanel
               search={ctrl.search}
               onSearchChange={ctrl.setSearch}

@@ -165,7 +165,7 @@ export function QuickSaleCatalogPanel({
       {isLoading ? (
         <div
           data-testid="quick-sale-skeleton-grid"
-          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 2xl:grid-cols-4"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-3"
         >
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="skeleton h-[152px] rounded-2xl" />
@@ -194,7 +194,7 @@ export function QuickSaleCatalogPanel({
       ) : (
         <div
           data-testid="quick-sale-grid"
-          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 2xl:grid-cols-4"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-3"
         >
           {filtered.map((item, idx) => {
             const inBillQty = qtyByVegId.get(String(item.id))
