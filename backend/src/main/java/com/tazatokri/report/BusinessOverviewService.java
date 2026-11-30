@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +38,7 @@ import com.tazatokri.sales.SaleRepository;
 @Service
 public class BusinessOverviewService {
 
+    private static final Logger log = LoggerFactory.getLogger(BusinessOverviewService.class);
     private static final BigDecimal LOW_STOCK_THRESHOLD = new BigDecimal("5");
     private static final BigDecimal HUNDRED = new BigDecimal("100");
     private static final PageRequest TOP_THREE = PageRequest.of(0, 3);
@@ -143,6 +146,7 @@ public class BusinessOverviewService {
 
     @Transactional(readOnly = true)
     public BusinessOverviewResponse overview() {
+        long startNs = System.nanoTime();
         LocalDate today = LocalDate.now(clock);
         LocalDate yesterday = today.minusDays(1);
         LocalDateTime from = today.atStartOfDay();
@@ -150,8 +154,10 @@ public class BusinessOverviewService {
         LocalDateTime yFrom = yesterday.atStartOfDay();
 
         // Single pass per day: reuse today's sales + order-status aggregation for KPIs, status cards, and financials.
+        long t0 = System.nanoTime();
         DaySalesAndOrders todaySummary = summarizeDay(from, to);
         DaySalesAndOrders yesterdaySummary = summarizeDay(yFrom, from);
+        long salesOrdersMs = (System.nanoTime() - t0) / 1_000_000L;
 
         BigDecimal todaySales = todaySummary.totalSales();
         BigDecimal yesterdaySales = yesterdaySummary.totalSales();
@@ -185,7 +191,10 @@ public class BusinessOverviewService {
                 statusCounts.getOrDefault(OrderStatus.CANCELLED, 0L));
 
         // Single insights pass provides both inventory alerts and active-vegetable unit lookup.
+        long t1 = System.nanoTime();
         InventoryInsightsService.InventoryInsightsDashboard insights = insightsService.getDashboard(7);
+        long insightsMs = (System.nanoTime() - t1) / 1_000_000L;
+
         Map<Long, String> unitByVegId = new HashMap<>();
         List<InventoryAlertItem> alerts = new ArrayList<>();
         for (InventoryInsightsService.ProductDemandInsight p : insights.products()) {
@@ -209,9 +218,21 @@ public class BusinessOverviewService {
             alerts = alerts.subList(0, 10);
         }
 
+        long t2 = System.nanoTime();
         List<TopSellingProduct> topSellingToday = buildTopSellingToday(from, to, unitByVegId);
+        long topSellingMs = (System.nanoTime() - t2) / 1_000_000L;
+
+        long t3 = System.nanoTime();
         FinancialOverview financials = buildFinancials(from, to, todaySummary);
+        long financialsMs = (System.nanoTime() - t3) / 1_000_000L;
+
+        long t4 = System.nanoTime();
         List<RecentActivityItem> activity = buildRecentActivity(today);
+        long recentActivityMs = (System.nanoTime() - t4) / 1_000_000L;
+
+        long totalMs = (System.nanoTime() - startNs) / 1_000_000L;
+        log.info("Overview timing: salesOrdersMs={} insightsMs={} topSellingMs={} financialsMs={} recentActivityMs={} totalMs={}",
+                salesOrdersMs, insightsMs, topSellingMs, financialsMs, recentActivityMs, totalMs);
 
         return new BusinessOverviewResponse(
                 kpis,
