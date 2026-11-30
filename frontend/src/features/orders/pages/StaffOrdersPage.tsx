@@ -39,11 +39,7 @@ export default function StaffOrdersPage() {
   const [showDispatchBoard, setShowDispatchBoard] = useState(false)
 
   const catalog = useStaffCatalog()
-  const allDateOrders = useStaffOrders({ date: date || undefined })
-  const orders = useStaffOrders({
-    date: date || undefined,
-    status: statusFilter === 'ALL' ? undefined : statusFilter,
-  })
+  const orders = useStaffOrders({ date: date || undefined })
   const confirmOrder = useConfirmOrder()
 
   const catalogById = useMemo(
@@ -54,7 +50,9 @@ export default function StaffOrdersPage() {
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase()
     const tokenQ = q.replace(/^#/, '')
-    const list = orders.data ?? []
+    const list = (orders.data ?? []).filter(
+      (o) => statusFilter === 'ALL' || o.status === statusFilter,
+    )
     if (!q) return list
     return list.filter(
       (o) =>
@@ -64,12 +62,15 @@ export default function StaffOrdersPage() {
         o.deliveryPincode.toLowerCase().includes(q) ||
         o.items.some((item) => item.vegetableName.toLowerCase().includes(q)),
     )
-  }, [orders.data, search])
+  }, [orders.data, search, statusFilter])
 
-  const statusCounts = new Map<string, number>()
-  for (const o of allDateOrders.data ?? []) {
-    statusCounts.set(o.status, (statusCounts.get(o.status) ?? 0) + 1)
-  }
+  const statusCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const o of orders.data ?? []) {
+      counts.set(o.status, (counts.get(o.status) ?? 0) + 1)
+    }
+    return counts
+  }, [orders.data])
 
   const [packTarget, setPackTarget] = useState<OrderResponse | null>(null)
   const [assignTarget, setAssignTarget] = useState<OrderResponse | null>(null)
@@ -126,7 +127,7 @@ export default function StaffOrdersPage() {
         <StaffDeliveryBoardPanel
           date={date || undefined}
           onRequestAssign={(orderId) => {
-            const match = (allDateOrders.data ?? []).find(
+            const match = (orders.data ?? []).find(
               (o) => String(o.id) === String(orderId),
             )
             if (match) {
@@ -166,7 +167,7 @@ export default function StaffOrdersPage() {
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {STATUS_FILTERS.map((st) => {
           const count =
-            st === 'ALL' ? (allDateOrders.data?.length ?? 0) : (statusCounts.get(st) ?? 0)
+            st === 'ALL' ? (orders.data?.length ?? 0) : (statusCounts.get(st) ?? 0)
           return (
             <button
               key={st}

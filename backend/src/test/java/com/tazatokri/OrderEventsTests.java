@@ -86,4 +86,16 @@ class OrderEventsTests {
         }
         assertNotNull(broken);
     }
+
+    @Test
+    void sendHeartbeatKeepsActiveSubscribersAndRunsSafelyWhenEmpty() {
+        OrderEventsService events = new OrderEventsService();
+        events.sendHeartbeat();
+        assertEquals(0, events.activeSubscribers());
+
+        events.subscribeOps();
+        assertEquals(1, events.activeSubscribers());
+        events.sendHeartbeat();
+        assertEquals(1, events.activeSubscribers());
+    }
 }

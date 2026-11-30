@@ -66,6 +66,14 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
             """)
     List<CustomerOrder> findValidOrdersBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
+    @Query("""
+            select o from CustomerOrder o
+            where o.createdAt >= :from and o.createdAt < :to
+              and o.status not in (com.tazatokri.order.OrderStatus.CANCELLED, com.tazatokri.order.OrderStatus.PENDING_PAYMENT)
+            order by o.id desc
+            """)
+    List<CustomerOrder> findRecentValidOrders(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to, Pageable pageable);
+
     interface StatusSummary {
         OrderStatus getStatus();
         Long getCnt();

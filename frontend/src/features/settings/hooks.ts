@@ -29,7 +29,7 @@ export function usePublicStoreSettings() {
   const query = useQuery({
     queryKey: storeSettingsKeys.public,
     queryFn: () => storeSettingsApi.getPublic(),
-    staleTime: 60_000,
+    staleTime: 5 * 60_000,
     retry: false,
   })
   return {

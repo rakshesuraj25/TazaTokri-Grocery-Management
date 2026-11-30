@@ -27,7 +27,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,svg,woff2}', 'icons/*.png'],
         // Offline shell: SPA routes fall back to index.html, but never API calls or the MSW worker
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /mockServiceWorker\.js$/],
@@ -38,12 +38,12 @@ export default defineConfig({
             options: { cacheName: 'google-fonts-cache' },
           },
           {
-            urlPattern: /\/vegetables\/.*/i,
+            urlPattern: /\/images\/vegetables\/.*/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'vegetables-images-cache',
               expiration: {
-                maxEntries: 60,
+                maxEntries: 80,
                 maxAgeSeconds: 60 * 60 * 24 * 30,
               },
             },
