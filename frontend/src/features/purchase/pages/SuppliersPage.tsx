@@ -26,8 +26,8 @@ import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { Stat } from '@/components/Stat'
-import { toApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
+import { translateApiErrorMessage, translateSupplierType } from '@/lib/i18nFormatters'
 import { formatMoney } from '@/lib/money'
 import {
   useCreateSupplier,
@@ -37,18 +37,13 @@ import {
 } from '../hooks'
 import type { SupplierSummary, SupplierType } from '../types'
 
-const schema = z.object({
-  name: z.string().trim().min(2, 'Name is required').max(100),
-  type: z.enum(['FARMER', 'WHOLESALE_MARKET', 'OTHER']),
-  phone: z
-    .string()
-    .trim()
-    .optional()
-    .refine((v) => !v || /^[6-9][0-9]{9}$/.test(v), 'Enter a valid 10-digit Indian mobile number'),
-  address: z.string().trim().max(255).optional(),
-  notes: z.string().trim().max(500).optional(),
-})
-type FormValues = z.infer<typeof schema>
+interface FormValues {
+  name: string
+  type: 'FARMER' | 'WHOLESALE_MARKET' | 'OTHER'
+  phone?: string
+  address?: string
+  notes?: string
+}
 type TypeFilter = 'ALL' | SupplierType
 type StatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE'
 type SortKey = 'OUTSTANDING_DESC' | 'PURCHASES_DESC' | 'NAME_ASC'
@@ -61,6 +56,22 @@ export default function SuppliersPage() {
   const [sortBy, setSortBy] = useState<SortKey>('OUTSTANDING_DESC')
   const [editing, setEditing] = useState<SupplierSummary | null>(null)
   const [serverError, setServerError] = useState<string | null>(null)
+
+  const schema = useMemo(
+    () =>
+      z.object({
+        name: z.string().trim().min(2, t('suppliers.nameRequired')).max(100),
+        type: z.enum(['FARMER', 'WHOLESALE_MARKET', 'OTHER']),
+        phone: z
+          .string()
+          .trim()
+          .optional()
+          .refine((v) => !v || /^[6-9][0-9]{9}$/.test(v), t('suppliers.invalidPhone')),
+        address: z.string().trim().max(255).optional(),
+        notes: z.string().trim().max(500).optional(),
+      }),
+    [t],
+  )
 
   const dashboard = useSupplierDashboard()
   const createSupplier = useCreateSupplier()
@@ -107,24 +118,24 @@ export default function SuppliersPage() {
     try {
       if (editing) {
         await updateSupplier.mutateAsync({ id: editing.id, body: payload })
-        toast.success('Supplier updated')
+        toast.success(t('suppliers.updatedToast'))
         cancelEdit()
       } else {
         await createSupplier.mutateAsync(payload)
-        toast.success(t('staff.purchase.supplierAdded', { defaultValue: 'Supplier added' }))
+        toast.success(t('staff.purchase.supplierAdded'))
         reset({ name: '', type: 'FARMER', phone: '', address: '', notes: '' })
       }
     } catch (err) {
-      setServerError(toApiError(err).message)
+      setServerError(translateApiErrorMessage(err, t))
     }
   }
 
   async function handleToggleStatus(s: SupplierSummary) {
     try {
       await updateStatus.mutateAsync({ id: s.id, active: !s.active })
-      toast.success(s.active ? 'Supplier deactivated' : 'Supplier activated')
+      toast.success(s.active ? t('suppliers.deactivatedToast') : t('suppliers.activatedToast'))
     } catch (err) {
-      toast.error(toApiError(err).message)
+      toast.error(translateApiErrorMessage(err, t))
     }
   }
 
@@ -178,14 +189,18 @@ export default function SuppliersPage() {
 
       {d && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <Stat label="Total Suppliers" value={d.totalSuppliers} />
-          <Stat label="Active Suppliers" value={d.activeSuppliers} />
-          <Stat label="Total Purchases" value={formatMoney(d.totalPurchases)} />
-          <Stat label="Total Paid" value={formatMoney(d.totalPayments)} />
+          <Stat label={t('suppliers.totalSuppliers')} value={d.totalSuppliers} />
+          <Stat label={t('suppliers.activeSuppliers')} value={d.activeSuppliers} />
+          <Stat label={t('suppliers.totalPurchases')} value={formatMoney(d.totalPurchases)} />
+          <Stat label={t('suppliers.totalPaid')} value={formatMoney(d.totalPayments)} />
           <Stat
-            label="Outstanding Payable"
+            label={t('suppliers.outstandingPayable')}
             value={formatMoney(d.totalOutstandingPayable)}
-            hint={Number(d.totalOutstandingPayable) > 0 ? 'Pending settlement' : 'All settled'}
+            hint={
+              Number(d.totalOutstandingPayable) > 0
+                ? t('suppliers.pendingSettlementHint')
+                : t('suppliers.allSettledHint')
+            }
           />
         </div>
       )}
@@ -195,11 +210,13 @@ export default function SuppliersPage() {
         <Card className="h-fit rounded-3xl border p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-base font-bold">
-              {editing ? `Edit: ${editing.name}` : 'Add Supplier'}
+              {editing
+                ? t('suppliers.editSupplierTitle', { name: editing.name })
+                : t('suppliers.addSupplierTitle')}
             </h2>
             {editing && (
               <Button type="button" variant="ghost" size="sm" onClick={cancelEdit}>
-                <X className="size-4" /> Cancel
+                <X className="size-4" /> {t('common.cancel')}
               </Button>
             )}
           </div>
@@ -210,34 +227,50 @@ export default function SuppliersPage() {
               </p>
             )}
             <div className="space-y-1">
-              <Label htmlFor="sup-name">Supplier Name *</Label>
-              <Input id="sup-name" placeholder="e.g. Ganesh Mandi" {...register('name')} />
+              <Label htmlFor="sup-name">{t('suppliers.supplierNameLabel')}</Label>
+              <Input
+                id="sup-name"
+                placeholder={t('suppliers.supplierNamePlaceholder')}
+                {...register('name')}
+              />
               {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="sup-type">Supplier Type *</Label>
+              <Label htmlFor="sup-type">{t('suppliers.supplierTypeLabel')}</Label>
               <select
                 id="sup-type"
                 {...register('type')}
                 className="border-input bg-background h-10 w-full rounded-xl border px-3 text-sm"
               >
-                <option value="FARMER">Farmer</option>
-                <option value="WHOLESALE_MARKET">Wholesale Market</option>
-                <option value="OTHER">Other</option>
+                <option value="FARMER">{t('suppliers.typeFarmer')}</option>
+                <option value="WHOLESALE_MARKET">{t('suppliers.typeWholesaleMarket')}</option>
+                <option value="OTHER">{t('suppliers.typeOther')}</option>
               </select>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="sup-phone">Mobile Number</Label>
-              <Input id="sup-phone" placeholder="10-digit mobile" {...register('phone')} />
+              <Label htmlFor="sup-phone">{t('suppliers.mobileNumberLabel')}</Label>
+              <Input
+                id="sup-phone"
+                placeholder={t('suppliers.mobilePlaceholder')}
+                {...register('phone')}
+              />
               {errors.phone && <p className="text-destructive text-xs">{errors.phone.message}</p>}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="sup-address">Address</Label>
-              <Input id="sup-address" placeholder="Market / Village / City" {...register('address')} />
+              <Label htmlFor="sup-address">{t('suppliers.addressLabel')}</Label>
+              <Input
+                id="sup-address"
+                placeholder={t('suppliers.addressPlaceholder')}
+                {...register('address')}
+              />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="sup-notes">Notes</Label>
-              <Input id="sup-notes" placeholder="Optional notes" {...register('notes')} />
+              <Label htmlFor="sup-notes">{t('suppliers.notesLabel')}</Label>
+              <Input
+                id="sup-notes"
+                placeholder={t('suppliers.notesPlaceholder')}
+                {...register('notes')}
+              />
             </div>
             <Button
               type="submit"
@@ -245,7 +278,7 @@ export default function SuppliersPage() {
               disabled={createSupplier.isPending || updateSupplier.isPending}
             >
               <Plus className="size-4" aria-hidden />
-              {editing ? 'Save Changes' : 'Add Supplier'}
+              {editing ? t('suppliers.saveChangesBtn') : t('suppliers.addSupplierTitle')}
             </Button>
           </form>
         </Card>
@@ -258,51 +291,57 @@ export default function SuppliersPage() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, phone, or address..."
+                placeholder={t('suppliers.searchPlaceholder')}
                 className="rounded-full pl-9"
               />
             </div>
             <select
-              aria-label="Filter by type"
+              aria-label={t('suppliers.filterTypeAria')}
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
               className="border-input bg-background h-10 rounded-full border px-3 text-xs font-medium"
             >
-              <option value="ALL">All Types</option>
-              <option value="FARMER">Farmer</option>
-              <option value="WHOLESALE_MARKET">Wholesale</option>
-              <option value="OTHER">Other</option>
+              <option value="ALL">{t('suppliers.allTypes')}</option>
+              <option value="FARMER">{t('suppliers.typeFarmer')}</option>
+              <option value="WHOLESALE_MARKET">{t('suppliers.typeWholesale')}</option>
+              <option value="OTHER">{t('suppliers.typeOther')}</option>
             </select>
             <select
-              aria-label="Filter by status"
+              aria-label={t('suppliers.filterStatusAria')}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
               className="border-input bg-background h-10 rounded-full border px-3 text-xs font-medium"
             >
-              <option value="ALL">All Status</option>
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
+              <option value="ALL">{t('suppliers.allStatus')}</option>
+              <option value="ACTIVE">{t('common.active')}</option>
+              <option value="INACTIVE">{t('common.inactive')}</option>
             </select>
             <select
-              aria-label="Sort suppliers"
+              aria-label={t('suppliers.sortAria')}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
               className="border-input bg-background h-10 rounded-full border px-3 text-xs font-medium"
             >
-              <option value="OUTSTANDING_DESC">Highest Outstanding</option>
-              <option value="PURCHASES_DESC">Highest Purchases</option>
-              <option value="NAME_ASC">Name (A-Z)</option>
+              <option value="OUTSTANDING_DESC">{t('suppliers.sortOutstanding')}</option>
+              <option value="PURCHASES_DESC">{t('suppliers.sortPurchases')}</option>
+              <option value="NAME_ASC">{t('suppliers.sortName')}</option>
             </select>
           </div>
 
           {dashboard.isLoading ? (
             <Card className="rounded-3xl p-6 text-center text-sm text-muted-foreground">
-              Loading suppliers...
+              {t('suppliers.loadingList')}
             </Card>
           ) : dashboard.isError ? (
-            <ErrorState message={toApiError(dashboard.error).message} onRetry={() => dashboard.refetch()} />
+            <ErrorState
+              message={translateApiErrorMessage(dashboard.error, t)}
+              onRetry={() => dashboard.refetch()}
+            />
           ) : filtered.length === 0 ? (
-            <EmptyState title="No suppliers found" description="Try adjusting your search or filters." />
+            <EmptyState
+              title={t('suppliers.emptyListTitle')}
+              description={t('suppliers.emptyListDesc')}
+            />
           ) : (
             <div className="space-y-3">
               {filtered.map((s) => (
@@ -320,10 +359,10 @@ export default function SuppliersPage() {
                           {s.type === 'FARMER' && <Sprout className="mr-1 size-3" />}
                           {s.type === 'WHOLESALE_MARKET' && <Building2 className="mr-1 size-3" />}
                           {s.type === 'OTHER' && <Truck className="mr-1 size-3" />}
-                          {s.type.replace('_', ' ')}
+                          {translateSupplierType(s.type, t)}
                         </Badge>
                         <Badge variant={s.active ? 'default' : 'secondary'}>
-                          {s.active ? 'Active' : 'Inactive'}
+                          {s.active ? t('common.active') : t('common.inactive')}
                         </Badge>
                       </div>
                       <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-xs">
@@ -338,7 +377,11 @@ export default function SuppliersPage() {
                           </span>
                         )}
                         {s.lastPurchaseDate && (
-                          <span>Last purchase: {fmtDate(s.lastPurchaseDate)}</span>
+                          <span>
+                            {t('suppliers.lastPurchaseHint', {
+                              date: fmtDate(s.lastPurchaseDate),
+                            })}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -349,7 +392,7 @@ export default function SuppliersPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => startEdit(s)}
-                        aria-label={`Edit ${s.name}`}
+                        aria-label={t('suppliers.editAria', { name: s.name })}
                       >
                         <Edit2 className="size-3.5" />
                       </Button>
@@ -360,11 +403,11 @@ export default function SuppliersPage() {
                         className="rounded-full text-xs"
                         onClick={() => handleToggleStatus(s)}
                       >
-                        {s.active ? 'Deactivate' : 'Activate'}
+                        {s.active ? t('suppliers.deactivateBtn') : t('suppliers.activateBtn')}
                       </Button>
                       <Button asChild size="sm" className="rounded-full text-xs">
                         <Link to={`/staff/suppliers/${s.id}`}>
-                          Details <ChevronRight className="size-3.5" />
+                          {t('suppliers.detailsBtn')} <ChevronRight className="size-3.5" />
                         </Link>
                       </Button>
                     </div>
@@ -372,15 +415,19 @@ export default function SuppliersPage() {
 
                   <div className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 text-xs">
                     <div>
-                      <span className="text-muted-foreground block">Purchases ({s.purchaseCount})</span>
+                      <span className="text-muted-foreground block">
+                        {t('suppliers.purchasesCount', { count: s.purchaseCount })}
+                      </span>
                       <span className="font-semibold">{formatMoney(s.totalPurchases)}</span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground block">Paid</span>
+                      <span className="text-muted-foreground block">{t('suppliers.paidLabel')}</span>
                       <span className="font-semibold text-emerald-700">{formatMoney(s.totalPayments)}</span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground block">Outstanding</span>
+                      <span className="text-muted-foreground block">
+                        {t('suppliers.outstandingLabel')}
+                      </span>
                       <span
                         className={`font-bold ${
                           Number(s.outstandingPayable) > 0 ? 'text-amber-700' : 'text-muted-foreground'

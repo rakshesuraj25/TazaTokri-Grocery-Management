@@ -19,6 +19,7 @@ import { Label } from '@/components/ui/label'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { dec, formatQty, toApiQty } from '@/lib/money'
 import { toApiError } from '@/lib/api'
+import { translateUnit } from '@/lib/i18nFormatters'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { useRecordAdjustment } from '../hooks'
 
@@ -112,7 +113,7 @@ export function AdjustmentDialog({ vegetable, onClose }: AdjustmentDialogProps) 
 
               <div className="space-y-1.5">
                 <Label htmlFor="adj-qty">
-                  {t('staff.stock.quantity')} ({vegetable.baseUnit})
+                  {t('staff.stock.quantity')} ({translateUnit(vegetable.baseUnit, t)})
                 </Label>
                 <Input
                   id="adj-qty"

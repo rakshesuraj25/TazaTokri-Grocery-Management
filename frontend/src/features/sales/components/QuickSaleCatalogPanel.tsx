@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { getCategoryTheme } from '@/lib/categoryTheme'
+import { translateCategory } from '@/lib/i18nFormatters'
 import { dec } from '@/lib/money'
 import { QuickSaleTile } from './QuickSaleTile'
 import type { BillLine } from './QuickSaleBill'
@@ -156,7 +157,7 @@ export function QuickSaleCatalogPanel({
                   className={`size-2 rounded-full ${active ? 'bg-primary-foreground' : theme.barClass}`}
                 />
               )}
-              <span>{cat === 'ALL' ? t('common.all') : cat}</span>
+              <span>{cat === 'ALL' ? t('common.all') : translateCategory(cat, t)}</span>
             </button>
           )
         })}

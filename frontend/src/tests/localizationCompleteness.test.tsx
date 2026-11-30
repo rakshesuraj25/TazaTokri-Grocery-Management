@@ -14,7 +14,23 @@ import hi from '@/i18n/locales/hi.json'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { StaffLayout } from '@/components/layout/StaffLayout'
 import DashboardPage from '@/features/report/pages/DashboardPage'
+import SuppliersPage from '@/features/purchase/pages/SuppliersPage'
+import { StaffOrderCard } from '@/features/orders/components/StaffOrderCard'
 import { useAuthStore } from '@/features/auth/store'
+import { pickName } from '@/hooks/useVegetableName'
+import { fmtDate } from '@/lib/dates'
+import { formatMoney } from '@/lib/money'
+import {
+  translateApiErrorMessage,
+  translateCategory,
+  translateDeliveryStatus,
+  translatePaymentChannelLabel,
+  translatePaymentMethod,
+  translatePaymentStatus,
+  translateSupplierType,
+  translateUnit,
+} from '@/lib/i18nFormatters'
+import { ApiRequestError } from '@/lib/api'
 
 function flattenKeys(obj: Record<string, unknown>, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {}
@@ -192,5 +208,138 @@ describe('Complete Application Localization (EN / MR / HI)', () => {
     expect(screen.getByText('आज की बिक्री')).toBeInTheDocument()
     expect(localStorage.getItem('tazatokri-lang')).toBe('hi')
     expect(document.documentElement.lang).toBe('hi')
+  })
+
+  it('translates categories, units, payment/delivery enums, channels, supplier types, and API errors across EN/MR/HI', async () => {
+    for (const lang of ['en', 'mr', 'hi'] as const) {
+      await i18n.changeLanguage(lang)
+      const t = i18n.getFixedT(lang)
+
+      expect(translateCategory('Roots & Tubers', t)).not.toBe('')
+      expect(translateCategory('Leafy Greens', t)).not.toBe('')
+      expect(translateUnit('KG', t)).not.toBe('')
+      expect(translateUnit('BUNCH', t)).not.toBe('')
+      expect(translatePaymentStatus('REFUNDED', t)).not.toBe('')
+      expect(translateDeliveryStatus('ASSIGNED', t)).not.toBe('')
+      expect(translatePaymentMethod('ONLINE', t)).not.toBe('')
+      expect(translatePaymentChannelLabel('Shop Cash (POS)', t)).not.toBe('')
+      expect(translatePaymentChannelLabel('Online (Razorpay)', t)).not.toBe('')
+      expect(translateSupplierType('WHOLESALE_MARKET', t)).not.toBe('')
+
+      if (lang !== 'en') {
+        expect(translateCategory('Roots & Tubers', t)).not.toBe('Roots & Tubers')
+        expect(translateUnit('KG', t)).not.toBe('KG')
+        expect(translatePaymentStatus('REFUNDED', t)).not.toBe('REFUNDED')
+        expect(translateDeliveryStatus('ASSIGNED', t)).not.toBe('ASSIGNED')
+        expect(translatePaymentMethod('ONLINE', t)).not.toBe('ONLINE')
+        expect(translatePaymentChannelLabel('Shop Cash (POS)', t)).not.toBe('Shop Cash (POS)')
+        expect(translateSupplierType('WHOLESALE_MARKET', t)).not.toBe('Wholesale Market')
+        expect(
+          translateApiErrorMessage(new ApiRequestError({ status: 403, message: 'Forbidden' }), t),
+        ).not.toBe('Forbidden')
+      }
+    }
+  })
+
+  it('translates fallback vegetable names and formats dates/money in EN, MR, and HI', async () => {
+    for (const nameEn of ['Beetroot', 'Bitter Gourd', 'Bottle Gourd', 'Cabbage', 'Brinjal']) {
+      expect(pickName({ nameEn }, 'en')).toBe(nameEn)
+      expect(pickName({ nameEn }, 'mr')).not.toBe(nameEn)
+      expect(pickName({ nameEn }, 'hi')).not.toBe(nameEn)
+    }
+
+    await i18n.changeLanguage('en')
+    expect(fmtDate('2026-11-30')).toContain('2026')
+    expect(formatMoney(12450)).toContain('₹')
+
+    await i18n.changeLanguage('mr')
+    expect(fmtDate('2026-11-30').length).toBeGreaterThan(0)
+
+    await i18n.changeLanguage('hi')
+    expect(fmtDate('2026-11-30').length).toBeGreaterThan(0)
+  })
+
+  it('renders SuppliersPage and StaffOrderCard completely in Marathi and Hindi without English leakage', async () => {
+    server.use(
+      http.get('*/api/suppliers/dashboard', () =>
+        HttpResponse.json({
+          totalSuppliers: 2,
+          activeSuppliers: 1,
+          totalPurchases: 15000,
+          totalPayments: 10000,
+          totalOutstandingPayable: 5000,
+          suppliers: [
+            {
+              id: 1,
+              name: 'Ganesh Agro',
+              type: 'WHOLESALE_MARKET',
+              phone: '9876543210',
+              address: 'Pune Mandi',
+              notes: null,
+              active: true,
+              purchaseCount: 4,
+              totalPurchases: 15000,
+              totalPayments: 10000,
+              outstandingPayable: 5000,
+              lastPurchaseDate: '2026-11-29',
+            },
+          ],
+        }),
+      ),
+    )
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    await i18n.changeLanguage('mr')
+
+    const sampleOrder = {
+      id: 101,
+      customerName: 'Ramesh',
+      customerPhone: '9876543210',
+      deliveryAddress: 'Kothrud, Pune',
+      status: 'CONFIRMED',
+      paymentMethod: 'ONLINE',
+      paymentStatus: 'REFUNDED',
+      deliveryStatus: 'ASSIGNED',
+      dailyToken: 7,
+      totalAmount: 420,
+      createdAt: '2026-11-30T08:00:00Z',
+      items: [],
+    } as unknown as Parameters<typeof StaffOrderCard>[0]['order']
+
+    render(
+      <QueryClientProvider client={qc}>
+        <TooltipProvider>
+          <MemoryRouter>
+            <SuppliersPage />
+            <StaffOrderCard
+              order={sampleOrder}
+              catalogById={new Map()}
+              confirmPending={false}
+              onConfirm={() => {}}
+              onPack={() => {}}
+              onAssign={() => {}}
+              onCancel={() => {}}
+            />
+          </MemoryRouter>
+        </TooltipProvider>
+      </QueryClientProvider>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('एकूण पुरवठादार')).toBeInTheDocument()
+    })
+    expect(screen.queryByText('Total Suppliers')).not.toBeInTheDocument()
+    expect(screen.queryByText('Outstanding Payable')).not.toBeInTheDocument()
+    expect(screen.queryByText('Add Supplier')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Pay: REFUNDED/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Delivery: ASSIGNED/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Token #7/)).not.toBeInTheDocument()
+
+    await i18n.changeLanguage('hi')
+    await waitFor(() => {
+      expect(screen.getByText('कुल आपूर्तिकर्ता')).toBeInTheDocument()
+    })
+    expect(screen.queryByText('Total Suppliers')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Token #7/)).not.toBeInTheDocument()
   })
 })

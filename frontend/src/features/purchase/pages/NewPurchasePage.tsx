@@ -15,6 +15,7 @@ import { useVegetables } from '@/features/catalog/hooks'
 import { addMoney, dec, isValidDecimal, mulMoney, sumMoney, toApiMoney, toApiQty } from '@/lib/money'
 import { todayIST } from '@/lib/dates'
 import { toApiError } from '@/lib/api'
+import { translateUnit } from '@/lib/i18nFormatters'
 import { useCreatePurchase, useSuppliers } from '../hooks'
 import {
   InvoiceScannerCard,
@@ -275,7 +276,7 @@ export default function NewPurchasePage() {
                       <option value={0}>-- {t('staff.purchase.vegetable')} --</option>
                       {(vegetables.data ?? []).map((v) => (
                         <option key={v.id} value={v.id}>
-                          {v.nameEn} ({v.baseUnit})
+                          {v.nameEn} ({translateUnit(v.baseUnit, t)})
                         </option>
                       ))}
                     </select>
@@ -286,7 +287,7 @@ export default function NewPurchasePage() {
                       min="0.001"
                       placeholder={
                         selectedVeg
-                          ? `${t('staff.purchase.quantity')} (${selectedVeg.baseUnit})`
+                          ? `${t('staff.purchase.quantity')} (${translateUnit(selectedVeg.baseUnit, t)})`
                           : t('staff.purchase.quantity')
                       }
                       aria-label={t('staff.purchase.quantity')}

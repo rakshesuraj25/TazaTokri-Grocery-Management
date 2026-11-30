@@ -10,6 +10,7 @@ import { StockMeter } from '@/components/StockMeter'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { getLowStockThreshold } from '@/lib/businessRules'
+import { translateCategory } from '@/lib/i18nFormatters'
 import { dec } from '@/lib/money'
 import { vegetableSlug } from '../vegetableImages'
 import type { PhotoAvailability } from '../usePhotoAvailability'
@@ -131,7 +132,7 @@ export function CatalogCardsGrid({
 
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge variant="outline" className="shrink-0 whitespace-nowrap">
-                      {veg.categoryName}
+                      {translateCategory(veg.categoryName, t)}
                     </Badge>
                     {pricePerUnit !== null ? (
                       <span className="font-display text-primary text-sm font-extrabold">

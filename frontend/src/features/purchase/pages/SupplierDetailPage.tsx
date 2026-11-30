@@ -16,6 +16,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Stat } from '@/components/Stat'
 import { toApiError } from '@/lib/api'
 import { fmtDate, todayIST } from '@/lib/dates'
+import { translatePaymentMethod, translateSupplierType } from '@/lib/i18nFormatters'
 import { formatMoney } from '@/lib/money'
 import { useRecordSupplierPayment, useSupplierDetail, useUpdateSupplierStatus } from '../hooks'
 import type { SupplierPaymentMethod } from '../types'
@@ -189,7 +190,7 @@ export default function SupplierDetailPage() {
           <Badge variant={summary.active ? 'default' : 'secondary'}>
             {summary.active ? t('riders.filterActive') : t('riders.inactiveBadge')}
           </Badge>
-          <Badge variant="outline">{summary.type.replace('_', ' ')}</Badge>
+          <Badge variant="outline">{translateSupplierType(summary.type, t)}</Badge>
           {summary.phone && (
             <span className="inline-flex items-center gap-1 text-muted-foreground">
               <Phone className="size-3.5" /> {summary.phone}
@@ -373,7 +374,7 @@ export default function SupplierDetailPage() {
                       <p className="font-bold">
                         {t('suppliers.viaMethod', {
                           amount: formatMoney(pay.amount),
-                          method: pay.paymentMethod.replace('_', ' '),
+                          method: translatePaymentMethod(pay.paymentMethod, t),
                         })}
                       </p>
                       <p className="text-muted-foreground text-xs">

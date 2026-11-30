@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
+import { translateUnit } from '@/lib/i18nFormatters'
 import { dec, formatQty } from '@/lib/money'
 import type { DeliveryOrder } from '../types'
 
@@ -126,7 +127,7 @@ export function DeliveryOrderCard({
             <div className="min-w-0">
               <p className="truncate font-semibold">{line.vegetable}</p>
               <p className="text-muted-foreground">
-                {formatQty(line.packedQuantity)} {line.unit}
+                {formatQty(line.packedQuantity)} {translateUnit(line.unit, t)}
               </p>
             </div>
           </li>

@@ -1,0 +1,164 @@
+import type { TFunction } from 'i18next'
+import i18n from '@/i18n'
+import { toApiError } from './api'
+
+export function activeIntlLocale(): 'en-IN' | 'mr-IN' | 'hi-IN' {
+  const lang = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0]
+  if (lang === 'mr') return 'mr-IN'
+  if (lang === 'hi') return 'hi-IN'
+  return 'en-IN'
+}
+
+export function formatLocaleNumber(
+  value: number | string | null | undefined,
+  options?: Intl.NumberFormatOptions,
+): string {
+  const n = Number(value ?? 0)
+  if (!Number.isFinite(n)) return '0'
+  return new Intl.NumberFormat(activeIntlLocale(), options).format(n)
+}
+
+export function formatLocalePercent(value: number | string | null | undefined): string {
+  const n = Number(value ?? 0)
+  if (!Number.isFinite(n)) return '0%'
+  return `${new Intl.NumberFormat(activeIntlLocale(), { maximumFractionDigits: 1 }).format(n)}%`
+}
+
+const CATEGORY_KEY_MAP: Record<string, string> = {
+  'everyday vegetables': 'categories.everydayVegetables',
+  'roots & tubers': 'categories.rootsTubers',
+  'leafy greens': 'categories.leafyGreens',
+  'gourds & beans': 'categories.gourdsBeans',
+  'exotic & salad': 'categories.exoticSalad',
+  'herbs & aromatics': 'categories.herbsAromatics',
+  'fruits & seasonals': 'categories.fruitsSeasonals',
+  'seasonal & fruits': 'categories.fruitsSeasonals',
+  all: 'common.all',
+}
+
+export function translateCategory(category: string | null | undefined, t: TFunction): string {
+  if (!category) return ''
+  const key = CATEGORY_KEY_MAP[category.trim().toLowerCase()]
+  return key ? t(key) : category
+}
+
+const UNIT_KEY_MAP: Record<string, string> = {
+  kg: 'units.KG',
+  gram: 'units.GRAM',
+  g: 'units.GRAM',
+  bunch: 'units.BUNCH',
+  piece: 'units.PIECE',
+  litre: 'units.LITRE',
+  l: 'units.LITRE',
+}
+
+export function translateUnit(unit: string | null | undefined, t: TFunction): string {
+  if (!unit) return ''
+  const key = UNIT_KEY_MAP[unit.trim().toLowerCase()]
+  return key ? t(key) : unit
+}
+
+const PAYMENT_METHOD_KEY_MAP: Record<string, string> = {
+  CASH: 'enums.paymentMethod.CASH',
+  UPI: 'enums.paymentMethod.UPI',
+  ONLINE: 'enums.paymentMethod.ONLINE',
+  COD: 'enums.paymentMethod.COD',
+  RAZORPAY: 'enums.paymentMethod.RAZORPAY',
+  BANK_TRANSFER: 'enums.paymentMethod.BANK_TRANSFER',
+  OTHER: 'enums.paymentMethod.OTHER',
+}
+
+export function translatePaymentMethod(method: string | null | undefined, t: TFunction): string {
+  if (!method) return ''
+  const norm = method.trim().toUpperCase()
+  const key = PAYMENT_METHOD_KEY_MAP[norm]
+  return key ? t(key) : method
+}
+
+const PAYMENT_STATUS_KEY_MAP: Record<string, string> = {
+  PENDING: 'enums.paymentStatus.PENDING',
+  SUCCESS: 'enums.paymentStatus.SUCCESS',
+  PAID: 'enums.paymentStatus.PAID',
+  FAILED: 'enums.paymentStatus.FAILED',
+  REFUNDED: 'enums.paymentStatus.REFUNDED',
+  PARTIALLY_PAID: 'enums.paymentStatus.PARTIALLY_PAID',
+  UNPAID: 'enums.paymentStatus.UNPAID',
+  EXPIRED: 'enums.paymentStatus.EXPIRED',
+}
+
+export function translatePaymentStatus(status: string | null | undefined, t: TFunction): string {
+  if (!status) return ''
+  const norm = status.trim().toUpperCase()
+  const key = PAYMENT_STATUS_KEY_MAP[norm]
+  return key ? t(key) : status.replaceAll('_', ' ')
+}
+
+const DELIVERY_STATUS_KEY_MAP: Record<string, string> = {
+  PENDING: 'enums.deliveryStatus.PENDING',
+  READY_FOR_DELIVERY: 'delivery.stage.READY_FOR_DELIVERY',
+  ASSIGNED: 'delivery.stage.ASSIGNED',
+  OUT_FOR_DELIVERY: 'delivery.stage.OUT_FOR_DELIVERY',
+  DELIVERED: 'delivery.stage.DELIVERED',
+  FAILED: 'delivery.stage.FAILED',
+  RETURNED_TO_STORE: 'delivery.stage.RETURNED_TO_STORE',
+  CANCELLED: 'delivery.stage.CANCELLED',
+}
+
+export function translateDeliveryStatus(status: string | null | undefined, t: TFunction): string {
+  if (!status) return ''
+  const norm = status.trim().toUpperCase()
+  const key = DELIVERY_STATUS_KEY_MAP[norm]
+  return key ? t(key) : status.replaceAll('_', ' ')
+}
+
+const PAYMENT_CHANNEL_KEY_MAP: Record<string, string> = {
+  'shop cash (pos)': 'channels.shopCashPos',
+  'shop upi (pos)': 'channels.shopUpiPos',
+  'online (razorpay)': 'channels.onlineRazorpay',
+  'delivery cod cash': 'channels.deliveryCodCash',
+  'delivery upi qr': 'channels.deliveryUpiQr',
+}
+
+export function translatePaymentChannelLabel(label: string | null | undefined, t: TFunction): string {
+  if (!label) return ''
+  const key = PAYMENT_CHANNEL_KEY_MAP[label.trim().toLowerCase()]
+  return key ? t(key) : label
+}
+
+const SUPPLIER_TYPE_KEY_MAP: Record<string, string> = {
+  FARMER: 'suppliers.typeFarmer',
+  WHOLESALE_MARKET: 'suppliers.typeWholesale',
+  OTHER: 'suppliers.typeOther',
+}
+
+export function translateSupplierType(type: string | null | undefined, t: TFunction): string {
+  if (!type) return ''
+  const key = SUPPLIER_TYPE_KEY_MAP[type.trim().toUpperCase()]
+  return key ? t(key) : type.replaceAll('_', ' ')
+}
+
+const KNOWN_BACKEND_ERRORS: [RegExp, string][] = [
+  [/^Network error$/i, 'errors.network'],
+  [/^Invalid credentials$/i, 'auth.invalidCredentials'],
+  [/^Authentication required$/i, 'errors.unauthorized'],
+  [/^You do not have permission$/i, 'errors.forbidden'],
+  [/^Access denied$/i, 'errors.forbidden'],
+  [/^Forbidden$/i, 'errors.forbidden'],
+  [/^Resource not found$/i, 'errors.notFound'],
+  [/^An unexpected server error occurred/i, 'errors.serverError'],
+]
+
+export function translateApiErrorMessage(err: unknown, t: TFunction): string {
+  const apiErr = toApiError(err)
+  if (apiErr.status === 0) return t('errors.network')
+  if (apiErr.status === 401 && (!apiErr.message || apiErr.message === 'HTTP 401')) {
+    return t('errors.unauthorized')
+  }
+  if (apiErr.status === 403 && (!apiErr.message || apiErr.message === 'HTTP 403')) {
+    return t('errors.forbidden')
+  }
+  for (const [pattern, key] of KNOWN_BACKEND_ERRORS) {
+    if (pattern.test(apiErr.message)) return t(key)
+  }
+  return apiErr.message
+}

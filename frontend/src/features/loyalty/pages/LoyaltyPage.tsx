@@ -102,7 +102,9 @@ export default function LoyaltyPage() {
                             : 'warning'
                       }
                     >
-                      {tx.type.replaceAll('_', ' ')}
+                      {t(`loyalty.txType.${tx.type}`, {
+                        defaultValue: tx.type.replaceAll('_', ' '),
+                      })}
                     </Badge>
                     {tx.orderId && (
                       <Link

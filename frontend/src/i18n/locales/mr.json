@@ -54,7 +54,9 @@
     "refresh": "रीफ्रेश करा",
     "date": "तारीख / वेळ",
     "reset": "मूळ सेटिंग्ज करा",
-    "total": "एकूण"
+    "total": "एकूण",
+    "breadcrumbAria": "नेव्हिगेशन मार्ग",
+    "inactive": "निष्क्रिय"
   },
   "auth": {
     "login": "लॉगिन करा",
@@ -252,22 +254,27 @@
     "deliveryDateLabel": "डिलिव्हरी तारीख",
     "paymentStatusDue": "डिलिव्हरीवर देय",
     "printPaymentReceipt": "पावती प्रिंट करा",
-    "printOrderConfirmation": "पुष्टी पावती प्रिंट करा"
+    "printOrderConfirmation": "पुष्टी पावती प्रिंट करा",
+    "payPrefix": "पेमेंट:",
+    "deliveryPrefix": "डिलिव्हरी:",
+    "tokenPrefix": "टोकन #{{token}}",
+    "previousAttempts": "मागील प्रयत्न"
   },
   "errors": {
     "generic": "काहीतरी चुकलं. पुन्हा प्रयत्न करा.",
     "sessionExpired": "तुमचे सेशन संपले. कृपया पुन्हा लॉगिन करा.",
-    "forbidden": "तुम्हाला हे करण्याची परवानगी नाही.",
+    "forbidden": "तुम्हाला ही परवानगी नाही",
     "insufficientStock": "पुरेसा साठा नाही",
     "network": "इंटरनेट कनेक्शन नाही.",
     "unauthorized": "पुढे जाण्यासाठी कृपया लॉगिन करा.",
-    "notFound": "पृष्ठ सापडले नाही.",
+    "notFound": "माहिती सापडली नाही",
     "belowMinOrder": "किमान ऑर्डर ₹150 असणे आवश्यक आहे",
     "unserviceablePincode": "आम्ही या पिनकोडवर अद्याप डिलिव्हरी देत नाही",
     "wrongOrderState": "हा ऑर्डर आधीच अपडेट झाला आहे. कृपया रीफ्रेश करा.",
     "somethingWentWrong": "काहीतरी चूक झाली",
     "unexpectedError": "अनपेक्षित त्रुटी आली.",
-    "tryAgain": "पुन्हा प्रयत्न करा"
+    "tryAgain": "पुन्हा प्रयत्न करा",
+    "serverError": "अनपेक्षित सर्व्हर त्रुटी आली. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा."
   },
   "app": {
     "name": "ताजा टोकरी",
@@ -310,9 +317,11 @@
     "inputs": "फॉर्म घटक"
   },
   "units": {
-    "KG": "किलो",
+    "KG": "किग्रॅ",
     "PIECE": "नग",
-    "BUNCH": "जुडी"
+    "BUNCH": "जुडी",
+    "GRAM": "ग्रॅम",
+    "LITRE": "लिटर"
   },
   "staff": {
     "sale": {
@@ -365,7 +374,9 @@
       "cashierLabel": "कर्मचारी",
       "discount": "सवलत",
       "thankYouMessage": "ताजा टोकरीमधून ताज्या खरेदीबद्दल धन्यवाद!",
-      "printReceipt": "पावती प्रिंट करा"
+      "printReceipt": "पावती प्रिंट करा",
+      "decreaseQtyAria": "प्रमाण कमी करा",
+      "increaseQtyAria": "प्रमाण वाढवा"
     },
     "stock": {
       "searchVeg": "साठा शोधा...",
@@ -433,7 +444,10 @@
       "restockNeededTitle": "साठा भरण्याची आवश्यकता",
       "thresholdsTitle": "कमी साठा इशारा मर्यादा",
       "thresholdsDesc": "या प्रमाणापेक्षा कमी (आणि ० पेक्षा जास्त) साठा असलेल्या भाज्या कमी साठा म्हणून दाखवल्या जातात.",
-      "vegetable": "भाजी"
+      "vegetable": "भाजी",
+      "kgThreshold": "किग्रॅ मर्यादा",
+      "bunchThreshold": "जुडी मर्यादा",
+      "pieceThreshold": "नग मर्यादा"
     },
     "catalog": {
       "title": "कॅटलॉग",
@@ -468,7 +482,9 @@
       "filterNoPrice": "दर नाही",
       "setPriceBtn": "दर ठरवा",
       "updatePriceBtn": "दर बदला",
-      "enableAvailableToday": "आज उपलब्ध करा"
+      "enableAvailableToday": "आज उपलब्ध करा",
+      "importTitle": "३६ मूळ भाज्या आयात करा",
+      "importSummaryLabel": "कॅटलॉग आयात सारांश:"
     },
     "purchase": {
       "suppliersTitle": "पुरवठादार",
@@ -627,6 +643,11 @@
       "directoryNote": "डिलिव्हरी खाती थेट /api/delivery/people वरून दिसतात. इतर भूमिकांसाठी बॅकएंड यादी आवश्यक आहे.",
       "ownerPhoneTitle": "मालकाचा वैयक्तिक मोबाईल नंबर",
       "updateOwnerPhone": "वैयक्तिक नंबर अद्यतनित करा"
+    },
+    "combos": {
+      "disabledBadge": "बंद",
+      "namePlaceholder": "दैनिक स्वयंपाक कॉम्बो",
+      "descPlaceholder": "दररोजच्या स्वयंपाकासाठी ताज्या भाज्या"
     }
   },
   "delivery": {
@@ -693,7 +714,21 @@
       "FAILED": "अयशस्वी",
       "RETURNED_TO_STORE": "दुकानात परत आले",
       "CANCELLED": "रद्द"
-    }
+    },
+    "recipientNameLabel": "स्वीकारणाऱ्याचे नाव",
+    "recipientNamePlaceholder": "स्वीकारणाऱ्याचे नाव (उदा. ग्राहक, आई, रक्षक)",
+    "optionalNoteLabel": "डिलिव्हरी टीप (ऐच्छिक)",
+    "optionalNotePlaceholder": "ऐच्छिक टीप (उदा. गेटवर ठेवले)",
+    "amountToCollect": "वसूल करायची रक्कम",
+    "utrPlaceholder": "UTR / व्यवहार क्रमांक",
+    "noteOptional": "टीप (ऐच्छिक)",
+    "helpfulDetailsPlaceholder": "काही उपयुक्त तपशील...",
+    "recipientNameAria": "स्वीकारणाऱ्याचे नाव",
+    "noteAria": "डिलिव्हरी टीप (ऐच्छिक)",
+    "notePlaceholder": "ऐच्छिक टीप (उदा. गेटवर ठेवले)",
+    "upiRefPlaceholder": "UTR / व्यवहार क्रमांक",
+    "failNoteLabel": "टीप (ऐच्छिक)",
+    "failNotePlaceholder": "काही उपयुक्त तपशील..."
   },
   "pricing": {
     "priceSet": "दर ठरलेला",
@@ -718,7 +753,8 @@
     "quickPriceDesc": "{{name}} साठी प्रति {{unit}} विक्री दर निश्चित करा. साठा प्रमाण बदलणार नाही.",
     "sellingPricePerUnit": "विक्री दर (₹ प्रति {{unit}})",
     "savingPrice": "जतन करत आहे...",
-    "savePriceBtn": "दर जतन करा"
+    "savePriceBtn": "दर जतन करा",
+    "markdownPlaceholder": "दिवसाअखेर ताज्या मालाची सवलत"
   },
   "checkout": {
     "title": "चेकआउट",
@@ -746,7 +782,12 @@
     "invalidGatewayResponse": "अपूर्ण पेमेंट प्रतिसाद मिळाला. कृपया पुन्हा प्रयत्न करा.",
     "paymentVerified": "पेमेंट सत्यापित झाले आणि ऑर्डर नोंदवली गेली!",
     "paymentFailed": "पेमेंट अयशस्वी झाले. तुम्ही पुन्हा प्रयत्न करू शकता.",
-    "address": "डिलिव्हरी पत्ता"
+    "address": "डिलिव्हरी पत्ता",
+    "defaultAddressBadge": "मूळ पत्ता",
+    "enterPromoPlaceholder": "प्रोमो कोड टाका",
+    "loyaltyDiscount": "लॉयल्टी सवलत",
+    "promoCodeLabel": "प्रोमो कोड",
+    "promoPlaceholder": "प्रोमो कोड टाका"
   },
   "addresses": {
     "title": "माझे पत्ते",
@@ -806,7 +847,17 @@
     "colDetails": "तपशील",
     "colTime": "वेळ",
     "colAction": "कृती",
-    "retryBtn": "पुन्हा प्रयत्न करा"
+    "retryBtn": "पुन्हा प्रयत्न करा",
+    "eventType": {
+      "ORDER_PLACED": "ऑर्डर दिली",
+      "ORDER_CONFIRMED": "ऑर्डर निश्चित",
+      "ORDER_PACKED": "ऑर्डर पॅक झाली",
+      "ORDER_OUT_FOR_DELIVERY": "डिलिव्हरीसाठी निघाली",
+      "ORDER_DELIVERED": "ऑर्डर पोहोचली",
+      "ORDER_CANCELLED": "ऑर्डर रद्द",
+      "PAYMENT_RECEIVED": "पेमेंट मिळाले",
+      "PAYMENT_LINK": "पेमेंट लिंक"
+    }
   },
   "combos": {
     "badge": "कॉम्बो",
@@ -841,8 +892,8 @@
     "scheduleLabel": "नियमित आठवण वेळापत्रक (पर्यायी)",
     "noSchedule": "नियमित आठवण नाही (फक्त मॅन्युअल)",
     "freqDaily": "दररोज",
-    "freqWeekly": "दर आठवड्याला",
-    "freqCustomWeekday": "ठराविक वार",
+    "freqWeekly": "साप्ताहिक",
+    "freqCustomWeekday": "निवडक वार",
     "freqBiweekly": "दर दोन आठवड्यांनी",
     "preferredWeekday": "पसंतीचा वार",
     "savedSuccess": "बास्केट जतन केली!",
@@ -867,7 +918,15 @@
     "minOneItem": "बास्केटमध्ये किमान १ भाजी ठेवा",
     "updatedSuccess": "बास्केट अपडेट केली",
     "scheduleSaved": "नियमित वेळापत्रक अपडेट केले",
-    "deletedSuccess": "जतन केलेली बास्केट हटवली"
+    "deletedSuccess": "जतन केलेली बास्केट हटवली",
+    "dayMon": "सोमवार",
+    "dayTue": "मंगळवार",
+    "dayWed": "बुधवार",
+    "dayThu": "गुरुवार",
+    "dayFri": "शुक्रवार",
+    "daySat": "शनिवार",
+    "daySun": "रविवार",
+    "namePlaceholder": "साप्ताहिक भाजी टोपली"
   },
   "bi": {
     "title": "इन्व्हेंटरी आणि व्यवसाय विश्लेषण",
@@ -966,7 +1025,9 @@
     "printReceipt": "पावती प्रिंट करा"
   },
   "account": {
-    "newPhone": "नवीन १०-अंकी मोबाईल नंबर"
+    "newPhone": "नवीन १०-अंकी मोबाईल नंबर",
+    "viewRewardsBtn": "बक्षिसे पहा",
+    "securityTitle": "खाते सुरक्षा"
   },
   "overview": {
     "title": "व्यवसायाचा आढावा",
@@ -1288,7 +1349,14 @@
     "emptyDesc": "बक्षीस गुण मिळवण्यासाठी पात्र ऑर्डर पूर्ण करा.",
     "shopVegetablesBtn": "भाज्या खरेदी करा",
     "orderRef": "ऑर्डर #{{id}}",
-    "defaultTxDesc": "लॉयल्टी व्यवहार"
+    "defaultTxDesc": "लॉयल्टी व्यवहार",
+    "txType": {
+      "EARN": "मिळालेले",
+      "REDEEM": "वापरलेले",
+      "ADJUSTMENT": "समायोजन",
+      "EXPIRE": "कालबाह्य",
+      "BONUS": "बोनस"
+    }
   },
   "riders": {
     "title": "रायडर्स आणि डिलिव्हरी कामकाज",
@@ -1399,7 +1467,47 @@
     "viaMethod": "{{method}} द्वारे {{amount}}",
     "generalPaymentLabel": "सामान्य पेमेंट",
     "refShort": "संदर्भ: {{ref}}",
-    "recordedBadge": "नोंदवलेले"
+    "recordedBadge": "नोंदवलेले",
+    "nameRequired": "नाव आवश्यक आहे",
+    "updatedToast": "पुरवठादार अद्यतनित केला",
+    "totalSuppliers": "एकूण पुरवठादार",
+    "activeSuppliers": "सक्रिय पुरवठादार",
+    "totalPaid": "एकूण भरलेले",
+    "pendingSettlementHint": "हिशोब बाकी",
+    "allSettledHint": "सर्व पूर्ण",
+    "addSupplierTitle": "पुरवठादार जोडा",
+    "editSupplierTitle": "संपादित करा: {{name}}",
+    "supplierNameLabel": "पुरवठादाराचे नाव *",
+    "supplierNamePlaceholder": "उदा. गणेश मंडी",
+    "supplierTypeLabel": "पुरवठादार प्रकार *",
+    "typeFarmer": "शेतकरी",
+    "typeWholesaleMarket": "घाऊक बाजार",
+    "typeWholesale": "घाऊक",
+    "typeOther": "इतर",
+    "mobileNumberLabel": "मोबाईल नंबर",
+    "addressLabel": "पत्ता",
+    "addressPlaceholder": "बाजार / गाव / शहर",
+    "saveChangesBtn": "बदल जतन करा",
+    "searchPlaceholder": "नाव, फोन किंवा पत्त्यानुसार शोधा...",
+    "filterTypeAria": "प्रकारानुसार फिल्टर करा",
+    "allTypes": "सर्व प्रकार",
+    "filterStatusAria": "स्थितीनुसार फिल्टर करा",
+    "allStatus": "सर्व स्थिती",
+    "sortAria": "पुरवठादार क्रमवारी लावा",
+    "sortOutstanding": "सर्वाधिक बाकी प्रथम",
+    "sortPurchases": "सर्वाधिक खरेदी प्रथम",
+    "sortName": "नाव (A-Z)",
+    "loadingList": "पुरवठादार लोड होत आहेत...",
+    "emptyListTitle": "कोणताही पुरवठादार सापडला नाही",
+    "emptyListDesc": "शोध किंवा फिल्टर बदलून पहा.",
+    "lastPurchaseHint": "शेवटची खरेदी: {{date}}",
+    "editAria": "{{name}} संपादित करा",
+    "detailsBtn": "तपशील",
+    "purchasesCount": "खरेदी ({{count}})",
+    "paidLabel": "भरलेले",
+    "outstandingLabel": "बाकी",
+    "invalidPhone": "वैध १०-अंकी भारतीय मोबाईल नंबर टाका",
+    "mobilePlaceholder": "१०-अंकी मोबाईल"
   },
   "retention": {
     "title": "ग्राहक टिकवणूक आणि विपणन",
@@ -1490,5 +1598,67 @@
     "deleteDesc": "तुमचे लॉगिन निष्क्रिय करते आणि वैयक्तिक माहिती निनावी करते. जुन्या ऑर्डर्स, पेमेंट आणि व्यवसाय नोंदी सुरक्षित राहतात.",
     "enterPasswordPlaceholder": "पासवर्ड टाका",
     "typeDeleteLabel": "पुष्टीसाठी DELETE टाइप करा"
+  },
+  "categories": {
+    "everydayVegetables": "रोजच्या भाज्या",
+    "rootsTubers": "कंदमुळे",
+    "leafyGreens": "पालेभाज्या",
+    "gourdsBeans": "वेलवर्गीय व शेंगा",
+    "exoticSalad": "सलाड व खास भाज्या",
+    "herbsAromatics": "कोथिंबीर व सुगंधी भाज्या",
+    "fruitsSeasonals": "फळे व हंगामी"
+  },
+  "enums": {
+    "paymentMethod": {
+      "CASH": "रोख",
+      "UPI": "UPI",
+      "ONLINE": "ऑनलाइन",
+      "COD": "COD",
+      "RAZORPAY": "Razorpay",
+      "BANK_TRANSFER": "बँक ट्रान्सफर",
+      "OTHER": "इतर"
+    },
+    "paymentStatus": {
+      "PENDING": "प्रलंबित",
+      "SUCCESS": "यशस्वी",
+      "PAID": "भरलेले",
+      "FAILED": "अयशस्वी",
+      "REFUNDED": "परत केले",
+      "PARTIALLY_PAID": "अंशतः भरलेले",
+      "UNPAID": "बाकी",
+      "EXPIRED": "मुदत संपली"
+    },
+    "deliveryStatus": {
+      "PENDING": "प्रलंबित"
+    }
+  },
+  "channels": {
+    "shopCashPos": "दुकान रोख (POS)",
+    "shopUpiPos": "दुकान UPI (POS)",
+    "onlineRazorpay": "ऑनलाइन (Razorpay)",
+    "deliveryCodCash": "डिलिव्हरी COD रोख",
+    "deliveryUpiQr": "डिलिव्हरी UPI QR"
+  },
+  "purchases": {
+    "cardsViewAria": "कार्ड दृश्य",
+    "tableViewAria": "तक्ता दृश्य",
+    "filterStatusAria": "स्थिती फिल्टर",
+    "completed": "पूर्ण",
+    "cancelReasonPlaceholder": "रद्द करण्याचे कारण (ऐच्छिक)",
+    "cardsView": "कार्ड दृश्य",
+    "tableView": "तक्ता दृश्य",
+    "fromDate": "पासूनची तारीख",
+    "toDate": "पर्यंतची तारीख",
+    "filterStatus": "स्थिती फिल्टर",
+    "allStatus": "सर्व स्थिती",
+    "statusCompleted": "पूर्ण",
+    "statusCancelled": "रद्द",
+    "cancelConfirmPrompt": "ही खरेदी रद्द करायची का? यामुळे सर्व वस्तूंच्या स्टॉक नोंदी उलट होतील.",
+    "cancellingBtn": "रद्द करत आहे...",
+    "confirmCancelBtn": "रद्द करण्याची पुष्टी करा",
+    "cancelledReason": "रद्द केले: {{reason}}"
+  },
+  "payments": {
+    "todaysTableAria": "आजची ऑर्डर पेमेंट्स"
   }
 }

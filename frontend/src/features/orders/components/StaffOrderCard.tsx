@@ -13,6 +13,11 @@ import { useTriggerOrderNotification } from '@/features/notifications/hooks'
 import { mapOrderStatusToEvent } from '@/features/notifications/whatsappTemplates'
 import { toApiError } from '@/lib/api'
 import { fmtDate, fmtTime } from '@/lib/dates'
+import {
+  translateDeliveryStatus,
+  translatePaymentMethod,
+  translatePaymentStatus,
+} from '@/lib/i18nFormatters'
 import { formatQty } from '@/lib/money'
 import type { OrderResponse } from '../types'
 
@@ -80,17 +85,21 @@ export function StaffOrderCard({
             <h2 className="font-display text-lg font-bold">#{order.id}</h2>
             {order.dailyToken && (
               <Badge variant="secondary" className="font-mono font-bold">
-                Token #{order.dailyToken}
+                {t('orders.tokenPrefix', { token: order.dailyToken })}
               </Badge>
             )}
             <StatusBadge kind="order" status={order.status} />
             {order.paymentStatus && (
-              <Badge variant="outline">Pay: {order.paymentStatus}</Badge>
+              <Badge variant="outline">
+                {t('orders.payPrefix')} {translatePaymentStatus(order.paymentStatus, t)}
+              </Badge>
             )}
             {order.deliveryStatus && (
-              <Badge variant="outline">Delivery: {order.deliveryStatus.replace(/_/g, ' ')}</Badge>
+              <Badge variant="outline">
+                {t('orders.deliveryPrefix')} {translateDeliveryStatus(order.deliveryStatus, t)}
+              </Badge>
             )}
-            <Badge variant="outline">{order.paymentMethod}</Badge>
+            <Badge variant="outline">{translatePaymentMethod(order.paymentMethod, t)}</Badge>
           </div>
           <p className="text-muted-foreground mt-0.5 text-xs">
             {order.deliveryAddress} ({order.deliveryPincode}) ·{' '}

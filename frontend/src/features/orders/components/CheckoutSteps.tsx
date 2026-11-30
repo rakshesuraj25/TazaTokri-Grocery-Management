@@ -386,12 +386,12 @@ export function CheckoutSummaryCard({
       {onPromoInputChange && onApplyPromo && (
         <div className="space-y-2 rounded-xl border p-3 text-xs">
           <Label htmlFor="checkout-promo-code" className="font-bold">
-            Promo Code
+            {t('checkout.promoCodeLabel')}
           </Label>
           <div className="flex items-center gap-2">
             <Input
               id="checkout-promo-code"
-              placeholder="Enter promo code"
+              placeholder={t('checkout.promoPlaceholder')}
               value={promoInput}
               disabled={Boolean(appliedPromo) || promoLoading}
               onChange={(e) => onPromoInputChange(e.target.value.toUpperCase())}

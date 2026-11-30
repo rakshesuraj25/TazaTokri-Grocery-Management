@@ -386,7 +386,7 @@ export default function StaffCombosPage() {
                   id="combo-name-en"
                   value={nameEn}
                   onChange={(e) => setNameEn(e.target.value)}
-                  placeholder="Daily Cooking Combo"
+                  placeholder={t('staff.combos.namePlaceholder')}
                 />
               </div>
               <div className="space-y-1.5">
@@ -418,7 +418,7 @@ export default function StaffCombosPage() {
                   id="combo-desc-en"
                   value={descriptionEn}
                   onChange={(e) => setDescriptionEn(e.target.value)}
-                  placeholder="Fresh everyday kitchen essentials"
+                  placeholder={t('staff.combos.descPlaceholder')}
                 />
               </div>
 

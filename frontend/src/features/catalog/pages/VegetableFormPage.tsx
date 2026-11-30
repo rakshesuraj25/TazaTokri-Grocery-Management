@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { VegetableImage } from '@/components/VegetableImage'
 import { dec, isValidDecimal, toApiQty } from '@/lib/money'
 import { toApiError } from '@/lib/api'
+import { translateCategory, translateUnit } from '@/lib/i18nFormatters'
 import {
   useCategories,
   useCreateVegetable,
@@ -207,7 +208,7 @@ export default function VegetableFormPage() {
                 <option value={0}>--</option>
                 {(categories.data ?? []).map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name}
+                    {translateCategory(c.name, t)}
                   </option>
                 ))}
               </select>
@@ -221,9 +222,9 @@ export default function VegetableFormPage() {
                 className="border-input bg-card flex h-11 w-full rounded-lg border px-3 text-base disabled:opacity-60"
                 {...register('baseUnit')}
               >
-                <option value="KG">KG</option>
-                <option value="PIECE">PIECE</option>
-                <option value="BUNCH">BUNCH</option>
+                <option value="KG">{translateUnit('KG', t)}</option>
+                <option value="PIECE">{translateUnit('PIECE', t)}</option>
+                <option value="BUNCH">{translateUnit('BUNCH', t)}</option>
               </select>
             </div>
           </div>

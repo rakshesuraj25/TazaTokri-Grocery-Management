@@ -155,7 +155,11 @@ export default function NotificationLogsPage() {
                 {logs.map((row) => (
                   <tr key={row.id} className="hover:bg-muted/30">
                     <td className="px-3 py-2.5 font-semibold">#{row.orderId}</td>
-                    <td className="px-3 py-2.5 text-xs">{row.eventType.replaceAll('_', ' ')}</td>
+                    <td className="px-3 py-2.5 text-xs">
+                      {t(`notifications.eventType.${row.eventType}`, {
+                        defaultValue: row.eventType.replaceAll('_', ' '),
+                      })}
+                    </td>
                     <td className="px-3 py-2.5 text-xs">
                       {row.channel} ({row.language})
                     </td>

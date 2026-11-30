@@ -54,7 +54,9 @@
     "refresh": "Refresh",
     "date": "Date / Time",
     "reset": "Reset defaults",
-    "total": "Total"
+    "total": "Total",
+    "breadcrumbAria": "Breadcrumb",
+    "inactive": "Inactive"
   },
   "auth": {
     "login": "Log in",
@@ -243,7 +245,12 @@
     "invalidGatewayResponse": "Incomplete payment response received. Please try again.",
     "paymentVerified": "Payment verified and order placed!",
     "paymentFailed": "Payment failed. You can try paying again.",
-    "address": "Delivery Address"
+    "address": "Delivery Address",
+    "defaultAddressBadge": "Default",
+    "enterPromoPlaceholder": "Enter promo code",
+    "loyaltyDiscount": "Loyalty Discount",
+    "promoCodeLabel": "Promo Code",
+    "promoPlaceholder": "Enter promo code"
   },
   "orders": {
     "title": "My Orders",
@@ -280,7 +287,11 @@
     "deliveryDateLabel": "Delivery Date",
     "paymentStatusDue": "DUE ON DELIVERY",
     "printPaymentReceipt": "Print Receipt",
-    "printOrderConfirmation": "Print Confirmation"
+    "printOrderConfirmation": "Print Confirmation",
+    "payPrefix": "Pay:",
+    "deliveryPrefix": "Delivery:",
+    "tokenPrefix": "Token #{{token}}",
+    "previousAttempts": "Previous attempts"
   },
   "addresses": {
     "title": "My Addresses",
@@ -350,7 +361,9 @@
       "cashierLabel": "Staff",
       "discount": "Discount",
       "thankYouMessage": "Thank you for shopping fresh at TazaTokri!",
-      "printReceipt": "Print receipt"
+      "printReceipt": "Print receipt",
+      "decreaseQtyAria": "Decrease quantity",
+      "increaseQtyAria": "Increase quantity"
     },
     "stock": {
       "title": "Stock",
@@ -418,7 +431,10 @@
       "restockNeededTitle": "Restock attention needed",
       "thresholdsTitle": "Low-Stock Warning Thresholds",
       "thresholdsDesc": "Products at or below these quantities (and above 0) are highlighted as low stock.",
-      "vegetable": "Vegetable"
+      "vegetable": "Vegetable",
+      "kgThreshold": "KG threshold",
+      "bunchThreshold": "BUNCH threshold",
+      "pieceThreshold": "PIECE threshold"
     },
     "orders": {
       "title": "Orders",
@@ -528,7 +544,9 @@
       "filterNoPrice": "No price",
       "setPriceBtn": "Set price",
       "updatePriceBtn": "Update price",
-      "enableAvailableToday": "Enable Available Today"
+      "enableAvailableToday": "Enable Available Today",
+      "importTitle": "Import 36 Default Vegetables",
+      "importSummaryLabel": "Catalog import summary:"
     },
     "purchase": {
       "suppliersTitle": "Suppliers",
@@ -612,6 +630,11 @@
       "directoryNote": "Delivery accounts are listed live via /api/delivery/people. Listing other roles awaits backend user-directory support.",
       "ownerPhoneTitle": "Owner Personal Mobile Number",
       "updateOwnerPhone": "Update Personal Phone"
+    },
+    "combos": {
+      "disabledBadge": "Disabled",
+      "namePlaceholder": "Daily Cooking Combo",
+      "descPlaceholder": "Fresh everyday kitchen essentials"
     }
   },
   "delivery": {
@@ -678,14 +701,28 @@
       "FAILED": "Failed",
       "RETURNED_TO_STORE": "Returned to Store",
       "CANCELLED": "Cancelled"
-    }
+    },
+    "recipientNameLabel": "Recipient name",
+    "recipientNamePlaceholder": "Recipient name (e.g. Customer, Mother, Guard)",
+    "optionalNoteLabel": "Delivery note (optional)",
+    "optionalNotePlaceholder": "Optional note (e.g. Left at gate)",
+    "amountToCollect": "Amount to Collect",
+    "utrPlaceholder": "UTR / Transaction ID",
+    "noteOptional": "Note (optional)",
+    "helpfulDetailsPlaceholder": "Any helpful details...",
+    "recipientNameAria": "Recipient name",
+    "noteAria": "Delivery note (optional)",
+    "notePlaceholder": "Optional note (e.g. Left at gate)",
+    "upiRefPlaceholder": "UTR / Transaction ID",
+    "failNoteLabel": "Note (optional)",
+    "failNotePlaceholder": "Any helpful details..."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "network": "No internet connection.",
     "unauthorized": "Please log in to continue.",
-    "forbidden": "You are not allowed to do this.",
-    "notFound": "Page not found.",
+    "forbidden": "You do not have permission",
+    "notFound": "Resource not found",
     "sessionExpired": "Your session has expired. Please log in again.",
     "insufficientStock": "Insufficient stock",
     "belowMinOrder": "Minimum order is ₹150",
@@ -693,7 +730,8 @@
     "wrongOrderState": "This order has already been updated. Please refresh.",
     "somethingWentWrong": "Something went wrong",
     "unexpectedError": "An unexpected error occurred.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "serverError": "An unexpected server error occurred. Please try again later."
   },
   "app": {
     "name": "TazaTokri",
@@ -738,7 +776,9 @@
   "units": {
     "KG": "kg",
     "PIECE": "pc",
-    "BUNCH": "bunch"
+    "BUNCH": "bunch",
+    "GRAM": "g",
+    "LITRE": "L"
   },
   "pricing": {
     "priceSet": "Price set",
@@ -763,7 +803,8 @@
     "quickPriceDesc": "Set the selling price per {{unit}} for {{name}}. Inventory quantities remain unchanged.",
     "sellingPricePerUnit": "Selling price (₹ per {{unit}})",
     "savingPrice": "Saving...",
-    "savePriceBtn": "Save price"
+    "savePriceBtn": "Save price",
+    "markdownPlaceholder": "End-of-day freshness clearance"
   },
   "notifications": {
     "title": "WhatsApp & Order Notifications",
@@ -806,7 +847,17 @@
     "colDetails": "Details",
     "colTime": "Time",
     "colAction": "Action",
-    "retryBtn": "Retry"
+    "retryBtn": "Retry",
+    "eventType": {
+      "ORDER_PLACED": "Order Placed",
+      "ORDER_CONFIRMED": "Order Confirmed",
+      "ORDER_PACKED": "Order Packed",
+      "ORDER_OUT_FOR_DELIVERY": "Out for Delivery",
+      "ORDER_DELIVERED": "Order Delivered",
+      "ORDER_CANCELLED": "Order Cancelled",
+      "PAYMENT_RECEIVED": "Payment Received",
+      "PAYMENT_LINK": "Payment Link"
+    }
   },
   "combos": {
     "badge": "Combo",
@@ -867,7 +918,15 @@
     "minOneItem": "Keep at least 1 item in the basket",
     "updatedSuccess": "Basket updated",
     "scheduleSaved": "Recurring reminder schedule updated",
-    "deletedSuccess": "Saved basket deleted"
+    "deletedSuccess": "Saved basket deleted",
+    "dayMon": "Monday",
+    "dayTue": "Tuesday",
+    "dayWed": "Wednesday",
+    "dayThu": "Thursday",
+    "dayFri": "Friday",
+    "daySat": "Saturday",
+    "daySun": "Sunday",
+    "namePlaceholder": "Weekly Vegetable Basket"
   },
   "bi": {
     "title": "Inventory & Business Intelligence",
@@ -966,7 +1025,9 @@
     "printReceipt": "Print Receipt"
   },
   "account": {
-    "newPhone": "New 10-digit mobile"
+    "newPhone": "New 10-digit mobile",
+    "viewRewardsBtn": "View Rewards",
+    "securityTitle": "Account security"
   },
   "overview": {
     "title": "Business Overview",
@@ -1288,7 +1349,14 @@
     "emptyDesc": "Complete an eligible order to start earning reward points.",
     "shopVegetablesBtn": "Shop Vegetables",
     "orderRef": "Order #{{id}}",
-    "defaultTxDesc": "Loyalty transaction"
+    "defaultTxDesc": "Loyalty transaction",
+    "txType": {
+      "EARN": "Earned",
+      "REDEEM": "Redeemed",
+      "ADJUSTMENT": "Adjustment",
+      "EXPIRE": "Expired",
+      "BONUS": "Bonus"
+    }
   },
   "riders": {
     "title": "Riders & Delivery Operations",
@@ -1399,7 +1467,47 @@
     "viaMethod": "{{amount}} via {{method}}",
     "generalPaymentLabel": "General Payment",
     "refShort": "Ref: {{ref}}",
-    "recordedBadge": "Recorded"
+    "recordedBadge": "Recorded",
+    "nameRequired": "Name is required",
+    "updatedToast": "Supplier updated",
+    "totalSuppliers": "Total Suppliers",
+    "activeSuppliers": "Active Suppliers",
+    "totalPaid": "Total Paid",
+    "pendingSettlementHint": "Pending settlement",
+    "allSettledHint": "All settled",
+    "addSupplierTitle": "Add Supplier",
+    "editSupplierTitle": "Edit: {{name}}",
+    "supplierNameLabel": "Supplier Name *",
+    "supplierNamePlaceholder": "e.g. Ganesh Mandi",
+    "supplierTypeLabel": "Supplier Type *",
+    "typeFarmer": "Farmer",
+    "typeWholesaleMarket": "Wholesale Market",
+    "typeWholesale": "Wholesale",
+    "typeOther": "Other",
+    "mobileNumberLabel": "Mobile Number",
+    "addressLabel": "Address",
+    "addressPlaceholder": "Market / Village / City",
+    "saveChangesBtn": "Save Changes",
+    "searchPlaceholder": "Search by name, phone, or address...",
+    "filterTypeAria": "Filter by type",
+    "allTypes": "All Types",
+    "filterStatusAria": "Filter by status",
+    "allStatus": "All Status",
+    "sortAria": "Sort suppliers",
+    "sortOutstanding": "Highest Outstanding",
+    "sortPurchases": "Highest Purchases",
+    "sortName": "Name (A-Z)",
+    "loadingList": "Loading suppliers...",
+    "emptyListTitle": "No suppliers found",
+    "emptyListDesc": "Try adjusting your search or filters.",
+    "lastPurchaseHint": "Last purchase: {{date}}",
+    "editAria": "Edit {{name}}",
+    "detailsBtn": "Details",
+    "purchasesCount": "Purchases ({{count}})",
+    "paidLabel": "Paid",
+    "outstandingLabel": "Outstanding",
+    "invalidPhone": "Enter a valid 10-digit Indian mobile number",
+    "mobilePlaceholder": "10-digit mobile"
   },
   "retention": {
     "title": "Customer Retention & Marketing",
@@ -1490,5 +1598,67 @@
     "deleteDesc": "Deactivates your login and anonymizes your personal details. Historical orders, payments, and business records are safely preserved.",
     "enterPasswordPlaceholder": "Enter password",
     "typeDeleteLabel": "Type DELETE to confirm"
+  },
+  "categories": {
+    "everydayVegetables": "Everyday Vegetables",
+    "rootsTubers": "Roots & Tubers",
+    "leafyGreens": "Leafy Greens",
+    "gourdsBeans": "Gourds & Beans",
+    "exoticSalad": "Exotic & Salad",
+    "herbsAromatics": "Herbs & Aromatics",
+    "fruitsSeasonals": "Fruits & Seasonals"
+  },
+  "enums": {
+    "paymentMethod": {
+      "CASH": "CASH",
+      "UPI": "UPI",
+      "ONLINE": "ONLINE",
+      "COD": "COD",
+      "RAZORPAY": "Razorpay",
+      "BANK_TRANSFER": "Bank Transfer",
+      "OTHER": "Other"
+    },
+    "paymentStatus": {
+      "PENDING": "PENDING",
+      "SUCCESS": "SUCCESS",
+      "PAID": "PAID",
+      "FAILED": "FAILED",
+      "REFUNDED": "REFUNDED",
+      "PARTIALLY_PAID": "PARTIALLY PAID",
+      "UNPAID": "UNPAID",
+      "EXPIRED": "EXPIRED"
+    },
+    "deliveryStatus": {
+      "PENDING": "PENDING"
+    }
+  },
+  "channels": {
+    "shopCashPos": "Shop Cash (POS)",
+    "shopUpiPos": "Shop UPI (POS)",
+    "onlineRazorpay": "Online (Razorpay)",
+    "deliveryCodCash": "Delivery COD Cash",
+    "deliveryUpiQr": "Delivery UPI QR"
+  },
+  "purchases": {
+    "cardsViewAria": "Cards view",
+    "tableViewAria": "Table view",
+    "filterStatusAria": "Filter status",
+    "completed": "Completed",
+    "cancelReasonPlaceholder": "Cancellation reason (optional)",
+    "cardsView": "Cards view",
+    "tableView": "Table view",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "filterStatus": "Filter status",
+    "allStatus": "All Status",
+    "statusCompleted": "Completed",
+    "statusCancelled": "Cancelled",
+    "cancelConfirmPrompt": "Cancel this purchase? This will reverse stock movements for all items.",
+    "cancellingBtn": "Cancelling...",
+    "confirmCancelBtn": "Confirm Cancel",
+    "cancelledReason": "Cancelled: {{reason}}"
+  },
+  "payments": {
+    "todaysTableAria": "Today's order payments"
   }
 }
