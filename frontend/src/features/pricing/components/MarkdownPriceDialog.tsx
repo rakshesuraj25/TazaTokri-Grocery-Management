@@ -71,6 +71,7 @@ export function MarkdownPriceDialog({ target, onClose }: MarkdownPriceDialogProp
     if (cur > 0 && num >= cur) {
       setError(
         t('pricing.markdownMustBeLower', {
+          price: formatInr(cur),
           defaultValue: `Markdown price must be lower than current price (${formatInr(cur)}).`,
         }),
       )
@@ -89,6 +90,7 @@ export function MarkdownPriceDialog({ target, onClose }: MarkdownPriceDialogProp
         onSuccess: () => {
           toast.success(
             t('pricing.markdownSuccess', {
+              name: target.nameEn,
               defaultValue: `Markdown price applied for ${target.nameEn}`,
             }),
           )
@@ -166,6 +168,7 @@ export function MarkdownPriceDialog({ target, onClose }: MarkdownPriceDialogProp
             <div className="space-y-1.5">
               <Label htmlFor="markdown-price-input">
                 {t('pricing.newMarkdownPrice', {
+                  unit: target.baseUnit,
                   defaultValue: `Reduced Selling Price (₹ per ${target.baseUnit})`,
                 })}
               </Label>

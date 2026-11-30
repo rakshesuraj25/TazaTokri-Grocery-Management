@@ -189,6 +189,7 @@ export function AiQuickSaleAssistantDialog({
     onLoadIntoBill(toLoad)
     toast.success(
       t('ai.quickSaleLoadedToast', {
+        count: toLoad.length,
         defaultValue: `Added ${toLoad.length} item(s) to Quick Sale bill for final confirmation.`,
       }),
     )

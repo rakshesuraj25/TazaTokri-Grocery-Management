@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Award, Coins, History } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -10,6 +11,7 @@ import { formatMoney } from '@/lib/money'
 import { useMyLoyalty } from '../api'
 
 export default function LoyaltyPage() {
+  const { t } = useTranslation()
   const loyaltyQuery = useMyLoyalty()
 
   if (loyaltyQuery.isLoading) {
@@ -30,35 +32,40 @@ export default function LoyaltyPage() {
     <div className="mx-auto max-w-3xl space-y-5 p-4">
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/shop/account" aria-label="Back">
+          <Link to="/shop/account" aria-label={t('common.back')}>
             <ArrowLeft className="size-5" />
           </Link>
         </Button>
-        <h1 className="font-organic text-2xl font-bold">Loyalty & Rewards</h1>
+        <h1 className="font-organic text-2xl font-bold">{t('loyalty.pageTitle')}</h1>
       </div>
 
       <Card className="bg-primary text-primary-foreground space-y-3 rounded-3xl p-5 shadow-md">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-xs font-bold tracking-wide uppercase">
             <Award className="text-turmeric size-4" aria-hidden />
-            Available Points Balance
+            {t('loyalty.availableBalance')}
           </span>
           <Badge variant="secondary">
-            {data.enabled ? 'Program Active' : 'Program Paused'}
+            {data.enabled ? t('loyalty.programActive') : t('loyalty.programPaused')}
           </Badge>
         </div>
         <p className="font-display text-4xl font-extrabold" data-testid="loyalty-balance">
-          {data.balance} pts
+          {t('reports.ptsUnit', { count: data.balance })}
         </p>
         <p className="text-sm text-white/90">
-          Worth {formatMoney(data.balance * data.rupeesPerPoint)} (1 point ={' '}
-          {formatMoney(data.rupeesPerPoint)})
+          {t('loyalty.worthLine', {
+            worth: formatMoney(data.balance * data.rupeesPerPoint),
+            rate: formatMoney(data.rupeesPerPoint),
+          })}
         </p>
         <div className="flex flex-wrap gap-3 border-t border-white/15 pt-3 text-xs text-white/85">
-          <span>Earn {data.pointsPer100Inr} pts per ₹100 spent (excluding delivery fee)</span>
+          <span>{t('loyalty.earnRuleLine', { pts: data.pointsPer100Inr })}</span>
           <span>•</span>
           <span>
-            Redeem {data.minRedeemPoints}–{data.maxRedeemPointsPerOrder} pts per order
+            {t('loyalty.redeemRuleLine', {
+              min: data.minRedeemPoints,
+              max: data.maxRedeemPointsPerOrder,
+            })}
           </span>
         </div>
       </Card>
@@ -66,15 +73,15 @@ export default function LoyaltyPage() {
       <Card className="space-y-3 p-4 sm:p-5">
         <h2 className="font-display flex items-center gap-2 text-base font-bold">
           <History className="text-primary size-4" aria-hidden />
-          Points History
+          {t('loyalty.pointsHistory')}
         </h2>
 
         {data.transactions.length === 0 ? (
           <EmptyState
             icon={<Coins className="size-7" aria-hidden />}
-            title="No points activity yet"
-            description="Complete an eligible order to start earning reward points."
-            actionLabel="Shop Vegetables"
+            title={t('loyalty.emptyTitle')}
+            description={t('loyalty.emptyDesc')}
+            actionLabel={t('loyalty.shopVegetablesBtn')}
             actionTo="/shop"
           />
         ) : (
@@ -102,12 +109,12 @@ export default function LoyaltyPage() {
                         to={`/shop/orders/${tx.orderId}`}
                         className="text-primary text-xs font-semibold hover:underline"
                       >
-                        Order #{tx.orderId}
+                        {t('loyalty.orderRef', { id: tx.orderId })}
                       </Link>
                     )}
                   </div>
                   <p className="text-muted-foreground mt-1 truncate text-xs">
-                    {tx.description ?? 'Loyalty transaction'} · {fmtDate(tx.createdAt)}{' '}
+                    {tx.description ?? t('loyalty.defaultTxDesc')} · {fmtDate(tx.createdAt)}{' '}
                     {fmtTime(tx.createdAt)}
                   </p>
                 </div>
@@ -116,7 +123,9 @@ export default function LoyaltyPage() {
                     tx.points >= 0 ? 'text-primary' : 'text-foreground'
                   }`}
                 >
-                  {tx.points >= 0 ? `+${tx.points}` : tx.points} pts
+                  {t('reports.ptsUnit', {
+                    count: (tx.points >= 0 ? `+${tx.points}` : String(tx.points)) as unknown as number,
+                  })}
                 </span>
               </li>
             ))}

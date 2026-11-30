@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, Mail, Phone, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -12,6 +13,7 @@ import { useAuthStore } from '../store'
 import { normalizeRoles } from '../roles'
 
 export function AccountSecuritySection() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const setUser = useAuthStore((s) => s.setUser)
@@ -65,11 +67,11 @@ export function AccountSecuritySection() {
     setPhoneError(null)
     const trimmed = newPhone.trim()
     if (!/^[6-9]\d{9}$/.test(trimmed)) {
-      setPhoneError('Enter a valid 10-digit Indian mobile number')
+      setPhoneError(t('auth.invalidIndianMobile'))
       return
     }
     if (!phonePassword) {
-      setPhoneError('Current password is required')
+      setPhoneError(t('auth.currentPasswordRequired'))
       return
     }
     setPhoneLoading(true)
@@ -93,7 +95,7 @@ export function AccountSecuritySection() {
     e.preventDefault()
     setPhoneError(null)
     if (!/^\d{6}$/.test(phoneOtp.trim())) {
-      setPhoneError('Verification code must be 6 digits')
+      setPhoneError(t('auth.otpSixDigits'))
       return
     }
     setPhoneLoading(true)
@@ -132,11 +134,11 @@ export function AccountSecuritySection() {
     setEmailError(null)
     const trimmed = newEmail.trim()
     if (!trimmed || !trimmed.includes('@')) {
-      setEmailError('Enter a valid email address')
+      setEmailError(t('accountSecurity.invalidEmail'))
       return
     }
     if (!emailPassword) {
-      setEmailError('Current password is required')
+      setEmailError(t('auth.currentPasswordRequired'))
       return
     }
     setEmailLoading(true)
@@ -160,7 +162,7 @@ export function AccountSecuritySection() {
     e.preventDefault()
     setEmailError(null)
     if (!/^\d{6}$/.test(emailOtp.trim())) {
-      setEmailError('Verification code must be 6 digits')
+      setEmailError(t('auth.otpSixDigits'))
       return
     }
     setEmailLoading(true)
@@ -189,11 +191,11 @@ export function AccountSecuritySection() {
     e.preventDefault()
     setDeleteError(null)
     if (!deletePassword) {
-      setDeleteError('Current password is required')
+      setDeleteError(t('auth.currentPasswordRequired'))
       return
     }
     if (deleteConfirmText.trim() !== 'DELETE') {
-      setDeleteError('Please type DELETE to confirm account deletion')
+      setDeleteError(t('accountSecurity.typeDeleteErr'))
       return
     }
     setDeleteLoading(true)
@@ -220,10 +222,10 @@ export function AccountSecuritySection() {
           <div>
             <h3 className="flex items-center gap-1.5 text-sm font-bold">
               <Phone className="size-4" aria-hidden />
-              Change Mobile Number
+              {t('accountSecurity.changePhoneTitle')}
             </h3>
             <p className="text-muted-foreground text-xs">
-              Current mobile: <strong>{user?.phone ?? '—'}</strong>
+              {t('accountSecurity.currentMobile')} <strong>{user?.phone ?? '—'}</strong>
             </p>
           </div>
         </div>
@@ -238,33 +240,33 @@ export function AccountSecuritySection() {
           <form onSubmit={handleRequestPhoneVerification} className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label htmlFor="new-phone" className="text-xs">
-                New mobile number
+                {t('accountSecurity.newMobileLabel')}
               </Label>
               <Input
                 id="new-phone"
                 type="tel"
                 inputMode="numeric"
                 maxLength={10}
-                placeholder="10-digit mobile"
+                placeholder={t('account.newPhone')}
                 value={newPhone}
                 onChange={(e) => setNewPhone(e.target.value)}
               />
             </div>
             <div>
               <Label htmlFor="phone-current-password" className="text-xs">
-                Current password
+                {t('auth.currentPassword')}
               </Label>
               <Input
                 id="phone-current-password"
                 type="password"
-                placeholder="Verify password"
+                placeholder={t('accountSecurity.verifyPasswordPlaceholder')}
                 value={phonePassword}
                 onChange={(e) => setPhonePassword(e.target.value)}
               />
             </div>
             <div className="flex items-end">
               <Button type="submit" size="sm" className="w-full rounded-full" loading={phoneLoading}>
-                Send Verification Code
+                {t('auth.sendVerificationCode')}
               </Button>
             </div>
           </form>
@@ -272,19 +274,19 @@ export function AccountSecuritySection() {
           <form onSubmit={handleConfirmPhoneChange} className="space-y-2.5">
             {phoneDevOtp && (
               <p className="text-muted-foreground text-xs font-mono">
-                Dev verification code: <strong>{phoneDevOtp}</strong>
+                {t('auth.devOtpLabel')}: <strong>{phoneDevOtp}</strong>
               </p>
             )}
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
                 <Label htmlFor="phone-otp" className="text-xs">
-                  6-digit code for {newPhone}
+                  {t('accountSecurity.codeForTarget', { target: newPhone })}
                 </Label>
                 <Input
                   id="phone-otp"
                   inputMode="numeric"
                   maxLength={6}
-                  placeholder="Enter 6-digit code"
+                  placeholder={t('auth.enterSixDigitCode')}
                   value={phoneOtp}
                   onChange={(e) => setPhoneOtp(e.target.value)}
                 />
@@ -301,10 +303,10 @@ export function AccountSecuritySection() {
                     setPhoneError(null)
                   }}
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button type="submit" size="sm" className="flex-1 rounded-full" loading={phoneLoading}>
-                  Verify & Update
+                  {t('accountSecurity.verifyAndUpdateBtn')}
                 </Button>
               </div>
             </div>
@@ -317,10 +319,11 @@ export function AccountSecuritySection() {
         <div>
           <h3 className="flex items-center gap-1.5 text-sm font-bold">
             <Mail className="size-4" aria-hidden />
-            Change Email Address
+            {t('accountSecurity.changeEmailTitle')}
           </h3>
           <p className="text-muted-foreground text-xs">
-            Current email: <strong>{currentEmail ?? 'Not set'}</strong>
+            {t('accountSecurity.currentEmail')}{' '}
+            <strong>{currentEmail ?? t('accountSecurity.notSet')}</strong>
           </p>
         </div>
 
@@ -334,7 +337,7 @@ export function AccountSecuritySection() {
           <form onSubmit={handleRequestEmailVerification} className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label htmlFor="new-email" className="text-xs">
-                New email address
+                {t('accountSecurity.newEmailLabel')}
               </Label>
               <Input
                 id="new-email"
@@ -346,19 +349,19 @@ export function AccountSecuritySection() {
             </div>
             <div>
               <Label htmlFor="email-current-password" className="text-xs">
-                Current password
+                {t('auth.currentPassword')}
               </Label>
               <Input
                 id="email-current-password"
                 type="password"
-                placeholder="Verify password"
+                placeholder={t('accountSecurity.verifyPasswordPlaceholder')}
                 value={emailPassword}
                 onChange={(e) => setEmailPassword(e.target.value)}
               />
             </div>
             <div className="flex items-end">
               <Button type="submit" size="sm" className="w-full rounded-full" loading={emailLoading}>
-                Send Verification Code
+                {t('auth.sendVerificationCode')}
               </Button>
             </div>
           </form>
@@ -366,19 +369,19 @@ export function AccountSecuritySection() {
           <form onSubmit={handleConfirmEmailChange} className="space-y-2.5">
             {emailDevOtp && (
               <p className="text-muted-foreground text-xs font-mono">
-                Dev verification code: <strong>{emailDevOtp}</strong>
+                {t('auth.devOtpLabel')}: <strong>{emailDevOtp}</strong>
               </p>
             )}
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
                 <Label htmlFor="email-otp" className="text-xs">
-                  6-digit code for {newEmail}
+                  {t('accountSecurity.codeForTarget', { target: newEmail })}
                 </Label>
                 <Input
                   id="email-otp"
                   inputMode="numeric"
                   maxLength={6}
-                  placeholder="Enter 6-digit code"
+                  placeholder={t('auth.enterSixDigitCode')}
                   value={emailOtp}
                   onChange={(e) => setEmailOtp(e.target.value)}
                 />
@@ -395,10 +398,10 @@ export function AccountSecuritySection() {
                     setEmailError(null)
                   }}
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button type="submit" size="sm" className="flex-1 rounded-full" loading={emailLoading}>
-                  Verify & Update
+                  {t('accountSecurity.verifyAndUpdateBtn')}
                 </Button>
               </div>
             </div>
@@ -411,10 +414,10 @@ export function AccountSecuritySection() {
         <div className="flex items-start gap-2">
           <AlertTriangle className="text-destructive mt-0.5 size-4 shrink-0" aria-hidden />
           <div>
-            <h3 className="text-destructive text-sm font-bold">Delete Account</h3>
-            <p className="text-muted-foreground text-xs">
-              Deactivates your login and anonymizes your personal details. Historical orders, payments, and business records are safely preserved.
-            </p>
+            <h3 className="text-destructive text-sm font-bold">
+              {t('accountSecurity.deleteTitle')}
+            </h3>
+            <p className="text-muted-foreground text-xs">{t('accountSecurity.deleteDesc')}</p>
           </div>
         </div>
 
@@ -427,19 +430,19 @@ export function AccountSecuritySection() {
         <form onSubmit={handleDeleteAccount} className="grid gap-3 sm:grid-cols-3">
           <div>
             <Label htmlFor="delete-password" className="text-xs">
-              Current password
+              {t('auth.currentPassword')}
             </Label>
             <Input
               id="delete-password"
               type="password"
-              placeholder="Enter password"
+              placeholder={t('accountSecurity.enterPasswordPlaceholder')}
               value={deletePassword}
               onChange={(e) => setDeletePassword(e.target.value)}
             />
           </div>
           <div>
             <Label htmlFor="delete-confirm" className="text-xs">
-              Type DELETE to confirm
+              {t('accountSecurity.typeDeleteLabel')}
             </Label>
             <Input
               id="delete-confirm"
@@ -457,7 +460,7 @@ export function AccountSecuritySection() {
               loading={deleteLoading}
             >
               <Trash2 className="size-3.5" aria-hidden />
-              Delete Account
+              {t('accountSecurity.deleteTitle')}
             </Button>
           </div>
         </form>

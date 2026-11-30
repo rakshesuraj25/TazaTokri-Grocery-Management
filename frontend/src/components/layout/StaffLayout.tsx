@@ -144,7 +144,7 @@ export function StaffLayout() {
                 {
                   to: '/staff/inventory-insights',
                   icon: <TrendingUp className="size-5 shrink-0" aria-hidden />,
-                  label: 'Demand Insights',
+                  label: t('nav.demandInsights'),
                 },
               ]
             : []),
@@ -179,7 +179,7 @@ export function StaffLayout() {
           {
             to: '/staff/riders',
             icon: <Truck className="size-5 shrink-0" aria-hidden />,
-            label: 'Riders & COD',
+            label: t('nav.ridersCod'),
           },
         ],
       },
@@ -197,12 +197,12 @@ export function StaffLayout() {
                 {
                   to: '/staff/cash-closing',
                   icon: <Calculator className="size-5 shrink-0" aria-hidden />,
-                  label: 'Cash Closing',
+                  label: t('nav.cashClosing'),
                 },
                 {
                   to: '/staff/reports',
                   icon: <BarChart3 className="size-5 shrink-0" aria-hidden />,
-                  label: 'Business Reports',
+                  label: t('nav.businessReports'),
                 },
               ],
             },
@@ -218,22 +218,22 @@ export function StaffLayout() {
                 {
                   to: '/staff/settings',
                   icon: <Settings className="size-5 shrink-0" aria-hidden />,
-                  label: 'Store Settings',
+                  label: t('nav.storeSettings'),
                 },
                 {
                   to: '/staff/notifications',
                   icon: <Bell className="size-5 shrink-0" aria-hidden />,
-                  label: 'Notifications',
+                  label: t('nav.notifications'),
                 },
                 {
                   to: '/staff/retention',
                   icon: <Megaphone className="size-5 shrink-0" aria-hidden />,
-                  label: 'Retention & Promos',
+                  label: t('nav.retentionPromos'),
                 },
                 {
                   to: '/staff/backups',
                   icon: <DatabaseBackup className="size-5 shrink-0" aria-hidden />,
-                  label: 'Backups',
+                  label: t('nav.backups'),
                 },
               ],
             },
@@ -386,13 +386,13 @@ export function StaffLayout() {
                     variant="ghost"
                     size="icon"
                     onClick={() => setPasswordOpen(true)}
-                    aria-label="Change password"
+                    aria-label={t('auth.changePasswordTitle')}
                     className="text-muted-foreground hover:text-primary w-full rounded-xl"
                   >
                     <KeyRound className="size-4" aria-hidden />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="right">Change password</TooltipContent>
+                <TooltipContent side="right">{t('auth.changePasswordTitle')}</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -420,7 +420,7 @@ export function StaffLayout() {
                 className="text-muted-foreground hover:text-primary w-full justify-start rounded-xl px-2.5"
               >
                 <KeyRound className="size-4" aria-hidden />
-                Change password
+                {t('auth.changePasswordTitle')}
               </Button>
               <Button
                 type="button"
@@ -595,7 +595,7 @@ export function StaffLayout() {
               className="text-muted-foreground hover:text-primary w-full justify-start rounded-xl px-2"
             >
               <KeyRound className="size-4" aria-hidden />
-              Change password
+              {t('auth.changePasswordTitle')}
             </Button>
           </div>
         </SheetContent>

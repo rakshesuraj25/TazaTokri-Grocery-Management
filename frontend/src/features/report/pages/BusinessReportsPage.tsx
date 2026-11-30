@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
   BarChart3,
@@ -65,6 +66,7 @@ function exportAnalyticsCsv(report: BusinessAnalyticsReport) {
 }
 
 export default function BusinessReportsPage() {
+  const { t } = useTranslation()
   const today = useMemo(() => todayIST(), [])
   const [preset, setPreset] = useState<DatePreset>('LAST_7')
   const [fromDate, setFromDate] = useState(() => addDaysIST(today, -6))
@@ -97,9 +99,12 @@ export default function BusinessReportsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5 px-3.5 py-4 sm:px-6 sm:py-6">
       <PageHeader
-        title="Business Reports & Analytics"
+        title={t('reports.title')}
         serif
-        breadcrumbs={[{ label: 'Money' }, { label: 'Business Reports' }]}
+        breadcrumbs={[
+          { label: t('reports.moneyBreadcrumb') },
+          { label: t('nav.businessReports') },
+        ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -111,7 +116,7 @@ export default function BusinessReportsPage() {
               disabled={query.isFetching}
             >
               <RefreshCw className={`size-4 ${query.isFetching ? 'animate-spin' : ''}`} aria-hidden />
-              Refresh
+              {t('common.refresh')}
             </Button>
             {report && (
               <Button
@@ -122,7 +127,7 @@ export default function BusinessReportsPage() {
                 onClick={() => exportAnalyticsCsv(report)}
               >
                 <Download className="size-4" aria-hidden />
-                Export CSV
+                {t('reports.exportCsv')}
               </Button>
             )}
           </div>
@@ -134,12 +139,12 @@ export default function BusinessReportsPage() {
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
-              ['TODAY', 'Today'],
-              ['YESTERDAY', 'Yesterday'],
-              ['LAST_7', 'Last 7 days'],
-              ['LAST_30', 'Last 30 days'],
-              ['THIS_MONTH', 'This month'],
-              ['CUSTOM', 'Custom'],
+              ['TODAY', t('reports.presetToday')],
+              ['YESTERDAY', t('reports.presetYesterday')],
+              ['LAST_7', t('reports.presetLast7')],
+              ['LAST_30', t('reports.presetLast30')],
+              ['THIS_MONTH', t('reports.presetThisMonth')],
+              ['CUSTOM', t('reports.presetCustom')],
             ] as const
           ).map(([key, label]) => (
             <Button
@@ -158,16 +163,16 @@ export default function BusinessReportsPage() {
             <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-0">
               <Input
                 type="date"
-                aria-label="From date"
+                aria-label={t('reports.fromDate')}
                 value={fromDate}
                 max={toDate}
                 onChange={(e) => e.target.value && setFromDate(e.target.value)}
                 className="h-8 w-36 text-xs"
               />
-              <span className="text-muted-foreground text-xs">to</span>
+              <span className="text-muted-foreground text-xs">{t('reports.toSeparator')}</span>
               <Input
                 type="date"
-                aria-label="To date"
+                aria-label={t('reports.toDate')}
                 value={toDate}
                 min={fromDate}
                 max={today}
@@ -192,48 +197,57 @@ export default function BusinessReportsPage() {
           {report.totalOrders === 0 && report.purchaseSpend === 0 && (
             <EmptyState
               icon={<BarChart3 className="size-7" aria-hidden />}
-              title={`No sales or orders between ${fmtDate(report.from)} and ${fmtDate(report.to)}`}
-              description="Try expanding the date range to Last 7 days or Last 30 days."
+              title={t('reports.noSalesEmptyTitle', {
+                from: fmtDate(report.from),
+                to: fmtDate(report.to),
+              })}
+              description={t('reports.noSalesEmptyDesc')}
             />
           )}
 
           {/* KPI Cards */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             <Stat
-              label="Total Sales"
+              label={t('reports.totalSales')}
               value={formatMoney(report.totalSales)}
-              hint={`Avg/day ${formatMoney(report.averageDailySales)}`}
+              hint={t('reports.avgPerDay', { amount: formatMoney(report.averageDailySales) })}
               icon={<TrendingUp className="size-5" />}
               tone="positive"
             />
             <Stat
-              label="Total Orders"
+              label={t('reports.totalOrders')}
               value={String(report.totalOrders)}
-              hint={`POS ${report.posBills} · Online ${report.onlineValidOrders}`}
+              hint={t('reports.posVsOnline', {
+                pos: report.posBills,
+                online: report.onlineValidOrders,
+              })}
               icon={<ShoppingBag className="size-5" />}
             />
             <Stat
-              label="Average Order Value"
+              label={t('overview.avgOrderValue')}
               value={formatMoney(report.averageOrderValue)}
-              hint={`${formatQty(report.totalItemsSold)} items sold`}
+              hint={t('reports.itemsSoldHint', { qty: formatQty(report.totalItemsSold) })}
               icon={<BarChart3 className="size-5" />}
             />
             <Stat
-              label="Cash Collections"
+              label={t('reports.cashCollections')}
               value={formatMoney(report.cashCollections)}
-              hint={`Settled COD: ${formatMoney(report.codSettledToShop)}`}
+              hint={t('reports.settledCodHint', { amount: formatMoney(report.codSettledToShop) })}
               icon={<Wallet className="size-5" />}
             />
             <Stat
-              label="UPI / Digital Collections"
+              label={t('reports.upiDigitalCollections')}
               value={formatMoney(report.upiDigitalCollections)}
-              hint={`Refunds: ${formatMoney(report.totalRefunds)}`}
+              hint={t('reports.refundsHint', { amount: formatMoney(report.totalRefunds) })}
               icon={<Smartphone className="size-5" />}
             />
             <Stat
-              label="COD Collected / Cancelled"
+              label={t('reports.codCollectedCancelled')}
               value={formatMoney(report.codCollected)}
-              hint={`Pending: ${formatMoney(report.codPendingSettlement)} · Cancelled: ${report.cancelledOrders}`}
+              hint={t('reports.pendingCancelledHint', {
+                pending: formatMoney(report.codPendingSettlement),
+                cancelled: report.cancelledOrders,
+              })}
               icon={<Truck className="size-5" />}
               tone={report.cancelledOrders > 0 ? 'warning' : 'neutral'}
             />
@@ -243,10 +257,13 @@ export default function BusinessReportsPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="text-base">Daily Sales & Order Trend</CardTitle>
+                <CardTitle className="text-base">{t('reports.dailyTrendTitle')}</CardTitle>
                 {report.highestSalesDay && (
                   <Badge variant="success">
-                    Peak: {fmtDate(report.highestSalesDay.date)} ({formatMoney(report.highestSalesDay.totalSales)})
+                    {t('reports.peakDay', {
+                      date: fmtDate(report.highestSalesDay.date),
+                      amount: formatMoney(report.highestSalesDay.totalSales),
+                    })}
                   </Badge>
                 )}
               </CardHeader>
@@ -260,8 +277,20 @@ export default function BusinessReportsPage() {
                       formatter={(val: unknown) => formatMoney(Number(val ?? 0))}
                       labelFormatter={(lbl) => fmtDate(String(lbl))}
                     />
-                    <Bar dataKey="posSales" name="Shop POS" stackId="a" fill="#2F6B45" radius={[0, 0, 0, 0]} />
-                    <Bar dataKey="onlineSales" name="Online" stackId="a" fill="#D97706" radius={[4, 4, 0, 0]} />
+                    <Bar
+                      dataKey="posSales"
+                      name={t('reports.shopPosSeries')}
+                      stackId="a"
+                      fill="#2F6B45"
+                      radius={[0, 0, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="onlineSales"
+                      name={t('reports.onlineSeries')}
+                      stackId="a"
+                      fill="#D97706"
+                      radius={[4, 4, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -269,7 +298,7 @@ export default function BusinessReportsPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Payment Collection Breakdown</CardTitle>
+                <CardTitle className="text-base">{t('reports.paymentBreakdownTitle')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="h-44">
@@ -279,7 +308,12 @@ export default function BusinessReportsPage() {
                       <XAxis type="number" fontSize={11} />
                       <YAxis type="category" dataKey="label" width={120} fontSize={11} />
                       <Tooltip formatter={(val: unknown) => formatMoney(Number(val ?? 0))} />
-                      <Bar dataKey="amount" name="Collected" fill="#2F6B45" radius={[0, 4, 4, 0]} />
+                      <Bar
+                        dataKey="amount"
+                        name={t('reports.collectedSeries')}
+                        fill="#2F6B45"
+                        radius={[0, 4, 4, 0]}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -301,24 +335,30 @@ export default function BusinessReportsPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Online Order Breakdown</CardTitle>
+                <CardTitle className="text-base">{t('reports.onlineOrderBreakdown')}</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 <div className="rounded-xl border p-3">
-                  <p className="text-muted-foreground text-xs">Delivered</p>
-                  <p className="font-display text-xl font-bold text-primary">{report.deliveredOrders}</p>
+                  <p className="text-muted-foreground text-xs">{t('overview.delivered')}</p>
+                  <p className="font-display text-xl font-bold text-primary">
+                    {report.deliveredOrders}
+                  </p>
                 </div>
                 <div className="rounded-xl border p-3">
-                  <p className="text-muted-foreground text-xs">Pending</p>
+                  <p className="text-muted-foreground text-xs">{t('reports.pending')}</p>
                   <p className="font-display text-xl font-bold">{report.pendingOrders}</p>
                 </div>
                 <div className="rounded-xl border p-3">
-                  <p className="text-muted-foreground text-xs">Cancelled</p>
-                  <p className="font-display text-xl font-bold text-destructive">{report.cancelledOrders}</p>
+                  <p className="text-muted-foreground text-xs">{t('overview.cancelled')}</p>
+                  <p className="font-display text-xl font-bold text-destructive">
+                    {report.cancelledOrders}
+                  </p>
                 </div>
                 <div className="rounded-xl border p-3">
-                  <p className="text-muted-foreground text-xs">Refunds</p>
-                  <p className="font-display text-xl font-bold">{formatMoney(report.totalRefunds)}</p>
+                  <p className="text-muted-foreground text-xs">{t('reports.refunds')}</p>
+                  <p className="font-display text-xl font-bold">
+                    {formatMoney(report.totalRefunds)}
+                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -327,34 +367,37 @@ export default function BusinessReportsPage() {
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2 text-base">
                   <Package className="text-primary size-4" aria-hidden />
-                  Inventory & Purchase Spend
+                  {t('reports.inventoryPurchaseSpend')}
                 </CardTitle>
                 <Button asChild size="sm" variant="outline" className="h-7 rounded-full text-xs">
-                  <Link to="/staff/stock">View Stock</Link>
+                  <Link to="/staff/stock">{t('reports.viewStock')}</Link>
                 </Button>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <div className="grid grid-cols-3 gap-2">
                   <div className="rounded-xl border p-3">
-                    <p className="text-muted-foreground text-xs">Purchase Spend</p>
-                    <p className="font-display text-lg font-bold">{formatMoney(report.purchaseSpend)}</p>
+                    <p className="text-muted-foreground text-xs">{t('reports.purchaseSpend')}</p>
+                    <p className="font-display text-lg font-bold">
+                      {formatMoney(report.purchaseSpend)}
+                    </p>
                   </div>
                   <div className="rounded-xl border p-3">
-                    <p className="text-muted-foreground text-xs">Low Stock</p>
+                    <p className="text-muted-foreground text-xs">{t('overview.alertLowStock')}</p>
                     <p className="font-display text-lg font-bold text-turmeric-foreground">
                       {report.lowStockCount}
                     </p>
                   </div>
                   <div className="rounded-xl border p-3">
-                    <p className="text-muted-foreground text-xs">Out of Stock</p>
+                    <p className="text-muted-foreground text-xs">
+                      {t('overview.alertOutOfStock')}
+                    </p>
                     <p className="font-display text-lg font-bold text-destructive">
                       {report.outOfStockCount}
                     </p>
                   </div>
                 </div>
                 <p className="text-muted-foreground text-xs">
-                  Stock purchase spend is shown separately from sales revenue ({report.totalActiveProducts}{' '}
-                  active products tracked).
+                  {t('reports.purchaseSpendNote', { count: report.totalActiveProducts })}
                 </p>
               </CardContent>
             </Card>
@@ -363,29 +406,31 @@ export default function BusinessReportsPage() {
           {/* Loyalty & Rewards Summary */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Loyalty & Rewards Overview</CardTitle>
+              <CardTitle className="text-base">{t('reports.loyaltyOverview')}</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               <div className="rounded-xl border p-3">
-                <p className="text-muted-foreground text-xs">Points Issued</p>
+                <p className="text-muted-foreground text-xs">{t('reports.pointsIssued')}</p>
                 <p className="font-display text-xl font-bold text-primary">
                   {report.loyaltyPointsIssued ?? 0}
                 </p>
               </div>
               <div className="rounded-xl border p-3">
-                <p className="text-muted-foreground text-xs">Points Redeemed</p>
+                <p className="text-muted-foreground text-xs">{t('reports.pointsRedeemed')}</p>
                 <p className="font-display text-xl font-bold">
                   {report.loyaltyPointsRedeemed ?? 0}
                 </p>
               </div>
               <div className="rounded-xl border p-3">
-                <p className="text-muted-foreground text-xs">Outstanding Liability</p>
+                <p className="text-muted-foreground text-xs">
+                  {t('reports.outstandingLiability')}
+                </p>
                 <p className="font-display text-xl font-bold">
-                  {report.loyaltyOutstandingLiability ?? 0} pts
+                  {t('reports.ptsUnit', { count: report.loyaltyOutstandingLiability ?? 0 })}
                 </p>
               </div>
               <div className="rounded-xl border p-3">
-                <p className="text-muted-foreground text-xs">Redemption Orders</p>
+                <p className="text-muted-foreground text-xs">{t('reports.redemptionOrders')}</p>
                 <p className="font-display text-xl font-bold">
                   {report.loyaltyRedemptionOrders ?? 0}
                 </p>
@@ -397,22 +442,24 @@ export default function BusinessReportsPage() {
           <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="text-base">Top-Selling Products</CardTitle>
+                <CardTitle className="text-base">{t('reports.topSellingProducts')}</CardTitle>
                 {report.bestSellingProduct && (
-                  <Badge variant="success">Best: {report.bestSellingProduct.name}</Badge>
+                  <Badge variant="success">
+                    {t('reports.bestProduct', { name: report.bestSellingProduct.name })}
+                  </Badge>
                 )}
               </CardHeader>
               <CardContent>
                 {report.topProducts.length === 0 ? (
-                  <p className="text-muted-foreground text-sm">No product sales in this period.</p>
+                  <p className="text-muted-foreground text-sm">{t('reports.noProductSales')}</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[420px] text-left text-sm">
                       <thead className="bg-muted/50 text-xs uppercase">
                         <tr>
-                          <th className="px-3 py-2">Product</th>
-                          <th className="px-3 py-2 text-right">Qty Sold</th>
-                          <th className="px-3 py-2 text-right">Revenue</th>
+                          <th className="px-3 py-2">{t('reports.colProduct')}</th>
+                          <th className="px-3 py-2 text-right">{t('reports.colQtySold')}</th>
+                          <th className="px-3 py-2 text-right">{t('reports.colRevenue')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y">
@@ -435,21 +482,19 @@ export default function BusinessReportsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">
-                  Zero-Sale Products ({report.zeroSaleProducts.length})
+                  {t('reports.zeroSaleProducts', { count: report.zeroSaleProducts.length })}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 {report.zeroSaleProducts.length === 0 ? (
-                  <p className="text-muted-foreground text-sm">
-                    Every active product had at least one sale in this period.
-                  </p>
+                  <p className="text-muted-foreground text-sm">{t('reports.allSoldNote')}</p>
                 ) : (
                   <ul className="max-h-72 divide-y overflow-y-auto text-sm">
                     {report.zeroSaleProducts.map((z) => (
                       <li key={z.vegetableId} className="flex items-center justify-between py-2">
                         <span className="truncate font-medium">{z.name}</span>
                         <span className="text-muted-foreground text-xs">
-                          Stock: {formatQty(z.currentStock)}
+                          {t('overview.stockLabel')}: {formatQty(z.currentStock)}
                         </span>
                       </li>
                     ))}
