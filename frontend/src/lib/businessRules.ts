@@ -153,18 +153,15 @@ export function isValidIndianPincode(pincode: string | null | undefined): boolea
 }
 
 /**
- * Checks whether a PIN code is currently serviceable.
- * When `serviceablePincodes` is null/undefined (e.g. store-settings API unavailable fallback),
- * returns true so UI does not falsely lock out checkout; backend remains authoritative.
- * An explicit empty array (`[]`) means the owner has zero active delivery PIN codes.
+ * Nationwide serviceability: every valid 6-digit Indian PIN code is serviceable.
+ * The optional `serviceablePincodes` parameter is retained for backward compatibility.
  */
 export function isPincodeServiceable(
   pincode: string | null | undefined,
-  serviceablePincodes?: readonly string[] | null,
+  _serviceablePincodes?: readonly string[] | null,
 ): boolean {
-  if (!pincode) return false
-  if (serviceablePincodes == null) return true
-  return serviceablePincodes.includes(pincode.trim())
+  void _serviceablePincodes
+  return isValidIndianPincode(pincode)
 }
 
 export interface StoreRules {

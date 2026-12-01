@@ -74,7 +74,11 @@ class StoreSettingsTests {
                 rules.updateSettings(null, new BigDecimal("150"), new BigDecimal("30"), new BigDecimal("300"), "18:00", true));
         var emptySnap = rules.updateSettings(List.of(), new BigDecimal("150"), new BigDecimal("30"), new BigDecimal("300"), "18:00", true);
         assertTrue(emptySnap.pincodes().isEmpty());
-        assertFalse(rules.isServiceable("411026"));
+        // Nationwide serviceability remains active for valid Indian PINs regardless of Owner PIN list
+        assertTrue(rules.isServiceable("411026"));
+        assertTrue(rules.isServiceable("110001"));
+        assertFalse(rules.isServiceable("12345"));
+        assertFalse(rules.isServiceable("011039"));
 
         // Negative amounts
         assertThrows(BadRequestException.class, () ->
@@ -126,7 +130,8 @@ class StoreSettingsTests {
                 file.toString());
 
         assertTrue(reloaded.isServiceable("411057"));
-        assertFalse(reloaded.isServiceable("411039"));
+        assertTrue(reloaded.isServiceable("411039"));
+        assertTrue(reloaded.isServiceable("110001"));
         assertEquals(new BigDecimal("200"), reloaded.minOrder());
         assertEquals(new BigDecimal("25"), reloaded.feeFor(new BigDecimal("250")));
         assertEquals(BigDecimal.ZERO, reloaded.feeFor(new BigDecimal("400")));
@@ -250,7 +255,7 @@ class StoreSettingsTests {
                         "18:00",
                         true)));
         assertTrue(rules.isServiceable("411057"));
-        assertFalse(rules.isServiceable("411001"));
+        assertTrue(rules.isServiceable("411001"));
         failWrites.set(false);
 
         // Recovery after DB connectivity returns: Owner intentionally clears ALL PIN codes (empty list)
@@ -277,8 +282,8 @@ class StoreSettingsTests {
                 service);
 
         assertTrue(restartedEmpty.getSnapshot().pincodes().isEmpty());
-        assertFalse(restartedEmpty.isServiceable("411026"));
-        assertFalse(restartedEmpty.isServiceable("411039"));
+        assertTrue(restartedEmpty.isServiceable("411026"));
+        assertTrue(restartedEmpty.isServiceable("411039"));
         assertEquals(0, dbRows.size());
     }
 }

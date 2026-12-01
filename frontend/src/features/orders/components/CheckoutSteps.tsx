@@ -77,14 +77,12 @@ export function CheckoutAddressStep({
   activeStep,
   addresses,
   selectedAddressId,
-  serviceablePincodes,
   onSelectAddress,
   onAddAddress,
 }: {
   activeStep: boolean
   addresses: CustomerAddress[]
   selectedAddressId: string
-  serviceablePincodes?: string[]
   onSelectAddress: (id: string) => void
   onAddAddress: () => void
 }) {
@@ -109,7 +107,7 @@ export function CheckoutAddressStep({
         <div className="space-y-2" role="radiogroup" aria-label={t('checkout.deliveryAddress')}>
           {addresses.map((addr) => {
             const active = selectedAddressId === String(addr.id)
-            const unserviceable = !isPincodeServiceable(addr.pincode, serviceablePincodes)
+            const unserviceable = !isPincodeServiceable(addr.pincode)
             return (
               <button
                 key={String(addr.id)}

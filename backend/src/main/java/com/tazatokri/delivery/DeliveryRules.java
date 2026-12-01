@@ -123,9 +123,12 @@ public class DeliveryRules {
         return INDIAN_PIN_PATTERN.matcher(pincode.trim()).matches();
     }
 
+    /**
+     * Nationwide delivery serviceability: any valid 6-digit Indian PIN code
+     * matching {@link #INDIAN_PIN_REGEX} is serviceable.
+     */
     public boolean isServiceable(String pincode) {
-        if (!isValidIndianPincode(pincode)) return false;
-        return current.get().pincodes().contains(pincode.trim());
+        return isValidIndianPincode(pincode);
     }
 
     public BigDecimal minOrder() {

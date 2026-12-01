@@ -164,10 +164,10 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
 
     renderCheckout()
 
-    // Default Old Home (411099) is unserviceable -> alert shown and Place Order disabled
+    // Default Old Home (411099) is serviceable nationwide -> no unserviceable alert, Place Order enabled
     await screen.findByText('Old Home')
-    expect(screen.getByRole('alert')).toHaveTextContent('411099')
-    expect(screen.getByRole('button', { name: /place order/i })).toBeDisabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled()
 
     // Open Add Address dialog and test whitespace/invalid PIN validation
     await user.click(screen.getByRole('button', { name: /add address/i }))
@@ -184,19 +184,13 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     await user.click(screen.getByRole('button', { name: /^save$/i }))
     expect(await screen.findByText(/valid 6-digit/i)).toBeInTheDocument()
 
-    // Enter valid Indian PIN outside serviceable list (411045) -> shows availability notice & saves address,
-    // while Checkout keeps Place Order disabled because 411045 is not serviceable yet
+    // Enter any valid Indian PIN outside the old two-PIN list (411045) -> shows nationwide delivery hint,
+    // saves address, auto-selects it, and keeps Place Order enabled
     await user.clear(screen.getByLabelText(/pin\s*code|pincode/i))
     await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '411045')
-    expect(await screen.findByText(/delivery is not available for pin 411045/i)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /^save$/i }))
-    await waitFor(() => expect(screen.getByRole('button', { name: /place order/i })).toBeDisabled())
-
-    // Add another address with serviceable PIN 411002 -> saved & auto-selected -> Place Order enabled
-    await user.click(screen.getByRole('button', { name: /add address/i }))
-    await user.type(screen.getByLabelText(/address line 1/i), '99 MG Road')
-    await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '411002')
-    expect(await screen.findByText(/delivery is available for pin 411002/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/nationwide delivery is available for pin 411045/i),
+    ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^save$/i }))
 
     await waitFor(() => expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled())
@@ -226,7 +220,7 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     expect(screen.getByText('₹230.00')).toBeInTheDocument()
   })
 
-  it('blocks checkout when owner has intentionally configured zero serviceable PIN codes', async () => {
+  it('allows checkout for valid Indian PINs even when store-settings pincodes array is empty', async () => {
     server.use(
       http.get('*/api/public/store-settings', () =>
         HttpResponse.json({
@@ -248,7 +242,7 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     renderCheckout()
 
     await screen.findByText('Old Home')
-    expect(screen.getAllByText(/not serviceable/i).length).toBeGreaterThanOrEqual(1)
-    expect(screen.getByRole('button', { name: /place order/i })).toBeDisabled()
+    expect(screen.queryByText(/not serviceable/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled()
   })
 })

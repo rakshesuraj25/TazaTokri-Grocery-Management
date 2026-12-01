@@ -95,7 +95,7 @@ class AddressServiceabilityTests {
     }
 
     @Test
-    void acceptsValidIndianPincodesAcrossIndiaEvenWhenUnserviceable() {
+    void acceptsAndMarksServiceableValidIndianPincodesNationwide() {
         List<Address> store = new ArrayList<>();
         DeliveryRules rules = new DeliveryRules(
                 List.of("411026", "411039"),
@@ -105,31 +105,41 @@ class AddressServiceabilityTests {
                 "18:00");
         AddressService service = buildAddressService(store, rules, buildCustomer());
 
-        // Existing default serviceable PIN
-        AddressResponse pune = service.create("9876543210",
-                new AddressRequest("Home", "Wakad Main Road", "Pune", null, "411026"));
-        assertTrue(pune.serviceable());
-        assertEquals("411026", pune.pincode());
+        // Scenario A: 411039
+        AddressResponse pune39 = service.create("9876543210",
+                new AddressRequest("Home", "Bhosari Road", "Pune", null, "411039"));
+        assertTrue(pune39.serviceable());
+        assertEquals("411039", pune39.pincode());
 
-        // Outside the 2 PIN codes (New Delhi, Mumbai, Bengaluru) -> saved successfully, flagged unserviceable
+        // Scenario B: 411038
+        AddressResponse kothrud = service.create("9876543210",
+                new AddressRequest("Kothrud", "Paud Road", "Pune", null, "411038"));
+        assertTrue(kothrud.serviceable());
+        assertEquals("411038", kothrud.pincode());
+
+        // Scenarios C, D, E: New Delhi (110001), Mumbai (400001), Bengaluru (560001)
         AddressResponse delhi = service.create("9876543210",
                 new AddressRequest("Parents", "Connaught Place", "New Delhi", null, "110001"));
-        assertFalse(delhi.serviceable());
+        assertTrue(delhi.serviceable());
         assertEquals("110001", delhi.pincode());
 
         AddressResponse mumbai = service.create("9876543210",
                 new AddressRequest("Office", "Fort", "Mumbai", null, "400001"));
-        assertFalse(mumbai.serviceable());
+        assertTrue(mumbai.serviceable());
 
-        // Update existing address to another valid Indian PIN
+        AddressResponse bengaluru = service.create("9876543210",
+                new AddressRequest("Tech Park", "MG Road", "Bengaluru", null, "560001"));
+        assertTrue(bengaluru.serviceable());
+
+        // Scenario F: Update existing address to another valid 6-digit Indian PIN
         AddressResponse updated = service.update("9876543210", mumbai.id(),
                 new AddressRequest("Office", "Indiranagar", "Bengaluru", null, "560038"));
-        assertFalse(updated.serviceable());
+        assertTrue(updated.serviceable());
         assertEquals("560038", updated.pincode());
 
-        // Default two PINs remain serviceable
-        assertTrue(rules.isServiceable("411026"));
-        assertTrue(rules.isServiceable("411039"));
+        for (String pin : List.of("411039", "411038", "110001", "400001", "560001", "560038")) {
+            assertTrue(rules.isServiceable(pin), "Expected nationwide serviceability for " + pin);
+        }
     }
 
     @Test
@@ -143,7 +153,9 @@ class AddressServiceabilityTests {
                 "18:00");
         AddressService service = buildAddressService(store, rules, buildCustomer());
 
-        for (String badPin : List.of("011026", "4110", "4110261", "4110AB", "   ")) {
+        // Scenario G: Invalid PINs such as 12345 or 011039 must be rejected
+        for (String badPin : List.of("12345", "011039", "011026", "4110", "4110261", "4110AB", "   ")) {
+            assertFalse(rules.isServiceable(badPin), "Invalid PIN must not be serviceable: " + badPin);
             AddressRequest req = new AddressRequest("Home", "Line 1", null, null, badPin);
             assertFalse(validator.validate(req).isEmpty(), "Bean validation should reject: " + badPin);
             assertThrows(BadRequestException.class, () -> service.create("9876543210", req));
@@ -151,7 +163,7 @@ class AddressServiceabilityTests {
     }
 
     @Test
-    void ownerCanAddAndRemoveServiceablePincodesWithoutRedeploy() {
+    void ownerSettingsDoNotRestrictNationwideServiceability() {
         List<Address> store = new ArrayList<>();
         DeliveryRules rules = new DeliveryRules(
                 List.of("411026", "411039"),
@@ -164,11 +176,11 @@ class AddressServiceabilityTests {
 
         AddressResponse saved = addressService.create("9876543210",
                 new AddressRequest("Pune West", "Baner Road", null, null, "411045"));
-        assertFalse(saved.serviceable());
+        assertTrue(saved.serviceable());
 
-        // Owner adds 411045 to serviceable PINs
+        // Even if Owner clears configured PIN list, nationwide serviceability remains active
         settingsController.updateOwnerSettings(new StoreSettingsController.UpdateStoreSettingsRequest(
-                List.of("411026", "411039", "411045"),
+                List.of(),
                 new BigDecimal("150"),
                 new BigDecimal("30"),
                 new BigDecimal("300"),
@@ -176,18 +188,7 @@ class AddressServiceabilityTests {
                 true));
 
         assertTrue(rules.isServiceable("411045"));
+        assertTrue(rules.isServiceable("110001"));
         assertTrue(addressService.list("9876543210").get(0).serviceable());
-
-        // Owner removes 411045 -> address remains saved, but is marked unserviceable again
-        settingsController.updateOwnerSettings(new StoreSettingsController.UpdateStoreSettingsRequest(
-                List.of("411026", "411039"),
-                new BigDecimal("150"),
-                new BigDecimal("30"),
-                new BigDecimal("300"),
-                "18:00",
-                true));
-
-        assertFalse(rules.isServiceable("411045"));
-        assertFalse(addressService.list("9876543210").get(0).serviceable());
     }
 }

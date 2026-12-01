@@ -309,7 +309,7 @@
     "serviceableList": "Serviceable PINs: {{pincodes}}",
     "deliveryInstructions": "Delivery Instructions",
     "deliveryInstructionsPlaceholder": "e.g. Ring doorbell once, leave with security guard",
-    "deliveryAvailableHint": "Delivery is available for PIN {{pincode}}",
+    "deliveryAvailableHint": "Nationwide delivery is available for PIN {{pincode}}",
     "deliveryUnavailableSaveHint": "Delivery is not available for PIN {{pincode}} yet. You can still save this address.",
     "serviceableBadge": "Delivery available"
   },
@@ -1321,7 +1321,10 @@
     "removePinTitle": "Remove PIN code {{pin}}?",
     "removePinDesc": "Customers in PIN {{pin}} will no longer be able to place new delivery orders once you save settings.",
     "removePinConfirm": "Remove PIN",
-    "noActivePinsNotice": "No delivery PIN codes are active. Customers can still save addresses, while online checkout is paused for all areas."
+    "noActivePinsNotice": "No delivery PIN codes are active. Customers can still save addresses, while online checkout is paused for all areas.",
+    "nationwideTitle": "Nationwide Delivery Coverage",
+    "nationwideDesc": "Delivery is enabled across India for all valid 6-digit Indian PIN codes. No manual PIN-code registration is required.",
+    "nationwideBadge": "All India"
   },
   "loyalty": {
     "errEarnRate": "Points per ₹100 must be 0 or greater.",

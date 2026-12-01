@@ -166,10 +166,7 @@ public class OrderService {
                 .orElseThrow(() -> new BadRequestException("Address not found"));
 
         if (!rules.isServiceable(address.getPincode())) {
-            throw new BadRequestException(
-                    "We do not deliver to pincode "
-                            + address.getPincode() + " yet"
-            );
+            throw new BadRequestException("Enter a valid 6-digit Indian PIN code");
         }
 
         // 4. Convert selling-unit quantities and combo packs into base-unit quantities and price snapshots.
