@@ -27,6 +27,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,ico,svg,woff2}', 'icons/*.png'],
         // Offline shell: SPA routes fall back to index.html, but never API calls or the MSW worker
         navigateFallback: '/index.html',

@@ -245,4 +245,38 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     expect(screen.queryByText(/not serviceable/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled()
   })
+
+  it('allows checkout for 411038, 110001, 400001, and 560001 even when store-settings returns old two-PIN list', async () => {
+    const nationwideAddresses: CustomerAddress[] = [
+      { id: 11, label: 'Kothrud', line1: 'Paud Road', line2: null, landmark: null, pincode: '411038', deliveryInstructions: null, defaultAddress: true, serviceable: true },
+      { id: 12, label: 'Delhi', line1: 'Connaught Place', line2: null, landmark: null, pincode: '110001', deliveryInstructions: null, defaultAddress: false, serviceable: true },
+      { id: 13, label: 'Mumbai', line1: 'Fort', line2: null, landmark: null, pincode: '400001', deliveryInstructions: null, defaultAddress: false, serviceable: true },
+      { id: 14, label: 'Bengaluru', line1: 'MG Road', line2: null, landmark: null, pincode: '560001', deliveryInstructions: null, defaultAddress: false, serviceable: true },
+    ]
+    server.use(
+      http.get('*/api/public/store-settings', () =>
+        HttpResponse.json({
+          ...STORE_SETTINGS,
+          pincodes: ['411026', '411039'],
+        }),
+      ),
+      http.get('*/api/customer/addresses', () => HttpResponse.json(nationwideAddresses)),
+    )
+    useCartStore.getState().addItem({
+      vegetableId: '1',
+      unitId: '1',
+      count: 2,
+      nameEn: 'Tomato',
+      unitLabel: '1 kg',
+      pricePerUnit: '100.00',
+      quantityInBaseUnit: '1.000',
+    })
+
+    renderCheckout()
+
+    await screen.findByText('Kothrud')
+    expect(screen.queryByText(/not serviceable/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/we do not deliver/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled()
+  })
 })

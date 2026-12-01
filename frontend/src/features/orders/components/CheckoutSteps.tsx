@@ -129,7 +129,7 @@ export function CheckoutAddressStep({
                 <div className="flex shrink-0 items-center gap-1.5">
                   {unserviceable && (
                     <Badge variant="destructive">
-                      {t('addresses.unserviceable', { defaultValue: 'Not serviceable' })}
+                      {t('addresses.invalidPincode', { defaultValue: 'Enter a valid 6-digit pincode' })}
                     </Badge>
                   )}
                   {addr.defaultAddress && <Badge variant="secondary">Default</Badge>}
