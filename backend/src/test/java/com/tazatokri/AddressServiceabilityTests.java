@@ -5,8 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -15,9 +19,25 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.jupiter.api.Test;
 
+import com.tazatokri.catalog.UnitType;
+import com.tazatokri.catalog.Vegetable;
+import com.tazatokri.catalog.VegetableRepository;
+import com.tazatokri.catalog.VegetableUnit;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.delivery.DeliveryRules;
 import com.tazatokri.delivery.StoreSettingsController;
+import com.tazatokri.inventory.InventoryService;
+import com.tazatokri.inventory.MovementType;
+import com.tazatokri.inventory.StockMovement;
+import com.tazatokri.order.CustomerOrder;
+import com.tazatokri.order.CustomerOrderRepository;
+import com.tazatokri.order.OrderItemRequest;
+import com.tazatokri.order.OrderPaymentMethod;
+import com.tazatokri.order.OrderResponse;
+import com.tazatokri.order.OrderService;
+import com.tazatokri.order.PlaceOrderRequest;
+import com.tazatokri.pricing.VegetablePrice;
+import com.tazatokri.pricing.VegetablePriceRepository;
 import com.tazatokri.user.Address;
 import com.tazatokri.user.AddressRepository;
 import com.tazatokri.user.AddressRequest;
@@ -190,5 +210,145 @@ class AddressServiceabilityTests {
         assertTrue(rules.isServiceable("411045"));
         assertTrue(rules.isServiceable("110001"));
         assertTrue(addressService.list("9876543210").get(0).serviceable());
+    }
+
+    @Test
+    void orderPlacementAcceptsNationwideValidPincodesWithoutOwnerRegistration() throws Exception {
+        List<Address> store = new ArrayList<>();
+        DeliveryRules rules = new DeliveryRules(
+                List.of("411026", "411039"),
+                new BigDecimal("150"),
+                new BigDecimal("30"),
+                new BigDecimal("300"),
+                "18:00");
+        User customer = buildCustomer();
+        AddressService addressService = buildAddressService(store, rules, customer);
+
+        // Save addresses outside the original two PIN codes: 411038, 110001, 400001, 560001
+        for (String pin : List.of("411038", "110001", "400001", "560001")) {
+            AddressResponse saved = addressService.create(customer.getPhone(),
+                    new AddressRequest("Addr-" + pin, "Main Road " + pin, null, null, pin));
+            assertTrue(saved.serviceable());
+        }
+
+        Vegetable veg = new Vegetable();
+        setField(veg, "id", 20L);
+        veg.setNameEn("Tomato");
+        veg.setActive(true);
+        veg.setAvailable(true);
+        veg.setBaseUnit(UnitType.KG);
+
+        VegetableUnit unit = new VegetableUnit();
+        setField(unit, "id", 201L);
+        unit.setLabel("1 kg");
+        unit.setQuantityInBaseUnit(BigDecimal.ONE);
+        unit.setActive(true);
+        veg.getUnits().add(unit);
+
+        Constructor<VegetablePrice> priceCtor = VegetablePrice.class.getDeclaredConstructor();
+        priceCtor.setAccessible(true);
+        VegetablePrice price = priceCtor.newInstance();
+        setField(price, "pricePerUnit", new BigDecimal("50.00"));
+
+        User otherCustomer = new User();
+        setField(otherCustomer, "id", 2L);
+        otherCustomer.setPhone("9999999999");
+        otherCustomer.setFullName("Other Customer");
+        otherCustomer.setRoles(Set.of(Role.CUSTOMER));
+
+        UserRepository users = (UserRepository) Proxy.newProxyInstance(
+                UserRepository.class.getClassLoader(),
+                new Class<?>[] { UserRepository.class },
+                (p, m, a) -> switch (m.getName()) {
+                    case "findByPhone" -> {
+                        if (customer.getPhone().equals(a[0])) yield Optional.of(customer);
+                        if (otherCustomer.getPhone().equals(a[0])) yield Optional.of(otherCustomer);
+                        yield Optional.empty();
+                    }
+                    default -> throw new UnsupportedOperationException("UserRepository." + m.getName());
+                });
+
+        AddressRepository addresses = (AddressRepository) Proxy.newProxyInstance(
+                AddressRepository.class.getClassLoader(),
+                new Class<?>[] { AddressRepository.class },
+                (p, m, a) -> switch (m.getName()) {
+                    case "findByIdAndUserId" -> store.stream()
+                            .filter(addr -> addr.getId().equals(a[0]) && addr.getUserId().equals(a[1]))
+                            .findFirst();
+                    default -> throw new UnsupportedOperationException("AddressRepository." + m.getName());
+                });
+
+        AtomicLong orderSeq = new AtomicLong(500);
+        CustomerOrderRepository orders = (CustomerOrderRepository) Proxy.newProxyInstance(
+                CustomerOrderRepository.class.getClassLoader(),
+                new Class<?>[] { CustomerOrderRepository.class },
+                (p, m, a) -> switch (m.getName()) {
+                    case "findWithDetailsByClientRef" -> Optional.empty();
+                    case "save" -> {
+                        CustomerOrder o = (CustomerOrder) a[0];
+                        if (o.getId() == null) setField(o, "id", orderSeq.incrementAndGet());
+                        yield o;
+                    }
+                    default -> throw new UnsupportedOperationException("CustomerOrderRepository." + m.getName());
+                });
+
+        VegetableRepository vegetables = (VegetableRepository) Proxy.newProxyInstance(
+                VegetableRepository.class.getClassLoader(),
+                new Class<?>[] { VegetableRepository.class },
+                (p, m, a) -> switch (m.getName()) {
+                    case "findWithDetailsById" -> Optional.of(veg);
+                    default -> throw new UnsupportedOperationException("VegetableRepository." + m.getName());
+                });
+
+        VegetablePriceRepository prices = (VegetablePriceRepository) Proxy.newProxyInstance(
+                VegetablePriceRepository.class.getClassLoader(),
+                new Class<?>[] { VegetablePriceRepository.class },
+                (p, m, a) -> switch (m.getName()) {
+                    case "findFirstByVegetableIdOrderByIdDesc" -> Optional.of(price);
+                    default -> throw new UnsupportedOperationException("VegetablePriceRepository." + m.getName());
+                });
+
+        InventoryService inventory = new InventoryService(null, null, null) {
+            @Override
+            public StockMovement record(Long vegetableId, MovementType type, BigDecimal quantity,
+                    String note, String refType, Long refId, String actorPhone) {
+                return null;
+            }
+        };
+
+        Clock fixedClock = Clock.fixed(Instant.parse("2026-12-01T06:00:00Z"), ZoneId.of("Asia/Kolkata"));
+        OrderService orderService = new OrderService(orders, users, addresses, vegetables, prices, inventory, rules, null, fixedClock);
+
+        for (Address addr : store) {
+            OrderResponse placed = orderService.place(
+                    new PlaceOrderRequest(
+                            "REF-" + addr.getPincode(),
+                            addr.getId(),
+                            OrderPaymentMethod.COD,
+                            List.of(new OrderItemRequest(20L, 201L, 4))),
+                    customer.getPhone());
+            assertEquals(addr.getPincode(), placed.deliveryPincode());
+            assertEquals(0, new BigDecimal("200.00").compareTo(placed.subtotal()));
+            assertEquals(0, new BigDecimal("30.00").compareTo(placed.deliveryFee()));
+        }
+
+        // Another customer cannot use customer's saved address
+        Address firstAddr = store.get(0);
+        assertThrows(BadRequestException.class, () -> orderService.place(
+                new PlaceOrderRequest(
+                        "REF-CROSS-USER",
+                        firstAddr.getId(),
+                        OrderPaymentMethod.COD,
+                        List.of(new OrderItemRequest(20L, 201L, 4))),
+                otherCustomer.getPhone()));
+
+        // Minimum order validation still enforced
+        assertThrows(BadRequestException.class, () -> orderService.place(
+                new PlaceOrderRequest(
+                        "REF-BELOW-MIN",
+                        firstAddr.getId(),
+                        OrderPaymentMethod.COD,
+                        List.of(new OrderItemRequest(20L, 201L, 1))),
+                customer.getPhone()));
     }
 }

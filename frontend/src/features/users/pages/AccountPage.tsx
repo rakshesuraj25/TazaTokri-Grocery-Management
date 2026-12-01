@@ -226,7 +226,7 @@ export default function AccountPage() {
                     >
                       {serviceable
                         ? t('addresses.serviceableBadge', { defaultValue: 'Delivery available' })
-                        : t('addresses.unserviceable', { defaultValue: 'Not serviceable' })}
+                        : t('addresses.invalidPincode', { defaultValue: 'Enter a valid 6-digit pincode' })}
                     </Badge>
                     {addr.defaultAddress && (
                       <Badge variant="secondary" className="shrink-0 rounded-full">

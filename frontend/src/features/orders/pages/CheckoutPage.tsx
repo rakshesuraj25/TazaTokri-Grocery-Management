@@ -238,9 +238,8 @@ export default function CheckoutPage() {
           role="alert"
           className="bg-tomato-light text-tomato rounded-2xl border border-red-200/70 p-3.5 text-sm font-medium"
         >
-          {t('checkout.unserviceablePin', {
-            pincode: selectedAddress.pincode,
-            defaultValue: `We do not deliver to PIN code ${selectedAddress.pincode} right now. Please choose or add another address.`,
+          {t('addresses.invalidPincode', {
+            defaultValue: 'Enter a valid 6-digit pincode',
           })}
         </div>
       )}
