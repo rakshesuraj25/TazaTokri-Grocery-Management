@@ -110,4 +110,32 @@ describe('StoreSettingsPage', () => {
       expect(screen.getByRole('status')).toHaveTextContent(/store settings saved/i)
     })
   })
+
+  it('allows owner to intentionally remove all serviceable PIN codes and save empty list', async () => {
+    const user = userEvent.setup()
+    const updateSpy = vi.spyOn(storeSettingsApi, 'update').mockResolvedValue({
+      pincodes: [],
+      minOrder: 150,
+      deliveryFee: 30,
+      freeDeliveryAbove: 300,
+      cutoffTime: '18:00',
+      storeOpen: true,
+      onlinePaymentAvailable: false,
+    })
+    renderPage()
+
+    await waitFor(() => expect(screen.getByText('411026')).toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: /remove pin 411026/i }))
+    await user.click(screen.getByRole('button', { name: /^remove pin$/i }))
+    await user.click(screen.getByRole('button', { name: /remove pin 411039/i }))
+    await user.click(screen.getByRole('button', { name: /^remove pin$/i }))
+
+    expect(screen.getByText(/no delivery pin codes are active/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /save settings/i }))
+
+    await waitFor(() => {
+      expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({ pincodes: [] }))
+    })
+  })
 })

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
+import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   Dialog,
@@ -15,6 +16,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toApiError } from '@/lib/api'
+import {
+  INDIAN_PIN_REGEX,
+  isPincodeServiceable,
+  isValidIndianPincode,
+} from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { useCreateAddress } from '../hooks'
 import type { CustomerAddress } from '../types'
@@ -27,7 +33,7 @@ const addressSchema = z.object({
   pincode: z
     .string()
     .trim()
-    .regex(/^[0-9]{6}$/, 'addresses.invalidPincode'),
+    .regex(INDIAN_PIN_REGEX, 'addresses.invalidPincode'),
   deliveryInstructions: z.string().trim().max(255).optional(),
 })
 
@@ -42,13 +48,14 @@ interface AddAddressDialogProps {
 export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogProps) {
   const { t } = useTranslation()
   const createAddr = useCreateAddress()
-  const { settings } = usePublicStoreSettings()
+  const { settings, data: settingsData } = usePublicStoreSettings()
   const [serverError, setServerError] = useState<string | null>(null)
 
   const {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<AddressForm>({
     resolver: zodResolver(addressSchema),
@@ -62,6 +69,11 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
     },
   })
 
+  const watchedPin = watch('pincode')?.trim() ?? ''
+  const validPinEntered = isValidIndianPincode(watchedPin)
+  const pinServiceable =
+    validPinEntered && isPincodeServiceable(watchedPin, settingsData?.pincodes)
+
   const close = () => {
     reset()
     setServerError(null)
@@ -70,17 +82,6 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
 
   const onSubmit = (values: AddressForm) => {
     setServerError(null)
-    const pin = values.pincode.trim()
-    if (settings.pincodes.length > 0 && !settings.pincodes.includes(pin)) {
-      setServerError(
-        t('addresses.unserviceablePincode', {
-          pincode: pin,
-          pincodes: settings.pincodes.join(', '),
-          defaultValue: `We do not deliver to PIN code ${pin} yet. Serviceable PINs: ${settings.pincodes.join(', ')}`,
-        }),
-      )
-      return
-    }
     createAddr.mutate(
       {
         label: values.label.trim(),
@@ -162,6 +163,31 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
               {errors.pincode?.message && (
                 <p role="alert" className="text-destructive text-xs font-medium">
                   {t(errors.pincode.message, { defaultValue: errors.pincode.message })}
+                </p>
+              )}
+              {validPinEntered && settingsData !== undefined && (
+                <p
+                  className={`flex items-center gap-1 text-[11px] font-medium ${
+                    pinServiceable ? 'text-primary' : 'text-amber-700'
+                  }`}
+                >
+                  {pinServiceable ? (
+                    <>
+                      <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
+                      {t('addresses.deliveryAvailableHint', {
+                        pincode: watchedPin,
+                        defaultValue: `Delivery is available for PIN ${watchedPin}`,
+                      })}
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle className="size-3.5 shrink-0" aria-hidden />
+                      {t('addresses.deliveryUnavailableSaveHint', {
+                        pincode: watchedPin,
+                        defaultValue: `Delivery is not available for PIN ${watchedPin} yet. You can still save this address.`,
+                      })}
+                    </>
+                  )}
                 </p>
               )}
               {settings.pincodes.length > 0 && (

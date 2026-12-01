@@ -82,7 +82,7 @@
     "loginSubtitle": "Welcome back to your local vegetable shop",
     "signupSubtitle": "Create a customer account to order fresh vegetables",
     "phonePlaceholder": "10-digit mobile number",
-    "namePlaceholder": "Priya Kulkarni",
+    "namePlaceholder": "Enter your full name",
     "passwordPlaceholder": "At least 8 characters",
     "loggingIn": "Signing in...",
     "signingUp": "Creating account...",
@@ -308,7 +308,10 @@
     "unserviceablePincode": "We do not deliver to PIN code {{pincode}} yet. Serviceable PINs: {{pincodes}}",
     "serviceableList": "Serviceable PINs: {{pincodes}}",
     "deliveryInstructions": "Delivery Instructions",
-    "deliveryInstructionsPlaceholder": "e.g. Ring doorbell once, leave with security guard"
+    "deliveryInstructionsPlaceholder": "e.g. Ring doorbell once, leave with security guard",
+    "deliveryAvailableHint": "Delivery is available for PIN {{pincode}}",
+    "deliveryUnavailableSaveHint": "Delivery is not available for PIN {{pincode}} yet. You can still save this address.",
+    "serviceableBadge": "Delivery available"
   },
   "staff": {
     "sale": {
@@ -1317,7 +1320,8 @@
     "saveSettingsBtn": "Save settings",
     "removePinTitle": "Remove PIN code {{pin}}?",
     "removePinDesc": "Customers in PIN {{pin}} will no longer be able to place new delivery orders once you save settings.",
-    "removePinConfirm": "Remove PIN"
+    "removePinConfirm": "Remove PIN",
+    "noActivePinsNotice": "No delivery PIN codes are active. Customers can still save addresses, while online checkout is paused for all areas."
   },
   "loyalty": {
     "errEarnRate": "Points per ₹100 must be 0 or greater.",

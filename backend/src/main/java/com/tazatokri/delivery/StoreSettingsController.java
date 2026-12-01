@@ -16,7 +16,6 @@ import com.tazatokri.payment.RazorpayGateway;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 @RestController
@@ -56,7 +55,7 @@ public class StoreSettingsController {
     }
 
     public record UpdateStoreSettingsRequest(
-            @NotEmpty(message = "At least one serviceable PIN code is required")
+            @NotNull(message = "PIN codes list is required")
             List<@NotBlank(message = "PIN code cannot be blank") String> pincodes,
 
             @NotNull(message = "Minimum order amount is required")

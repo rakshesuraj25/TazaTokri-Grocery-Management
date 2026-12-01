@@ -125,6 +125,7 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
   it('validates address entry, blocks unserviceable PINs, auto-selects newly added address, handles settings failure, and prevents duplicate submit', async () => {
     const user = userEvent.setup()
     let orderPosts = 0
+    let nextAddrId = 99
     const addrList = [...SAVED_ADDRESSES]
 
     server.use(
@@ -132,7 +133,7 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
       http.post('*/api/customer/addresses', async ({ request }) => {
         const body = (await request.json()) as Record<string, string>
         const created = {
-          id: 99,
+          id: nextAddrId++,
           label: body.label,
           line1: body.line1,
           line2: body.line2 ?? null,
@@ -175,17 +176,27 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     await user.click(screen.getByRole('button', { name: /^save$/i }))
     expect(await screen.findByText(/required/i)).toBeInTheDocument()
 
-    // Enter valid fields but unserviceable PIN -> blocked with clear message
+    // Enter invalid PIN (leading 0) -> validation error, does not save
     await user.clear(screen.getByLabelText(/address line 1/i))
     await user.type(screen.getByLabelText(/address line 1/i), '12 Baner Road')
     await user.clear(screen.getByLabelText(/pin\s*code|pincode/i))
-    await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '411045')
+    await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '011026')
     await user.click(screen.getByRole('button', { name: /^save$/i }))
-    expect(await screen.findByText(/411045/)).toBeInTheDocument()
+    expect(await screen.findByText(/valid 6-digit/i)).toBeInTheDocument()
 
-    // Fix PIN to serviceable 411002 -> saved & auto-selected -> Place Order enabled
+    // Enter valid Indian PIN outside serviceable list (411045) -> shows availability notice & saves address,
+    // while Checkout keeps Place Order disabled because 411045 is not serviceable yet
     await user.clear(screen.getByLabelText(/pin\s*code|pincode/i))
+    await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '411045')
+    expect(await screen.findByText(/delivery is not available for pin 411045/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^save$/i }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /place order/i })).toBeDisabled())
+
+    // Add another address with serviceable PIN 411002 -> saved & auto-selected -> Place Order enabled
+    await user.click(screen.getByRole('button', { name: /add address/i }))
+    await user.type(screen.getByLabelText(/address line 1/i), '99 MG Road')
     await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '411002')
+    expect(await screen.findByText(/delivery is available for pin 411002/i)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^save$/i }))
 
     await waitFor(() => expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled())
@@ -213,5 +224,31 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     renderCheckout()
     await screen.findByText('Old Home')
     expect(screen.getByText('₹230.00')).toBeInTheDocument()
+  })
+
+  it('blocks checkout when owner has intentionally configured zero serviceable PIN codes', async () => {
+    server.use(
+      http.get('*/api/public/store-settings', () =>
+        HttpResponse.json({
+          ...STORE_SETTINGS,
+          pincodes: [],
+        }),
+      ),
+    )
+    useCartStore.getState().addItem({
+      vegetableId: '1',
+      unitId: '1',
+      count: 2,
+      nameEn: 'Tomato',
+      unitLabel: '1 kg',
+      pricePerUnit: '100.00',
+      quantityInBaseUnit: '1.000',
+    })
+
+    renderCheckout()
+
+    await screen.findByText('Old Home')
+    expect(screen.getAllByText(/not serviceable/i).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByRole('button', { name: /place order/i })).toBeDisabled()
   })
 })
