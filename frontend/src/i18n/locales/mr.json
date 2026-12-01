@@ -78,7 +78,7 @@
     "loginSubtitle": "तुमच्या स्थानिक भाजीपाला दुकानात स्वागत आहे",
     "signupSubtitle": "ताज्या भाज्या मागवण्यासाठी खाते तयार करा",
     "phonePlaceholder": "१० अंकी मोबाईल नंबर",
-    "namePlaceholder": "प्रिया कुलकर्णी",
+    "namePlaceholder": "तुमचे पूर्ण नाव टाका",
     "passwordPlaceholder": "किमान ८ अक्षरे",
     "loggingIn": "लॉग इन होत आहे...",
     "signingUp": "खाते तयार होत आहे...",
@@ -804,7 +804,10 @@
     "unserviceablePincode": "आम्ही सध्या पिनकोड {{pincode}} वर डिलिव्हरी देत नाही. उपलब्ध पिनकोड: {{pincodes}}",
     "serviceableList": "उपलब्ध पिनकोड: {{pincodes}}",
     "deliveryInstructions": "डिलिव्हरी सूचना",
-    "deliveryInstructionsPlaceholder": "उदा. एकदा बेल वाजवा, सुरक्षारक्षकाकडे द्या"
+    "deliveryInstructionsPlaceholder": "उदा. एकदा बेल वाजवा, सुरक्षारक्षकाकडे द्या",
+    "deliveryAvailableHint": "पिन {{pincode}} साठी डिलिव्हरी उपलब्ध आहे",
+    "deliveryUnavailableSaveHint": "पिन {{pincode}} साठी सध्या डिलिव्हरी उपलब्ध नाही. तरीही तुम्ही हा पत्ता जतन करू शकता.",
+    "serviceableBadge": "डिलिव्हरी उपलब्ध"
   },
   "notifications": {
     "title": "WhatsApp आणि ऑर्डर सूचना",
@@ -1317,7 +1320,8 @@
     "saveSettingsBtn": "सेटिंग्ज जतन करा",
     "removePinTitle": "पिनकोड {{pin}} काढायचा का?",
     "removePinDesc": "सेटिंग्ज जतन केल्यानंतर पिनकोड {{pin}} मधील ग्राहक नवीन डिलिव्हरी ऑर्डर देऊ शकणार नाहीत.",
-    "removePinConfirm": "पिनकोड काढा"
+    "removePinConfirm": "पिनकोड काढा",
+    "noActivePinsNotice": "सध्या कोणताही डिलिव्हरी पिन कोड सक्रिय नाही. ग्राहक पत्ते जतन करू शकतात, परंतु सर्व भागांसाठी ऑनलाइन ऑर्डर तात्पुरते बंद आहेत."
   },
   "loyalty": {
     "errEarnRate": "प्रति ₹१०० गुण ० किंवा जास्त असावेत.",

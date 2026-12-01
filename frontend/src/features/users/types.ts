@@ -11,6 +11,7 @@ export interface CustomerAddress {
   deliveryInstructions?: string | null
   latitude?: string | number | null
   longitude?: string | number | null
+  serviceable?: boolean
 }
 
 export interface CreateAddressRequest {

@@ -144,6 +144,29 @@ export const PAYMENT_POLL_MAX_MS = 60000
 /** IST timezone string. */
 export const IST_TIMEZONE = 'Asia/Kolkata'
 
+/** Valid 6-digit Indian PIN code (first digit 1-9, followed by 5 digits). */
+export const INDIAN_PIN_REGEX = /^[1-9][0-9]{5}$/
+
+export function isValidIndianPincode(pincode: string | null | undefined): boolean {
+  if (!pincode) return false
+  return INDIAN_PIN_REGEX.test(pincode.trim())
+}
+
+/**
+ * Checks whether a PIN code is currently serviceable.
+ * When `serviceablePincodes` is null/undefined (e.g. store-settings API unavailable fallback),
+ * returns true so UI does not falsely lock out checkout; backend remains authoritative.
+ * An explicit empty array (`[]`) means the owner has zero active delivery PIN codes.
+ */
+export function isPincodeServiceable(
+  pincode: string | null | undefined,
+  serviceablePincodes?: readonly string[] | null,
+): boolean {
+  if (!pincode) return false
+  if (serviceablePincodes == null) return true
+  return serviceablePincodes.includes(pincode.trim())
+}
+
 export interface StoreRules {
   minOrder: number
   deliveryFee: number

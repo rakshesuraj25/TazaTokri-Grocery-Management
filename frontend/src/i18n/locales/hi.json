@@ -78,7 +78,7 @@
     "loginSubtitle": "आपकी अपनी सब्ज़ी की दुकान में स्वागत है",
     "signupSubtitle": "ताज़ी सब्ज़ियाँ मँगाने के लिए खाता बनाएँ",
     "phonePlaceholder": "10 अंकों का मोबाइल नंबर",
-    "namePlaceholder": "प्रिया कुलकर्णी",
+    "namePlaceholder": "अपना पूरा नाम दर्ज करें",
     "passwordPlaceholder": "कम से कम 8 अक्षर",
     "loggingIn": "लॉग इन हो रहा है...",
     "signingUp": "खाता बन रहा है...",
@@ -804,7 +804,10 @@
     "unserviceablePincode": "हम अभी पिनकोड {{pincode}} पर डिलीवरी नहीं करते हैं। उपलब्ध पिनकोड: {{pincodes}}",
     "serviceableList": "उपलब्ध पिनकोड: {{pincodes}}",
     "deliveryInstructions": "डिलीवरी निर्देश",
-    "deliveryInstructionsPlaceholder": "जैसे: एक बार घंटी बजाएं, सुरक्षा गार्ड के पास छोड़ दें"
+    "deliveryInstructionsPlaceholder": "जैसे: एक बार घंटी बजाएं, सुरक्षा गार्ड के पास छोड़ दें",
+    "deliveryAvailableHint": "पिन {{pincode}} के लिए डिलीवरी उपलब्ध है",
+    "deliveryUnavailableSaveHint": "पिन {{pincode}} के लिए अभी डिलीवरी उपलब्ध नहीं है। आप फिर भी यह पता सहेज सकते हैं।",
+    "serviceableBadge": "डिलीवरी उपलब्ध"
   },
   "notifications": {
     "title": "WhatsApp और ऑर्डर सूचनाएं",
@@ -1317,7 +1320,8 @@
     "saveSettingsBtn": "सेटिंग्स सहेजें",
     "removePinTitle": "पिनकोड {{pin}} हटाएं?",
     "removePinDesc": "सेटिंग्स सहेजने के बाद पिनकोड {{pin}} के ग्राहक नए डिलीवरी ऑर्डर नहीं दे पाएंगे।",
-    "removePinConfirm": "पिन हटाएं"
+    "removePinConfirm": "पिन हटाएं",
+    "noActivePinsNotice": "अभी कोई डिलीवरी पिन कोड सक्रिय नहीं है। ग्राहक पते सहेज सकते हैं, लेकिन सभी क्षेत्रों के लिए ऑनलाइन ऑर्डर अस्थायी रूप से रुके हैं।"
   },
   "loyalty": {
     "errEarnRate": "प्रति ₹100 अंक 0 या उससे अधिक होने चाहिए।",

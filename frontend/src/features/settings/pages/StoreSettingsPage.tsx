@@ -19,11 +19,11 @@ import { Switch } from '@/components/ui/switch'
 import { ErrorState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { toApiError } from '@/lib/api'
+import { INDIAN_PIN_REGEX } from '@/lib/businessRules'
 import { formatMoney } from '@/lib/money'
 import { useStoreSettings, useUpdateStoreSettings } from '../hooks'
 import { LoyaltySettingsCard } from '@/features/loyalty/components/LoyaltySettingsCard'
 
-const INDIAN_PIN_REGEX = /^[1-9][0-9]{5}$/
 const TIME_24H_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/
 
 export default function StoreSettingsPage() {
@@ -72,11 +72,6 @@ export default function StoreSettingsPage() {
 
   const confirmRemovePin = () => {
     if (!pinToRemove) return
-    if (pincodes.length <= 1) {
-      setPinError(t('settings.minOnePin'))
-      setPinToRemove(null)
-      return
-    }
     setPincodes((prev) => prev.filter((p) => p !== pinToRemove))
     setPinToRemove(null)
     setPinError(null)
@@ -93,10 +88,6 @@ export default function StoreSettingsPage() {
     const freeNum = Number(freeDeliveryAbove)
     const minNum = Number(minOrder)
 
-    if (pincodes.length === 0) {
-      setFormError(t('settings.minOnePin'))
-      return
-    }
     if (deliveryFee.trim() === '' || Number.isNaN(feeNum) || feeNum < 0) {
       setFormError(t('settings.errFee'))
       return
@@ -261,25 +252,34 @@ export default function StoreSettingsPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {pincodes.map((pin) => (
-                <div
-                  key={pin}
-                  className="bg-secondary/60 flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold"
-                >
-                  <span>{pin}</span>
-                  <Badge variant="success" className="px-1.5 py-0 text-[10px]">
-                    {t('settings.serviceableBadge')}
-                  </Badge>
-                  <button
-                    type="button"
-                    onClick={() => setPinToRemove(pin)}
-                    aria-label={t('settings.removePinAria', { pin })}
-                    className="text-muted-foreground hover:text-destructive inline-flex min-h-7 min-w-7 items-center justify-center rounded-full p-1"
+              {pincodes.length === 0 ? (
+                <p className="text-muted-foreground rounded-xl border border-dashed px-3 py-2 text-xs">
+                  {t('settings.noActivePinsNotice', {
+                    defaultValue:
+                      'No delivery PIN codes are active. Customers can still save addresses, while online checkout is paused for all areas.',
+                  })}
+                </p>
+              ) : (
+                pincodes.map((pin) => (
+                  <div
+                    key={pin}
+                    className="bg-secondary/60 flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold"
                   >
-                    <Trash2 className="size-3.5" aria-hidden />
-                  </button>
-                </div>
-              ))}
+                    <span>{pin}</span>
+                    <Badge variant="success" className="px-1.5 py-0 text-[10px]">
+                      {t('settings.serviceableBadge')}
+                    </Badge>
+                    <button
+                      type="button"
+                      onClick={() => setPinToRemove(pin)}
+                      aria-label={t('settings.removePinAria', { pin })}
+                      className="text-muted-foreground hover:text-destructive inline-flex min-h-7 min-w-7 items-center justify-center rounded-full p-1"
+                    >
+                      <Trash2 className="size-3.5" aria-hidden />
+                    </button>
+                  </div>
+                ))
+              )}
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end">

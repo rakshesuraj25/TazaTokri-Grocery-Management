@@ -8,7 +8,11 @@ import { EmptyState } from '@/components/EmptyState'
 import { useCartStore } from '@/features/cart/store'
 import { useCustomerAddresses } from '@/features/users/hooks'
 import { AddAddressDialog } from '@/features/users/components/AddAddressDialog'
-import { estimateDeliveryFee, isMinimumOrderMet } from '@/lib/businessRules'
+import {
+  estimateDeliveryFee,
+  isMinimumOrderMet,
+  isPincodeServiceable,
+} from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { useMyLoyalty } from '@/features/loyalty/api'
 import { retentionApi, type PromoPreview } from '@/features/retention/api'
@@ -35,7 +39,7 @@ export default function CheckoutPage() {
   const clearCart = useCartStore((s) => s.clearCart)
 
   const addresses = useCustomerAddresses()
-  const { settings } = usePublicStoreSettings()
+  const { settings, data: settingsData } = usePublicStoreSettings()
   const user = useAuthStore((s) => s.user)
   const loyaltyQuery = useMyLoyalty(Boolean(user))
   const placeOrder = usePlaceOrder()
@@ -133,9 +137,7 @@ export default function CheckoutPage() {
   }
   const selectedAddress = (addresses.data ?? []).find((a) => String(a.id) === selectedAddressId)
   const selectedPinServiceable =
-    !selectedAddress ||
-    settings.pincodes.length === 0 ||
-    settings.pincodes.includes(selectedAddress.pincode.trim())
+    !selectedAddress || isPincodeServiceable(selectedAddress.pincode, settingsData?.pincodes)
 
   if (items.length === 0 && combos.length === 0) {
     return (
@@ -259,7 +261,7 @@ export default function CheckoutPage() {
             activeStep={step === 1}
             addresses={addresses.data ?? []}
             selectedAddressId={selectedAddressId}
-            serviceablePincodes={settings.pincodes}
+            serviceablePincodes={settingsData?.pincodes}
             onSelectAddress={(id) => {
               setSelectedAddressId(id)
               setStep(2)
@@ -317,7 +319,11 @@ export default function CheckoutPage() {
         onClose={() => setAddAddrOpen(false)}
         onCreated={(addr) => {
           setSelectedAddressId(String(addr.id))
-          setStep(2)
+          if (isPincodeServiceable(addr.pincode, settingsData?.pincodes)) {
+            setStep(2)
+          } else {
+            setStep(1)
+          }
         }}
       />
     </div>

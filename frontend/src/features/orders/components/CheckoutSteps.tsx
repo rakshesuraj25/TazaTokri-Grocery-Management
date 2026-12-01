@@ -15,6 +15,7 @@ import type { PromoPreview } from '@/features/retention/api'
 import {
   DEFAULT_STORE_RULES,
   isMinimumOrderMet,
+  isPincodeServiceable,
   isSameDayDeliveryIST,
   type StoreRules,
 } from '@/lib/businessRules'
@@ -76,7 +77,7 @@ export function CheckoutAddressStep({
   activeStep,
   addresses,
   selectedAddressId,
-  serviceablePincodes = [],
+  serviceablePincodes,
   onSelectAddress,
   onAddAddress,
 }: {
@@ -108,9 +109,7 @@ export function CheckoutAddressStep({
         <div className="space-y-2" role="radiogroup" aria-label={t('checkout.deliveryAddress')}>
           {addresses.map((addr) => {
             const active = selectedAddressId === String(addr.id)
-            const unserviceable =
-              serviceablePincodes.length > 0 &&
-              !serviceablePincodes.includes(addr.pincode.trim())
+            const unserviceable = !isPincodeServiceable(addr.pincode, serviceablePincodes)
             return (
               <button
                 key={String(addr.id)}
