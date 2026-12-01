@@ -1,25 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle2, Clock, Loader2, MapPin, Plus, Save, Store, Trash2, Truck } from 'lucide-react'
+import { CheckCircle2, Clock, Loader2, MapPin, Save, Store, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { ErrorState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { toApiError } from '@/lib/api'
-import { INDIAN_PIN_REGEX } from '@/lib/businessRules'
 import { formatMoney } from '@/lib/money'
 import { useStoreSettings, useUpdateStoreSettings } from '../hooks'
 import { LoyaltySettingsCard } from '@/features/loyalty/components/LoyaltySettingsCard'
@@ -38,9 +29,6 @@ export default function StoreSettingsPage() {
   const [cutoffTime, setCutoffTime] = useState('18:00')
   const [pincodes, setPincodes] = useState<string[]>([])
 
-  const [newPin, setNewPin] = useState('')
-  const [pinError, setPinError] = useState<string | null>(null)
-  const [pinToRemove, setPinToRemove] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null)
 
@@ -54,28 +42,6 @@ export default function StoreSettingsPage() {
       setPincodes(settingsQuery.data.pincodes)
     }
   }, [settingsQuery.data])
-
-  const handleAddPin = () => {
-    const trimmed = newPin.trim()
-    if (!INDIAN_PIN_REGEX.test(trimmed)) {
-      setPinError(t('settings.invalidPin'))
-      return
-    }
-    if (pincodes.includes(trimmed)) {
-      setPinError(t('settings.duplicatePin', { pin: trimmed }))
-      return
-    }
-    setPinError(null)
-    setPincodes((prev) => [...prev, trimmed])
-    setNewPin('')
-  }
-
-  const confirmRemovePin = () => {
-    if (!pinToRemove) return
-    setPincodes((prev) => prev.filter((p) => p !== pinToRemove))
-    setPinToRemove(null)
-    setPinError(null)
-  }
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault()
@@ -232,82 +198,27 @@ export default function StoreSettingsPage() {
             </div>
           </Card>
 
-          {/* 3. Serviceable PIN Codes */}
-          <Card className="space-y-4 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2">
+          {/* 3. Nationwide Delivery Coverage */}
+          <Card className="space-y-2 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <MapPin className="text-primary size-5" aria-hidden />
                 <div>
                   <h2 className="font-display text-base font-bold">
-                    {t('settings.pincodesTitle')}
+                    {t('settings.nationwideTitle', { defaultValue: 'Nationwide Delivery Coverage' })}
                   </h2>
                   <p className="text-muted-foreground text-xs">
-                    {t('settings.pincodesDesc')}
+                    {t('settings.nationwideDesc', {
+                      defaultValue:
+                        'Delivery is enabled across India for all valid 6-digit Indian PIN codes. No manual PIN-code registration is required.',
+                    })}
                   </p>
                 </div>
               </div>
-              <Badge variant="secondary">
-                {t('settings.activePinsCount', { count: pincodes.length })}
+              <Badge variant="success">
+                {t('settings.nationwideBadge', { defaultValue: 'All India' })}
               </Badge>
             </div>
-
-            <div className="flex flex-wrap gap-2">
-              {pincodes.length === 0 ? (
-                <p className="text-muted-foreground rounded-xl border border-dashed px-3 py-2 text-xs">
-                  {t('settings.noActivePinsNotice', {
-                    defaultValue:
-                      'No delivery PIN codes are active. Customers can still save addresses, while online checkout is paused for all areas.',
-                  })}
-                </p>
-              ) : (
-                pincodes.map((pin) => (
-                  <div
-                    key={pin}
-                    className="bg-secondary/60 flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold"
-                  >
-                    <span>{pin}</span>
-                    <Badge variant="success" className="px-1.5 py-0 text-[10px]">
-                      {t('settings.serviceableBadge')}
-                    </Badge>
-                    <button
-                      type="button"
-                      onClick={() => setPinToRemove(pin)}
-                      aria-label={t('settings.removePinAria', { pin })}
-                      className="text-muted-foreground hover:text-destructive inline-flex min-h-7 min-w-7 items-center justify-center rounded-full p-1"
-                    >
-                      <Trash2 className="size-3.5" aria-hidden />
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-              <div className="flex-1 space-y-1.5">
-                <Label htmlFor="settings-new-pin">{t('settings.addPinLabel')}</Label>
-                <Input
-                  id="settings-new-pin"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="e.g. 411057"
-                  value={newPin}
-                  onChange={(e) => {
-                    setNewPin(e.target.value)
-                    if (pinError) setPinError(null)
-                  }}
-                />
-              </div>
-              <Button type="button" variant="outline" onClick={handleAddPin} className="shrink-0">
-                <Plus className="size-4" aria-hidden />
-                {t('settings.addPinBtn')}
-              </Button>
-            </div>
-            {pinError && (
-              <p role="alert" className="text-destructive text-xs font-medium">
-                {pinError}
-              </p>
-            )}
           </Card>
 
           {/* 4. Order Rules */}
@@ -366,25 +277,6 @@ export default function StoreSettingsPage() {
       )}
 
       <LoyaltySettingsCard />
-
-      <Dialog open={!!pinToRemove} onOpenChange={(open) => !open && setPinToRemove(null)}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>{t('settings.removePinTitle', { pin: pinToRemove })}</DialogTitle>
-            <DialogDescription>
-              {t('settings.removePinDesc', { pin: pinToRemove })}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setPinToRemove(null)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="button" variant="destructive" onClick={confirmRemovePin}>
-              {t('settings.removePinConfirm')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

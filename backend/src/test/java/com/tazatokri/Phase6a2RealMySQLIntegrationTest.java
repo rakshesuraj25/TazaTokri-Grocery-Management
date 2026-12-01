@@ -329,11 +329,13 @@ public class Phase6a2RealMySQLIntegrationTest {
         assertEquals(tomorrow, rules.deliveryDateFor(t18_00), "Order at 18:00:00 must be scheduled for NEXT DAY delivery");
         assertEquals(tomorrow, rules.deliveryDateFor(t18_01), "Order at 18:01:00 must be scheduled for NEXT DAY delivery");
 
-        // Boundary D: Serviceable PIN Codes
+        // Boundary D: Nationwide Serviceable Indian PIN Codes
         assertTrue(rules.isServiceable("411026"), "PIN 411026 must be serviceable");
         assertTrue(rules.isServiceable("411039"), "PIN 411039 must be serviceable");
-        assertFalse(rules.isServiceable("411001"), "PIN 411001 must be unserviceable");
-        assertFalse(rules.isServiceable("400001"), "PIN 400001 must be unserviceable");
+        assertTrue(rules.isServiceable("411001"), "PIN 411001 must be serviceable nationwide");
+        assertTrue(rules.isServiceable("400001"), "PIN 400001 must be serviceable nationwide");
+        assertFalse(rules.isServiceable("12345"), "Incomplete PIN 12345 must be rejected");
+        assertFalse(rules.isServiceable("011039"), "Zero-prefixed PIN 011039 must be rejected");
 
         System.out.println("Business rule boundary tests verified successfully.");
     }

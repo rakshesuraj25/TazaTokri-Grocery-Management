@@ -438,9 +438,9 @@ public class Phase6a3RealSpringIntegrationTest {
                 .andExpect(jsonPath("$.deliveryFee").value(0.00))
                 .andExpect(jsonPath("$.estimatedTotal").value(320.00));
 
-        // 4. PIN Code Serviceability: Address with PIN 411001 rejected
-        PlaceOrderRequest reqUnserviceablePin = new PlaceOrderRequest(
-                "REF-UNSERV-PIN-01",
+        // 4. Nationwide PIN Code Serviceability: Address with PIN 411001 succeeds
+        PlaceOrderRequest reqNationwidePin = new PlaceOrderRequest(
+                "REF-NATIONWIDE-PIN-01",
                 unserviceableAddrId,
                 OrderPaymentMethod.COD,
                 List.of(new OrderItemRequest(vegId, unitId, 4))
@@ -449,9 +449,9 @@ public class Phase6a3RealSpringIntegrationTest {
         mockMvc.perform(post("/api/customer/orders")
                 .header("Authorization", customerJwt)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(reqUnserviceablePin)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("We do not deliver to pincode 411001 yet"));
+                .content(objectMapper.writeValueAsString(reqNationwidePin)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.deliveryPincode").value("411001"));
 
         // 5. Invalid Quantity Validation: count <= 0 rejected with 400 Bad Request
         String invalidCountPayload = """

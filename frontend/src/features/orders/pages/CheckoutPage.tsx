@@ -39,7 +39,7 @@ export default function CheckoutPage() {
   const clearCart = useCartStore((s) => s.clearCart)
 
   const addresses = useCustomerAddresses()
-  const { settings, data: settingsData } = usePublicStoreSettings()
+  const { settings } = usePublicStoreSettings()
   const user = useAuthStore((s) => s.user)
   const loyaltyQuery = useMyLoyalty(Boolean(user))
   const placeOrder = usePlaceOrder()
@@ -137,7 +137,7 @@ export default function CheckoutPage() {
   }
   const selectedAddress = (addresses.data ?? []).find((a) => String(a.id) === selectedAddressId)
   const selectedPinServiceable =
-    !selectedAddress || isPincodeServiceable(selectedAddress.pincode, settingsData?.pincodes)
+    !selectedAddress || isPincodeServiceable(selectedAddress.pincode)
 
   if (items.length === 0 && combos.length === 0) {
     return (
@@ -261,7 +261,6 @@ export default function CheckoutPage() {
             activeStep={step === 1}
             addresses={addresses.data ?? []}
             selectedAddressId={selectedAddressId}
-            serviceablePincodes={settingsData?.pincodes}
             onSelectAddress={(id) => {
               setSelectedAddressId(id)
               setStep(2)
@@ -319,11 +318,7 @@ export default function CheckoutPage() {
         onClose={() => setAddAddrOpen(false)}
         onCreated={(addr) => {
           setSelectedAddressId(String(addr.id))
-          if (isPincodeServiceable(addr.pincode, settingsData?.pincodes)) {
-            setStep(2)
-          } else {
-            setStep(1)
-          }
+          setStep(2)
         }}
       />
     </div>

@@ -41,32 +41,14 @@ describe('StoreSettingsPage', () => {
     })
   })
 
-  it('validates PIN format, prevents duplicates, and confirms PIN removal', async () => {
-    const user = userEvent.setup()
+  it('displays nationwide delivery coverage status without requiring manual PIN management', async () => {
     renderPage()
 
-    await waitFor(() => expect(screen.getByText('411026')).toBeInTheDocument())
-
-    const pinInput = screen.getByLabelText(/add 6-digit pin code/i)
-    await user.type(pinInput, '4110')
-    await user.click(screen.getByRole('button', { name: /add pin/i }))
-    expect(screen.getByRole('alert')).toHaveTextContent(/valid 6-digit indian pin/i)
-
-    await user.clear(pinInput)
-    await user.type(pinInput, '411026')
-    await user.click(screen.getByRole('button', { name: /add pin/i }))
-    expect(screen.getByRole('alert')).toHaveTextContent(/already in the serviceable list/i)
-
-    await user.clear(pinInput)
-    await user.type(pinInput, '411057')
-    await user.click(screen.getByRole('button', { name: /add pin/i }))
-    expect(screen.getByText('411057')).toBeInTheDocument()
-
-    // Confirm before removing a PIN
-    await user.click(screen.getByRole('button', { name: /remove pin 411039/i }))
-    expect(screen.getByText(/remove pin code 411039\?/i)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /^remove pin$/i }))
-    await waitFor(() => expect(screen.queryByText('411039')).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.getByText(/nationwide delivery coverage/i)).toBeInTheDocument(),
+    )
+    expect(screen.getByText(/all india/i)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/add 6-digit pin code/i)).not.toBeInTheDocument()
   })
 
   it('validates negative delivery fee and saves valid settings', async () => {
@@ -82,7 +64,9 @@ describe('StoreSettingsPage', () => {
     })
     renderPage()
 
-    await waitFor(() => expect(screen.getByText('411026')).toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.getByText(/nationwide delivery coverage/i)).toBeInTheDocument(),
+    )
 
     const feeInput = screen.getByLabelText(/delivery fee/i)
     await user.clear(feeInput)
@@ -108,34 +92,6 @@ describe('StoreSettingsPage', () => {
         storeOpen: true,
       })
       expect(screen.getByRole('status')).toHaveTextContent(/store settings saved/i)
-    })
-  })
-
-  it('allows owner to intentionally remove all serviceable PIN codes and save empty list', async () => {
-    const user = userEvent.setup()
-    const updateSpy = vi.spyOn(storeSettingsApi, 'update').mockResolvedValue({
-      pincodes: [],
-      minOrder: 150,
-      deliveryFee: 30,
-      freeDeliveryAbove: 300,
-      cutoffTime: '18:00',
-      storeOpen: true,
-      onlinePaymentAvailable: false,
-    })
-    renderPage()
-
-    await waitFor(() => expect(screen.getByText('411026')).toBeInTheDocument())
-
-    await user.click(screen.getByRole('button', { name: /remove pin 411026/i }))
-    await user.click(screen.getByRole('button', { name: /^remove pin$/i }))
-    await user.click(screen.getByRole('button', { name: /remove pin 411039/i }))
-    await user.click(screen.getByRole('button', { name: /^remove pin$/i }))
-
-    expect(screen.getByText(/no delivery pin codes are active/i)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /save settings/i }))
-
-    await waitFor(() => {
-      expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({ pincodes: [] }))
     })
   })
 })

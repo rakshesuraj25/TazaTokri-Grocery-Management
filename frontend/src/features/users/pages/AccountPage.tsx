@@ -37,7 +37,6 @@ import { SavedBasketsSection } from '@/features/baskets/components/SavedBasketsS
 import { NotificationPreferencesCard } from '@/features/notifications/components/NotificationPreferencesCard'
 import { fmtDate } from '@/lib/dates'
 import { isPincodeServiceable } from '@/lib/businessRules'
-import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { useCustomerAddresses } from '../hooks'
 import { AddAddressDialog } from '../components/AddAddressDialog'
 import { ChangePasswordForm } from '@/features/auth/components/ChangePasswordForm'
@@ -50,7 +49,6 @@ export default function AccountPage() {
   const user = useAuthStore((s) => s.user)
   const logout = useLogout()
   const addresses = useCustomerAddresses()
-  const { data: settingsData } = usePublicStoreSettings()
   const catalog = usePublicVegetables()
   const pastOrders = useCustomerOrders(0)
   const addItem = useCartStore((s) => s.addItem)
@@ -211,10 +209,7 @@ export default function AccountPage() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {(addresses.data ?? []).map((addr) => {
-              const serviceable =
-                settingsData !== undefined
-                  ? isPincodeServiceable(addr.pincode, settingsData.pincodes)
-                  : addr.serviceable !== false
+              const serviceable = isPincodeServiceable(addr.pincode)
               return (
                 <Card key={String(addr.id)} className="flex items-start justify-between gap-2 p-4">
                   <div className="min-w-0 space-y-0.5">
@@ -225,16 +220,14 @@ export default function AccountPage() {
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
-                    {(settingsData !== undefined || addr.serviceable !== undefined) && (
-                      <Badge
-                        variant={serviceable ? 'success' : 'destructive'}
-                        className="rounded-full"
-                      >
-                        {serviceable
-                          ? t('addresses.serviceableBadge', { defaultValue: 'Delivery available' })
-                          : t('addresses.unserviceable', { defaultValue: 'Not serviceable' })}
-                      </Badge>
-                    )}
+                    <Badge
+                      variant={serviceable ? 'success' : 'destructive'}
+                      className="rounded-full"
+                    >
+                      {serviceable
+                        ? t('addresses.serviceableBadge', { defaultValue: 'Delivery available' })
+                        : t('addresses.unserviceable', { defaultValue: 'Not serviceable' })}
+                    </Badge>
                     {addr.defaultAddress && (
                       <Badge variant="secondary" className="shrink-0 rounded-full">
                         {t('addresses.defaultBadge', { defaultValue: 'Default' })}
