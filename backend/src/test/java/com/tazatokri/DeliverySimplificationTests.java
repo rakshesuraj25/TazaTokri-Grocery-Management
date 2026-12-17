@@ -180,7 +180,13 @@ class DeliverySimplificationTests {
         assertThrows(BadRequestException.class, () -> service.deliver(
                 500L, new CollectionRequest(PaymentMethod.CASH, new BigDecimal("180.00"), null), rider1.getPhone()));
 
-        // With recipientName = "Family member" (no OTP needed), deliver succeeds & collects COD
+        // A recipient name alone is not proof of handover
+        assertThrows(BadRequestException.class, () -> service.deliver(
+                500L, new CollectionRequest(PaymentMethod.CASH, new BigDecimal("180.00"), null,
+                        "Family member", null), rider1.getPhone()));
+
+        // The shop approves the exception, then delivery succeeds & collects COD
+        service.manualOtpOverride(500L, "Customer phone is switched off", staff.getPhone());
         var delivered = service.deliver(
                 500L,
                 new CollectionRequest(PaymentMethod.CASH, new BigDecimal("180.00"), null,
@@ -189,7 +195,7 @@ class DeliverySimplificationTests {
 
         assertEquals(DeliveryStatus.DELIVERED, delivered.status());
         assertEquals(OrderStatus.DELIVERED, order.getStatus());
-        assertEquals("RECIPIENT_HANDOVER", delivered.otpVerificationMethod());
+        assertEquals("MANUAL_OVERRIDE", delivered.otpVerificationMethod());
         assertEquals("Handed to mother", delivered.deliveryNote());
         assertEquals(1, collectedAmounts.size());
         assertEquals(new BigDecimal("180.00"), collectedAmounts.get(0));

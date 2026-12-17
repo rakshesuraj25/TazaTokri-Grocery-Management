@@ -450,6 +450,7 @@ class OrderLifecyclePhase1BTests {
 
         h.deliveryService.assign(placed.id(), h.rider.getId(), h.staff.getPhone());
         h.deliveryService.start(placed.id(), h.rider.getPhone());
+        h.deliveryService.manualOtpOverride(placed.id(), "Customer phone is switched off", h.staff.getPhone());
         h.deliveryService.deliver(
                 placed.id(),
                 new CollectionRequest(PaymentMethod.CASH, new BigDecimal("190.00"), null, "Asha", null),

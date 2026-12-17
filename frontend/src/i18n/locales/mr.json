@@ -733,7 +733,13 @@
     "notePlaceholder": "ऐच्छिक टीप (उदा. गेटवर ठेवले)",
     "upiRefPlaceholder": "UTR / व्यवहार क्रमांक",
     "failNoteLabel": "टीप (ऐच्छिक)",
-    "failNotePlaceholder": "काही उपयुक्त तपशील..."
+    "failNotePlaceholder": "काही उपयुक्त तपशील...",
+    "approveWithoutCode": "कोडशिवाय मंजुरी द्या",
+    "approveReason": "कारण (किमान १० अक्षरे)",
+    "approveConfirm": "मंजूर करा",
+    "approved": "कोडशिवाय डिलिव्हरी मंजूर",
+    "codeTitle": "ग्राहकाचा डिलिव्हरी कोड",
+    "codeHelp": "ग्राहकाच्या ऑर्डरमध्ये दिसणारा कोड विचारा. कोड मिळत नसल्यास दुकानाकडून मंजुरी घ्या."
   },
   "pricing": {
     "priceSet": "दर ठरलेला",
@@ -1671,6 +1677,11 @@
     "cancelledReason": "रद्द केले: {{reason}}"
   },
   "payments": {
-    "todaysTableAria": "आजची ऑर्डर पेमेंट्स"
+    "todaysTableAria": "आजची ऑर्डर पेमेंट्स",
+    "failedRefundsTitle": "अयशस्वी रिफंड",
+    "failedRefundsHint": "ग्राहकाला हे पैसे अजून देणे बाकी आहे. पुन्हा प्रयत्न करा किंवा Razorpay डॅशबोर्डमधून रिफंड करा.",
+    "retryRefund": "पुन्हा प्रयत्न करा",
+    "retryQueued": "रिफंड पुन्हा रांगेत लावला",
+    "refundOrder": "ऑर्डर #{{id}}"
   }
 }

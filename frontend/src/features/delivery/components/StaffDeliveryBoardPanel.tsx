@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { toApiError } from '@/lib/api'
 import { formatMoney } from '@/lib/money'
+import { ApproveWithoutCode } from './ApproveWithoutCode'
 import { useReturnDeliveryToStore, useStaffDeliveryBoard, useUnassignDelivery } from '../hooks'
 
 interface StaffDeliveryBoardPanelProps {
@@ -339,6 +340,10 @@ export function StaffDeliveryBoardPanel({
                           Unassign
                         </Button>
                       )}
+
+                    {item.deliveryStage === 'OUT_FOR_DELIVERY' && !item.otpVerified && (
+                      <ApproveWithoutCode orderId={item.orderId} />
+                    )}
 
                     {canReturnToStore && (
                       <Button

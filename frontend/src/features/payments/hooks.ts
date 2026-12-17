@@ -34,6 +34,23 @@ export function useSettleCash() {
   })
 }
 
+export function useFailedRefunds() {
+  return useQuery({
+    queryKey: [...paymentsKeys.all, 'failed-refunds'] as const,
+    queryFn: () => paymentsApi.listFailedRefunds(),
+  })
+}
+
+export function useRetryRefund() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => paymentsApi.retryRefund(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: paymentsKeys.all })
+    },
+  })
+}
+
 export function useProcessRefunds() {
   const qc = useQueryClient()
   return useMutation({

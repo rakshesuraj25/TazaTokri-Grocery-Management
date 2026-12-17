@@ -39,6 +39,7 @@ import {
   useSettleCash,
 } from '../hooks'
 import type { PendingCashItem } from '../types'
+import { FailedRefundsCard } from '../components/FailedRefundsCard'
 
 export default function PaymentsPage() {
   const { t } = useTranslation()
@@ -143,6 +144,8 @@ export default function PaymentsPage() {
           </Button>
         }
       />
+
+      <FailedRefundsCard />
 
       {/* Real Payment Summary KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
