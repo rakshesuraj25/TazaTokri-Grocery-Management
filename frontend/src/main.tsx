@@ -1,10 +1,14 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { z } from 'zod'
 import { App } from './app/App'
 import { useAuthStore } from './features/auth/store'
 import { queryClient } from './app/providers'
 import './i18n/index'
 import './styles/globals.css'
+
+// The Content-Security-Policy forbids eval; tell Zod not to probe for it on every page.
+z.config({ jitless: true })
 
 /**
  * Global 401 handler: the API client dispatches `auth:unauthorized`.

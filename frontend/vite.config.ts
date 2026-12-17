@@ -1,13 +1,56 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
 
+/**
+ * Enforced Content-Security-Policy, added to the built index.html so it applies on any host
+ * (Render static site, nginx, ...). The backend's origin is allowed when VITE_API_URL points to
+ * another domain. Not applied in dev, where Vite needs inline scripts and websockets.
+ * frame-ancestors and X-Frame-Options cannot be set this way; set them as response headers.
+ */
+function contentSecurityPolicy(): Plugin {
+  let apiOrigin = ''
+  return {
+    name: 'tazatokri-csp',
+    apply: 'build',
+    configResolved(config) {
+      const url = config.env.VITE_API_URL as string | undefined
+      apiOrigin = url ? new URL(url).origin : ''
+    },
+    transformIndexHtml() {
+      const policy = [
+        "default-src 'self'",
+        "script-src 'self' https://checkout.razorpay.com",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: blob: https:",
+        `connect-src 'self' ${apiOrigin} https://api.razorpay.com https://lumberjack.razorpay.com https://fonts.googleapis.com https://fonts.gstatic.com`
+          .replace(/ +/g, ' '),
+        'frame-src https://api.razorpay.com https://checkout.razorpay.com',
+        "worker-src 'self'",
+        "manifest-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join('; ')
+      return [
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Content-Security-Policy', content: policy },
+          injectTo: 'head-prepend',
+        },
+      ]
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    contentSecurityPolicy(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png', 'icons/*.svg'],

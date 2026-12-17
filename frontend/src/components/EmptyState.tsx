@@ -14,6 +14,8 @@ export interface EmptyStateProps {
   actionLabel?: string
   onAction?: () => void
   actionTo?: string
+  /** Use 'h1' when the empty state is the whole page. */
+  headingLevel?: 'h1' | 'h2' | 'h3'
 }
 
 export function EmptyState({
@@ -24,6 +26,7 @@ export function EmptyState({
   actionLabel,
   onAction,
   actionTo,
+  headingLevel: Heading = 'h3',
 }: EmptyStateProps) {
   const renderedIcon =
     icon === undefined || typeof icon === 'string' ? (
@@ -52,7 +55,7 @@ export function EmptyState({
       <div className="bg-secondary text-primary flex h-16 w-16 items-center justify-center rounded-full">
         {renderedIcon}
       </div>
-      <h3 className="font-display text-lg font-semibold">{title}</h3>
+      <Heading className="font-display text-lg font-semibold">{title}</Heading>
       <WeaveDivider className="max-w-[140px]" />
       {description && <p className="text-muted-foreground max-w-xs text-sm">{description}</p>}
       {resolvedAction && <div className="mt-2">{resolvedAction}</div>}

@@ -90,7 +90,7 @@ describe('Supplier Management & Purchase Tracking', () => {
     // Create supplier
     await user.type(screen.getByLabelText(/supplier name/i), 'Kisan Farm')
     await user.type(screen.getByLabelText(/mobile number/i), '9876500001')
-    await user.type(screen.getByLabelText(/address/i), 'Nashik')
+    await user.type(screen.getByLabelText(/^address$/i), 'Nashik')
     await user.click(screen.getByRole('button', { name: /add supplier/i }))
 
     await waitFor(() =>

@@ -85,6 +85,7 @@ export default function CustomerOrdersPage() {
       <div className="mx-auto max-w-4xl p-4">
         <EmptyState
           icon={<Package className="size-8" aria-hidden />}
+          headingLevel="h1"
           title={t('orders.noOrders')}
           description={t('orders.noOrdersHint')}
           actionLabel={t('nav.shop')}

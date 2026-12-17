@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
               <div className="bg-secondary mb-1 flex size-14 items-center justify-center rounded-full">
                 <LogoMark size="md" decorative />
               </div>
-              <CardTitle className="font-organic flex items-center gap-2 text-2xl">
+              <CardTitle as="h1" className="font-organic flex items-center gap-2 text-2xl">
                 <KeyRound className="size-5" aria-hidden />
                 {t('auth.resetPasswordTitle')}
               </CardTitle>
