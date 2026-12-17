@@ -31,11 +31,11 @@
 
 | Variable Name | Purpose | Default / Staging Path |
 | --- | --- | --- |
-| `STORAGE_PROVIDER` | Private upload storage backend (`LOCAL` / S3) | `LOCAL` |
+| `STORAGE_PROVIDER` | Where proof photos are kept: `LOCAL`, `S3` or `R2`. Use `R2`/`S3` on Render, whose disk is wiped on redeploy | `LOCAL` |
 | `STORAGE_LOCAL_DIR` | Private upload directory (POD, etc.) | `/app/data/private-uploads` |
 | `APP_BACKUP_DIR` | Private writable directory for ZIP backups | `/app/data/backups` |
 | `BACKUP_STATUS_FILE` | Optional external backup status JSON path | `/app/data/backup-status/backup-status.json` |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Optional S3-compatible object storage | Empty unless `STORAGE_PROVIDER=S3` |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | S3-compatible storage for proof photos; bucket and both keys are required when `STORAGE_PROVIDER` is `S3`/`R2` (see `docs/STORAGE_AND_BACKUPS.md`) | Empty |
 
 ## 4. Payments (Razorpay)
 
