@@ -21,6 +21,22 @@ export const paymentsApi = {
     }),
 
   /** OWNER only */
+  listFailedRefunds: () =>
+    api.get<
+      {
+        id: number
+        orderId: number
+        amount: string | number
+        attempts: number
+        lastError: string | null
+        createdAt: string
+      }[]
+    >('/api/payments/refunds/failed'),
+
+  /** OWNER only */
+  retryRefund: (id: number) => api.post<void>(`/api/payments/refunds/${id}/retry`),
+
+  /** OWNER only */
   processPendingRefunds: () =>
     api.post<{ refunded: number }>('/api/payments/refunds/process'),
 }

@@ -109,6 +109,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 && uri.startsWith("/api/customer/orders/") && uri.endsWith("/delivery-otp")) {
             return new Rule("delivery_otp", 10, 60, true);
         }
+        if ("POST".equalsIgnoreCase(method)
+                && uri.startsWith("/api/delivery/orders/") && uri.contains("/otp/")) {
+            // Bounds guessing, since a new code resets the per-code attempt limit.
+            return new Rule("delivery_otp_verify", 30, 60, true);
+        }
         if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/public/")) {
             return new Rule("public_catalog", 120, 60, false);
         }

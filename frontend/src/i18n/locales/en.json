@@ -723,7 +723,13 @@
     "notePlaceholder": "Optional note (e.g. Left at gate)",
     "upiRefPlaceholder": "UTR / Transaction ID",
     "failNoteLabel": "Note (optional)",
-    "failNotePlaceholder": "Any helpful details..."
+    "failNotePlaceholder": "Any helpful details...",
+    "approveWithoutCode": "Approve without code",
+    "approveReason": "Reason (at least 10 characters)",
+    "approveConfirm": "Approve",
+    "approved": "Delivery approved without code",
+    "codeTitle": "Customer delivery code",
+    "codeHelp": "Ask the customer for the code shown in their order. If they cannot give it, call the shop to approve."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -1671,6 +1677,11 @@
     "cancelledReason": "Cancelled: {{reason}}"
   },
   "payments": {
-    "todaysTableAria": "Today's order payments"
+    "todaysTableAria": "Today's order payments",
+    "failedRefundsTitle": "Refunds that failed",
+    "failedRefundsHint": "The customer is still owed this money. Retry, or refund from the Razorpay dashboard.",
+    "retryRefund": "Retry",
+    "retryQueued": "Refund queued again",
+    "refundOrder": "Order #{{id}}"
   }
 }

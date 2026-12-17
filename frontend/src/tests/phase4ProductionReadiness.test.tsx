@@ -261,7 +261,6 @@ describe('Phase 4 — Delivery Dispatch, OTP, Proof of Delivery, Health & Sentry
     const otpSection = screen.getByTestId('delivery-otp-section')
     expect(otpSection).toBeTruthy()
 
-    fireEvent.click(screen.getByText(/Customer OTP \(Optional\)/i))
     fireEvent.click(screen.getByRole('button', { name: /Send 6-Digit OTP/i }))
     expect(mockIssueOtp).toHaveBeenCalledWith(901)
 

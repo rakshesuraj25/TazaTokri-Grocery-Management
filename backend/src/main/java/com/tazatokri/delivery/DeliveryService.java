@@ -931,20 +931,11 @@ public class DeliveryService {
 		requireStatus(o, OrderStatus.OUT_FOR_DELIVERY);
 		requireAttempt(a, DeliveryStatus.OUT_FOR_DELIVERY);
 
+		// The customer's code (or a shop-approved override) is the proof of handover.
+		// A recipient name alone is not accepted: the rider could type anything.
 		if (otpRepo != null && !a.isOtpVerified()) {
-			String recipient = req != null ? req.recipientName() : null;
-			if (recipient != null && !recipient.isBlank()) {
-				String cleanRecipient = recipient.trim();
-				a.setOtpVerified(true);
-				a.setOtpVerifiedAt(LocalDateTime.now());
-				a.setOtpVerifiedBy(actor.getId());
-				a.setOtpVerificationMethod("RECIPIENT_HANDOVER");
-				a.setOtpOverrideReason("Delivered to: " + cleanRecipient);
-			} else {
-				throw new BadRequestException(
-						"Delivery OTP verification (or recipient confirmation) is required before marking order #"
-								+ orderId + " as DELIVERED.");
-			}
+			throw new BadRequestException("Enter the customer's delivery code for order #" + orderId
+					+ ", or ask the shop to approve delivery without it.");
 		}
 		if (req != null && req.deliveryNote() != null && !req.deliveryNote().isBlank()) {
 			a.setDeliveryNote(req.deliveryNote().trim());
@@ -982,7 +973,9 @@ public class DeliveryService {
 				DeliveryStatus.OUT_FOR_DELIVERY.name(),
 				DeliveryStatus.DELIVERED.name(),
 				actor,
-				"Order delivered (verification: " + (a.getOtpVerificationMethod() != null ? a.getOtpVerificationMethod() : "LEGACY") + ")");
+				"Order delivered (verification: " + (a.getOtpVerificationMethod() != null ? a.getOtpVerificationMethod() : "LEGACY")
+						+ (req != null && req.recipientName() != null && !req.recipientName().isBlank()
+								? ", received by: " + req.recipientName().trim() : "") + ")");
 
 		return AttemptResponse.from(a);
 	}

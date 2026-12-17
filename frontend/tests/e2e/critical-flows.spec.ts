@@ -387,11 +387,8 @@ test.describe('TazaTokri Phase 4 End-to-End Workflows (Customer, Staff, Delivery
     await page.getByRole('button', { name: /^delivered$/i }).click()
     await expect(page.getByTestId('delivery-otp-section')).toBeVisible()
 
-    // Expand optional customer OTP section
+    // The customer code section is open by default
     const otpSection = page.getByTestId('delivery-otp-section')
-
-    await expect(otpSection).toBeVisible()
-    await otpSection.locator('button').first().click()
 
     // Issue OTP
     await otpSection.getByRole('button', {

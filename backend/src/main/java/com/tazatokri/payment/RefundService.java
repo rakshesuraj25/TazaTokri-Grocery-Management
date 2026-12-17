@@ -1,5 +1,8 @@
 package com.tazatokri.payment;
 
+import com.tazatokri.common.ResourceNotFoundException;
+import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -37,6 +40,36 @@ public class RefundService {
 
     /** Returns how many refunds were completed. One failure does not stop the others. */
     static final int MAX_ATTEMPTS = 5;
+
+    public record FailedRefund(Long id, Long orderId, BigDecimal amount, int attempts,
+                               String lastError, LocalDateTime createdAt) {}
+
+    /** Refunds the job gave up on; the customer is still owed this money. */
+    public List<FailedRefund> listFailed() {
+        return payments.findByKindAndStatusOrderByIdAsc(PaymentKind.REFUND, PaymentStatus.FAILED).stream()
+                .map(r -> new FailedRefund(r.getId(), r.getOrderId(), r.getAmount(), r.getAttemptCount(),
+                        r.getLastError(), r.getCreatedAt()))
+                .toList();
+    }
+
+    /** Puts a failed refund back in the queue with a fresh set of attempts. */
+    public void retry(Long id) {
+        tx.executeWithoutResult(status -> {
+            Payment r = payments.findByIdForUpdate(id)
+                    .filter(x -> x.getKind() == PaymentKind.REFUND)
+                    .orElseThrow(() -> new ResourceNotFoundException("Refund not found: " + id));
+            if (r.getStatus() != PaymentStatus.FAILED) {
+                throw new BadRequestException("Only a failed refund can be retried");
+            }
+            // netPaid excludes FAILED rows: if another refund already covered it, do not pay twice.
+            if (payments.netPaid(r.getOrderId()).compareTo(r.getAmount()) < 0) {
+                throw new BadRequestException("This order no longer has enough paid money left to refund");
+            }
+            r.setStatus(PaymentStatus.PENDING);
+            r.setAttemptCount(0);
+            r.setLastError(null);
+        });
+    }
 
     public int processPending() {
         if (!gateway.isConfigured()) {

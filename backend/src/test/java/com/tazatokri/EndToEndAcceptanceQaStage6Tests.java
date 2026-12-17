@@ -270,6 +270,7 @@ class EndToEndAcceptanceQaStage6Tests {
         deliveryService.start(placed.id(), rider.getPhone());
         assertEquals(OrderStatus.OUT_FOR_DELIVERY, orderService.get(placed.id(), customer.getPhone()).status());
 
+        deliveryService.manualOtpOverride(placed.id(), "Customer phone is switched off", staff.getPhone());
         var deliveredAttempt = deliveryService.deliver(
                 placed.id(),
                 new CollectionRequest(PaymentMethod.CASH, new BigDecimal("190.00"), null, "Asha Patil", null),

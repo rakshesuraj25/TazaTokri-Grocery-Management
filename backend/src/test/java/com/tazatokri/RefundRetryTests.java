@@ -3,6 +3,7 @@ package com.tazatokri;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
@@ -19,6 +20,7 @@ import org.springframework.transaction.support.AbstractPlatformTransactionManage
 import org.springframework.transaction.support.DefaultTransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.PaymentGatewayException;
 import com.tazatokri.payment.Payment;
 import com.tazatokri.payment.PaymentKind;
@@ -70,6 +72,11 @@ class RefundRetryTests {
                             .filter(p -> p.getOrderId().equals(a[0]) && p.getMethod() == a[1]
                                     && p.getKind() == a[2] && p.getStatus() == a[3])
                             .findFirst();
+                    case "netPaid" -> store.values().stream()
+                            .filter(p -> p.getStatus() == PaymentStatus.SUCCESS
+                                    || (p.getKind() == PaymentKind.REFUND && p.getStatus() == PaymentStatus.PENDING))
+                            .map(p -> p.getKind() == PaymentKind.REFUND ? p.getAmount().negate() : p.getAmount())
+                            .reduce(BigDecimal.ZERO, BigDecimal::add);
                     default -> throw new UnsupportedOperationException("PaymentRepository." + m.getName());
                 });
     }
@@ -134,5 +141,25 @@ class RefundRetryTests {
         service.processPending();
         assertEquals(5, store.get(2L).getAttemptCount());
         assertNull(store.get(1L).getLastError());
+    }
+
+    @Test
+    void failedRefundCanBeListedAndRetriedButNeverPaidTwice() throws Exception {
+        Map<Long, Payment> store = storeWithPendingRefund();
+        store.get(2L).setStatus(PaymentStatus.FAILED);
+        store.get(2L).setAttemptCount(5);
+        RefundService service = new RefundService(repo(store), new RazorpayGateway("", "", ""), inlineTx());
+
+        assertEquals(1, service.listFailed().size());
+        service.retry(2L);
+        assertEquals(PaymentStatus.PENDING, store.get(2L).getStatus());
+        assertEquals(0, store.get(2L).getAttemptCount());
+        assertThrows(BadRequestException.class, () -> service.retry(2L), "only failed refunds can be retried");
+
+        // Another refund has since covered the money: retrying the failed one must be refused.
+        store.get(2L).setStatus(PaymentStatus.FAILED);
+        store.put(3L, payment(3L, PaymentKind.REFUND, PaymentStatus.SUCCESS, null));
+        assertThrows(BadRequestException.class, () -> service.retry(2L));
+        assertEquals(PaymentStatus.FAILED, store.get(2L).getStatus());
     }
 }

@@ -62,7 +62,7 @@ describe('Simplified Delivery Person Workflow', () => {
     expect(mapLinks[0].getAttribute('href')).toContain('411004')
   })
 
-  it('completes delivery to family member with COD Cash without blocking on OTP', async () => {
+  it('sends recipient, note and COD cash, leaving the code check to the server', async () => {
     const user = userEvent.setup()
     const deliverSpy = vi.spyOn(deliveryApi, 'markDelivered').mockResolvedValue({
       id: 1,

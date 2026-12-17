@@ -733,7 +733,13 @@
     "notePlaceholder": "वैकल्पिक नोट (जैसे गेट पर छोड़ा)",
     "upiRefPlaceholder": "UTR / लेनदेन आईडी",
     "failNoteLabel": "नोट (वैकल्पिक)",
-    "failNotePlaceholder": "कोई उपयोगी विवरण..."
+    "failNotePlaceholder": "कोई उपयोगी विवरण...",
+    "approveWithoutCode": "कोड के बिना मंज़ूरी दें",
+    "approveReason": "कारण (कम से कम 10 अक्षर)",
+    "approveConfirm": "मंज़ूर करें",
+    "approved": "कोड के बिना डिलीवरी मंज़ूर",
+    "codeTitle": "ग्राहक का डिलीवरी कोड",
+    "codeHelp": "ग्राहक से उनके ऑर्डर में दिख रहा कोड पूछें। कोड न मिले तो दुकान से मंज़ूरी लें।"
   },
   "pricing": {
     "priceSet": "कीमत तय",
@@ -1671,6 +1677,11 @@
     "cancelledReason": "रद्द: {{reason}}"
   },
   "payments": {
-    "todaysTableAria": "आज के ऑर्डर भुगतान"
+    "todaysTableAria": "आज के ऑर्डर भुगतान",
+    "failedRefundsTitle": "विफल रिफंड",
+    "failedRefundsHint": "ग्राहक को यह पैसा अभी देना बाकी है। फिर से कोशिश करें या Razorpay डैशबोर्ड से रिफंड करें।",
+    "retryRefund": "फिर कोशिश करें",
+    "retryQueued": "रिफंड फिर से कतार में है",
+    "refundOrder": "ऑर्डर #{{id}}"
   }
 }
