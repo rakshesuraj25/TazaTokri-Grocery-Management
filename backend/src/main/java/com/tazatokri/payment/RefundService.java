@@ -36,6 +36,8 @@ public class RefundService {
     }
 
     /** Returns how many refunds were completed. One failure does not stop the others. */
+    static final int MAX_ATTEMPTS = 5;
+
     public int processPending() {
         if (!gateway.isConfigured()) {
             throw new BadRequestException("Online payment is not configured");
@@ -48,7 +50,12 @@ public class RefundService {
                 tx.executeWithoutResult(status -> refundOne(id));   // one transaction per refund
                 done++;
             } catch (Exception e) {
-                log.error("Refund {} failed, will retry next run", id, e);
+                // The refund transaction rolled back; record the failure in its own transaction.
+                try {
+                    tx.executeWithoutResult(status -> recordFailure(id, e));
+                } catch (Exception inner) {
+                    log.error("Could not record failure for refund {}", id, inner);
+                }
             }
         }
         return done;
@@ -63,8 +70,12 @@ public class RefundService {
                         r.getOrderId(), PaymentMethod.RAZORPAY, PaymentKind.COLLECTION, PaymentStatus.SUCCESS)
                 .orElseThrow(() -> new IllegalStateException("No paid Razorpay payment for order " + r.getOrderId()));
 
-        String refundId = gateway.refund(source.getProviderPaymentId(),
-                RazorpayGateway.toPaise(r.getAmount()), "refund-" + r.getId());
+        // Idempotent retry: if an earlier run reached Razorpay but its commit was lost, reuse that refund.
+        String receipt = "refund-" + r.getId();
+        String refundId = gateway.findRefundIdByReceipt(source.getProviderPaymentId(), receipt)
+                .orElseGet(() -> gateway.refund(source.getProviderPaymentId(),
+                        RazorpayGateway.toPaise(r.getAmount()), receipt));
+        r.setLastError(null);
         r.setStatus(PaymentStatus.SUCCESS);
         r.setReference(refundId);
         if (orders != null) {
@@ -79,6 +90,25 @@ public class RefundService {
                     }
                 }
             });
+        }
+    }
+
+    /** Counts a failed attempt; after MAX_ATTEMPTS the refund is marked FAILED for the owner to resolve. */
+    private void recordFailure(Long id, Exception cause) {
+        Payment r = payments.findByIdForUpdate(id).orElse(null);
+        if (r == null || r.getStatus() != PaymentStatus.PENDING) {
+            return;
+        }
+        int attempts = r.getAttemptCount() + 1;
+        r.setAttemptCount(attempts);
+        String msg = cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
+        r.setLastError(msg.length() > 255 ? msg.substring(0, 255) : msg);
+        if (attempts >= MAX_ATTEMPTS) {
+            r.setStatus(PaymentStatus.FAILED);
+            log.error("Refund {} for order {} FAILED after {} attempts; manual action required",
+                    id, r.getOrderId(), attempts, cause);
+        } else {
+            log.warn("Refund {} attempt {}/{} failed, will retry next run", id, attempts, MAX_ATTEMPTS, cause);
         }
     }
 }

@@ -11,7 +11,10 @@ public interface PromoOfferRepository extends JpaRepository<PromoOffer, Long> {
 
     Optional<PromoOffer> findByCodeIgnoreCase(String code);
 
-    @Query(value = "SELECT * FROM promo_offers WHERE UPPER(code) = UPPER(:code) FOR UPDATE", nativeQuery = true)
+    // Codes are stored upper-case (PromoOfferService.normalizeCode), so comparing the raw column keeps the
+    // lookup case-insensitive for the caller while using uk_promo_offers_code: InnoDB then locks one row
+    // instead of every row a full scan touches (which UPPER(code) would force).
+    @Query(value = "SELECT * FROM promo_offers WHERE code = UPPER(:code) FOR UPDATE", nativeQuery = true)
     Optional<PromoOffer> findByCodeIgnoreCaseForUpdate(@Param("code") String code);
 
     @Query(value = "SELECT * FROM promo_offers WHERE id = :id FOR UPDATE", nativeQuery = true)

@@ -2,15 +2,16 @@ package com.tazatokri.auth;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.common.InvalidCredentialsException;
+import com.tazatokri.notification.WhatsAppCloudApiProvider;
 import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
@@ -58,6 +60,28 @@ public class AccountSecurityService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.exposeDevOtp = exposeDevOtp;
+    }
+
+    private static final Logger log = LoggerFactory.getLogger(AccountSecurityService.class);
+
+    private WhatsAppCloudApiProvider whatsappProvider;
+
+    /** Optional delivery channel for verification codes; absent or disabled means codes are dev-only. */
+    @Autowired(required = false)
+    public void setWhatsappProvider(WhatsAppCloudApiProvider whatsappProvider) {
+        this.whatsappProvider = whatsappProvider;
+    }
+
+    /** Sends a verification code over WhatsApp when the Cloud API is enabled. Never logs the code. */
+    private void deliverCode(String phone, String message) {
+        if (whatsappProvider == null || !whatsappProvider.isConfiguredAndEnabled()) {
+            return;
+        }
+        try {
+            whatsappProvider.sendTemplateOrText(phone, message);
+        } catch (RuntimeException e) {
+            log.warn("Verification code delivery failed for {}", maskPhone(phone));
+        }
     }
 
     public record ForgotPasswordRequest(
@@ -167,8 +191,13 @@ public class AccountSecurityService {
                 Map.of(
                         "jti", jti,
                         "pwdFp", pwdFp,
-                        "otpHash", sha256Hex(otp + ":" + jti)),
+                        "otpHash", otpDigest(otp, jti)),
                 RESET_TTL_MINUTES);
+
+        if (user != null) {
+            deliverCode(phone, "TazaTokri password reset code: " + otp
+                    + ". Valid for " + RESET_TTL_MINUTES + " minutes. Do not share this code with anyone.");
+        }
 
         return new ForgotPasswordResponse(
                 "If an active account exists for this mobile number, a verification code has been issued.",
@@ -244,8 +273,11 @@ public class AccountSecurityService {
                         "jti", jti,
                         "userId", user.getId(),
                         "target", newPhone,
-                        "otpHash", sha256Hex(otp + ":" + jti)),
+                        "otpHash", otpDigest(otp, jti)),
                 VERIFY_TTL_MINUTES);
+
+        deliverCode(newPhone, "TazaTokri mobile number verification code: " + otp
+                + ". Valid for " + VERIFY_TTL_MINUTES + " minutes.");
 
         return new VerificationChallengeResponse(
                 "Verification code issued for " + maskPhone(newPhone) + ".",
@@ -344,7 +376,7 @@ public class AccountSecurityService {
                         "jti", jti,
                         "userId", user.getId(),
                         "target", normalizedEmail,
-                        "otpHash", sha256Hex(otp + ":" + jti)),
+                        "otpHash", otpDigest(otp, jti)),
                 VERIFY_TTL_MINUTES);
 
         return new VerificationChallengeResponse(
@@ -440,7 +472,7 @@ public class AccountSecurityService {
     }
 
     private void verifyOtpOrFail(String jti, String otp, String expectedOtpHash, Instant expiry) {
-        String actualHash = sha256Hex(otp + ":" + jti);
+        String actualHash = otpDigest(otp, jti);
         if (!constantTimeEquals(actualHash, expectedOtpHash)) {
             int attempts = failedAttempts.merge(jti, 1, Integer::sum);
             if (attempts >= MAX_OTP_ATTEMPTS) {
@@ -466,18 +498,14 @@ public class AccountSecurityService {
         return String.valueOf(code);
     }
 
-    private static String sha256Prefix(String value) {
-        return sha256Hex(value).substring(0, 16);
+    private String sha256Prefix(String value) {
+        // Keyed so the fingerprint embedded in the (readable) reset token reveals nothing usable.
+        return jwtService.keyedDigest("pwd-fp:" + value).substring(0, 16);
     }
 
-    private static String sha256Hex(String value) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] digest = md.digest(value.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
+    /** Server-keyed digest of a verification code; cannot be brute-forced offline from the token. */
+    private String otpDigest(String otp, String jti) {
+        return jwtService.keyedDigest("otp:" + otp + ":" + jti);
     }
 
     private static boolean constantTimeEquals(String a, String b) {

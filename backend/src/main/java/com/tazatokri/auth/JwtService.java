@@ -45,6 +45,7 @@ public class JwtService {
                 .subject(user.getPhone())
                 .claim("userId", user.getId())
                 .claim("roles", user.getRoles().stream().map(Enum::name).toList())
+                .claim("pf", user.getPasswordHash() == null ? null : passwordFingerprint(user.getPasswordHash()))
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(expirationMinutes, ChronoUnit.MINUTES)))
                 .signWith(key)
@@ -62,6 +63,31 @@ public class JwtService {
             extraClaims.forEach(builder::claim);
         }
         return builder.signWith(key).compact();
+    }
+
+    /**
+     * Keyed (HMAC-SHA256) digest for values that are embedded in client-visible tokens, such as
+     * one-time verification codes. A plain hash of a 6-digit code can be brute-forced offline in
+     * milliseconds because JWT claims are only signed, not encrypted; a keyed digest cannot be
+     * recomputed without the server secret. A purpose-specific sub-key avoids reusing the raw
+     * signing key for a second purpose.
+     */
+    public String keyedDigest(String data) {
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(key);
+            byte[] subKey = mac.doFinal("tazatokri-otp-digest-v1".getBytes(StandardCharsets.UTF_8));
+            javax.crypto.Mac digestMac = javax.crypto.Mac.getInstance("HmacSHA256");
+            digestMac.init(new javax.crypto.spec.SecretKeySpec(subKey, "HmacSHA256"));
+            return java.util.HexFormat.of().formatHex(digestMac.doFinal(data.getBytes(StandardCharsets.UTF_8)));
+        } catch (java.security.GeneralSecurityException e) {
+            throw new IllegalStateException("Unable to compute keyed digest", e);
+        }
+    }
+
+    /** Keyed fingerprint of the stored password hash; changes whenever the password changes. */
+    public String passwordFingerprint(String passwordHash) {
+        return keyedDigest("access-pf:" + passwordHash).substring(0, 16);
     }
 
     public long getExpirationMinutes() {

@@ -62,6 +62,12 @@ export function useCancelCustomerOrder() {
   })
 }
 
+export function useIssueDeliveryCode() {
+  return useMutation({
+    mutationFn: (orderId: number | string) => ordersApi.issueDeliveryCode(orderId),
+  })
+}
+
 export function useStartOnlinePayment() {
   return useMutation({
     mutationFn: (orderId: number | string) => ordersApi.startOnlinePayment(orderId),

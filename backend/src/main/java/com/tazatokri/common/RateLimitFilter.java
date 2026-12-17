@@ -105,6 +105,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 && (uri.endsWith("/payment") || uri.endsWith("/payment/verify") || uri.endsWith("/payment/fail"))) {
             return new Rule("payment_init", 15, 60, true);
         }
+        if ("POST".equalsIgnoreCase(method)
+                && uri.startsWith("/api/customer/orders/") && uri.endsWith("/delivery-otp")) {
+            return new Rule("delivery_otp", 10, 60, true);
+        }
         if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/public/")) {
             return new Rule("public_catalog", 120, 60, false);
         }

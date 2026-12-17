@@ -291,7 +291,12 @@
     "payPrefix": "Pay:",
     "deliveryPrefix": "Delivery:",
     "tokenPrefix": "Token #{{token}}",
-    "previousAttempts": "Previous attempts"
+    "previousAttempts": "Previous attempts",
+    "deliveryCodeTitle": "Delivery code",
+    "deliveryCodeHint": "Share this code with the rider only when your order reaches you.",
+    "deliveryCodeShow": "Show delivery code",
+    "deliveryCodeRefresh": "Get a new code",
+    "deliveryCodeExpires": "Valid until {{time}}"
   },
   "addresses": {
     "title": "My Addresses",

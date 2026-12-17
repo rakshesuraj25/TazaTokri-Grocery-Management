@@ -14,6 +14,17 @@ public interface UserRepository extends JpaRepository<User, Long> {
         String getPhone();
     }
 
+    /** One row per role of an active user; used by the JWT filter so roles always come from the database. */
+    interface AuthRow {
+        String getPhone();
+        String getPasswordHash();
+        Role getRole();
+    }
+
+    @Query("select u.phone as phone, u.passwordHash as passwordHash, r as role "
+            + "from User u join u.roles r where u.id = :id and u.active = true")
+    java.util.List<AuthRow> findAuthRowsById(@Param("id") Long id);
+
     @Query("select u.active as active, u.phone as phone from User u where u.id = :id")
     Optional<AuthValidityProjection> findAuthValidityById(@Param("id") Long id);
 

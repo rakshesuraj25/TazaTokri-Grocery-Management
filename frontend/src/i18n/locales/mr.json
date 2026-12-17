@@ -258,7 +258,12 @@
     "payPrefix": "पेमेंट:",
     "deliveryPrefix": "डिलिव्हरी:",
     "tokenPrefix": "टोकन #{{token}}",
-    "previousAttempts": "मागील प्रयत्न"
+    "previousAttempts": "मागील प्रयत्न",
+    "deliveryCodeTitle": "डिलिव्हरी कोड",
+    "deliveryCodeHint": "ऑर्डर तुमच्यापर्यंत पोहोचल्यावरच हा कोड डिलिव्हरी व्यक्तीला सांगा.",
+    "deliveryCodeShow": "डिलिव्हरी कोड दाखवा",
+    "deliveryCodeRefresh": "नवीन कोड घ्या",
+    "deliveryCodeExpires": "{{time}} पर्यंत वैध"
   },
   "errors": {
     "generic": "काहीतरी चुकलं. पुन्हा प्रयत्न करा.",

@@ -153,6 +153,7 @@ class AccountSecurityQaStage5Tests {
             case "findAuthValidityByPhone" -> activeUser.getPhone().equals(a[0])
                     ? Optional.of(authValidity(activeUser))
                     : Optional.empty();
+            case "findAuthRowsById" -> authRows(activeUser, (Long) a[0]);
             case "findById" -> activeUser.getId().equals(a[0]) ? Optional.of(activeUser) : Optional.empty();
             case "findByPhone" -> activeUser.getPhone().equals(a[0]) ? Optional.of(activeUser) : Optional.empty();
             default -> throw new UnsupportedOperationException("UserRepository." + m.getName());
@@ -204,6 +205,49 @@ class AccountSecurityQaStage5Tests {
         req5.addHeader("Authorization", "Bearer " + validToken);
         filter.doFilter(req5, new MockHttpServletResponse(), new MockFilterChain());
         assertNull(SecurityContextHolder.getContext().getAuthentication());
+    }
+
+    @Test
+    void jwtFilterTakesRolesFromDatabaseAndRevokesTokensAfterPasswordChange() throws Exception {
+        User staff = new User();
+        staff.setId(43L);
+        staff.setPhone("9123456780");
+        staff.setFullName("Ravi");
+        staff.setPasswordHash("$2a$10$originalHashValueForTestsOnly");
+        staff.setRoles(new java.util.HashSet<>(Set.of(Role.STAFF)));
+        staff.setActive(true);
+
+        UserRepository userRepo = proxy(UserRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "findAuthRowsById" -> authRows(staff, (Long) a[0]);
+            default -> throw new UnsupportedOperationException("UserRepository." + m.getName());
+        });
+        JwtService jwtService = new JwtService(TEST_SECRET, 60);
+        JwtAuthFilter filter = new JwtAuthFilter(jwtService, userRepo);
+        String token = jwtService.generateToken(staff);
+
+        // Owner demotes the staff member to CUSTOMER: the old token no longer grants STAFF.
+        staff.setRoles(new java.util.HashSet<>(Set.of(Role.CUSTOMER)));
+        MockHttpServletRequest req1 = new MockHttpServletRequest();
+        req1.addHeader("Authorization", "Bearer " + token);
+        filter.doFilter(req1, new MockHttpServletResponse(), new MockFilterChain());
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        assertNotNull(auth);
+        assertEquals(List.of("ROLE_CUSTOMER"), auth.getAuthorities().stream().map(Object::toString).toList());
+        SecurityContextHolder.clearContext();
+
+        // Password changes: every token issued before it stops working.
+        staff.setPasswordHash("$2a$10$newHashAfterPasswordChange");
+        MockHttpServletRequest req2 = new MockHttpServletRequest();
+        req2.addHeader("Authorization", "Bearer " + token);
+        filter.doFilter(req2, new MockHttpServletResponse(), new MockFilterChain());
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+
+        // A token issued after the change works.
+        MockHttpServletRequest req3 = new MockHttpServletRequest();
+        req3.addHeader("Authorization", "Bearer " + jwtService.generateToken(staff));
+        filter.doFilter(req3, new MockHttpServletResponse(), new MockFilterChain());
+        assertNotNull(SecurityContextHolder.getContext().getAuthentication());
+        SecurityContextHolder.clearContext();
     }
 
     @Test
@@ -333,6 +377,17 @@ class AccountSecurityQaStage5Tests {
                 new org.springframework.web.servlet.resource.NoResourceFoundException(
                         org.springframework.http.HttpMethod.GET, "/api", "missing"));
         assertEquals(HttpStatus.NOT_FOUND, notFound.getStatusCode());
+    }
+
+    private static List<UserRepository.AuthRow> authRows(User user, Long id) {
+        if (!user.getId().equals(id) || !user.isActive()) {
+            return List.of();
+        }
+        return user.getRoles().stream().map(role -> (UserRepository.AuthRow) new UserRepository.AuthRow() {
+            @Override public String getPhone() { return user.getPhone(); }
+            @Override public String getPasswordHash() { return user.getPasswordHash(); }
+            @Override public Role getRole() { return role; }
+        }).toList();
     }
 
     private static UserRepository.AuthValidityProjection authValidity(User user) {

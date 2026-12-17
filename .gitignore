@@ -31,3 +31,8 @@ backend/data/
 *.p12
 *.jks
 *.log
+
+# Local build/debug output
+backend/effective-pom.xml
+backend/junit-debug.txt
+backend/test-classpath.txt
