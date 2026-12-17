@@ -1777,23 +1777,42 @@ class TazatokriBackendApplicationTests {
         assertThrows(BadRequestException.class, () ->
                 deliveryService.deliver(900L, new CollectionRequest(PaymentMethod.CASH, new BigDecimal("230.00"), null), "9222222222"));
 
+        // 3b. The order's customer can reveal a delivery code in their app; nobody else can.
+        var customerCode = deliveryService.issueCustomerOtp(900L, "9888888888");
+        assertTrue(customerCode.otp().matches("^[0-9]{6}$"));
+        assertEquals("CUSTOMER_APP", otpStore.get(0).getDeliveryChannel());
+        assertTrue(new BCryptPasswordEncoder().matches(customerCode.otp(), otpStore.get(0).getOtpHash()),
+                "customer code must be stored only as a hash");
+        assertThrows(ResourceNotFoundException.class, () -> deliveryService.issueCustomerOtp(900L, "9777777777"));
+        assertThrows(ResourceNotFoundException.class, () -> deliveryService.issueCustomerOtp(900L, "9222222222"));
+        // Riders cannot approve their own OTP exception: the endpoint is restricted to the shop.
+        var overrideRule = com.tazatokri.delivery.DeliveryController.class
+                .getMethod("manualOtpOverride", Long.class,
+                        com.tazatokri.delivery.DeliveryDtos.ManualOtpOverrideRequest.class,
+                        org.springframework.security.core.Authentication.class)
+                .getAnnotation(org.springframework.security.access.prepost.PreAuthorize.class);
+        assertNotNull(overrideRule);
+        assertFalse(overrideRule.value().contains("DELIVERY"));
+        int base = otpStore.size();
+
         // 4. Issue OTP -> verify OTP is hashed (not plaintext) and masked in response
         var otpResp = deliveryService.issueOtp(900L, "9222222222");
         assertEquals("******8888", otpResp.maskedCustomerPhone());
         assertNotNull(capturedOtp.get());
-        assertFalse(otpStore.get(0).getOtpHash().equals(capturedOtp.get()), "OTP must be BCrypt-hashed");
+        assertEquals("INVALIDATED", otpStore.get(0).getStatus(), "issuing a new code replaces the customer's");
+        assertFalse(otpStore.get(base).getOtpHash().equals(capturedOtp.get()), "OTP must be BCrypt-hashed");
 
         // 5. Wrong OTP increments failed attempts & locks after maxAttempts=3
         String wrongOtp = capturedOtp.get().equals("000000") ? "111111" : "000000";
         assertThrows(BadRequestException.class, () -> deliveryService.verifyOtp(900L, wrongOtp, "9222222222"));
         assertThrows(BadRequestException.class, () -> deliveryService.verifyOtp(900L, wrongOtp, "9222222222"));
         assertThrows(BadRequestException.class, () -> deliveryService.verifyOtp(900L, wrongOtp, "9222222222"));
-        assertEquals("LOCKED", otpStore.get(0).getStatus());
+        assertEquals("LOCKED", otpStore.get(base).getStatus());
 
         // 6. Re-issue OTP and verify correct OTP
         deliveryService.issueOtp(900L, "9222222222");
-        assertEquals("LOCKED", otpStore.get(0).getStatus());
-        assertEquals("ACTIVE", otpStore.get(1).getStatus());
+        assertEquals("LOCKED", otpStore.get(base).getStatus());
+        assertEquals("ACTIVE", otpStore.get(base + 1).getStatus());
         var verifyResp = deliveryService.verifyOtp(900L, capturedOtp.get(), "9222222222");
         assertTrue(verifyResp.verified());
 

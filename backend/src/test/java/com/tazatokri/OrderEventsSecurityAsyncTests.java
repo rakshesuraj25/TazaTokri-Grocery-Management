@@ -106,6 +106,16 @@ class OrderEventsSecurityAsyncTests {
                                 public boolean isActive() { return u.isActive(); }
                             });
                         }
+                        if ("findAuthRowsById".equals(method.getName()) && args != null && args.length == 1) {
+                            Long id = (Long) args[0];
+                            User match = id == 2L ? staff : (id == 10L ? customer : null);
+                            if (match == null || !match.isActive()) return java.util.List.of();
+                            return match.getRoles().stream().map(role -> (UserRepository.AuthRow) new UserRepository.AuthRow() {
+                                @Override public String getPhone() { return match.getPhone(); }
+                                @Override public String getPasswordHash() { return match.getPasswordHash(); }
+                                @Override public com.tazatokri.user.Role getRole() { return role; }
+                            }).toList();
+                        }
                         if ("findByPhone".equals(method.getName()) && args != null && args.length == 1) {
                             String phone = (String) args[0];
                             if ("9999999999".equals(phone)) return Optional.of(staff);

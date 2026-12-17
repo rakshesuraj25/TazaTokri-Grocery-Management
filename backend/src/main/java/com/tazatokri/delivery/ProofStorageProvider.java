@@ -49,8 +49,9 @@ public class ProofStorageProvider {
 		this.s3Endpoint = s3Endpoint != null ? s3Endpoint.trim() : "";
 	}
 
+	/** Reports the storage actually in use; S3/R2 settings are accepted but not implemented yet. */
 	public String getProviderMode() {
-		return providerMode;
+		return isS3Configured() ? "LOCAL (S3/R2 configured but not implemented)" : "LOCAL";
 	}
 
 	public long getMaxUploadBytes() {
@@ -89,7 +90,8 @@ public class ProofStorageProvider {
 			throw new BadRequestException("Failed to store proof of delivery image securely.");
 		}
 
-		String effectiveProvider = isS3Configured() ? "S3_R2" : "LOCAL";
+		// Only local disk storage is implemented; record where the bytes really are.
+		String effectiveProvider = "LOCAL";
 		return new StoredProofFile(
 				effectiveProvider,
 				storageKey,

@@ -101,6 +101,34 @@ class AccountSecurityTests {
     }
 
     @Test
+    void resetTokenDoesNotExposeAnOfflineBruteForceableCodeHash() throws Exception {
+        PasswordEncoder encoder = new BCryptPasswordEncoder();
+        JwtService jwt = jwtService();
+        User user = customer(13L, "9876543210", null, "OldPass123", encoder);
+        AtomicReference<User> ref = new AtomicReference<>(user);
+        AccountSecurityService service = new AccountSecurityService(repoFor(ref, false, false, 1), encoder, jwt, true);
+
+        var res = service.forgotPassword(new AccountSecurityService.ForgotPasswordRequest("9876543210"));
+
+        // JWT claims are readable by anyone holding the token (signed, not encrypted).
+        String payloadJson = new String(java.util.Base64.getUrlDecoder().decode(res.resetToken().split("\\.")[1]),
+                java.nio.charset.StandardCharsets.UTF_8);
+        String otpHash = payloadJson.replaceAll(".*\"otpHash\":\"([0-9a-f]+)\".*", "$1");
+        String jti = payloadJson.replaceAll(".*\"jti\":\"([^\"]+)\".*", "$1");
+
+        // An attacker who knows the scheme must not be able to recompute the digest without the server secret.
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+        String unkeyed = java.util.HexFormat.of().formatHex(
+                md.digest((res.devOtp() + ":" + jti).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        assertNotEquals(unkeyed, otpHash, "reset token must not carry an unkeyed hash of the code");
+
+        // A token signed with a different secret produces a different digest for the same code.
+        JwtService other = new JwtService("another-test-secret-that-is-also-32-bytes-or-more", 60);
+        assertNotEquals(other.keyedDigest("otp:" + res.devOtp() + ":" + jti), otpHash);
+        assertEquals(jwt.keyedDigest("otp:" + res.devOtp() + ":" + jti), otpHash);
+    }
+
+    @Test
     void changePhoneRequiresVerificationAndRotatesJwt() {
         PasswordEncoder encoder = new BCryptPasswordEncoder();
         JwtService jwt = jwtService();

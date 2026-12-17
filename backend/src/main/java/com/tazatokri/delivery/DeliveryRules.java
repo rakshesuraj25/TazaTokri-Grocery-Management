@@ -84,7 +84,7 @@ public class DeliveryRules {
 
     @Autowired
     public DeliveryRules(
-            @Value("${app.delivery.pincodes}") List<String> pincodes,
+            @Value("${app.delivery.pincodes:}") List<String> pincodes, // legacy list; serviceability is format-based
             @Value("${app.delivery.min-order}") BigDecimal minOrder,
             @Value("${app.delivery.fee}") BigDecimal fee,
             @Value("${app.delivery.free-above}") BigDecimal freeAbove,

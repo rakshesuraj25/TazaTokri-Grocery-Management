@@ -58,6 +58,13 @@ public class Payment {
     @Column(name = "provider_payment_id", length = 40)
     private String providerPaymentId;
 
+    /** Refund attempts made by the refund job (V14). */
+    @Column(name = "attempt_count", nullable = false)
+    private int attemptCount;
+
+    @Column(name = "last_error", length = 255)
+    private String lastError;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 

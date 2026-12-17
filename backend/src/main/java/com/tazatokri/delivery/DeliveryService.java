@@ -535,6 +535,47 @@ public class DeliveryService {
 
 	// ---------- Task 2: Delivery OTP Generation, Verification & Manual Override ----------
 
+	/**
+	 * Issues a fresh delivery code to the customer who owns the order, shown in their order screen.
+	 * Only a hash is stored, so each request replaces any earlier active code for the order.
+	 */
+	@Transactional
+	public DeliveryDtos.CustomerDeliveryOtpResponse issueCustomerOtp(Long orderId, String customerPhone) {
+		if (otpRepo == null || passwordEncoder == null) {
+			throw new BadRequestException("OTP service is not configured");
+		}
+		User customer = findUser(customerPhone);
+		CustomerOrder o = lock(orderId);
+		if (!o.getCustomerId().equals(customer.getId())) {
+			throw new ResourceNotFoundException("Order not found: " + orderId);
+		}
+		if (o.getStatus() != OrderStatus.OUT_FOR_DELIVERY) {
+			throw new InvalidOrderStateException("A delivery code is available once your order is out for delivery");
+		}
+		DeliveryAttempt a = attempts.findFirstByOrderIdAndStatusIn(orderId, ACTIVE)
+				.orElseThrow(() -> new InvalidOrderStateException("Delivery attempt is not active"));
+		if (a.isOtpVerified()) {
+			throw new BadRequestException("Delivery is already verified for order #" + orderId);
+		}
+		invalidateActiveOtps(orderId);
+		String rawOtp = String.valueOf(100000 + SECURE_RANDOM.nextInt(900000));
+		LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(otpTtlMinutes);
+		DeliveryOtp entity = new DeliveryOtp();
+		entity.setOrderId(orderId);
+		entity.setDeliveryAttemptId(a.getId());
+		entity.setOtpHash(passwordEncoder.encode(rawOtp));
+		entity.setExpiresAt(expiresAt);
+		entity.setFailedAttempts(0);
+		entity.setMaxAttempts(otpMaxAttempts);
+		entity.setStatus("ACTIVE");
+		entity.setDeliveryChannel("CUSTOMER_APP");
+		entity.setIssuedBy(customer.getId());
+		otpRepo.save(entity);
+		recordAudit(orderId, a.getId(), "OTP_ISSUED", a.getStatus().name(), a.getStatus().name(), customer,
+				"6-digit OTP shown in customer app (expires at " + expiresAt + ")");
+		return new DeliveryDtos.CustomerDeliveryOtpResponse(orderId, rawOtp, expiresAt, otpMaxAttempts);
+	}
+
 	@Transactional
 	public OtpIssueResponse issueOtp(Long orderId, String actorPhone) {
 		if (otpRepo == null || passwordEncoder == null) {

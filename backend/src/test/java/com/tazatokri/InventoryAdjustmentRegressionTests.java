@@ -157,6 +157,27 @@ class InventoryAdjustmentRegressionTests {
     }
 
     @Test
+    void deactivatedVegetableStillAcceptsOrderReturnsButBlocksNewSales() {
+        Vegetable v = veg(6L, "Drumstick", UnitType.KG);
+        Harness h = createHarness(v, new BigDecimal("5"), null);
+        v.setActive(false);
+
+        // Cancelling (or under-packing) an order placed before deactivation must return the stock.
+        StockMovement back = h.service().record(
+                6L, MovementType.ONLINE_CANCEL_RETURN, new BigDecimal("2"), "Order #1 cancelled", "ORDER", 1L, OWNER_PHONE);
+        assertEquals(new BigDecimal("2"), back.getQuantity());
+        assertEquals(new BigDecimal("7"), h.service().currentStock(6L));
+
+        // Anything that sells or adds stock is still rejected for an inactive vegetable.
+        assertThrows(BadRequestException.class, () -> h.service().record(
+                6L, MovementType.ONLINE_SALE, BigDecimal.ONE, "Order #2", "ORDER", 2L, OWNER_PHONE));
+        assertThrows(BadRequestException.class, () -> h.service().record(
+                6L, MovementType.SHOP_SALE, BigDecimal.ONE, "Sale", "SALE", 3L, OWNER_PHONE));
+        assertThrows(BadRequestException.class, () -> h.service().record(
+                6L, MovementType.PURCHASE, BigDecimal.ONE, "Purchase", "PURCHASE", 4L, OWNER_PHONE));
+    }
+
+    @Test
     void addsTenBunchAndCreatesSingleLedgerMovement() {
         Harness h = createHarness(veg(6L, "Spinach", UnitType.BUNCH), BigDecimal.ZERO, null);
         StockMovement m = h.service().record(

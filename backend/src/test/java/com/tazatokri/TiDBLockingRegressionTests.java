@@ -98,8 +98,10 @@ class TiDBLockingRegressionTests {
         Query promoByCode = PromoOfferRepository.class.getMethod("findByCodeIgnoreCaseForUpdate", String.class)
                 .getAnnotation(Query.class);
         String promoSql = promoByCode.value().replaceAll("\\s+", " ").trim().toUpperCase();
-        assertTrue(promoSql.contains("UPPER(CODE) = UPPER(:CODE)"),
-                "findByCodeIgnoreCaseForUpdate must preserve case-insensitive code lookup");
+        assertTrue(promoSql.contains("WHERE CODE = UPPER(:CODE)"),
+                "findByCodeIgnoreCaseForUpdate must stay case-insensitive for input and use the code index");
+        assertFalse(promoSql.contains("UPPER(CODE)"),
+                "wrapping the column in UPPER() forces a full scan that locks every promo row");
     }
 
     @Test

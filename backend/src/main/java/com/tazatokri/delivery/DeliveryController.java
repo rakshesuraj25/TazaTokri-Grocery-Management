@@ -63,7 +63,9 @@ public class DeliveryController {
 		return service.verifyOtp(id, req.otp(), auth.getName());
 	}
 
+	// Riders cannot approve their own exception; the shop (OWNER/STAFF) must authorize it.
 	@PostMapping("/{id}/otp/manual-override")
+	@PreAuthorize("hasAnyRole('OWNER','STAFF')")
 	public OtpVerifyResponse manualOtpOverride(
 			@PathVariable Long id,
 			@Valid @RequestBody ManualOtpOverrideRequest req,

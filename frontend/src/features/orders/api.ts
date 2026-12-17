@@ -52,6 +52,12 @@ export const ordersApi = {
       body,
     ),
 
+  /** Issues a fresh delivery code for the customer to read out to the rider. */
+  issueDeliveryCode: (orderId: number | string) =>
+    api.post<{ orderId: number; otp: string; expiresAt: string; maxAttempts: number }>(
+      `/api/customer/orders/${orderId}/delivery-otp`,
+    ),
+
   /** Staff / Owner order endpoints */
   listStaffOrders: (params: { date?: string; status?: OrderStatus; token?: string } = {}) => {
     const qs = new URLSearchParams()

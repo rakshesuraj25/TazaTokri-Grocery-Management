@@ -258,7 +258,12 @@
     "payPrefix": "भुगतान:",
     "deliveryPrefix": "डिलीवरी:",
     "tokenPrefix": "टोकन #{{token}}",
-    "previousAttempts": "पिछले प्रयास"
+    "previousAttempts": "पिछले प्रयास",
+    "deliveryCodeTitle": "डिलीवरी कोड",
+    "deliveryCodeHint": "ऑर्डर आप तक पहुँचने पर ही यह कोड डिलीवरी पार्टनर को बताएं।",
+    "deliveryCodeShow": "डिलीवरी कोड दिखाएं",
+    "deliveryCodeRefresh": "नया कोड लें",
+    "deliveryCodeExpires": "{{time}} तक मान्य"
   },
   "errors": {
     "generic": "कुछ गलत हुआ। कृपया फिर कोशिश करें।",

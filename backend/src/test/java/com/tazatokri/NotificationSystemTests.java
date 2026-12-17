@@ -79,6 +79,70 @@ class NotificationSystemTests {
     }
 
     @Test
+    void riderCanTriggerNotificationsOnlyForOrdersAssignedToThem() {
+        CustomerOrder order = new CustomerOrder();
+        setField(order, "id", 202L);
+        order.setCustomerId(1L);
+        order.setStatus(OrderStatus.CONFIRMED);
+        order.setEstimatedTotal(new BigDecimal("250.00"));
+
+        User customer = new User();
+        setField(customer, "id", 1L);
+        customer.setFullName("Anita");
+        customer.setPhone("9822011223");
+
+        User assignedRider = new User();
+        setField(assignedRider, "id", 7L);
+        assignedRider.setPhone("9111111111");
+        assignedRider.setRoles(java.util.Set.of(com.tazatokri.user.Role.DELIVERY));
+
+        User otherRider = new User();
+        setField(otherRider, "id", 8L);
+        otherRider.setPhone("9222222222");
+        otherRider.setRoles(java.util.Set.of(com.tazatokri.user.Role.DELIVERY));
+
+        User staff = new User();
+        setField(staff, "id", 9L);
+        staff.setPhone("9333333333");
+        staff.setRoles(java.util.Set.of(com.tazatokri.user.Role.STAFF));
+
+        List<User> all = List.of(customer, assignedRider, otherRider, staff);
+        UserRepository userRepo = proxy(UserRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "findByPhone" -> all.stream().filter(u -> u.getPhone().equals(a[0])).findFirst();
+            case "findById" -> all.stream().filter(u -> u.getId().equals(a[0])).findFirst();
+            default -> Optional.empty();
+        });
+        CustomerOrderRepository orderRepo = proxy(CustomerOrderRepository.class, (p, m, a) ->
+                "findWithDetailsById".equals(m.getName()) && Long.valueOf(202L).equals(a[0])
+                        ? Optional.of(order) : Optional.empty());
+        NotificationPreferenceRepository prefRepo = proxy(NotificationPreferenceRepository.class,
+                (p, m, a) -> Optional.empty());
+        NotificationLogRepository logRepo = proxy(NotificationLogRepository.class, (p, m, a) ->
+                "save".equals(m.getName()) ? a[0] : Optional.empty());
+
+        com.tazatokri.delivery.DeliveryAttempt attempt = new com.tazatokri.delivery.DeliveryAttempt();
+        attempt.setOrderId(202L);
+        attempt.setDeliveryUserId(7L);
+        com.tazatokri.delivery.DeliveryAttemptRepository attempts = proxy(
+                com.tazatokri.delivery.DeliveryAttemptRepository.class, (p, m, a) ->
+                        "findByOrderIdOrderByIdAsc".equals(m.getName()) && Long.valueOf(202L).equals(a[0])
+                                ? List.of(attempt) : List.of());
+
+        NotificationService service = new NotificationService(prefRepo, logRepo, orderRepo, userRepo,
+                new WhatsAppCloudApiProvider(false, "", "", "", "v21.0", ""), "9999999999");
+        service.setDeliveryAttempts(attempts);
+
+        // A rider who is not assigned to the order cannot read its customer message.
+        assertThrows(com.tazatokri.common.ResourceNotFoundException.class, () -> service.triggerOrderEventNotification(
+                202L, NotificationEventType.ORDER_CONFIRMED, null, "9222222222"));
+        // The assigned rider and shop staff can.
+        assertNotNull(service.triggerOrderEventNotification(
+                202L, NotificationEventType.ORDER_CONFIRMED, null, "9111111111").messageText());
+        assertNotNull(service.triggerOrderEventNotification(
+                202L, NotificationEventType.ORDER_CONFIRMED, null, "9333333333"));
+    }
+
+    @Test
     void deduplicatesEventsRetriesTransientFailuresAndNeverBlocksOrders() {
         List<NotificationLog> store = new ArrayList<>();
         AtomicInteger providerCalls = new AtomicInteger(0);
