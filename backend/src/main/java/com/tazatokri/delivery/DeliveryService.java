@@ -598,6 +598,29 @@ public class DeliveryService {
 			throw new BadRequestException("Delivery OTP is already verified for order #" + orderId);
 		}
 
+		// Without WhatsApp a new code here would reach nobody, so keep the one the customer
+		// is already reading in their app instead of cancelling it.
+		boolean whatsappAvailable = whatsappProvider != null && whatsappProvider.isConfiguredAndEnabled();
+		if (!whatsappAvailable) {
+			DeliveryOtp customerCode = otpRepo.findByOrderIdAndStatus(orderId, "ACTIVE").stream()
+					.filter(x -> "CUSTOMER_APP".equals(x.getDeliveryChannel())
+							&& a.getId().equals(x.getDeliveryAttemptId())
+							&& x.getExpiresAt().isAfter(LocalDateTime.now()))
+					.findFirst()
+					.orElse(null);
+			if (customerCode != null) {
+				User owner = users.findById(o.getCustomerId()).orElse(null);
+				return new OtpIssueResponse(
+						orderId,
+						a.getId(),
+						customerCode.getExpiresAt(),
+						customerCode.getMaxAttempts(),
+						"CUSTOMER_APP",
+						maskPhone(owner != null ? owner.getPhone() : ""),
+						"The customer already has a delivery code in their app. Ask them to read it to you.");
+			}
+		}
+
 		invalidateActiveOtps(orderId);
 
 		int codeInt = 100000 + SECURE_RANDOM.nextInt(900000);

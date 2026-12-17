@@ -51,6 +51,7 @@ public class DeliveryRules {
     private final Path settingsPath;
     private final Clock clock;
     private final DeliveryServiceablePincodeService pincodeService;
+    private final StoreSettingsRepository settingsRepository;
 
     public DeliveryRules(
             List<String> pincodes,
@@ -82,6 +83,18 @@ public class DeliveryRules {
         this(pincodes, minOrder, fee, freeAbove, cutoff, settingsFile, clock, null);
     }
 
+    public DeliveryRules(
+            List<String> pincodes,
+            BigDecimal minOrder,
+            BigDecimal fee,
+            BigDecimal freeAbove,
+            String cutoff,
+            String settingsFile,
+            Clock clock,
+            DeliveryServiceablePincodeService pincodeService) {
+        this(pincodes, minOrder, fee, freeAbove, cutoff, settingsFile, clock, pincodeService, null);
+    }
+
     @Autowired
     public DeliveryRules(
             @Value("${app.delivery.pincodes:}") List<String> pincodes, // legacy list; serviceability is format-based
@@ -91,7 +104,9 @@ public class DeliveryRules {
             @Value("${app.delivery.cutoff-time}") String cutoff,
             @Value("${app.settings.file:}") String settingsFile,
             Clock clock,
-            @Autowired(required = false) DeliveryServiceablePincodeService pincodeService) {
+            @Autowired(required = false) DeliveryServiceablePincodeService pincodeService,
+            @Autowired(required = false) StoreSettingsRepository settingsRepository) {
+        this.settingsRepository = settingsRepository;
         this.settingsPath = (settingsFile != null && !settingsFile.isBlank())
                 ? Paths.get(settingsFile).toAbsolutePath().normalize()
                 : null;
@@ -103,6 +118,20 @@ public class DeliveryRules {
 
         Snapshot loaded = tryLoadPersisted(initial);
         Snapshot effective = loaded != null ? loaded : initial;
+
+        // Settings saved by the owner in the database win over the legacy file and configured defaults.
+        if (settingsRepository != null) {
+            StoreSettings saved = settingsRepository.findById(StoreSettings.SINGLETON_ID).orElse(null);
+            if (saved != null) {
+                effective = buildValidatedSnapshot(
+                        effective.pincodes(),
+                        saved.getMinOrder(),
+                        saved.getDeliveryFee(),
+                        saved.getFreeAbove(),
+                        saved.getCutoffTime(),
+                        saved.isStoreOpen());
+            }
+        }
 
         if (this.pincodeService != null) {
             List<String> dbPincodes = this.pincodeService.loadOrSeed(effective.pincodes());
@@ -169,6 +198,11 @@ public class DeliveryRules {
         Snapshot updated = buildValidatedSnapshot(pincodes, minOrder, fee, freeAbove, cutoffTime, storeOpen);
         if (pincodeService != null) {
             pincodeService.replaceAll(updated.pincodes());
+        }
+        if (settingsRepository != null) {
+            // Fails loudly: the owner must not be told a change is saved when it is not.
+            settingsRepository.save(new StoreSettings(updated.minOrder(), updated.fee(), updated.freeAbove(),
+                    updated.cutoff().format(TIME_FMT), updated.storeOpen()));
         }
         persistSnapshot(updated);
         current.set(updated);
