@@ -56,7 +56,8 @@ const purchaseSchema = z
     { path: ['items'], message: 'staff.purchase.duplicateVegError' },
   )
 
-type PurchaseFormValues = z.infer<typeof purchaseSchema>
+type PurchaseFormValues = z.output<typeof purchaseSchema>
+type PurchaseFormInput = z.input<typeof purchaseSchema>
 
 export default function NewPurchasePage() {
   const { t } = useTranslation()
@@ -78,7 +79,7 @@ export default function NewPurchasePage() {
     setValue,
     watch,
     formState: { errors },
-  } = useForm<PurchaseFormValues>({
+  } = useForm<PurchaseFormInput, unknown, PurchaseFormValues>({
     resolver: zodResolver(purchaseSchema),
     defaultValues: {
       supplierId: 0,

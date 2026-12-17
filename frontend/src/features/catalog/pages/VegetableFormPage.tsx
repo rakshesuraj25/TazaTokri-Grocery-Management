@@ -47,7 +47,8 @@ const createVegSchema = z
     message: 'staff.catalog.oneDefaultError',
   })
 
-type VegFormValues = z.infer<typeof createVegSchema>
+type VegFormValues = z.output<typeof createVegSchema>
+type VegFormInput = z.input<typeof createVegSchema>
 
 export default function VegetableFormPage() {
   const { t } = useTranslation()
@@ -69,7 +70,7 @@ export default function VegetableFormPage() {
     watch,
     setValue,
     formState: { errors },
-  } = useForm<VegFormValues>({
+  } = useForm<VegFormInput, unknown, VegFormValues>({
     resolver: zodResolver(createVegSchema),
     defaultValues: {
       nameEn: '',
