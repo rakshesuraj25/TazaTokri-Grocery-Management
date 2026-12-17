@@ -1,6 +1,7 @@
 package com.tazatokri.delivery;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -9,14 +10,34 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.ResourceNotFoundException;
 
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
+import software.amazon.awssdk.core.checksums.ResponseChecksumValidation;
+import software.amazon.awssdk.core.exception.SdkException;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3ClientBuilder;
+import software.amazon.awssdk.services.s3.S3Configuration;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+
 @Component
 public class ProofStorageProvider {
+
+	private static final Logger log = LoggerFactory.getLogger(ProofStorageProvider.class);
 
 	public record StoredProofFile(
 			String storageProvider,
@@ -30,14 +51,19 @@ public class ProofStorageProvider {
 	private final Path localRootDir;
 	private final long maxUploadBytes;
 	private final String s3Bucket;
-	private final String s3Endpoint;
+	/** Null when photos are kept on local disk. */
+	private final S3Client s3;
 
+	@Autowired
 	public ProofStorageProvider(
 			@Value("${app.storage.provider:LOCAL}") String providerMode,
 			@Value("${app.storage.local-dir:./data/private-uploads}") String localDir,
 			@Value("${app.delivery.pod.max-upload-bytes:5242880}") long maxUploadBytes,
 			@Value("${app.storage.s3.bucket:}") String s3Bucket,
-			@Value("${app.storage.s3.endpoint:}") String s3Endpoint) {
+			@Value("${app.storage.s3.endpoint:}") String s3Endpoint,
+			@Value("${app.storage.s3.region:auto}") String s3Region,
+			@Value("${app.storage.s3.access-key:}") String s3AccessKey,
+			@Value("${app.storage.s3.secret-key:}") String s3SecretKey) {
 		this.providerMode = (providerMode == null || providerMode.isBlank())
 				? "LOCAL"
 				: providerMode.trim().toUpperCase();
@@ -45,22 +71,57 @@ public class ProofStorageProvider {
 				? "./data/private-uploads"
 				: localDir.trim()).toAbsolutePath().normalize();
 		this.maxUploadBytes = maxUploadBytes > 0 ? maxUploadBytes : 5242880L;
-		this.s3Bucket = s3Bucket != null ? s3Bucket.trim() : "";
-		this.s3Endpoint = s3Endpoint != null ? s3Endpoint.trim() : "";
+		this.s3Bucket = trim(s3Bucket);
+		this.s3 = switch (this.providerMode) {
+			case "LOCAL" -> null;
+			case "S3", "R2", "S3_R2" -> buildClient(trim(s3Endpoint), trim(s3Region), trim(s3AccessKey),
+					trim(s3SecretKey));
+			// A typo must not silently fall back to a disk that is wiped on redeploy.
+			default -> throw new IllegalStateException(
+					"Unknown STORAGE_PROVIDER '" + this.providerMode + "': use LOCAL, S3 or R2");
+		};
 	}
 
-	/** Reports the storage actually in use; S3/R2 settings are accepted but not implemented yet. */
+	/** Local-disk storage, for tests. */
+	public ProofStorageProvider(String providerMode, String localDir, long maxUploadBytes, String s3Bucket,
+			String s3Endpoint) {
+		this(providerMode, localDir, maxUploadBytes, s3Bucket, s3Endpoint, "auto", "", "");
+	}
+
+	private S3Client buildClient(String endpoint, String region, String accessKey, String secretKey) {
+		if (s3Bucket.isBlank() || accessKey.isBlank() || secretKey.isBlank()) {
+			throw new IllegalStateException("STORAGE_PROVIDER=" + providerMode
+					+ " needs S3_BUCKET, S3_ACCESS_KEY and S3_SECRET_KEY");
+		}
+		S3ClientBuilder builder = S3Client.builder()
+				.httpClientBuilder(UrlConnectionHttpClient.builder())
+				.region(Region.of(region.isBlank() ? "auto" : region))
+				.credentialsProvider(StaticCredentialsProvider.create(
+						AwsBasicCredentials.create(accessKey, secretKey)))
+				// R2 and most S3-compatible stores reject the SDK's optional checksum trailers.
+				.requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
+				.responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
+				.serviceConfiguration(S3Configuration.builder()
+						.pathStyleAccessEnabled(true)
+						.chunkedEncodingEnabled(false)
+						.build());
+		if (!endpoint.isBlank()) {
+			builder.endpointOverride(URI.create(endpoint));
+		}
+		return builder.build();
+	}
+
+	private static String trim(String value) {
+		return value == null ? "" : value.trim();
+	}
+
+	/** Reports the storage actually in use. */
 	public String getProviderMode() {
-		return isS3Configured() ? "LOCAL (S3/R2 configured but not implemented)" : "LOCAL";
+		return s3 == null ? "LOCAL" : "S3";
 	}
 
 	public long getMaxUploadBytes() {
 		return maxUploadBytes;
-	}
-
-	public boolean isS3Configured() {
-		return ("S3".equals(providerMode) || "R2".equals(providerMode) || "S3_R2".equals(providerMode))
-				&& !s3Bucket.isBlank();
 	}
 
 	/**
@@ -82,18 +143,29 @@ public class ProofStorageProvider {
 		String uuid = UUID.randomUUID().toString();
 		String storageKey = "pod/" + uuid + format.extension;
 
-		try {
-			Path target = resolveSafeLocalPath(storageKey);
-			Files.createDirectories(target.getParent());
-			Files.write(target, bytes, StandardOpenOption.CREATE_NEW);
-		} catch (IOException e) {
-			throw new BadRequestException("Failed to store proof of delivery image securely.");
+		if (s3 != null) {
+			try {
+				s3.putObject(PutObjectRequest.builder()
+						.bucket(s3Bucket)
+						.key(storageKey)
+						.contentType(format.mimeType)
+						.build(), RequestBody.fromBytes(bytes));
+			} catch (SdkException e) {
+				log.error("Proof photo upload to object storage failed", e);
+				throw new BadRequestException("Failed to store proof of delivery image securely.");
+			}
+		} else {
+			try {
+				Path target = resolveSafeLocalPath(storageKey);
+				Files.createDirectories(target.getParent());
+				Files.write(target, bytes, StandardOpenOption.CREATE_NEW);
+			} catch (IOException e) {
+				throw new BadRequestException("Failed to store proof of delivery image securely.");
+			}
 		}
 
-		// Only local disk storage is implemented; record where the bytes really are.
-		String effectiveProvider = "LOCAL";
 		return new StoredProofFile(
-				effectiveProvider,
+				getProviderMode(),
 				storageKey,
 				format.mimeType,
 				bytes.length,
@@ -101,7 +173,20 @@ public class ProofStorageProvider {
 	}
 
 	public byte[] loadProofImage(String storageKey) {
-		Path target = resolveSafeLocalPath(storageKey);
+		Path target = resolveSafeLocalPath(storageKey); // also validates the key
+		if (s3 != null) {
+			try {
+				return s3.getObjectAsBytes(GetObjectRequest.builder()
+						.bucket(s3Bucket)
+						.key(storageKey)
+						.build()).asByteArray();
+			} catch (NoSuchKeyException e) {
+				// photos saved before the switch to object storage may still be on disk
+			} catch (SdkException e) {
+				log.error("Proof photo download from object storage failed", e);
+				throw new ResourceNotFoundException("Unable to read proof of delivery image");
+			}
+		}
 		if (!Files.exists(target) || !Files.isRegularFile(target)) {
 			throw new ResourceNotFoundException("Proof of delivery image not found");
 		}
