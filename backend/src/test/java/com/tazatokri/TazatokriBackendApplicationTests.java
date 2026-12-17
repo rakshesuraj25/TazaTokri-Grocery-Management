@@ -1793,6 +1793,13 @@ class TazatokriBackendApplicationTests {
                 .getAnnotation(org.springframework.security.access.prepost.PreAuthorize.class);
         assertNotNull(overrideRule);
         assertFalse(overrideRule.value().contains("DELIVERY"));
+        // A rider asking for a code must not cancel the one the customer is reading.
+        var riderResp = deliveryService.issueOtp(900L, "9222222222");
+        assertEquals("CUSTOMER_APP", riderResp.deliveryChannel());
+        assertEquals("ACTIVE", otpStore.get(0).getStatus());
+        assertEquals(1, otpStore.size());
+        // Once the customer's code has expired, the rider can issue a new one.
+        otpStore.get(0).setExpiresAt(java.time.LocalDateTime.now().minusMinutes(1));
         int base = otpStore.size();
 
         // 4. Issue OTP -> verify OTP is hashed (not plaintext) and masked in response
