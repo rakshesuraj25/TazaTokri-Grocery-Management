@@ -60,7 +60,7 @@ export default function SignupPage() {
               <div className="bg-secondary mb-1 flex size-14 items-center justify-center rounded-full">
                 <LogoMark size="md" decorative />
               </div>
-              <CardTitle className="font-organic text-2xl">{t('auth.signup')}</CardTitle>
+              <CardTitle as="h1" className="font-organic text-2xl">{t('auth.signup')}</CardTitle>
               <CardDescription>{t('auth.signupSubtitle')}</CardDescription>
             </CardHeader>
 

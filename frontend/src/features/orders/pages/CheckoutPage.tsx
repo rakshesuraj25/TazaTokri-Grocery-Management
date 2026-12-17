@@ -144,6 +144,7 @@ export default function CheckoutPage() {
       <div className="p-4">
         <EmptyState
           icon={<ShoppingBasket className="size-8" aria-hidden />}
+          headingLevel="h1"
           title={t('shop.cartEmpty')}
           description={t('shop.cartEmptyHint')}
           actionLabel={t('nav.shop')}

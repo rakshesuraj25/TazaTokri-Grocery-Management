@@ -177,6 +177,7 @@ export default function BackupsPage() {
                 <Input
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
+                  aria-label={t('backups.notePlaceholder')}
                   placeholder={t('backups.notePlaceholder')}
                   className="w-60"
                 />

@@ -291,6 +291,7 @@ export default function SuppliersPage() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label={t('suppliers.searchPlaceholder')}
                 placeholder={t('suppliers.searchPlaceholder')}
                 className="rounded-full pl-9"
               />
