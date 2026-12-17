@@ -28,6 +28,28 @@
 	</properties>
 
 	<!-- Dependencies -->
+	<!-- razorpay-java (even 1.4.10) still ships OkHttp 3.10.0, which can accept the wrong
+	     TLS certificate (GHSA-3cqm-mf7h-prrj). OkHttp 4 keeps the same Java API. -->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.squareup.okhttp3</groupId>
+				<artifactId>okhttp</artifactId>
+				<version>4.12.1</version>
+			</dependency>
+			<dependency>
+				<groupId>com.squareup.okhttp3</groupId>
+				<artifactId>logging-interceptor</artifactId>
+				<version>4.12.1</version>
+			</dependency>
+			<dependency>
+				<groupId>org.json</groupId>
+				<artifactId>json</artifactId>
+				<version>20261213</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<dependencies>
 
 		<!-- Spring Data JPA -->
