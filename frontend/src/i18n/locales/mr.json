@@ -146,7 +146,8 @@
     "storeSettings": "दुकान सेटिंग्ज",
     "notifications": "सूचना",
     "retentionPromos": "ग्राहक टिकवणूक व ऑफर्स",
-    "backups": "बॅकअप"
+    "backups": "बॅकअप",
+    "complaints": "तक्रारी"
   },
   "roles": {
     "OWNER": "मालक",
@@ -1525,7 +1526,19 @@
     "paidLabel": "भरलेले",
     "outstandingLabel": "बाकी",
     "invalidPhone": "वैध १०-अंकी भारतीय मोबाईल नंबर टाका",
-    "mobilePlaceholder": "१०-अंकी मोबाईल"
+    "mobilePlaceholder": "१०-अंकी मोबाईल",
+    "ratesTitle": "पुरवठादारांचे दर",
+    "ratesHint": "अलीकडील खरेदीत प्रत्येक पुरवठादाराने प्रत्येक भाजीसाठी लावलेला दर.",
+    "ratesPeriod": "कालावधी",
+    "ratesDays": "{{count}} दिवस",
+    "ratesNone": "या कालावधीत खरेदी नाही.",
+    "ratesVegetable": "भाजी",
+    "ratesSupplier": "पुरवठादार",
+    "ratesLast": "शेवटचा दर",
+    "ratesLowest": "सर्वात कमी",
+    "ratesAverage": "सरासरी",
+    "ratesPurchases": "खरेदी",
+    "ratesCheapest": "सर्वात स्वस्त"
   },
   "retention": {
     "title": "ग्राहक टिकवणूक आणि विपणन",
@@ -1683,5 +1696,40 @@
     "retryRefund": "पुन्हा प्रयत्न करा",
     "retryQueued": "रिफंड पुन्हा रांगेत लावला",
     "refundOrder": "ऑर्डर #{{id}}"
+  },
+  "complaints": {
+    "reportButton": "या ऑर्डरमधील समस्या कळवा",
+    "reportHint": "डिलिव्हरीनंतर २४ तासांच्या आत. समस्येचा फोटो जोडा.",
+    "whichItems": "कोणत्या वस्तूंमध्ये समस्या होती?",
+    "whatWrong": "काय चुकीचे होते?",
+    "photo": "समस्येचा फोटो",
+    "send": "तक्रार पाठवा",
+    "sent": "तक्रार पाठवली. दुकान ती तपासेल.",
+    "chooseItems": "किमान एक वस्तू निवडा.",
+    "describe": "समस्या लिहा (किमान १० अक्षरे).",
+    "photoRequired": "समस्येचा फोटो जोडा.",
+    "yourReport": "तुमची तक्रार",
+    "refundOnline": "मूळ पेमेंटवर परतावा:",
+    "refundUpi": "UPI द्वारे परत दिले:",
+    "filter": "तक्रारी फिल्टर करा",
+    "all": "सर्व",
+    "none": "तक्रारी नाहीत",
+    "orderNo": "ऑर्डर #{{id}}",
+    "viewPhoto": "फोटो पहा",
+    "photoAlt": "ऑर्डर #{{id}} साठी ग्राहकाचा फोटो",
+    "onlineHint": "ऑनलाइन पेमेंट: मंजुरीनंतर Razorpay द्वारे परतावा जाईल.",
+    "upiHint": "कॅश ऑन डिलिव्हरी: आधी ग्राहकाला UPI ने पैसे द्या, मग UPI संदर्भ क्रमांक लिहा.",
+    "amount": "परतावा रक्कम",
+    "upiReference": "UPI संदर्भ क्रमांक",
+    "note": "ग्राहकासाठी नोंद",
+    "approve": "परतावा मंजूर करा",
+    "reject": "नाकारा",
+    "approved": "परतावा मंजूर",
+    "rejected": "तक्रार नाकारली",
+    "status": {
+      "OPEN": "दुकानाकडून तपासणी बाकी",
+      "APPROVED": "परतावा मंजूर",
+      "REJECTED": "मंजूर नाही"
+    }
   }
 }

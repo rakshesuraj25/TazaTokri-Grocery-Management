@@ -130,18 +130,23 @@ public class ProofStorageProvider {
 	 * and writes the file to private storage.
 	 */
 	public StoredProofFile storeProofImage(byte[] bytes) {
+		return storeImage(bytes, "pod/", "Proof of delivery image");
+	}
+
+	/** Stores a validated photo under the given key prefix (for example "pod/" or "complaints/"). */
+	public StoredProofFile storeImage(byte[] bytes, String keyPrefix, String label) {
 		if (bytes == null || bytes.length == 0) {
-			throw new BadRequestException("Proof of delivery image file is empty.");
+			throw new BadRequestException(label + " file is empty.");
 		}
 		if (bytes.length > maxUploadBytes) {
-			throw new BadRequestException("Proof of delivery image exceeds maximum allowed size of "
+			throw new BadRequestException(label + " exceeds maximum allowed size of "
 					+ (maxUploadBytes / (1024 * 1024)) + " MB.");
 		}
 
 		DetectedImageFormat format = detectImageMagicBytes(bytes);
 		String sha256 = sha256Hex(bytes);
 		String uuid = UUID.randomUUID().toString();
-		String storageKey = "pod/" + uuid + format.extension;
+		String storageKey = keyPrefix + uuid + format.extension;
 
 		if (s3 != null) {
 			try {
@@ -152,7 +157,7 @@ public class ProofStorageProvider {
 						.build(), RequestBody.fromBytes(bytes));
 			} catch (SdkException e) {
 				log.error("Proof photo upload to object storage failed", e);
-				throw new BadRequestException("Failed to store proof of delivery image securely.");
+				throw new BadRequestException("Failed to store " + label.toLowerCase() + " securely.");
 			}
 		} else {
 			try {
@@ -160,7 +165,7 @@ public class ProofStorageProvider {
 				Files.createDirectories(target.getParent());
 				Files.write(target, bytes, StandardOpenOption.CREATE_NEW);
 			} catch (IOException e) {
-				throw new BadRequestException("Failed to store proof of delivery image securely.");
+				throw new BadRequestException("Failed to store " + label.toLowerCase() + " securely.");
 			}
 		}
 

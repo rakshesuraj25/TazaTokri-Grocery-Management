@@ -146,7 +146,8 @@
     "storeSettings": "Store Settings",
     "notifications": "Notifications",
     "retentionPromos": "Retention & Promos",
-    "backups": "Backups"
+    "backups": "Backups",
+    "complaints": "Complaints"
   },
   "roles": {
     "OWNER": "Owner",
@@ -1525,7 +1526,19 @@
     "paidLabel": "Paid",
     "outstandingLabel": "Outstanding",
     "invalidPhone": "Enter a valid 10-digit Indian mobile number",
-    "mobilePlaceholder": "10-digit mobile"
+    "mobilePlaceholder": "10-digit mobile",
+    "ratesTitle": "Supplier rates",
+    "ratesHint": "What each supplier charged per vegetable on recent purchases.",
+    "ratesPeriod": "Period",
+    "ratesDays": "{{count}} days",
+    "ratesNone": "No purchases in this period.",
+    "ratesVegetable": "Vegetable",
+    "ratesSupplier": "Supplier",
+    "ratesLast": "Last rate",
+    "ratesLowest": "Lowest",
+    "ratesAverage": "Average",
+    "ratesPurchases": "Purchases",
+    "ratesCheapest": "Cheapest"
   },
   "retention": {
     "title": "Customer Retention & Marketing",
@@ -1683,5 +1696,40 @@
     "retryRefund": "Retry",
     "retryQueued": "Refund queued again",
     "refundOrder": "Order #{{id}}"
+  },
+  "complaints": {
+    "reportButton": "Report a problem with this order",
+    "reportHint": "Within 24 hours of delivery. Add a photo of the problem.",
+    "whichItems": "Which items had a problem?",
+    "whatWrong": "What was wrong?",
+    "photo": "Photo of the problem",
+    "send": "Send report",
+    "sent": "Report sent. The shop will review it.",
+    "chooseItems": "Choose at least one item.",
+    "describe": "Describe the problem (at least 10 characters).",
+    "photoRequired": "Add a photo of the problem.",
+    "yourReport": "Your problem report",
+    "refundOnline": "Refund to your original payment:",
+    "refundUpi": "Paid back by UPI:",
+    "filter": "Filter complaints",
+    "all": "All",
+    "none": "No complaints",
+    "orderNo": "Order #{{id}}",
+    "viewPhoto": "View photo",
+    "photoAlt": "Customer photo for order #{{id}}",
+    "onlineHint": "Paid online: approving sends the refund through Razorpay.",
+    "upiHint": "Cash on delivery: pay the customer by UPI first, then enter the UPI reference.",
+    "amount": "Refund amount",
+    "upiReference": "UPI reference",
+    "note": "Note to customer",
+    "approve": "Approve refund",
+    "reject": "Reject",
+    "approved": "Refund approved",
+    "rejected": "Complaint rejected",
+    "status": {
+      "OPEN": "Waiting for the shop",
+      "APPROVED": "Refund approved",
+      "REJECTED": "Not approved"
+    }
   }
 }

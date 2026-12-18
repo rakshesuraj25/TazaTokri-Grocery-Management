@@ -27,6 +27,7 @@ import {
   Megaphone,
   TrendingUp,
   DatabaseBackup,
+  MessageSquareWarning,
 } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { Logo, LogoMark } from '@/components/Logo'
@@ -180,6 +181,11 @@ export function StaffLayout() {
             to: '/staff/riders',
             icon: <Truck className="size-5 shrink-0" aria-hidden />,
             label: t('nav.ridersCod'),
+          },
+          {
+            to: '/staff/complaints',
+            icon: <MessageSquareWarning className="size-5 shrink-0" aria-hidden />,
+            label: t('nav.complaints'),
           },
         ],
       },
