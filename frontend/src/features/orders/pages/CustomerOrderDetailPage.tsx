@@ -36,6 +36,7 @@ import {
 import { OrderStatusStepper } from '../components/OrderStatusStepper'
 import { PendingPaymentCard } from '../components/PendingPaymentCard'
 import { DeliveryCodeCard } from '../components/DeliveryCodeCard'
+import { ReportProblemCard } from '@/features/complaints/components/ReportProblemCard'
 
 interface RazorpaySuccessPayload {
   razorpay_order_id: string
@@ -346,6 +347,8 @@ export default function CustomerOrderDetailPage() {
       )}
 
       {order.status === 'OUT_FOR_DELIVERY' && <DeliveryCodeCard orderId={order.id} />}
+
+      {order.status === 'DELIVERED' && <ReportProblemCard orderId={order.id} items={order.items} />}
 
       <Card className="divide-border divide-y p-4">
         {order.items.map((item) => (

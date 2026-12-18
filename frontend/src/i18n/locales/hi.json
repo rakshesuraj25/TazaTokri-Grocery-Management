@@ -146,7 +146,8 @@
     "storeSettings": "स्टोर सेटिंग्स",
     "notifications": "सूचनाएं",
     "retentionPromos": "ग्राहक जुड़ाव और ऑफ़र",
-    "backups": "बैकअप"
+    "backups": "बैकअप",
+    "complaints": "शिकायतें"
   },
   "roles": {
     "OWNER": "मालिक",
@@ -1525,7 +1526,19 @@
     "paidLabel": "भुगतान किया",
     "outstandingLabel": "बकाया",
     "invalidPhone": "वैध 10-अंकीय भारतीय मोबाइल नंबर दर्ज करें",
-    "mobilePlaceholder": "10-अंकीय मोबाइल"
+    "mobilePlaceholder": "10-अंकीय मोबाइल",
+    "ratesTitle": "सप्लायर दरें",
+    "ratesHint": "हाल की खरीद में हर सप्लायर ने हर सब्ज़ी का कितना दाम लिया।",
+    "ratesPeriod": "अवधि",
+    "ratesDays": "{{count}} दिन",
+    "ratesNone": "इस अवधि में कोई खरीद नहीं।",
+    "ratesVegetable": "सब्ज़ी",
+    "ratesSupplier": "सप्लायर",
+    "ratesLast": "पिछली दर",
+    "ratesLowest": "सबसे कम",
+    "ratesAverage": "औसत",
+    "ratesPurchases": "खरीद",
+    "ratesCheapest": "सबसे सस्ता"
   },
   "retention": {
     "title": "ग्राहक जुड़ाव और मार्केटिंग",
@@ -1683,5 +1696,40 @@
     "retryRefund": "फिर कोशिश करें",
     "retryQueued": "रिफंड फिर से कतार में है",
     "refundOrder": "ऑर्डर #{{id}}"
+  },
+  "complaints": {
+    "reportButton": "इस ऑर्डर में समस्या बताएं",
+    "reportHint": "डिलीवरी के 24 घंटे के अंदर। समस्या की फोटो जोड़ें।",
+    "whichItems": "किन चीज़ों में समस्या थी?",
+    "whatWrong": "क्या गड़बड़ थी?",
+    "photo": "समस्या की फोटो",
+    "send": "शिकायत भेजें",
+    "sent": "शिकायत भेज दी गई। दुकान इसे देखेगी।",
+    "chooseItems": "कम से कम एक चीज़ चुनें।",
+    "describe": "समस्या लिखें (कम से कम 10 अक्षर)।",
+    "photoRequired": "समस्या की फोटो जोड़ें।",
+    "yourReport": "आपकी शिकायत",
+    "refundOnline": "मूल भुगतान पर रिफंड:",
+    "refundUpi": "UPI से वापस दिया:",
+    "filter": "शिकायतें फ़िल्टर करें",
+    "all": "सभी",
+    "none": "कोई शिकायत नहीं",
+    "orderNo": "ऑर्डर #{{id}}",
+    "viewPhoto": "फोटो देखें",
+    "photoAlt": "ऑर्डर #{{id}} के लिए ग्राहक की फोटो",
+    "onlineHint": "ऑनलाइन भुगतान: मंज़ूरी पर Razorpay से रिफंड जाएगा।",
+    "upiHint": "कैश ऑन डिलीवरी: पहले ग्राहक को UPI से भुगतान करें, फिर UPI रेफ़रेंस लिखें।",
+    "amount": "रिफंड राशि",
+    "upiReference": "UPI रेफ़रेंस",
+    "note": "ग्राहक के लिए नोट",
+    "approve": "रिफंड मंज़ूर करें",
+    "reject": "अस्वीकार करें",
+    "approved": "रिफंड मंज़ूर",
+    "rejected": "शिकायत अस्वीकार",
+    "status": {
+      "OPEN": "दुकान की समीक्षा बाकी",
+      "APPROVED": "रिफंड मंज़ूर",
+      "REJECTED": "मंज़ूर नहीं"
+    }
   }
 }
