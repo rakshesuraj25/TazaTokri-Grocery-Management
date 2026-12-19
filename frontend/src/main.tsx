@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { z } from 'zod'
 import { App } from './app/App'
-import { useAuthStore } from './features/auth/store'
+import { handleUnauthorized } from './features/auth/sessionExpiry'
 import { queryClient } from './app/providers'
 import './i18n/index'
 import './styles/globals.css'
@@ -10,19 +10,9 @@ import './styles/globals.css'
 // The Content-Security-Policy forbids eval; tell Zod not to probe for it on every page.
 z.config({ jitless: true })
 
-/**
- * Global 401 handler: the API client dispatches `auth:unauthorized`.
- * Clear the whole session (token + persisted user + cached queries)
- * and send the user to login with a "session expired" hint.
- */
+/** Global 401 handler: the API client dispatches `auth:unauthorized`. */
 window.addEventListener('auth:unauthorized', () => {
-  const wasLoggedIn = !!useAuthStore.getState().user
-  useAuthStore.getState().logout()
-  queryClient.clear()
-  if (wasLoggedIn && !window.location.pathname.startsWith('/login')) {
-    const next = encodeURIComponent(window.location.pathname)
-    window.location.assign(`/login?expired=1&next=${next}`)
-  }
+  handleUnauthorized(queryClient, window.location.pathname, (url) => window.location.assign(url))
 })
 
 async function prepare() {
