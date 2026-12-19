@@ -33,13 +33,14 @@ const STATUS_FILTERS: Array<OrderStatus | 'ALL'> = [
 export default function StaffOrdersPage() {
   const { t } = useTranslation()
   useOrderLiveUpdates('ops')
-  const [date, setDate] = useState<string>(() => todayIST())
+  const today = todayIST()
+  const [date, setDate] = useState<string>(today)
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'ALL'>('ALL')
   const [search, setSearch] = useState('')
   const [showDispatchBoard, setShowDispatchBoard] = useState(false)
 
   const catalog = useStaffCatalog()
-  const orders = useStaffOrders({ date: date || undefined })
+  const orders = useStaffOrders({ date })
   const confirmOrder = useConfirmOrder()
 
   const catalogById = useMemo(
@@ -110,13 +111,13 @@ export default function StaffOrdersPage() {
             <Input
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => setDate(e.target.value || today)}
               aria-label={t('checkout.deliveryDate')}
               className="w-44"
             />
-            {date && (
-              <Button variant="ghost" size="sm" onClick={() => setDate('')}>
-                {t('common.all')}
+            {date !== today && (
+              <Button variant="ghost" size="sm" onClick={() => setDate(today)}>
+                {t('common.today')}
               </Button>
             )}
           </div>
@@ -125,7 +126,7 @@ export default function StaffOrdersPage() {
 
       {showDispatchBoard && (
         <StaffDeliveryBoardPanel
-          date={date || undefined}
+          date={date}
           onRequestAssign={(orderId) => {
             const match = (orders.data ?? []).find(
               (o) => String(o.id) === String(orderId),
