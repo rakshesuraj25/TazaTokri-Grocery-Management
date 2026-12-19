@@ -1214,7 +1214,7 @@
     "posUpiBills": "POS UPI संग्रह ({{count}} बिल)",
     "deliveryUpiQr": "डिलीवरी UPI QR संग्रह",
     "razorpayCollections": "ऑनलाइन Razorpay संग्रह",
-    "razorpayRefunds": "Razorpay रिफ़ंड (डिजिटल)",
+    "razorpayRefunds": "UPI और Razorpay रिफ़ंड",
     "purchaseSpendRef": "तिथि पर स्टॉक खरीद खर्च (संदर्भ)",
     "closingSummaryTitle": "क्लोजिंग सारांश",
     "countAndCloseTitle": "दराज गिनें और दिन बंद करें",

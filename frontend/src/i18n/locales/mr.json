@@ -1214,7 +1214,7 @@
     "posUpiBills": "POS UPI जमा ({{count}} बिले)",
     "deliveryUpiQr": "डिलिव्हरी UPI QR जमा",
     "razorpayCollections": "ऑनलाइन Razorpay जमा",
-    "razorpayRefunds": "Razorpay परतावा (डिजिटल)",
+    "razorpayRefunds": "UPI आणि Razorpay परतावा",
     "purchaseSpendRef": "तारखेचा साठा खरेदी खर्च (संदर्भ)",
     "closingSummaryTitle": "बंद सारांश",
     "countAndCloseTitle": "गल्ला मोजा आणि दिवस बंद करा",

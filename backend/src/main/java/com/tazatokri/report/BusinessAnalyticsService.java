@@ -233,8 +233,8 @@ public class BusinessAnalyticsService {
         BigDecimal codSettledToShop = scale(payments.sumCashSettledBetween(periodStart, periodEnd));
         BigDecimal codPendingSettlement = scale(payments.sumPendingCashTotal());
         BigDecimal cashRefunds = scale(payments.sumSuccessfulRefundsByMethodBetween(PaymentMethod.CASH, periodStart, periodEnd));
-        BigDecimal digitalRefunds = scale(payments.sumSuccessfulRefundsByMethodBetween(PaymentMethod.RAZORPAY, periodStart, periodEnd));
-        BigDecimal totalRefunds = cashRefunds.add(digitalRefunds).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalRefunds = scale(payments.sumSuccessfulRefundsBetween(periodStart, periodEnd));
+        BigDecimal digitalRefunds = totalRefunds.subtract(cashRefunds);   // everything not paid in cash: UPI and Razorpay
 
         BigDecimal cashCollections = posCash.add(codSettledToShop).setScale(2, RoundingMode.HALF_UP);
         BigDecimal upiDigitalCollections = posUpi.add(deliveryUpi).add(razorpay).setScale(2, RoundingMode.HALF_UP);

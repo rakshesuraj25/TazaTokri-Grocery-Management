@@ -1214,7 +1214,7 @@
     "posUpiBills": "POS UPI collections ({{count}} bills)",
     "deliveryUpiQr": "Delivery UPI QR collections",
     "razorpayCollections": "Online Razorpay collections",
-    "razorpayRefunds": "Razorpay refunds (digital)",
+    "razorpayRefunds": "UPI and Razorpay refunds",
     "purchaseSpendRef": "Stock purchase spend on date (reference)",
     "closingSummaryTitle": "Closing Summary",
     "countAndCloseTitle": "Count Drawer & Close Day",
