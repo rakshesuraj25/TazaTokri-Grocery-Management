@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { reportOverviewApi, type BusinessOverviewResponse } from '@/features/report/overviewApi'
@@ -73,6 +73,15 @@ describe('Business Overview Dashboard', () => {
         codPendingSettlement: '300.00',
         supplierOutstandingPayable: '1250.00',
       },
+      moneyReceived: {
+        total: '3800.00',
+        shopCash: '1300.00',
+        shopUpi: '400.00',
+        riderCash: '1000.00',
+        riderUpi: '250.00',
+        online: '850.00',
+        refunded: '120.00',
+      },
       recentActivity: [
         {
           type: 'ORDER',
@@ -92,6 +101,16 @@ describe('Business Overview Dashboard', () => {
     expect(await screen.findByText('₹4,500.00')).toBeInTheDocument()
     expect(screen.getByText(/\+50\.0% vs yesterday/i)).toBeInTheDocument()
     expect(screen.getAllByText('₹300.00').length).toBeGreaterThanOrEqual(2)
+
+    // Sales booked and money received are separate figures
+    const booked = within(screen.getByTestId('sales-booked'))
+    expect(booked.getByRole('heading', { name: 'Sales Booked Today' })).toBeInTheDocument()
+    expect(booked.getByText('₹4,500.00')).toBeInTheDocument()
+    const received = within(screen.getByTestId('money-received'))
+    expect(received.getByText('₹3,800.00')).toBeInTheDocument()
+    expect(received.getByText('Cash paid to riders').nextSibling).toHaveTextContent('₹1,000.00')
+    expect(received.getByText(/refunded today/i).nextSibling).toHaveTextContent('₹120.00')
+    expect(received.getByText(/cash still with riders/i).nextSibling).toHaveTextContent('₹300.00')
 
     // Order overview & Financials
     expect(screen.getByText('Pending Confirmation')).toBeInTheDocument()
@@ -168,6 +187,8 @@ describe('Business Overview Dashboard', () => {
     renderDashboard()
     expect(await screen.findByText(/no inventory alerts/i)).toBeInTheDocument()
     expect(screen.getByText(/no sales recorded today/i)).toBeInTheDocument()
+    // an older server without the new figures must not break the dashboard
+    expect(screen.queryByTestId('money-received')).not.toBeInTheDocument()
     expect(screen.getByText(/no recent activity/i)).toBeInTheDocument()
   })
 })

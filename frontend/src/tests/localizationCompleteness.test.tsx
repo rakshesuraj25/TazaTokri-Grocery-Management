@@ -176,7 +176,7 @@ describe('Complete Application Localization (EN / MR / HI)', () => {
     expect(screen.getByText('Order Overview (Today)')).toBeInTheDocument()
     expect(screen.getByText('Financial Overview')).toBeInTheDocument()
     expect(screen.getByText('Manage Orders')).toBeInTheDocument()
-    expect(screen.getByText("Today's Sales")).toBeInTheDocument()
+    expect(screen.getByText('Sales Booked Today')).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
 
     // 2. Switch to Marathi -> no mixed English dashboard strings remain
@@ -188,11 +188,11 @@ describe('Complete Application Localization (EN / MR / HI)', () => {
     expect(screen.getByText('ऑर्डरचा आढावा (आज)')).toBeInTheDocument()
     expect(screen.getByText('आर्थिक आढावा')).toBeInTheDocument()
     expect(screen.getByText('ऑर्डर व्यवस्थापित करा')).toBeInTheDocument()
-    expect(screen.getByText('आजची विक्री')).toBeInTheDocument()
+    expect(screen.getByText('आज नोंदवलेली विक्री')).toBeInTheDocument()
     expect(screen.queryByText('Business Overview')).not.toBeInTheDocument()
     expect(screen.queryByText('Quick Actions')).not.toBeInTheDocument()
     expect(screen.queryByText('Financial Overview')).not.toBeInTheDocument()
-    expect(screen.queryByText("Today's Sales")).not.toBeInTheDocument()
+    expect(screen.queryByText('Sales Booked Today')).not.toBeInTheDocument()
     expect(localStorage.getItem('tazatokri-lang')).toBe('mr')
     expect(document.documentElement.lang).toBe('mr')
 
@@ -205,7 +205,7 @@ describe('Complete Application Localization (EN / MR / HI)', () => {
     expect(screen.getByText('ऑर्डर का अवलोकन (आज)')).toBeInTheDocument()
     expect(screen.getByText('वित्तीय अवलोकन')).toBeInTheDocument()
     expect(screen.getByText('ऑर्डर प्रबंधित करें')).toBeInTheDocument()
-    expect(screen.getByText('आज की बिक्री')).toBeInTheDocument()
+    expect(screen.getByText('आज दर्ज बिक्री')).toBeInTheDocument()
     expect(localStorage.getItem('tazatokri-lang')).toBe('hi')
     expect(document.documentElement.lang).toBe('hi')
   })

@@ -78,6 +78,11 @@ class BusinessOverviewTests {
                         case "getBills" -> 2L;
                         case "getTotal" -> new BigDecimal("600.00");
                         default -> null;
+                    }), proxy(SaleRepository.PaymentSummary.class, (p2, m2, a2) -> switch (m2.getName()) {
+                        case "getMethod" -> SalePaymentMethod.UPI;
+                        case "getBills" -> 1L;
+                        case "getTotal" -> new BigDecimal("120.00");
+                        default -> null;
                     }));
                 }
                 yield List.of(proxy(SaleRepository.PaymentSummary.class, (p2, m2, a2) -> switch (m2.getName()) {
@@ -131,10 +136,16 @@ class BusinessOverviewTests {
                         case "getBills" -> 2L;
                         case "getTotal" -> new BigDecimal("400.00");
                         default -> null;
+                    }),
+                    proxy(PaymentRepository.MethodTotal.class, (p2, m2, a2) -> switch (m2.getName()) {
+                        case "getMethod" -> PaymentMethod.UPI_QR;
+                        case "getBills" -> 1L;
+                        case "getTotal" -> new BigDecimal("80.00");
+                        default -> null;
                     }));
             case "sumCashSettledBetween" -> new BigDecimal("250.00");
             case "sumPendingCashTotal" -> new BigDecimal("150.00");
-            case "sumSuccessfulRefundsByMethodBetween" -> BigDecimal.ZERO;
+            case "sumSuccessfulRefundsBetween" -> new BigDecimal("75.00");
             default -> throw new UnsupportedOperationException("PaymentRepository." + m.getName());
         });
 
@@ -181,12 +192,12 @@ class BusinessOverviewTests {
 
         BusinessOverviewService.BusinessOverviewResponse res = overviewService.overview();
 
-        // KPIs & comparison (today = 600 POS + 2150 online = 2750; yesterday = 400 POS + 2150 online = 2550)
+        // KPIs & comparison (today = 720 POS + 2150 online = 2870; yesterday = 400 POS + 2150 online = 2550)
         assertEquals(today, res.kpis().date());
-        assertEquals(new BigDecimal("2750.00"), res.kpis().todaySales());
+        assertEquals(new BigDecimal("2870.00"), res.kpis().todaySales());
         assertEquals(new BigDecimal("2550.00"), res.kpis().yesterdaySales());
-        assertEquals(new BigDecimal("200.00"), res.kpis().salesChangeAmount());
-        assertEquals(new BigDecimal("7.8"), res.kpis().salesChangePercent());
+        assertEquals(new BigDecimal("320.00"), res.kpis().salesChangeAmount());
+        assertEquals(new BigDecimal("12.5"), res.kpis().salesChangePercent());
 
         // Order status counts
         assertEquals(2L, res.orderStatus().pendingConfirmation());
@@ -198,11 +209,22 @@ class BusinessOverviewTests {
 
         // Financials (cashCollections = 600 POS + 250 COD settled = 850; 150 pending COD separate)
         assertEquals(new BigDecimal("850.00"), res.financials().todayCashSales());
-        assertEquals(new BigDecimal("500.00"), res.financials().todayDigitalSales());
+        assertEquals(new BigDecimal("700.00"), res.financials().todayDigitalSales());
         assertEquals(new BigDecimal("400.00"), res.financials().codCollected());
         assertEquals(new BigDecimal("250.00"), res.financials().codSettledToShop());
         assertEquals(new BigDecimal("150.00"), res.financials().codPendingSettlement());
         assertEquals(new BigDecimal("650.00"), res.financials().supplierOutstandingPayable());
+
+        // Money received: rider cash counts in full when collected (400), not when settled (250);
+        // the refund is reported but not taken off
+        BusinessOverviewService.MoneyReceived money = res.moneyReceived();
+        assertEquals(new BigDecimal("1700.00"), money.total());
+        assertEquals(new BigDecimal("600.00"), money.shopCash());
+        assertEquals(new BigDecimal("120.00"), money.shopUpi());
+        assertEquals(new BigDecimal("400.00"), money.riderCash());
+        assertEquals(new BigDecimal("80.00"), money.riderUpi());
+        assertEquals(new BigDecimal("500.00"), money.online());
+        assertEquals(new BigDecimal("75.00"), money.refunded());
 
         // Top selling today with unit
         assertEquals(1, res.topSellingToday().size());
@@ -230,7 +252,7 @@ class BusinessOverviewTests {
         SaleItemRepository saleItemRepo = proxy(SaleItemRepository.class, (p, m, a) -> List.of());
         CustomerOrderRepository orderRepo = proxy(CustomerOrderRepository.class, (p, m, a) -> List.of());
         PaymentRepository paymentRepo = proxy(PaymentRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "sumCashSettledBetween", "sumPendingCashTotal", "sumSuccessfulRefundsByMethodBetween" -> BigDecimal.ZERO;
+            case "sumCashSettledBetween", "sumPendingCashTotal", "sumSuccessfulRefundsBetween" -> BigDecimal.ZERO;
             default -> List.of();
         });
         PurchaseRepository purchaseRepo = proxy(PurchaseRepository.class, (p, m, a) -> switch (m.getName()) {
@@ -287,7 +309,7 @@ class BusinessOverviewTests {
         SaleItemRepository saleItemRepo = proxy(SaleItemRepository.class, (p, m, a) -> List.of());
         CustomerOrderRepository orderRepo = proxy(CustomerOrderRepository.class, (p, m, a) -> List.of());
         PaymentRepository paymentRepo = proxy(PaymentRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "sumCashSettledBetween", "sumPendingCashTotal", "sumSuccessfulRefundsByMethodBetween" -> BigDecimal.ZERO;
+            case "sumCashSettledBetween", "sumPendingCashTotal", "sumSuccessfulRefundsBetween" -> BigDecimal.ZERO;
             default -> List.of();
         });
         PurchaseRepository purchaseRepo = proxy(PurchaseRepository.class, (p, m, a) -> switch (m.getName()) {
@@ -373,7 +395,7 @@ class BusinessOverviewTests {
         PaymentRepository paymentRepo = proxy(PaymentRepository.class, (p, m, a) -> {
             totalQueries.incrementAndGet();
             return switch (m.getName()) {
-                case "sumCashSettledBetween", "sumPendingCashTotal" -> BigDecimal.ZERO;
+                case "sumCashSettledBetween", "sumPendingCashTotal", "sumSuccessfulRefundsBetween" -> BigDecimal.ZERO;
                 case "sumSuccessfulCollectionsByMethodBetween" -> List.of();
                 default -> throw new UnsupportedOperationException("PaymentRepository." + m.getName());
             };
@@ -422,7 +444,7 @@ class BusinessOverviewTests {
 
         service.overview();
 
-        assertEquals(22, totalQueries.get());
+        assertEquals(23, totalQueries.get());
         assertEquals(1, vegQueries.get());
         assertEquals(3, recentOrderLimit.get());
     }
@@ -500,7 +522,7 @@ class BusinessOverviewTests {
             default -> List.of();
         });
         PaymentRepository paymentRepo = proxy(PaymentRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "sumCashSettledBetween", "sumPendingCashTotal" -> BigDecimal.ZERO;
+            case "sumCashSettledBetween", "sumPendingCashTotal", "sumSuccessfulRefundsBetween" -> BigDecimal.ZERO;
             default -> List.of();
         });
         PurchaseRepository purchaseRepo = proxy(PurchaseRepository.class, (p, m, a) -> switch (m.getName()) {
