@@ -1,3 +1,4 @@
+import type { BaseUnit } from '@/features/catalog/types'
 export type OrderStatus =
   | 'PENDING_PAYMENT'
   | 'PLACED'
@@ -64,6 +65,8 @@ export interface OrderItemResponse {
   estimatedLineTotal: string | number
   actualQuantity: string | number | null
   finalLineTotal: string | number | null
+  /** Unit that quantity and actualQuantity are measured in. Missing on responses from older servers. */
+  baseUnit?: BaseUnit | null
 }
 
 export interface OrderResponse {

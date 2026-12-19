@@ -1,5 +1,6 @@
 package com.tazatokri.order;
 
+import com.tazatokri.catalog.UnitType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -73,16 +74,17 @@ public record OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paym
                 tokenDate, tokenNumber, dailyToken, null, null);
     }
 
+    /** baseUnit is the unit that quantity and actualQuantity are measured in (KG, PIECE or BUNCH). */
     public record Item(Long vegetableId, String vegetableName, BigDecimal quantity,
             BigDecimal unitPrice, BigDecimal estimatedLineTotal,
-            BigDecimal actualQuantity, BigDecimal finalLineTotal) {}
+            BigDecimal actualQuantity, BigDecimal finalLineTotal, UnitType baseUnit) {}
 
     public static OrderResponse from(CustomerOrder o, boolean withItems) {
         List<Item> items = withItems
                 ? o.getItems().stream().map(i -> new Item(i.getVegetable().getId(),
                         i.getVegetable().getNameEn(), i.getQuantity(), i.getUnitPrice(),
                         i.getEstimatedLineTotal(), i.getActualQuantity(),
-                        i.getFinalLineTotal())).toList()
+                        i.getFinalLineTotal(), i.getVegetable().getBaseUnit())).toList()
                 : List.of();
         return new OrderResponse(o.getId(), o.getStatus(), o.getPaymentMethod(),
                 o.getDeliveryDate(), o.getDeliveryAddress(), o.getDeliveryPincode(),

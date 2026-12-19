@@ -40,6 +40,7 @@ function makeOrder(
         estimatedLineTotal: '160.00',
         actualQuantity: isPackedOrLater ? '2.100' : null,
         finalLineTotal: isPackedOrLater ? '168.00' : null,
+        baseUnit: 'KG',
       },
     ],
     ...overrides,
@@ -131,7 +132,7 @@ describe('Customer Journey QA Stage 4: Order Lifecycle & Tracking', () => {
       screen.getByText(
         (_content, element) =>
           element?.tagName === 'P' &&
-          /2\.1\s*\(ordered\s*2\)/i.test(element.textContent ?? ''),
+          /2\.1\s+kg packed \(ordered 2\s+kg\)/i.test(element.textContent ?? ''),
       ),
     ).toBeInTheDocument()
   })

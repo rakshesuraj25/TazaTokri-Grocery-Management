@@ -19,7 +19,7 @@ import { SaveCurrentBasketDialog } from '@/features/baskets/components/SaveCurre
 import { CustomerOrderWhatsAppBar } from '@/features/notifications/components/CustomerOrderWhatsAppBar'
 import { PAYMENT_POLL_INTERVAL_MS } from '@/lib/businessRules'
 import { fmtDate } from '@/lib/dates'
-import { formatQty } from '@/lib/money'
+import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 import { toApiError } from '@/lib/api'
 import {
   useCancelCustomerOrder,
@@ -362,8 +362,12 @@ export default function CustomerOrderDetailPage() {
                 <p className="font-display truncate font-bold">{item.vegetableName}</p>
                 <p className="text-muted-foreground text-xs">
                   {item.actualQuantity !== null
-                    ? `${formatQty(item.actualQuantity)} (ordered ${formatQty(item.quantity)})`
-                    : formatQty(item.quantity)}{' '}
+                    ? t('staff.orders.packedVsOrdered', {
+                        actual: formatQtyWithUnit(item.actualQuantity, item.baseUnit, t),
+                        ordered: formatQtyWithUnit(item.quantity, item.baseUnit, t),
+                        defaultValue: '{{actual}} packed (ordered {{ordered}})',
+                      })
+                    : formatQtyWithUnit(item.quantity, item.baseUnit, t)}{' '}
                   × <MoneyDisplay value={item.unitPrice} />
                 </p>
               </div>
