@@ -8,16 +8,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
-import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.tazatokri.common.BadRequestException;
@@ -25,7 +27,9 @@ import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.payment.PaymentMethod;
 import com.tazatokri.payment.PaymentRepository;
 import com.tazatokri.purchase.PurchaseRepository;
+import com.tazatokri.report.CashClosing;
 import com.tazatokri.report.CashClosingController;
+import com.tazatokri.report.CashClosingRepository;
 import com.tazatokri.report.CashClosingService;
 import com.tazatokri.report.CashClosingService.CloseDayRequest;
 import com.tazatokri.report.CashClosingService.DailyCashTallyResponse;
@@ -41,7 +45,23 @@ class CashClosingTests {
         return (T) Proxy.newProxyInstance(iface.getClassLoader(), new Class<?>[] { iface }, handler);
     }
 
-    private CashClosingService buildService(String storageFile, Clock clock) {
+    /** The database table, as a map: it outlives the service, the way rows outlive a restart. */
+    private static CashClosingRepository table(Map<LocalDate, CashClosing> rows) {
+        return proxy(CashClosingRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "findByClosingDate" -> Optional.ofNullable(rows.get((LocalDate) a[0]));
+            case "existsByClosingDate" -> rows.containsKey((LocalDate) a[0]);
+            case "findAllByOrderByClosingDateDesc" -> rows.values().stream()
+                    .sorted(Comparator.comparing(CashClosing::getClosingDate).reversed()).toList();
+            case "saveAndFlush" -> {
+                CashClosing row = (CashClosing) a[0];
+                rows.put(row.getClosingDate(), row);
+                yield row;
+            }
+            default -> throw new UnsupportedOperationException(m.getName());
+        });
+    }
+
+    private CashClosingService buildService(Map<LocalDate, CashClosing> rows, Clock clock) {
         SaleRepository sales = proxy(SaleRepository.class, (p, m, a) -> {
             if ("summarizeByPayment".equals(m.getName())) {
                 SaleRepository.PaymentSummary cash = proxy(SaleRepository.PaymentSummary.class, (p2, m2, a2) ->
@@ -98,7 +118,7 @@ class CashClosingTests {
             return null;
         });
 
-        return new CashClosingService(sales, payments, purchases, clock, storageFile);
+        return new CashClosingService(sales, payments, purchases, table(rows), clock);
     }
 
     @Test
@@ -112,7 +132,7 @@ class CashClosingTests {
     void calculatesExpectedCashExcludingUnsettledCodAndDigitalPayments() {
         Instant nowIst = ZonedDateTime.of(2026, 11, 21, 20, 15, 0, 0, IST).toInstant();
         Clock clock = Clock.fixed(nowIst, IST);
-        CashClosingService service = buildService("", clock);
+        CashClosingService service = buildService(new TreeMap<>(), clock);
 
         LocalDate today = LocalDate.of(2026, 11, 21);
         DailyCashTallyResponse openTally = service.getTally(today);
@@ -148,12 +168,12 @@ class CashClosingTests {
     }
 
     @Test
-    void preventsDuplicateClosingRejectsFutureDatesAndPersistsCarryForward(@TempDir Path tempDir) {
+    void preventsDuplicateClosingRejectsFutureDatesAndPersistsCarryForward() {
         Instant nowIst = ZonedDateTime.of(2026, 11, 21, 21, 0, 0, 0, IST).toInstant();
         Clock clock = Clock.fixed(nowIst, IST);
-        String file = tempDir.resolve("cash-closing.properties").toString();
+        Map<LocalDate, CashClosing> rows = new TreeMap<>();
 
-        CashClosingService service = buildService(file, clock);
+        CashClosingService service = buildService(rows, clock);
         LocalDate today = LocalDate.of(2026, 11, 21);
 
         service.closeDay(
@@ -177,6 +197,12 @@ class CashClosingTests {
                         null),
                 "9999999999"));
 
+        // An amount with extra digits typed by mistake is refused with a clear message
+        assertThrows(BadRequestException.class, () -> service.closeDay(
+                new CloseDayRequest(today.minusDays(1), BigDecimal.ZERO, BigDecimal.ZERO, null,
+                        new BigDecimal("10000000.00"), null),
+                "9999999999"));
+
         // Future date rejected
         assertThrows(BadRequestException.class, () -> service.closeDay(
                 new CloseDayRequest(
@@ -188,10 +214,10 @@ class CashClosingTests {
                         null),
                 "9999999999"));
 
-        // Reload from persisted file & verify next day suggested opening cash
+        // A new service (as after a restart) still sees the closing; verify next day suggested opening cash
         Clock nextDayClock = Clock.fixed(
                 ZonedDateTime.of(2026, 11, 22, 9, 0, 0, 0, IST).toInstant(), IST);
-        CashClosingService reloaded = buildService(file, nextDayClock);
+        CashClosingService reloaded = buildService(rows, nextDayClock);
         assertEquals(1, reloaded.history().size());
         DailyCashTallyResponse nextDay = reloaded.getTally(today.plusDays(1));
         assertEquals("OPEN", nextDay.status());

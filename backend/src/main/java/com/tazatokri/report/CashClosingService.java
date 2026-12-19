@@ -1,26 +1,14 @@
 package com.tazatokri.report;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.Properties;
-import java.util.concurrent.ConcurrentHashMap;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,8 +23,8 @@ import com.tazatokri.sales.SaleRepository;
 @Service
 public class CashClosingService {
 
-    private static final Logger log = LoggerFactory.getLogger(CashClosingService.class);
     public static final ZoneId IST = ZoneId.of("Asia/Kolkata");
+    private static final BigDecimal MAX_AMOUNT = new BigDecimal("9999999.99");
 
     public record DailyCashTallyResponse(
             LocalDate date,
@@ -92,33 +80,20 @@ public class CashClosingService {
     private final SaleRepository sales;
     private final PaymentRepository payments;
     private final PurchaseRepository purchases;
+    private final CashClosingRepository closings;
     private final Clock clock;
-    private final Path storagePath;
-    private final Map<LocalDate, ClosedRecord> closedByDate = new ConcurrentHashMap<>();
 
     public CashClosingService(
             SaleRepository sales,
             PaymentRepository payments,
             PurchaseRepository purchases,
+            CashClosingRepository closings,
             Clock clock) {
-        this(sales, payments, purchases, clock, "");
-    }
-
-    @Autowired
-    public CashClosingService(
-            SaleRepository sales,
-            PaymentRepository payments,
-            PurchaseRepository purchases,
-            Clock clock,
-            @Value("${app.cash-closing.file:}") String storageFile) {
         this.sales = sales;
         this.payments = payments;
         this.purchases = purchases;
-        this.clock = clock != null ? clock : Clock.system(IST);
-        this.storagePath = (storageFile != null && !storageFile.isBlank())
-                ? Paths.get(storageFile).toAbsolutePath().normalize()
-                : null;
-        loadPersisted();
+        this.closings = closings;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -126,15 +101,16 @@ public class CashClosingService {
         LocalDate d = date != null ? date : LocalDate.now(clock.withZone(IST));
         LiveTotals live = queryLiveTotals(d);
 
-        ClosedRecord prev = closedByDate.get(d.minusDays(1));
-        BigDecimal suggestedOpening = prev != null ? prev.actualCashCounted() : zero();
+        BigDecimal suggestedOpening = closings.findByClosingDate(d.minusDays(1))
+                .map(CashClosing::getActualCashCounted)
+                .orElseGet(CashClosingService::zero);
 
-        ClosedRecord closed = closedByDate.get(d);
+        CashClosing closed = closings.findByClosingDate(d).orElse(null);
         if (closed != null) {
             return new DailyCashTallyResponse(
                     d,
                     "CLOSED",
-                    closed.openingCash(),
+                    closed.getOpeningCash(),
                     suggestedOpening,
                     live.shopCashSales(),
                     live.shopCashBills(),
@@ -149,14 +125,14 @@ public class CashClosingService {
                     live.cashRefunds(),
                     live.digitalRefunds(),
                     live.purchaseSpend(),
-                    closed.cashExpenses(),
-                    closed.expenseNote(),
-                    closed.expectedCash(),
-                    closed.actualCashCounted(),
-                    closed.difference(),
-                    closed.note(),
-                    closed.closedBy(),
-                    closed.closedAt(),
+                    closed.getCashExpenses(),
+                    closed.getExpenseNote(),
+                    closed.getExpectedCash(),
+                    closed.getActualCashCounted(),
+                    closed.getDifference(),
+                    closed.getNote(),
+                    closed.getClosedBy(),
+                    closed.getClosedAt(),
                     live.hasTransactions());
         }
 
@@ -198,13 +174,13 @@ public class CashClosingService {
 
     @Transactional(readOnly = true)
     public List<ClosedRecord> history() {
-        return closedByDate.values().stream()
-                .sorted(Comparator.comparing(ClosedRecord::date).reversed())
+        return closings.findAllByOrderByClosingDateDesc().stream()
+                .map(CashClosingService::toRecord)
                 .toList();
     }
 
-    @Transactional(readOnly = true)
-    public synchronized DailyCashTallyResponse closeDay(CloseDayRequest req, String ownerPhone) {
+    @Transactional
+    public DailyCashTallyResponse closeDay(CloseDayRequest req, String ownerPhone) {
         if (req == null) {
             throw new BadRequestException("Closing payload is required");
         }
@@ -213,8 +189,8 @@ public class CashClosingService {
         if (d.isAfter(todayIst)) {
             throw new BadRequestException("Cannot close a future business date");
         }
-        if (closedByDate.containsKey(d)) {
-            throw new DuplicateResourceException("Daily cash closing is already completed for " + d);
+        if (closings.existsByClosingDate(d)) {
+            throw alreadyClosed(d);
         }
 
         BigDecimal opening = requireNonNegative(req.openingCash(), "Opening cash");
@@ -232,27 +208,26 @@ public class CashClosingService {
                 live.cashRefunds());
         BigDecimal diff = counted.subtract(expected).setScale(2, RoundingMode.HALF_UP);
 
-        String cleanExpenseNote = trimToNull(req.expenseNote(), 200);
-        String cleanNote = trimToNull(req.note(), 300);
-        LocalDateTime closedAt = LocalDateTime.now(clock.withZone(IST));
-
-        ClosedRecord record = new ClosedRecord(
-                d,
-                opening,
-                live.shopCashSales(),
-                live.codCashSettledToShop(),
-                expenses,
-                cleanExpenseNote,
-                live.cashRefunds(),
-                expected,
-                counted,
-                diff,
-                cleanNote,
-                ownerPhone != null ? ownerPhone : "OWNER",
-                closedAt);
-
-        closedByDate.put(d, record);
-        persistAll();
+        CashClosing closing = new CashClosing();
+        closing.setClosingDate(d);
+        closing.setOpeningCash(opening);
+        closing.setShopCashSales(live.shopCashSales());
+        closing.setCodCashSettled(live.codCashSettledToShop());
+        closing.setCashExpenses(expenses);
+        closing.setExpenseNote(trimToNull(req.expenseNote(), 200));
+        closing.setCashRefunds(live.cashRefunds());
+        closing.setExpectedCash(expected);
+        closing.setActualCashCounted(counted);
+        closing.setDifference(diff);
+        closing.setNote(trimToNull(req.note(), 300));
+        closing.setClosedBy(ownerPhone != null ? ownerPhone : "OWNER");
+        closing.setClosedAt(LocalDateTime.now(clock.withZone(IST)));
+        try {
+            closings.saveAndFlush(closing);
+        } catch (DataIntegrityViolationException e) {
+            // two devices closed the same day together; the unique date lets only one in
+            throw alreadyClosed(d);
+        }
         return getTally(d);
     }
 
@@ -370,6 +345,9 @@ public class CashClosingService {
         if (value.signum() < 0) {
             throw new BadRequestException(label + " cannot be negative");
         }
+        if (value.compareTo(MAX_AMOUNT) > 0) {
+            throw new BadRequestException(label + " is too large");
+        }
         return value.setScale(2, RoundingMode.HALF_UP);
     }
 
@@ -379,71 +357,24 @@ public class CashClosingService {
         return trimmed.length() > maxLen ? trimmed.substring(0, maxLen) : trimmed;
     }
 
-    private void loadPersisted() {
-        if (storagePath == null || !Files.exists(storagePath)) {
-            return;
-        }
-        try {
-            Properties props = new Properties();
-            try (var in = Files.newInputStream(storagePath)) {
-                props.load(in);
-            }
-            for (String key : props.stringPropertyNames()) {
-                if (!key.endsWith(".closedAt")) continue;
-                String dateStr = key.substring(0, key.length() - ".closedAt".length());
-                LocalDate d = LocalDate.parse(dateStr);
-                closedByDate.put(d, new ClosedRecord(
-                        d,
-                        new BigDecimal(props.getProperty(dateStr + ".openingCash", "0.00")),
-                        new BigDecimal(props.getProperty(dateStr + ".shopCashSales", "0.00")),
-                        new BigDecimal(props.getProperty(dateStr + ".codCashSettledToShop", "0.00")),
-                        new BigDecimal(props.getProperty(dateStr + ".cashExpenses", "0.00")),
-                        trimToNull(props.getProperty(dateStr + ".expenseNote"), 200),
-                        new BigDecimal(props.getProperty(dateStr + ".cashRefunds", "0.00")),
-                        new BigDecimal(props.getProperty(dateStr + ".expectedCash", "0.00")),
-                        new BigDecimal(props.getProperty(dateStr + ".actualCashCounted", "0.00")),
-                        new BigDecimal(props.getProperty(dateStr + ".difference", "0.00")),
-                        trimToNull(props.getProperty(dateStr + ".note"), 300),
-                        props.getProperty(dateStr + ".closedBy", "OWNER"),
-                        LocalDateTime.parse(props.getProperty(dateStr + ".closedAt"))));
-            }
-        } catch (Exception ex) {
-            log.warn("Could not load persisted cash closing records from {}", storagePath, ex);
-        }
+    private static DuplicateResourceException alreadyClosed(LocalDate d) {
+        return new DuplicateResourceException("Daily cash closing is already completed for " + d);
     }
 
-    private void persistAll() {
-        if (storagePath == null) {
-            return;
-        }
-        try {
-            Path parent = storagePath.getParent();
-            if (parent != null) {
-                Files.createDirectories(parent);
-            }
-            Properties props = new Properties();
-            for (ClosedRecord r : closedByDate.values()) {
-                String p = r.date().toString();
-                props.setProperty(p + ".openingCash", r.openingCash().toPlainString());
-                props.setProperty(p + ".shopCashSales", r.shopCashSales().toPlainString());
-                props.setProperty(p + ".codCashSettledToShop", r.codCashSettledToShop().toPlainString());
-                props.setProperty(p + ".cashExpenses", r.cashExpenses().toPlainString());
-                if (r.expenseNote() != null) props.setProperty(p + ".expenseNote", r.expenseNote());
-                props.setProperty(p + ".cashRefunds", r.cashRefunds().toPlainString());
-                props.setProperty(p + ".expectedCash", r.expectedCash().toPlainString());
-                props.setProperty(p + ".actualCashCounted", r.actualCashCounted().toPlainString());
-                props.setProperty(p + ".difference", r.difference().toPlainString());
-                if (r.note() != null) props.setProperty(p + ".note", r.note());
-                props.setProperty(p + ".closedBy", r.closedBy());
-                props.setProperty(p + ".closedAt", r.closedAt().toString());
-            }
-            Path tmp = storagePath.resolveSibling(storagePath.getFileName() + ".tmp");
-            try (var out = Files.newOutputStream(tmp)) {
-                props.store(out, "TazaTokri Daily Cash Closing Records");
-            }
-            Files.move(tmp, storagePath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (IOException ex) {
-            throw new IllegalStateException("Failed to persist daily cash closing record", ex);
-        }
+    private static ClosedRecord toRecord(CashClosing c) {
+        return new ClosedRecord(
+                c.getClosingDate(),
+                c.getOpeningCash(),
+                c.getShopCashSales(),
+                c.getCodCashSettled(),
+                c.getCashExpenses(),
+                c.getExpenseNote(),
+                c.getCashRefunds(),
+                c.getExpectedCash(),
+                c.getActualCashCounted(),
+                c.getDifference(),
+                c.getNote(),
+                c.getClosedBy(),
+                c.getClosedAt());
     }
 }
