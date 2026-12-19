@@ -2,8 +2,6 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
-  ArrowDownRight,
-  ArrowUpRight,
   Banknote,
   Calculator,
   ClipboardList,
@@ -27,6 +25,7 @@ import { toApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
 import { translateUnit } from '@/lib/i18nFormatters'
 import { formatMoney, formatQty } from '@/lib/money'
+import { MoneyTodayCards } from '../components/MoneyTodayCards'
 import { useBusinessOverview, type InventoryAlertItem } from '../overviewApi'
 
 function alertBadgeVariant(
@@ -100,37 +99,9 @@ export default function DashboardPage() {
         />
       ) : (
         <>
-          {/* 1. Primary KPI Cards */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <Card className="border-border rounded-2xl border p-4 shadow-[var(--shadow-card)]">
-              <p className="text-muted-foreground truncate text-xs font-medium tracking-wide uppercase">
-                {t('overview.todaysSales')}
-              </p>
-              <p className="font-display money-num text-foreground mt-1 text-2xl leading-none font-extrabold">
-                {formatMoney(data.kpis.todaySales)}
-              </p>
-              <div className="mt-1.5 flex items-center gap-1 text-xs">
-                {data.kpis.salesChangePercent !== null ? (
-                  Number(data.kpis.salesChangeAmount) >= 0 ? (
-                    <span className="text-primary inline-flex items-center font-semibold">
-                      <ArrowUpRight className="size-3.5" />+{data.kpis.salesChangePercent}%{' '}
-                      {t('overview.vsYesterday')}
-                    </span>
-                  ) : (
-                    <span className="text-tomato inline-flex items-center font-semibold">
-                      <ArrowDownRight className="size-3.5" />
-                      {data.kpis.salesChangePercent}% {t('overview.vsYesterday')}
-                    </span>
-                  )
-                ) : (
-                  <span className="text-muted-foreground">
-                    {t('overview.yesterdayAmount', {
-                      amount: formatMoney(data.kpis.yesterdaySales),
-                    })}
-                  </span>
-                )}
-              </div>
-            </Card>
+          {/* 1. Money today, then order counts */}
+          <MoneyTodayCards data={data} />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <Stat label={t('overview.todaysOrders')} value={data.kpis.todayOrders} />
             <Stat
               label={t('overview.pendingOrders')}

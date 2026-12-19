@@ -10,6 +10,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +38,7 @@ import com.tazatokri.order.OrderPaymentMethod;
 import com.tazatokri.order.OrderService;
 import com.tazatokri.order.PackRequest;
 import com.tazatokri.order.PlaceOrderRequest;
+import com.tazatokri.payment.PaymentRepository;
 
 /**
  * Complaint flow against real MySQL: the V17 schema, the 24-hour window, one complaint per order,
@@ -70,6 +72,7 @@ class Phase6a5ComplaintRealMySqlTest {
     @Autowired OrderFlowService flow;
     @Autowired InventoryService inventory;
     @Autowired ComplaintService complaints;
+    @Autowired PaymentRepository payments;
 
     private static Connection connect() throws Exception {
         return DriverManager.getConnection(JDBC_URL, "tazatokri_test", "tazatokri_test_pass");
@@ -185,6 +188,20 @@ class Phase6a5ComplaintRealMySqlTest {
 
         assertEquals("REFUND RAZORPAY PENDING 320.00", one("SELECT CONCAT_WS(' ', kind, method, status, amount) "
                 + "FROM payments WHERE kind = 'REFUND' AND order_id = " + id));
+    }
+
+    @Test
+    void refundTotalCountsUpiRefundsOnTheirOwnDayAndLeavesOutQueuedOnes() throws Exception {
+        LocalDateTime day = LocalDateTime.of(2031, 3, 5, 0, 0);       // a day no other test uses
+        Long id = deliveredOrder(1, "CASH");
+        String row = "INSERT INTO payments (order_id, kind, method, status, amount, created_at) VALUES (" + id;
+        sql(row + ",'REFUND','UPI_QR','SUCCESS',100.00,'2031-03-05 00:00:00')",
+            row + ",'REFUND','RAZORPAY','SUCCESS',40.00,'2031-03-05 23:59:59')",
+            row + ",'REFUND','RAZORPAY','PENDING',7.00,'2031-03-05 12:00:00')",
+            row + ",'COLLECTION','CASH','SUCCESS',9.00,'2031-03-05 12:00:00')",
+            row + ",'REFUND','UPI_QR','SUCCESS',5.00,'2031-03-06 00:00:00')");
+
+        assertEquals(0, new BigDecimal("140.00").compareTo(payments.sumSuccessfulRefundsBetween(day, day.plusDays(1))));
     }
 
     @Test

@@ -182,6 +182,19 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
         @Param("to") LocalDateTime to
     );
 
+    /** Refunds already paid back, by any method (a complaint refund can be paid by UPI). */
+    @Query("""
+        select coalesce(sum(p.amount), 0)
+        from Payment p
+        where p.kind = com.tazatokri.payment.PaymentKind.REFUND
+          and p.status = com.tazatokri.payment.PaymentStatus.SUCCESS
+          and p.createdAt >= :from and p.createdAt < :to
+        """)
+    BigDecimal sumSuccessfulRefundsBetween(
+        @Param("from") LocalDateTime from,
+        @Param("to") LocalDateTime to
+    );
+
     interface RiderCashSummary {
         Long getCollectedBy();
         BigDecimal getTotal();

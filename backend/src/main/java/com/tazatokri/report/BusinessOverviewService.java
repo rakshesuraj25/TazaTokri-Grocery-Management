@@ -87,6 +87,19 @@ public class BusinessOverviewService {
             BigDecimal codPendingSettlement,
             BigDecimal supplierOutstandingPayable) {}
 
+    /**
+     * Money customers paid today, whichever day they ordered. Rider cash counts when the customer
+     * pays it, not when the rider hands it over. Refunds are separate and not taken off the total.
+     */
+    public record MoneyReceived(
+            BigDecimal total,
+            BigDecimal shopCash,
+            BigDecimal shopUpi,
+            BigDecimal riderCash,
+            BigDecimal riderUpi,
+            BigDecimal online,
+            BigDecimal refunded) {}
+
     public record RecentActivityItem(
             String type,
             String title,
@@ -101,7 +114,10 @@ public class BusinessOverviewService {
             List<InventoryAlertItem> inventoryAlerts,
             List<TopSellingProduct> topSellingToday,
             FinancialOverview financials,
+            MoneyReceived moneyReceived,
             List<RecentActivityItem> recentActivity) {}
+
+    private record MoneyFigures(FinancialOverview financials, MoneyReceived received) {}
 
     private record DaySalesAndOrders(
             BigDecimal posCash,
@@ -223,7 +239,7 @@ public class BusinessOverviewService {
         long topSellingMs = (System.nanoTime() - t2) / 1_000_000L;
 
         long t3 = System.nanoTime();
-        FinancialOverview financials = buildFinancials(from, to, todaySummary);
+        MoneyFigures money = buildMoneyFigures(from, to, todaySummary);
         long financialsMs = (System.nanoTime() - t3) / 1_000_000L;
 
         long t4 = System.nanoTime();
@@ -239,7 +255,8 @@ public class BusinessOverviewService {
                 orderStatus,
                 alerts,
                 topSellingToday,
-                financials,
+                money.financials(),
+                money.received(),
                 activity);
     }
 
@@ -321,7 +338,7 @@ public class BusinessOverviewService {
                 .toList();
     }
 
-    private FinancialOverview buildFinancials(LocalDateTime from, LocalDateTime to, DaySalesAndOrders todaySummary) {
+    private MoneyFigures buildMoneyFigures(LocalDateTime from, LocalDateTime to, DaySalesAndOrders todaySummary) {
         BigDecimal codCollected = scale(BigDecimal.ZERO);
         BigDecimal deliveryUpi = scale(BigDecimal.ZERO);
         BigDecimal razorpay = scale(BigDecimal.ZERO);
@@ -347,13 +364,23 @@ public class BusinessOverviewService {
         BigDecimal totalPayments = scale(supplierPayments.sumAllPayments());
         BigDecimal supplierPayable = totalPurchases.subtract(totalPayments).setScale(2, RoundingMode.HALF_UP);
 
-        return new FinancialOverview(
+        MoneyReceived received = new MoneyReceived(
+                todaySummary.posCash().add(codCollected).add(upiDigitalCollections),
+                todaySummary.posCash(),
+                todaySummary.posUpi(),
+                codCollected,
+                deliveryUpi,
+                razorpay,
+                scale(payments.sumSuccessfulRefundsBetween(from, to)));
+
+        FinancialOverview financials = new FinancialOverview(
                 cashCollections,
                 upiDigitalCollections,
                 codCollected,
                 codSettledToShop,
                 codPendingSettlement,
                 supplierPayable);
+        return new MoneyFigures(financials, received);
     }
 
     private List<RecentActivityItem> buildRecentActivity(LocalDate today) {
