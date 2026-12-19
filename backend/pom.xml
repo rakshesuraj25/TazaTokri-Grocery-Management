@@ -183,6 +183,15 @@
 	<!-- Build Configuration -->
 	<build>
 		<plugins>
+			<!-- Same timezone as the server (Dockerfile TZ and main()). On a UTC machine such as GitHub's,
+			     Java and the database would disagree and dates could be stored one day early. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>-Duser.timezone=Asia/Kolkata</argLine>
+				</configuration>
+			</plugin>
 
 			<!-- Spring Boot Maven Plugin -->
 			<plugin>
