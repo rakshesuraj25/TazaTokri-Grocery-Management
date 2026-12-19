@@ -109,7 +109,6 @@ describe('Phase H — Redesign, i18n parity & screen regressions', () => {
         item={staffTomato}
         inBillQty="0.250"
         onAddQty={onAddQty}
-        onToggleAvailable={vi.fn()}
       />,
     )
 

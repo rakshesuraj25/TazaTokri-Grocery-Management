@@ -7,7 +7,7 @@ import { EmptyState, ErrorState } from '@/components/EmptyState'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { getCategoryTheme } from '@/lib/categoryTheme'
 import { translateCategory } from '@/lib/i18nFormatters'
-import { dec } from '@/lib/money'
+import { canSellItem } from '../quickSaleHelpers'
 import { QuickSaleTile } from './QuickSaleTile'
 import type { BillLine } from './QuickSaleBill'
 
@@ -23,7 +23,6 @@ interface QuickSaleCatalogPanelProps {
   filtered: StaffCatalogItem[]
   syncedLines: BillLine[]
   onAddQty: (item: StaffCatalogItem, baseQty: string) => void
-  onToggleAvailable: (id: string | number, value: boolean) => void
 }
 
 export function QuickSaleCatalogPanel({
@@ -38,7 +37,6 @@ export function QuickSaleCatalogPanel({
   filtered,
   syncedLines,
   onAddQty,
-  onToggleAvailable,
 }: QuickSaleCatalogPanelProps) {
   const { t } = useTranslation()
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -77,12 +75,7 @@ export function QuickSaleCatalogPanel({
     } else if (e.key === 'Enter') {
       const targetItem = filtered[clampedIdx]
       if (!targetItem) return
-      const hasStock = dec(targetItem.stock).gt(0)
-      const hasPrice =
-        targetItem.pricePerUnit !== null &&
-        targetItem.pricePerUnit !== undefined &&
-        targetItem.pricePerUnit !== ''
-      if (hasStock && hasPrice) {
+      if (canSellItem(targetItem)) {
         e.preventDefault()
         onAddQty(targetItem, '1')
       }
@@ -209,7 +202,6 @@ export function QuickSaleCatalogPanel({
                   item={item}
                   inBillQty={inBillQty}
                   onAddQty={onAddQty}
-                  onToggleAvailable={onToggleAvailable}
                 />
               </div>
             )

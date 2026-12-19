@@ -1,4 +1,5 @@
 import { dec, formatMoney, formatQty, subMoney, sumMoney, toApiMoney } from '@/lib/money'
+import type { StaffCatalogItem } from '@/features/catalog/types'
 import type { SaleResponse } from './types'
 
 export interface BuildUpiInput {
@@ -71,4 +72,19 @@ export function buildWhatsAppReceiptText(
     'Thank you for shopping fresh!',
   ]
   return lines.join('\n')
+}
+
+/**
+ * The one rule for "can this go into a counter bill?": priced, in stock and available today.
+ * The server checks the same things again when the sale is saved.
+ */
+export function canSellItem(
+  item: Pick<StaffCatalogItem, 'pricePerUnit' | 'stock' | 'available'>,
+): boolean {
+  return (
+    item.available &&
+    item.pricePerUnit !== null &&
+    dec(item.pricePerUnit).gt(0) &&
+    dec(item.stock).gt(0)
+  )
 }

@@ -343,7 +343,6 @@
   },
   "staff": {
     "sale": {
-      "availableToday": "आज उपलब्ध",
       "noPriceBadge": "दाम तय नहीं",
       "setPriceLink": "दाम तय करें →",
       "outOfStockBadge": "स्टॉक ख़त्म",
@@ -381,6 +380,8 @@
       "upiIdNotConfigured": "दुकान की UPI जानकारी दिखाने के लिए VITE_SHOP_UPI_ID सेट करें।",
       "billLoaded": "बिल में आइटम लोड किए गए",
       "reduceOverStock": "बिक्री दर्ज करने के लिए उपलब्ध स्टॉक से अधिक मात्रा कम करें।",
+      "removeUnavailable": "आज उपलब्ध नहीं है। बिक्री दर्ज करने के लिए यह सब्ज़ी हटाएँ।",
+      "aiLineUnavailable": "आज उपलब्ध नहीं है। यह सब्ज़ी बिल में नहीं जोड़ी जाएगी।",
       "saleDate": "बिक्री की तारीख",
       "unavailable": "आज उपलब्ध नहीं",
       "quickTender": "त्वरित नकद राशि",

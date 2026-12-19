@@ -52,7 +52,9 @@ export function QuickSaleBill({
   )
   const hasInvalidQty = lines.some((l) => !dec(l.quantity).gt(0))
   const hasOverStock = lines.some((l) => dec(l.quantity).gt(dec(l.item.stock)))
-  const canSubmit = lines.length > 0 && !hasInvalidQty && !hasOverStock && !isSubmitting
+  const hasUnavailable = lines.some((l) => !l.item.available)
+  const canSubmit =
+    lines.length > 0 && !hasInvalidQty && !hasOverStock && !hasUnavailable && !isSubmitting
 
   const stepQty = (line: BillLine, delta: number) => {
     const step = line.item.baseUnit === 'KG' ? 0.25 : 1
@@ -104,7 +106,7 @@ export function QuickSaleBill({
             return (
               <li
                 key={String(line.item.id)}
-                className={`flex flex-col gap-2 p-3 ${overStock ? 'bg-destructive/5' : ''}`}
+                className={`flex flex-col gap-2 p-3 ${overStock || !line.item.available ? 'bg-destructive/5' : ''}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -181,6 +183,11 @@ export function QuickSaleBill({
                   </button>
                 </div>
 
+                {!line.item.available && (
+                  <p className="text-destructive text-xs font-medium" role="alert">
+                    {t('staff.sale.removeUnavailable')}
+                  </p>
+                )}
                 {overStock && (
                   <p className="text-destructive text-xs font-medium" role="alert">
                     {t('staff.sale.exceedsStock', {
