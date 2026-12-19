@@ -156,7 +156,7 @@ describe('Phase H — Redesign, i18n parity & screen regressions', () => {
     await waitFor(() => {
       expect(screen.getByText(/Okra \(Bhendi\)/i)).toBeInTheDocument()
     })
-    expect(screen.getByText('₹60.00')).toBeInTheDocument()
+    expect(screen.getByText('₹60')).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /मराठी/i })).toBeInTheDocument()
   })
 

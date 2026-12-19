@@ -573,6 +573,10 @@
       "note": "टीप (पर्यायी)",
       "noPurchases": "अलीकडील खरेदी नाही — शिफारस उपलब्ध नाही",
       "todaysRates": "आजचे ताजे दर",
+      "boardFullScreen": "पूर्ण स्क्रीन",
+      "boardPricesAsOf": "दर अद्ययावत: {{time}}",
+      "boardAskForRates": "आजचे दर कृपया आम्हाला विचारा",
+      "boardAllSoldOut": "सध्या सर्व भाज्या संपल्या आहेत",
       "rate": "दर"
     },
     "payments": {

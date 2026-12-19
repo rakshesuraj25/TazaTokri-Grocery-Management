@@ -531,6 +531,10 @@
       "chalkboardBoard": "Chalkboard board",
       "todayPrice": "Price",
       "todaysRates": "Today's Fresh Rates",
+      "boardFullScreen": "Full screen",
+      "boardPricesAsOf": "Prices as of {{time}}",
+      "boardAskForRates": "Please ask us for today's rates",
+      "boardAllSoldOut": "All vegetables are sold out right now",
       "rate": "Rate"
     },
     "catalog": {
