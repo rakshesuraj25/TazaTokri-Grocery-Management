@@ -12,10 +12,14 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "orders",
-       uniqueConstraints = @UniqueConstraint(name = "uk_orders_client_ref", columnNames = "client_ref"),
+       uniqueConstraints = {
+           @UniqueConstraint(name = "uk_orders_client_ref", columnNames = "client_ref"),
+           @UniqueConstraint(name = "uk_orders_daily_token", columnNames = {"token_date", "branch_code", "token_number"})
+       },
        indexes = {
            @Index(name = "idx_orders_customer", columnList = "customer_id, id"),
-           @Index(name = "idx_orders_status_date", columnList = "status, delivery_date")
+           @Index(name = "idx_orders_status_date", columnList = "status, delivery_date"),
+           @Index(name = "idx_orders_token_lookup", columnList = "token_date, daily_token")
        })
 @Getter @Setter
 public class CustomerOrder {
@@ -26,12 +30,32 @@ public class CustomerOrder {
     @Column(name = "client_ref", nullable = false, length = 40)
     private String clientRef;
 
+    @Column(name = "token_date")
+    private LocalDate tokenDate;
+
+    @Column(name = "branch_code", nullable = false, length = 32)
+    private String branchCode = "DEFAULT";
+
+    @Column(name = "token_number")
+    private Integer tokenNumber;
+
+    @Column(name = "daily_token", length = 16)
+    private String dailyToken;
+
     @Column(name = "customer_id", nullable = false)
     private Long customerId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private OrderStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_status", nullable = false, length = 20)
+    private OrderPaymentStatus paymentStatus = OrderPaymentStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "delivery_status", nullable = false, length = 25)
+    private OrderDeliveryStatus deliveryStatus = OrderDeliveryStatus.PENDING;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)

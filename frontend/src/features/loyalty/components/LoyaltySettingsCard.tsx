@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Award, Loader2, Save } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -14,6 +15,7 @@ import {
 } from '../api'
 
 export function LoyaltySettingsCard() {
+  const { t } = useTranslation()
   const query = useOwnerLoyaltySettings()
   const update = useUpdateOwnerLoyaltySettings()
 
@@ -52,23 +54,23 @@ export function LoyaltySettingsCard() {
     const exp = expiryDays.trim() === '' ? null : Number(expiryDays)
 
     if (!Number.isFinite(earnRate) || earnRate < 0) {
-      setError('Points per ₹100 must be 0 or greater.')
+      setError(t('loyalty.errEarnRate'))
       return
     }
     if (!Number.isFinite(rupeeRate) || rupeeRate <= 0) {
-      setError('Rupees per point must be greater than 0.')
+      setError(t('loyalty.errRupeeRate'))
       return
     }
     if (!Number.isInteger(minPts) || minPts < 1) {
-      setError('Minimum redeem points must be at least 1.')
+      setError(t('loyalty.errMinPts'))
       return
     }
     if (!Number.isInteger(maxPts) || maxPts < minPts) {
-      setError('Maximum redeem points per order must be >= minimum redeem points.')
+      setError(t('loyalty.errMaxPts'))
       return
     }
     if (exp !== null && (!Number.isInteger(exp) || exp < 1)) {
-      setError('Expiry days must be at least 1 when set.')
+      setError(t('loyalty.errExpiry'))
       return
     }
 
@@ -82,7 +84,7 @@ export function LoyaltySettingsCard() {
         expiryDays: exp,
       },
       {
-        onSuccess: () => toast.success('Loyalty settings updated'),
+        onSuccess: () => toast.success(t('loyalty.updatedToast')),
         onError: (err) => setError(toApiError(err).message),
       },
     )
@@ -94,15 +96,13 @@ export function LoyaltySettingsCard() {
         <div className="flex items-center gap-2">
           <Award className="text-primary size-5" aria-hidden />
           <div>
-            <h2 className="font-display text-base font-bold">Loyalty & Rewards Program</h2>
-            <p className="text-muted-foreground text-xs">
-              Configure points earning and checkout redemption rules.
-            </p>
+            <h2 className="font-display text-base font-bold">{t('loyalty.settingsTitle')}</h2>
+            <p className="text-muted-foreground text-xs">{t('loyalty.settingsDesc')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <Label htmlFor="loyalty-enabled" className="text-xs font-semibold">
-            {enabled ? 'Enabled' : 'Disabled'}
+            {enabled ? t('loyalty.enabled') : t('loyalty.disabled')}
           </Label>
           <Switch id="loyalty-enabled" checked={enabled} onCheckedChange={setEnabled} />
         </div>
@@ -116,7 +116,7 @@ export function LoyaltySettingsCard() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-1.5">
-          <Label htmlFor="loyalty-earn-rate">Points per ₹100 spent</Label>
+          <Label htmlFor="loyalty-earn-rate">{t('loyalty.earnRateLabel')}</Label>
           <Input
             id="loyalty-earn-rate"
             type="number"
@@ -127,7 +127,7 @@ export function LoyaltySettingsCard() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="loyalty-rupee-rate">₹ value per point</Label>
+          <Label htmlFor="loyalty-rupee-rate">{t('loyalty.rupeeRateLabel')}</Label>
           <Input
             id="loyalty-rupee-rate"
             type="number"
@@ -138,7 +138,7 @@ export function LoyaltySettingsCard() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="loyalty-min-pts">Min redeem points</Label>
+          <Label htmlFor="loyalty-min-pts">{t('loyalty.minRedeemLabel')}</Label>
           <Input
             id="loyalty-min-pts"
             type="number"
@@ -148,7 +148,7 @@ export function LoyaltySettingsCard() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="loyalty-max-pts">Max redeem per order</Label>
+          <Label htmlFor="loyalty-max-pts">{t('loyalty.maxRedeemLabel')}</Label>
           <Input
             id="loyalty-max-pts"
             type="number"
@@ -158,12 +158,12 @@ export function LoyaltySettingsCard() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="loyalty-expiry">Points expiry (days, optional)</Label>
+          <Label htmlFor="loyalty-expiry">{t('loyalty.expiryLabel')}</Label>
           <Input
             id="loyalty-expiry"
             type="number"
             min="1"
-            placeholder="No expiry"
+            placeholder={t('loyalty.noExpiryPlaceholder')}
             value={expiryDays}
             onChange={(e) => setExpiryDays(e.target.value)}
           />
@@ -183,7 +183,7 @@ export function LoyaltySettingsCard() {
           ) : (
             <Save className="size-4" aria-hidden />
           )}
-          Save loyalty settings
+          {t('loyalty.saveBtn')}
         </Button>
       </div>
     </Card>

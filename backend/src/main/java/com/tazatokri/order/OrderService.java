@@ -59,12 +59,29 @@ public class OrderService {
     @Autowired(required = false)
     private PromoOfferService promoOfferService;
 
+    @Autowired(required = false)
+    private DailyOrderTokenService tokenService;
+
+    @Autowired(required = false)
+    private OrderLifecycleAuditService auditService;
+
+    @Autowired(required = false)
+    private OrderEventsService orderEventsService;
+
     public void setLoyaltyService(LoyaltyService loyaltyService) {
         this.loyaltyService = loyaltyService;
     }
 
     public void setPromoOfferService(PromoOfferService promoOfferService) {
         this.promoOfferService = promoOfferService;
+    }
+
+    public void setTokenService(DailyOrderTokenService tokenService) {
+        this.tokenService = tokenService;
+    }
+
+    public void setAuditService(OrderLifecycleAuditService auditService) {
+        this.auditService = auditService;
     }
 
     public OrderService(
@@ -149,10 +166,7 @@ public class OrderService {
                 .orElseThrow(() -> new BadRequestException("Address not found"));
 
         if (!rules.isServiceable(address.getPincode())) {
-            throw new BadRequestException(
-                    "We do not deliver to pincode "
-                            + address.getPincode() + " yet"
-            );
+            throw new BadRequestException("Enter a valid 6-digit Indian PIN code");
         }
 
         // 4. Convert selling-unit quantities and combo packs into base-unit quantities and price snapshots.
@@ -349,9 +363,19 @@ public class OrderService {
         order.setDeliveryDate(
                 rules.deliveryDateFor(LocalDateTime.now(clock.withZone(DeliveryRules.IST)))
         );
+        if (tokenService != null) {
+            tokenService.allocateAndAssign(order);
+        }
+
+        order.setPaymentStatus(OrderPaymentStatus.PENDING);
+        order.setDeliveryStatus(OrderDeliveryStatus.PENDING);
 
         // 9. Save order to generate its database ID.
         CustomerOrder saved = orders.save(order);
+        if (auditService != null) {
+            auditService.recordTransition(saved, "ORDER", null, saved.getStatus().name(),
+                    customerId, customerPhone, "CUSTOMER", "Order created");
+        }
         if (redemption.pointsRedeemed() > 0 && loyaltyService != null) {
             loyaltyService.recordRedemptionForOrder(customerId, saved.getId(), redemption);
         }
@@ -372,6 +396,9 @@ public class OrderService {
             );
         }
 
+        if (orderEventsService != null) {
+            orderEventsService.publishAfterCommit(saved, "ORDER_PLACED");
+        }
         return OrderResponse.from(saved, true);
     }
 
@@ -404,16 +431,24 @@ public class OrderService {
                 .orElseThrow(() -> new BadRequestException("Unknown user"))
                 .getId();
 
-        return orders.findByCustomerId(
-                        customerId,
-                        PageRequest.of(
-                                page,
-                                20,
-                                Sort.by(Sort.Direction.DESC, "id")
-                        )
-                )
+        int safePage = Math.max(0, page);
+        List<Long> ids = orders.findIdsByCustomerId(
+                customerId,
+                PageRequest.of(safePage, 20)
+        ).getContent();
+
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, CustomerOrder> byId = orders.findWithDetailsByIdIn(ids).stream()
+                .collect(Collectors.toMap(CustomerOrder::getId, o -> o, (a, b) -> a));
+
+        return ids.stream()
+                .map(byId::get)
+                .filter(java.util.Objects::nonNull)
                 .map(o -> OrderResponse.from(o, true))
-                .getContent();
+                .toList();
     }
 
     @Transactional

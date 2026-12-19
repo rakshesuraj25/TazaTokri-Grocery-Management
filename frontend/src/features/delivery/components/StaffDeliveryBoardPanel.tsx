@@ -14,8 +14,10 @@ import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { formatAddressWithPincode } from '@/lib/address'
 import { toApiError } from '@/lib/api'
 import { formatMoney } from '@/lib/money'
+import { ApproveWithoutCode } from './ApproveWithoutCode'
 import { useReturnDeliveryToStore, useStaffDeliveryBoard, useUnassignDelivery } from '../hooks'
 
 interface StaffDeliveryBoardPanelProps {
@@ -272,7 +274,8 @@ export function StaffDeliveryBoardPanel({
                   </p>
 
                   <p className="text-muted-foreground">
-                    {item.deliveryAddress} ({item.deliveryPincode} • {item.locality}){' '}
+                    {formatAddressWithPincode(item.deliveryAddress, item.deliveryPincode)} •{' '}
+                    {item.locality}{' '}
                     <a
                       href={mapsUrl}
                       target="_blank"
@@ -339,6 +342,10 @@ export function StaffDeliveryBoardPanel({
                           Unassign
                         </Button>
                       )}
+
+                    {item.deliveryStage === 'OUT_FOR_DELIVERY' && !item.otpVerified && (
+                      <ApproveWithoutCode orderId={item.orderId} />
+                    )}
 
                     {canReturnToStore && (
                       <Button

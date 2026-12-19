@@ -3,6 +3,7 @@ package com.tazatokri.sales;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -63,16 +64,29 @@ public class SaleService {
         sale.setPaymentMethod(req.paymentMethod());
         sale.setCreatedBy(userId);
 
-        // 3. price every line from the server's current price
+        // 3. batch-load vegetables & latest prices (2 queries instead of 2N), then price in sorted order
+        Map<Long, Vegetable> vegById = new HashMap<>();
+        for (Vegetable v : vegetables.findAllById(qtyByVegetable.keySet())) {
+            vegById.put(v.getId(), v);
+        }
+        Map<Long, VegetablePrice> priceByVegId = new HashMap<>();
+        for (VegetablePrice p : prices.findLatestForVegetables(qtyByVegetable.keySet())) {
+            priceByVegId.put(p.getVegetable().getId(), p);
+        }
+
         BigDecimal total = BigDecimal.ZERO;
         for (Map.Entry<Long, BigDecimal> e : qtyByVegetable.entrySet()) {
-            Vegetable v = vegetables.findById(e.getKey())
-                    .orElseThrow(() -> new BadRequestException("Vegetable does not exist: " + e.getKey()));
+            Vegetable v = vegById.get(e.getKey());
+            if (v == null) {
+                throw new BadRequestException("Vegetable does not exist: " + e.getKey());
+            }
             if (!v.isActive() || !v.isAvailable()) {
                 throw new BadRequestException(v.getNameEn() + " is not available today");
             }
-            VegetablePrice price = prices.findFirstByVegetableIdOrderByIdDesc(v.getId())
-                    .orElseThrow(() -> new BadRequestException("No price set for " + v.getNameEn()));
+            VegetablePrice price = priceByVegId.get(v.getId());
+            if (price == null) {
+                throw new BadRequestException("No price set for " + v.getNameEn());
+            }
 
             SaleItem item = new SaleItem();
             item.setSale(sale);

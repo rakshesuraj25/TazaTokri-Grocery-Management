@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Loader2, Tag } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -14,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useSetPrice } from '@/features/pricing/hooks'
 import { toApiError } from '@/lib/api'
+import { translateUnit } from '@/lib/i18nFormatters'
 import type { BaseUnit } from '../types'
 
 export interface QuickPriceTarget {
@@ -29,6 +31,7 @@ interface QuickPriceDialogProps {
 }
 
 export function QuickPriceDialog({ target, onClose }: QuickPriceDialogProps) {
+  const { t } = useTranslation()
   const setPrice = useSetPrice()
   const [price, setPriceValue] = useState('')
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -46,7 +49,7 @@ export function QuickPriceDialog({ target, onClose }: QuickPriceDialogProps) {
 
     const numeric = Number(price)
     if (!price.trim() || Number.isNaN(numeric) || numeric <= 0) {
-      setErrorMsg('Enter a valid selling price greater than 0.')
+      setErrorMsg(t('pricing.quickInvalid'))
       return
     }
 
@@ -56,7 +59,7 @@ export function QuickPriceDialog({ target, onClose }: QuickPriceDialogProps) {
         vegId: target.id,
         body: { pricePerUnit: numeric.toFixed(2) },
       })
-      toast.success(`Updated selling price for ${target.name}`)
+      toast.success(t('pricing.quickUpdated', { name: target.name }))
       onClose()
     } catch (err) {
       setErrorMsg(toApiError(err).message)
@@ -68,11 +71,16 @@ export function QuickPriceDialog({ target, onClose }: QuickPriceDialogProps) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {target?.currentPrice !== null ? 'Update selling price' : 'Set selling price'}
+            {target?.currentPrice !== null
+              ? t('pricing.updateSellingPriceTitle')
+              : t('pricing.setSellingPriceTitle')}
           </DialogTitle>
           <DialogDescription>
             {target
-              ? `Set the selling price per ${target.baseUnit} for ${target.name}. Inventory quantities remain unchanged.`
+              ? t('pricing.quickPriceDesc', {
+                  unit: translateUnit(target.baseUnit, t),
+                  name: target.name,
+                })
               : ''}
           </DialogDescription>
         </DialogHeader>
@@ -89,7 +97,9 @@ export function QuickPriceDialog({ target, onClose }: QuickPriceDialogProps) {
 
           <div className="space-y-1.5">
             <Label htmlFor="quick-price-input">
-              Selling price (₹ per {target?.baseUnit ?? 'unit'})
+              {t('pricing.sellingPricePerUnit', {
+                unit: target?.baseUnit ? translateUnit(target.baseUnit, t) : t('units.PIECE'),
+              })}
             </Label>
             <Input
               id="quick-price-input"
@@ -107,7 +117,7 @@ export function QuickPriceDialog({ target, onClose }: QuickPriceDialogProps) {
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={setPrice.isPending}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={setPrice.isPending}>
               {setPrice.isPending ? (
@@ -115,7 +125,7 @@ export function QuickPriceDialog({ target, onClose }: QuickPriceDialogProps) {
               ) : (
                 <Tag className="size-4" aria-hidden />
               )}
-              {setPrice.isPending ? 'Saving...' : 'Save price'}
+              {setPrice.isPending ? t('pricing.savingPrice') : t('pricing.savePriceBtn')}
             </Button>
           </DialogFooter>
         </form>

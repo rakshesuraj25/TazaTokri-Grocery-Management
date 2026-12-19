@@ -35,7 +35,8 @@ public class DeliveryRules {
 
     private static final Logger log = LoggerFactory.getLogger(DeliveryRules.class);
     public static final ZoneId IST = ZoneId.of("Asia/Kolkata");
-    private static final Pattern INDIAN_PIN_PATTERN = Pattern.compile("^[1-9][0-9]{5}$");
+    public static final String INDIAN_PIN_REGEX = "^[1-9][0-9]{5}$";
+    public static final Pattern INDIAN_PIN_PATTERN = Pattern.compile(INDIAN_PIN_REGEX);
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
 
     public record Snapshot(
@@ -49,6 +50,8 @@ public class DeliveryRules {
     private final AtomicReference<Snapshot> current;
     private final Path settingsPath;
     private final Clock clock;
+    private final DeliveryServiceablePincodeService pincodeService;
+    private final StoreSettingsRepository settingsRepository;
 
     public DeliveryRules(
             List<String> pincodes,
@@ -56,7 +59,7 @@ public class DeliveryRules {
             BigDecimal fee,
             BigDecimal freeAbove,
             String cutoff) {
-        this(pincodes, minOrder, fee, freeAbove, cutoff, null, Clock.system(IST));
+        this(pincodes, minOrder, fee, freeAbove, cutoff, null, Clock.system(IST), null);
     }
 
     public DeliveryRules(
@@ -66,33 +69,95 @@ public class DeliveryRules {
             BigDecimal freeAbove,
             String cutoff,
             String settingsFile) {
-        this(pincodes, minOrder, fee, freeAbove, cutoff, settingsFile, Clock.system(IST));
+        this(pincodes, minOrder, fee, freeAbove, cutoff, settingsFile, Clock.system(IST), null);
+    }
+
+    public DeliveryRules(
+            List<String> pincodes,
+            BigDecimal minOrder,
+            BigDecimal fee,
+            BigDecimal freeAbove,
+            String cutoff,
+            String settingsFile,
+            Clock clock) {
+        this(pincodes, minOrder, fee, freeAbove, cutoff, settingsFile, clock, null);
+    }
+
+    public DeliveryRules(
+            List<String> pincodes,
+            BigDecimal minOrder,
+            BigDecimal fee,
+            BigDecimal freeAbove,
+            String cutoff,
+            String settingsFile,
+            Clock clock,
+            DeliveryServiceablePincodeService pincodeService) {
+        this(pincodes, minOrder, fee, freeAbove, cutoff, settingsFile, clock, pincodeService, null);
     }
 
     @Autowired
     public DeliveryRules(
-            @Value("${app.delivery.pincodes}") List<String> pincodes,
+            @Value("${app.delivery.pincodes:}") List<String> pincodes, // legacy list; serviceability is format-based
             @Value("${app.delivery.min-order}") BigDecimal minOrder,
             @Value("${app.delivery.fee}") BigDecimal fee,
             @Value("${app.delivery.free-above}") BigDecimal freeAbove,
             @Value("${app.delivery.cutoff-time}") String cutoff,
             @Value("${app.settings.file:}") String settingsFile,
-            Clock clock) {
+            Clock clock,
+            @Autowired(required = false) DeliveryServiceablePincodeService pincodeService,
+            @Autowired(required = false) StoreSettingsRepository settingsRepository) {
+        this.settingsRepository = settingsRepository;
         this.settingsPath = (settingsFile != null && !settingsFile.isBlank())
                 ? Paths.get(settingsFile).toAbsolutePath().normalize()
                 : null;
         this.clock = clock != null ? clock : Clock.system(IST);
+        this.pincodeService = pincodeService;
 
         Snapshot initial = buildValidatedSnapshot(
                 pincodes, minOrder, fee, freeAbove, cutoff, true);
 
         Snapshot loaded = tryLoadPersisted(initial);
-        this.current = new AtomicReference<>(loaded != null ? loaded : initial);
+        Snapshot effective = loaded != null ? loaded : initial;
+
+        // Settings saved by the owner in the database win over the legacy file and configured defaults.
+        if (settingsRepository != null) {
+            StoreSettings saved = settingsRepository.findById(StoreSettings.SINGLETON_ID).orElse(null);
+            if (saved != null) {
+                effective = buildValidatedSnapshot(
+                        effective.pincodes(),
+                        saved.getMinOrder(),
+                        saved.getDeliveryFee(),
+                        saved.getFreeAbove(),
+                        saved.getCutoffTime(),
+                        saved.isStoreOpen());
+            }
+        }
+
+        if (this.pincodeService != null) {
+            List<String> dbPincodes = this.pincodeService.loadOrSeed(effective.pincodes());
+            effective = buildValidatedSnapshot(
+                    dbPincodes,
+                    effective.minOrder(),
+                    effective.fee(),
+                    effective.freeAbove(),
+                    effective.cutoff().format(TIME_FMT),
+                    effective.storeOpen());
+        }
+
+        this.current = new AtomicReference<>(effective);
     }
 
-    public boolean isServiceable(String pincode) {
+    public static boolean isValidIndianPincode(String pincode) {
         if (pincode == null) return false;
-        return current.get().pincodes().contains(pincode.trim());
+        return INDIAN_PIN_PATTERN.matcher(pincode.trim()).matches();
+    }
+
+    /**
+     * Nationwide delivery serviceability: any valid 6-digit Indian PIN code
+     * matching {@link #INDIAN_PIN_REGEX} is serviceable.
+     */
+    public boolean isServiceable(String pincode) {
+        return isValidIndianPincode(pincode);
     }
 
     public BigDecimal minOrder() {
@@ -131,6 +196,14 @@ public class DeliveryRules {
             String cutoffTime,
             boolean storeOpen) {
         Snapshot updated = buildValidatedSnapshot(pincodes, minOrder, fee, freeAbove, cutoffTime, storeOpen);
+        if (pincodeService != null) {
+            pincodeService.replaceAll(updated.pincodes());
+        }
+        if (settingsRepository != null) {
+            // Fails loudly: the owner must not be told a change is saved when it is not.
+            settingsRepository.save(new StoreSettings(updated.minOrder(), updated.fee(), updated.freeAbove(),
+                    updated.cutoff().format(TIME_FMT), updated.storeOpen()));
+        }
         persistSnapshot(updated);
         current.set(updated);
         return updated;
@@ -143,8 +216,8 @@ public class DeliveryRules {
             BigDecimal freeAbove,
             String cutoffTime,
             boolean storeOpen) {
-        if (rawPincodes == null || rawPincodes.isEmpty()) {
-            throw new BadRequestException("At least one serviceable PIN code is required");
+        if (rawPincodes == null) {
+            throw new BadRequestException("PIN codes list is required");
         }
         Set<String> seen = new LinkedHashSet<>();
         for (String raw : rawPincodes) {

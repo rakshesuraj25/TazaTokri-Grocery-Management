@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -34,10 +35,11 @@ export function PageHeader({
   actions,
   className,
 }: PageHeaderProps) {
+  const { t } = useTranslation()
   return (
     <header className={cn('space-y-3', className)}>
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="text-muted-foreground flex flex-wrap items-center gap-1 text-xs font-medium">
+        <nav aria-label={t('common.breadcrumbAria')} className="text-muted-foreground flex flex-wrap items-center gap-1 text-xs font-medium">
           {breadcrumbs.map((crumb, index) => {
             const isLast = index === breadcrumbs.length - 1
             return (

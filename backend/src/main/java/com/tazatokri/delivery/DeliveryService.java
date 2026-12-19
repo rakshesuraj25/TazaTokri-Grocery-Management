@@ -34,6 +34,8 @@ import com.tazatokri.loyalty.LoyaltyService;
 import com.tazatokri.notification.WhatsAppCloudApiProvider;
 import com.tazatokri.order.CustomerOrder;
 import com.tazatokri.order.CustomerOrderRepository;
+import com.tazatokri.order.OrderDeliveryStatus;
+import com.tazatokri.order.OrderLifecycleAuditService;
 import com.tazatokri.order.OrderPaymentMethod;
 import com.tazatokri.order.OrderStatus;
 import com.tazatokri.payment.CollectionRequest;
@@ -69,6 +71,13 @@ public class DeliveryService {
 
 	@Autowired(required = false)
 	private LoyaltyService loyaltyService;
+
+	@Autowired(required = false)
+	private OrderLifecycleAuditService orderAuditService;
+
+	public void setOrderAuditService(OrderLifecycleAuditService orderAuditService) {
+		this.orderAuditService = orderAuditService;
+	}
 
 	public void setLoyaltyService(LoyaltyService loyaltyService) {
 		this.loyaltyService = loyaltyService;
@@ -334,6 +343,14 @@ public class DeliveryService {
 		a.setAssignedBy(actor.getId());
 		DeliveryAttempt saved = attempts.save(a);
 
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
+		o.setDeliveryStatus(OrderDeliveryStatus.ASSIGNED);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.ASSIGNED.name(), actor.getId(), actor.getPhone(), "STAFF",
+					(wasReassigned ? "Reassigned to " : "Assigned to ") + targetDeliveryUser.getFullName());
+		}
+
 		recordAudit(
 				orderId,
 				saved.getId(),
@@ -366,6 +383,13 @@ public class DeliveryService {
 		if (o.getStatus() == OrderStatus.OUT_FOR_DELIVERY) {
 			o.setStatus(OrderStatus.PACKED);
 		}
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
+		o.setDeliveryStatus(OrderDeliveryStatus.PENDING);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.PENDING.name(), actor.getId(), actor.getPhone(), "STAFF",
+					(note != null && !note.isBlank()) ? note.trim() : "Delivery unassigned by staff");
+		}
 		invalidateActiveOtps(orderId);
 
 		recordAudit(
@@ -394,6 +418,13 @@ public class DeliveryService {
 		String cleanNote = (note == null || note.isBlank()) ? "Package returned to store" : note.trim();
 		latest.setDeliveryNote(cleanNote);
 		DeliveryAttempt saved = attempts.save(latest);
+
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
+		o.setDeliveryStatus(OrderDeliveryStatus.RETURNED_TO_SHOP);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.RETURNED_TO_SHOP.name(), actor.getId(), actor.getPhone(), "STAFF", cleanNote);
+		}
 
 		recordAudit(
 				orderId,
@@ -478,7 +509,17 @@ public class DeliveryService {
 
 		a.setStatus(DeliveryStatus.OUT_FOR_DELIVERY);
 		a.setStartedAt(LocalDateTime.now());
+		OrderStatus prevOrder = o.getStatus();
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
 		o.setStatus(OrderStatus.OUT_FOR_DELIVERY);
+		o.setDeliveryStatus(OrderDeliveryStatus.OUT_FOR_DELIVERY);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "ORDER", prevOrder.name(), OrderStatus.OUT_FOR_DELIVERY.name(),
+					actor.getId(), actor.getPhone(), "DELIVERY", "Delivery started");
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.OUT_FOR_DELIVERY.name(), actor.getId(), actor.getPhone(), "DELIVERY",
+					"Delivery started by " + actor.getFullName());
+		}
 
 		recordAudit(
 				orderId,
@@ -493,6 +534,47 @@ public class DeliveryService {
 	}
 
 	// ---------- Task 2: Delivery OTP Generation, Verification & Manual Override ----------
+
+	/**
+	 * Issues a fresh delivery code to the customer who owns the order, shown in their order screen.
+	 * Only a hash is stored, so each request replaces any earlier active code for the order.
+	 */
+	@Transactional
+	public DeliveryDtos.CustomerDeliveryOtpResponse issueCustomerOtp(Long orderId, String customerPhone) {
+		if (otpRepo == null || passwordEncoder == null) {
+			throw new BadRequestException("OTP service is not configured");
+		}
+		User customer = findUser(customerPhone);
+		CustomerOrder o = lock(orderId);
+		if (!o.getCustomerId().equals(customer.getId())) {
+			throw new ResourceNotFoundException("Order not found: " + orderId);
+		}
+		if (o.getStatus() != OrderStatus.OUT_FOR_DELIVERY) {
+			throw new InvalidOrderStateException("A delivery code is available once your order is out for delivery");
+		}
+		DeliveryAttempt a = attempts.findFirstByOrderIdAndStatusIn(orderId, ACTIVE)
+				.orElseThrow(() -> new InvalidOrderStateException("Delivery attempt is not active"));
+		if (a.isOtpVerified()) {
+			throw new BadRequestException("Delivery is already verified for order #" + orderId);
+		}
+		invalidateActiveOtps(orderId);
+		String rawOtp = String.valueOf(100000 + SECURE_RANDOM.nextInt(900000));
+		LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(otpTtlMinutes);
+		DeliveryOtp entity = new DeliveryOtp();
+		entity.setOrderId(orderId);
+		entity.setDeliveryAttemptId(a.getId());
+		entity.setOtpHash(passwordEncoder.encode(rawOtp));
+		entity.setExpiresAt(expiresAt);
+		entity.setFailedAttempts(0);
+		entity.setMaxAttempts(otpMaxAttempts);
+		entity.setStatus("ACTIVE");
+		entity.setDeliveryChannel("CUSTOMER_APP");
+		entity.setIssuedBy(customer.getId());
+		otpRepo.save(entity);
+		recordAudit(orderId, a.getId(), "OTP_ISSUED", a.getStatus().name(), a.getStatus().name(), customer,
+				"6-digit OTP shown in customer app (expires at " + expiresAt + ")");
+		return new DeliveryDtos.CustomerDeliveryOtpResponse(orderId, rawOtp, expiresAt, otpMaxAttempts);
+	}
 
 	@Transactional
 	public OtpIssueResponse issueOtp(Long orderId, String actorPhone) {
@@ -514,6 +596,29 @@ public class DeliveryService {
 		}
 		if (a.isOtpVerified()) {
 			throw new BadRequestException("Delivery OTP is already verified for order #" + orderId);
+		}
+
+		// Without WhatsApp a new code here would reach nobody, so keep the one the customer
+		// is already reading in their app instead of cancelling it.
+		boolean whatsappAvailable = whatsappProvider != null && whatsappProvider.isConfiguredAndEnabled();
+		if (!whatsappAvailable) {
+			DeliveryOtp customerCode = otpRepo.findByOrderIdAndStatus(orderId, "ACTIVE").stream()
+					.filter(x -> "CUSTOMER_APP".equals(x.getDeliveryChannel())
+							&& a.getId().equals(x.getDeliveryAttemptId())
+							&& x.getExpiresAt().isAfter(LocalDateTime.now()))
+					.findFirst()
+					.orElse(null);
+			if (customerCode != null) {
+				User owner = users.findById(o.getCustomerId()).orElse(null);
+				return new OtpIssueResponse(
+						orderId,
+						a.getId(),
+						customerCode.getExpiresAt(),
+						customerCode.getMaxAttempts(),
+						"CUSTOMER_APP",
+						maskPhone(owner != null ? owner.getPhone() : ""),
+						"The customer already has a delivery code in their app. Ask them to read it to you.");
+			}
 		}
 
 		invalidateActiveOtps(orderId);
@@ -826,20 +931,11 @@ public class DeliveryService {
 		requireStatus(o, OrderStatus.OUT_FOR_DELIVERY);
 		requireAttempt(a, DeliveryStatus.OUT_FOR_DELIVERY);
 
+		// The customer's code (or a shop-approved override) is the proof of handover.
+		// A recipient name alone is not accepted: the rider could type anything.
 		if (otpRepo != null && !a.isOtpVerified()) {
-			String recipient = req != null ? req.recipientName() : null;
-			if (recipient != null && !recipient.isBlank()) {
-				String cleanRecipient = recipient.trim();
-				a.setOtpVerified(true);
-				a.setOtpVerifiedAt(LocalDateTime.now());
-				a.setOtpVerifiedBy(actor.getId());
-				a.setOtpVerificationMethod("RECIPIENT_HANDOVER");
-				a.setOtpOverrideReason("Delivered to: " + cleanRecipient);
-			} else {
-				throw new BadRequestException(
-						"Delivery OTP verification (or recipient confirmation) is required before marking order #"
-								+ orderId + " as DELIVERED.");
-			}
+			throw new BadRequestException("Enter the customer's delivery code for order #" + orderId
+					+ ", or ask the shop to approve delivery without it.");
 		}
 		if (req != null && req.deliveryNote() != null && !req.deliveryNote().isBlank()) {
 			a.setDeliveryNote(req.deliveryNote().trim());
@@ -854,7 +950,17 @@ public class DeliveryService {
 
 		a.setStatus(DeliveryStatus.DELIVERED);
 		a.setFinishedAt(LocalDateTime.now());
+		OrderStatus prevOrder = o.getStatus();
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
 		o.setStatus(OrderStatus.DELIVERED);
+		o.setDeliveryStatus(OrderDeliveryStatus.DELIVERED);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "ORDER", prevOrder.name(), OrderStatus.DELIVERED.name(),
+					actor.getId(), actor.getPhone(), "DELIVERY", "Order delivered");
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.DELIVERED.name(), actor.getId(), actor.getPhone(), "DELIVERY",
+					"Order delivered");
+		}
 		invalidateActiveOtps(orderId);
 		if (loyaltyService != null) {
 			loyaltyService.awardForDeliveredOrder(o);
@@ -867,7 +973,9 @@ public class DeliveryService {
 				DeliveryStatus.OUT_FOR_DELIVERY.name(),
 				DeliveryStatus.DELIVERED.name(),
 				actor,
-				"Order delivered (verification: " + (a.getOtpVerificationMethod() != null ? a.getOtpVerificationMethod() : "LEGACY") + ")");
+				"Order delivered (verification: " + (a.getOtpVerificationMethod() != null ? a.getOtpVerificationMethod() : "LEGACY")
+						+ (req != null && req.recipientName() != null && !req.recipientName().isBlank()
+								? ", received by: " + req.recipientName().trim() : "") + ")");
 
 		return AttemptResponse.from(a);
 	}
@@ -887,7 +995,17 @@ public class DeliveryService {
 		a.setStatus(DeliveryStatus.FAILED);
 		a.setFinishedAt(LocalDateTime.now());
 		a.setFailureReason(reason.trim());
+		OrderStatus prevOrder = o.getStatus();
+		OrderDeliveryStatus prevDel = o.getDeliveryStatus();
 		o.setStatus(OrderStatus.PACKED); // back to packed; stock is untouched
+		o.setDeliveryStatus(OrderDeliveryStatus.FAILED);
+		if (orderAuditService != null) {
+			orderAuditService.recordTransition(o, "ORDER", prevOrder.name(), OrderStatus.PACKED.name(),
+					actor.getId(), actor.getPhone(), "DELIVERY", "Delivery failed: " + reason.trim());
+			orderAuditService.recordTransition(o, "DELIVERY", prevDel != null ? prevDel.name() : null,
+					OrderDeliveryStatus.FAILED.name(), actor.getId(), actor.getPhone(), "DELIVERY",
+					"Delivery failed: " + reason.trim());
+		}
 		invalidateActiveOtps(orderId);
 
 		recordAudit(

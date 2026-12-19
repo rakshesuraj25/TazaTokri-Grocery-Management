@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, KeyRound, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -11,26 +12,8 @@ interface ChangePasswordFormProps {
   onSuccess?: () => void
 }
 
-function validateNewPassword(currentPassword: string, newPassword: string, confirmPassword: string) {
-  if (!currentPassword.trim()) {
-    return 'Current password is required.'
-  }
-  if (newPassword.length < 8 || newPassword.length > 64) {
-    return 'New password must be 8 to 64 characters.'
-  }
-  if (!/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
-    return 'New password must include at least one letter and one number.'
-  }
-  if (newPassword === currentPassword) {
-    return 'New password must be different from your current password.'
-  }
-  if (confirmPassword !== newPassword) {
-    return 'New password and confirmation do not match.'
-  }
-  return null
-}
-
 export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
+  const { t } = useTranslation()
   const mutation = useChangePassword()
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -41,6 +24,25 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
+  const validateNewPassword = () => {
+    if (!currentPassword.trim()) {
+      return t('auth.currentPasswordRequired')
+    }
+    if (newPassword.length < 8 || newPassword.length > 64) {
+      return t('auth.newPasswordLength')
+    }
+    if (!/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+      return t('auth.newPasswordPattern')
+    }
+    if (newPassword === currentPassword) {
+      return t('auth.newPasswordSameAsCurrent')
+    }
+    if (confirmPassword !== newPassword) {
+      return t('auth.newPasswordConfirmMismatch')
+    }
+    return null
+  }
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (mutation.isPending) return
@@ -48,7 +50,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
     setErrorMsg(null)
     setSuccessMsg(null)
 
-    const validationError = validateNewPassword(currentPassword, newPassword, confirmPassword)
+    const validationError = validateNewPassword()
     if (validationError) {
       setErrorMsg(validationError)
       return
@@ -59,15 +61,12 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
-      const msg = res.message || 'Password updated successfully.'
+      const msg = res.message || t('auth.passwordUpdatedSuccess')
       setSuccessMsg(msg)
       toast.success(msg)
       onSuccess?.()
     } catch (err) {
-      const msg =
-        err instanceof ApiRequestError
-          ? err.message
-          : 'Unable to update password. Please try again.'
+      const msg = err instanceof ApiRequestError ? err.message : t('auth.passwordUpdateFailed')
       setErrorMsg(msg)
     }
   }
@@ -92,7 +91,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
       )}
 
       <div className="space-y-1.5">
-        <Label htmlFor="cp-current">Current password</Label>
+        <Label htmlFor="cp-current">{t('auth.currentPassword')}</Label>
         <div className="relative">
           <Input
             id="cp-current"
@@ -106,7 +105,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
           <button
             type="button"
             onClick={() => setShowCurrent((v) => !v)}
-            aria-label={showCurrent ? 'Hide current password' : 'Show current password'}
+            aria-label={showCurrent ? t('auth.hideCurrentPassword') : t('auth.showCurrentPassword')}
             className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex items-center px-3"
           >
             {showCurrent ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
@@ -115,7 +114,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="cp-new">New password</Label>
+        <Label htmlFor="cp-new">{t('auth.newPasswordLabel')}</Label>
         <div className="relative">
           <Input
             id="cp-new"
@@ -129,19 +128,17 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
           <button
             type="button"
             onClick={() => setShowNew((v) => !v)}
-            aria-label={showNew ? 'Hide new password' : 'Show new password'}
+            aria-label={showNew ? t('auth.hideNewPassword') : t('auth.showNewPassword')}
             className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex items-center px-3"
           >
             {showNew ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
           </button>
         </div>
-        <p className="text-muted-foreground text-xs">
-          Use 8 to 64 characters with at least one letter and one number.
-        </p>
+        <p className="text-muted-foreground text-xs">{t('auth.passwordRuleHint')}</p>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="cp-confirm">Confirm new password</Label>
+        <Label htmlFor="cp-confirm">{t('auth.confirmNewPasswordLabel')}</Label>
         <div className="relative">
           <Input
             id="cp-confirm"
@@ -155,7 +152,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
           <button
             type="button"
             onClick={() => setShowConfirm((v) => !v)}
-            aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
+            aria-label={showConfirm ? t('auth.hideConfirmPassword') : t('auth.showConfirmPassword')}
             className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex items-center px-3"
           >
             {showConfirm ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
@@ -169,7 +166,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
         ) : (
           <KeyRound className="size-4" aria-hidden />
         )}
-        {mutation.isPending ? 'Updating...' : 'Update password'}
+        {mutation.isPending ? t('pricing.savingPrice') : t('auth.updatePasswordBtn')}
       </Button>
     </form>
   )

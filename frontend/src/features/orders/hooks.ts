@@ -25,6 +25,7 @@ export function useCustomerOrders(page = 0, enabled = true) {
     queryKey: ordersKeys.customerList(page),
     queryFn: () => ordersApi.listCustomerOrders(page),
     enabled,
+    refetchOnWindowFocus: false,
   })
 }
 
@@ -34,6 +35,7 @@ export function useCustomerOrder(id?: number | string, refetchInterval?: number 
     queryFn: () => ordersApi.getCustomerOrder(id!),
     enabled: id !== undefined && id !== '',
     refetchInterval,
+    refetchOnWindowFocus: false,
   })
 }
 
@@ -57,6 +59,12 @@ export function useCancelCustomerOrder() {
       void qc.invalidateQueries({ queryKey: ordersKeys.all })
       void qc.invalidateQueries({ queryKey: catalogKeys.all })
     },
+  })
+}
+
+export function useIssueDeliveryCode() {
+  return useMutation({
+    mutationFn: (orderId: number | string) => ordersApi.issueDeliveryCode(orderId),
   })
 }
 
@@ -97,6 +105,7 @@ export function useStaffOrders(params: { date?: string; status?: OrderStatus } =
   return useQuery({
     queryKey: ordersKeys.staffList(params.date, params.status),
     queryFn: () => ordersApi.listStaffOrders(params),
+    refetchOnWindowFocus: false,
   })
 }
 
@@ -105,6 +114,7 @@ export function useStaffOrder(id?: number | string) {
     queryKey: ordersKeys.staffDetail(id ?? ''),
     queryFn: () => ordersApi.getStaffOrder(id!),
     enabled: id !== undefined && id !== '',
+    refetchOnWindowFocus: false,
   })
 }
 

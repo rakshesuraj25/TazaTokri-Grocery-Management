@@ -66,9 +66,9 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
       isHydrated: true,
     })
     server.use(
-      http.get('http://localhost:8080/api/public/store-settings', () => HttpResponse.json(STORE_SETTINGS)),
-      http.get('http://localhost:8080/api/customer/addresses', () => HttpResponse.json(SAVED_ADDRESSES)),
-      http.get('http://localhost:8080/api/my/loyalty', () => HttpResponse.json({ enabled: false, balance: 0 })),
+      http.get('*/api/public/store-settings', () => HttpResponse.json(STORE_SETTINGS)),
+      http.get('*/api/customer/addresses', () => HttpResponse.json(SAVED_ADDRESSES)),
+      http.get('*/api/my/loyalty', () => HttpResponse.json({ enabled: false, balance: 0 })),
     )
   })
 
@@ -125,14 +125,15 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
   it('validates address entry, blocks unserviceable PINs, auto-selects newly added address, handles settings failure, and prevents duplicate submit', async () => {
     const user = userEvent.setup()
     let orderPosts = 0
+    let nextAddrId = 99
     const addrList = [...SAVED_ADDRESSES]
 
     server.use(
-      http.get('http://localhost:8080/api/customer/addresses', () => HttpResponse.json(addrList)),
-      http.post('http://localhost:8080/api/customer/addresses', async ({ request }) => {
+      http.get('*/api/customer/addresses', () => HttpResponse.json(addrList)),
+      http.post('*/api/customer/addresses', async ({ request }) => {
         const body = (await request.json()) as Record<string, string>
         const created = {
-          id: 99,
+          id: nextAddrId++,
           label: body.label,
           line1: body.line1,
           line2: body.line2 ?? null,
@@ -144,7 +145,7 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
         addrList.push(created)
         return HttpResponse.json(created, { status: 201 })
       }),
-      http.post('http://localhost:8080/api/customer/orders', async () => {
+      http.post('*/api/customer/orders', async () => {
         orderPosts += 1
         await new Promise((r) => setTimeout(r, 80))
         return HttpResponse.json({ id: 501, status: 'PLACED' }, { status: 201 })
@@ -163,10 +164,10 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
 
     renderCheckout()
 
-    // Default Old Home (411099) is unserviceable -> alert shown and Place Order disabled
+    // Default Old Home (411099) is serviceable nationwide -> no unserviceable alert, Place Order enabled
     await screen.findByText('Old Home')
-    expect(screen.getByRole('alert')).toHaveTextContent('411099')
-    expect(screen.getByRole('button', { name: /place order/i })).toBeDisabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled()
 
     // Open Add Address dialog and test whitespace/invalid PIN validation
     await user.click(screen.getByRole('button', { name: /add address/i }))
@@ -175,17 +176,21 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     await user.click(screen.getByRole('button', { name: /^save$/i }))
     expect(await screen.findByText(/required/i)).toBeInTheDocument()
 
-    // Enter valid fields but unserviceable PIN -> blocked with clear message
+    // Enter invalid PIN (leading 0) -> validation error, does not save
     await user.clear(screen.getByLabelText(/address line 1/i))
     await user.type(screen.getByLabelText(/address line 1/i), '12 Baner Road')
     await user.clear(screen.getByLabelText(/pin\s*code|pincode/i))
-    await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '411045')
+    await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '011026')
     await user.click(screen.getByRole('button', { name: /^save$/i }))
-    expect(await screen.findByText(/411045/)).toBeInTheDocument()
+    expect(await screen.findByText(/valid 6-digit/i)).toBeInTheDocument()
 
-    // Fix PIN to serviceable 411002 -> saved & auto-selected -> Place Order enabled
+    // Enter any valid Indian PIN outside the old two-PIN list (411045) -> shows nationwide delivery hint,
+    // saves address, auto-selects it, and keeps Place Order enabled
     await user.clear(screen.getByLabelText(/pin\s*code|pincode/i))
-    await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '411002')
+    await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '411045')
+    expect(
+      await screen.findByText(/nationwide delivery is available for pin 411045/i),
+    ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^save$/i }))
 
     await waitFor(() => expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled())
@@ -199,7 +204,7 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
 
   it('falls back safely when store-settings API fails', async () => {
     server.use(
-      http.get('http://localhost:8080/api/public/store-settings', () => HttpResponse.error()),
+      http.get('*/api/public/store-settings', () => HttpResponse.error()),
     )
     useCartStore.getState().addItem({
       vegetableId: '1',
@@ -213,5 +218,65 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     renderCheckout()
     await screen.findByText('Old Home')
     expect(screen.getByText('₹230.00')).toBeInTheDocument()
+  })
+
+  it('allows checkout for valid Indian PINs even when store-settings pincodes array is empty', async () => {
+    server.use(
+      http.get('*/api/public/store-settings', () =>
+        HttpResponse.json({
+          ...STORE_SETTINGS,
+          pincodes: [],
+        }),
+      ),
+    )
+    useCartStore.getState().addItem({
+      vegetableId: '1',
+      unitId: '1',
+      count: 2,
+      nameEn: 'Tomato',
+      unitLabel: '1 kg',
+      pricePerUnit: '100.00',
+      quantityInBaseUnit: '1.000',
+    })
+
+    renderCheckout()
+
+    await screen.findByText('Old Home')
+    expect(screen.queryByText(/not serviceable/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled()
+  })
+
+  it('allows checkout for 411038, 110001, 400001, and 560001 even when store-settings returns old two-PIN list', async () => {
+    const nationwideAddresses: CustomerAddress[] = [
+      { id: 11, label: 'Kothrud', line1: 'Paud Road', line2: null, landmark: null, pincode: '411038', deliveryInstructions: null, defaultAddress: true, serviceable: true },
+      { id: 12, label: 'Delhi', line1: 'Connaught Place', line2: null, landmark: null, pincode: '110001', deliveryInstructions: null, defaultAddress: false, serviceable: true },
+      { id: 13, label: 'Mumbai', line1: 'Fort', line2: null, landmark: null, pincode: '400001', deliveryInstructions: null, defaultAddress: false, serviceable: true },
+      { id: 14, label: 'Bengaluru', line1: 'MG Road', line2: null, landmark: null, pincode: '560001', deliveryInstructions: null, defaultAddress: false, serviceable: true },
+    ]
+    server.use(
+      http.get('*/api/public/store-settings', () =>
+        HttpResponse.json({
+          ...STORE_SETTINGS,
+          pincodes: ['411026', '411039'],
+        }),
+      ),
+      http.get('*/api/customer/addresses', () => HttpResponse.json(nationwideAddresses)),
+    )
+    useCartStore.getState().addItem({
+      vegetableId: '1',
+      unitId: '1',
+      count: 2,
+      nameEn: 'Tomato',
+      unitLabel: '1 kg',
+      pricePerUnit: '100.00',
+      quantityInBaseUnit: '1.000',
+    })
+
+    renderCheckout()
+
+    await screen.findByText('Kothrud')
+    expect(screen.queryByText(/not serviceable/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/we do not deliver/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled()
   })
 })

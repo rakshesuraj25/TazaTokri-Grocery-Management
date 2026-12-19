@@ -1,0 +1,48 @@
+# Reports known vulnerabilities in libraries that ship to production.
+# Build and test tools are excluded: they never run for customers.
+name: Dependency scan
+
+on:
+  push:
+    branches: [main, qa-tidb]
+  pull_request:
+    branches: [main, qa-tidb]
+  schedule:
+    - cron: "0 3 * * 1" # weekly, so new advisories surface without a code change
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend production packages
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm audit (production dependencies, high and above)
+        run: npm audit --omit=dev --audit-level=high
+
+  backend:
+    name: Backend runtime libraries
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: List runtime libraries
+        run: chmod +x mvnw && ./mvnw -B -q dependency:list -DincludeScope=runtime -DoutputFile=deps.txt
+      - name: Check against OSV (high and above)
+        run: python3 ../scripts/check-maven-vulns.py deps.txt

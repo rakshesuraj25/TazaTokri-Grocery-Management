@@ -1,5 +1,6 @@
 package com.tazatokri.pricing;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -7,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface VegetablePriceRepository extends JpaRepository<VegetablePrice, Long> {
 
@@ -21,4 +23,14 @@ public interface VegetablePriceRepository extends JpaRepository<VegetablePrice, 
            order by p.vegetable.nameEn
            """)
     List<VegetablePrice> findAllCurrent();
+
+    @Query("""
+           select p from VegetablePrice p join fetch p.vegetable
+           where p.id in (
+               select max(p2.id) from VegetablePrice p2
+               where p2.vegetable.id in :vegIds
+               group by p2.vegetable.id
+           )
+           """)
+    List<VegetablePrice> findLatestForVegetables(@Param("vegIds") Collection<Long> vegIds);
 }

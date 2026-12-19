@@ -11,6 +11,7 @@ import { StaffDeliveryBoardPanel } from '@/features/delivery/components/StaffDel
 import { todayIST } from '@/lib/dates'
 import { toApiError } from '@/lib/api'
 import { useConfirmOrder, useStaffOrders } from '../hooks'
+import { useOrderLiveUpdates } from '../useOrderLiveUpdates'
 import type { OrderResponse, OrderStatus } from '../types'
 import {
   AssignDeliveryDialog,
@@ -31,17 +32,15 @@ const STATUS_FILTERS: Array<OrderStatus | 'ALL'> = [
 
 export default function StaffOrdersPage() {
   const { t } = useTranslation()
-  const [date, setDate] = useState<string>(() => todayIST())
+  useOrderLiveUpdates('ops')
+  const today = todayIST()
+  const [date, setDate] = useState<string>(today)
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'ALL'>('ALL')
   const [search, setSearch] = useState('')
   const [showDispatchBoard, setShowDispatchBoard] = useState(false)
 
   const catalog = useStaffCatalog()
-  const allDateOrders = useStaffOrders({ date: date || undefined })
-  const orders = useStaffOrders({
-    date: date || undefined,
-    status: statusFilter === 'ALL' ? undefined : statusFilter,
-  })
+  const orders = useStaffOrders({ date })
   const confirmOrder = useConfirmOrder()
 
   const catalogById = useMemo(
@@ -51,21 +50,28 @@ export default function StaffOrdersPage() {
 
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase()
-    const list = orders.data ?? []
+    const tokenQ = q.replace(/^#/, '')
+    const list = (orders.data ?? []).filter(
+      (o) => statusFilter === 'ALL' || o.status === statusFilter,
+    )
     if (!q) return list
     return list.filter(
       (o) =>
         String(o.id).toLowerCase().includes(q) ||
+        (o.dailyToken && o.dailyToken.toLowerCase().includes(tokenQ)) ||
         o.deliveryAddress.toLowerCase().includes(q) ||
         o.deliveryPincode.toLowerCase().includes(q) ||
         o.items.some((item) => item.vegetableName.toLowerCase().includes(q)),
     )
-  }, [orders.data, search])
+  }, [orders.data, search, statusFilter])
 
-  const statusCounts = new Map<string, number>()
-  for (const o of allDateOrders.data ?? []) {
-    statusCounts.set(o.status, (statusCounts.get(o.status) ?? 0) + 1)
-  }
+  const statusCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const o of orders.data ?? []) {
+      counts.set(o.status, (counts.get(o.status) ?? 0) + 1)
+    }
+    return counts
+  }, [orders.data])
 
   const [packTarget, setPackTarget] = useState<OrderResponse | null>(null)
   const [assignTarget, setAssignTarget] = useState<OrderResponse | null>(null)
@@ -79,8 +85,9 @@ export default function StaffOrdersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5">
+    <div className="mx-auto max-w-6xl space-y-5 px-3.5 py-4 sm:px-6 sm:py-6">
       <PageHeader
+        serif
         title={t('staff.orders.title')}
         count={filteredOrders.length}
         breadcrumbs={[
@@ -104,13 +111,13 @@ export default function StaffOrdersPage() {
             <Input
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => setDate(e.target.value || today)}
               aria-label={t('checkout.deliveryDate')}
               className="w-44"
             />
-            {date && (
-              <Button variant="ghost" size="sm" onClick={() => setDate('')}>
-                {t('common.all')}
+            {date !== today && (
+              <Button variant="ghost" size="sm" onClick={() => setDate(today)}>
+                {t('common.today')}
               </Button>
             )}
           </div>
@@ -119,9 +126,9 @@ export default function StaffOrdersPage() {
 
       {showDispatchBoard && (
         <StaffDeliveryBoardPanel
-          date={date || undefined}
+          date={date}
           onRequestAssign={(orderId) => {
-            const match = (allDateOrders.data ?? []).find(
+            const match = (orders.data ?? []).find(
               (o) => String(o.id) === String(orderId),
             )
             if (match) {
@@ -161,7 +168,7 @@ export default function StaffOrdersPage() {
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {STATUS_FILTERS.map((st) => {
           const count =
-            st === 'ALL' ? (allDateOrders.data?.length ?? 0) : (statusCounts.get(st) ?? 0)
+            st === 'ALL' ? (orders.data?.length ?? 0) : (statusCounts.get(st) ?? 0)
           return (
             <button
               key={st}

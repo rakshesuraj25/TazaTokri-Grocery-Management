@@ -414,4 +414,54 @@ describe('Phase 3 — Thermal Receipt Printing, Operations, Freshness & AI Draft
       { item: sampleStaffCatalog[1], quantity: '0.5' },
     ])
   })
+
+  it('warns about an unavailable vegetable in the Quick Sale AI draft and keeps it out of the bill', async () => {
+    const line = (id: number, raw: string) => ({
+      rawLineText: raw,
+      rawItemName: raw,
+      vegetableId: id,
+      matchedVegetableName: raw,
+      baseUnit: 'KG',
+      quantity: '1.000',
+      rawUnit: 'KG',
+      currentUnitPrice: '40.00',
+      estimatedLineTotal: '40.00',
+      availableStock: '10.000',
+      stockSufficient: true,
+      matched: true,
+      confidence: 'HIGH',
+      warning: null,
+    })
+    mockExtractQuickSale.mockReturnValue({
+      extractionSource: 'LOCAL_PARSER',
+      totalExtractedCount: 2,
+      matchedCount: 2,
+      unmatchedCount: 0,
+      estimatedSubtotal: '80.00',
+      warnings: [],
+      items: [line(1, 'onion'), line(2, 'tomato')],
+    })
+    const catalog = [sampleStaffCatalog[0], { ...sampleStaffCatalog[1], available: false }]
+    const onLoadIntoBill = vi.fn()
+    render(
+      <AiQuickSaleAssistantDialog
+        open={true}
+        onOpenChange={() => {}}
+        catalog={catalog}
+        onLoadIntoBill={onLoadIntoBill}
+      />,
+      { wrapper: createWrapper() },
+    )
+
+    fireEvent.change(screen.getByLabelText(/Type \/ Paste Customer Grocery List/i), {
+      target: { value: 'onion, tomato' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Extract Quick Sale Draft/i }))
+
+    expect(await screen.findAllByText(/It will not be added to the bill/i)).toHaveLength(1)
+    fireEvent.click(
+      screen.getByRole('button', { name: /Load Confirmed Items into Quick Sale Bill/i }),
+    )
+    expect(onLoadIntoBill.mock.calls[0][0]).toEqual([{ item: catalog[0], quantity: '1' }])
+  })
 })

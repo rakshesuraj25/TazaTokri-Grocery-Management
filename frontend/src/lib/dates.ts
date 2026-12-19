@@ -3,8 +3,20 @@
  */
 import { addDays, format, parseISO, isToday, isSameDay } from 'date-fns'
 import { formatInTimeZone, toZonedTime } from 'date-fns-tz'
+import i18n from '@/i18n'
 
 const IST = 'Asia/Kolkata'
+
+function activeLang(): 'en' | 'mr' | 'hi' {
+  const lang = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0]
+  if (lang === 'mr') return 'mr'
+  if (lang === 'hi') return 'hi'
+  return 'en'
+}
+
+function intlLocaleTag(lang: 'mr' | 'hi'): string {
+  return lang === 'mr' ? 'mr-IN' : 'hi-IN'
+}
 
 /** Get today's date string in YYYY-MM-DD format (IST). */
 export function todayIST(): string {
@@ -20,19 +32,49 @@ export function addDaysIST(isoDate: string, days: number): string {
 /** Format a date string or Date to a human-readable IST date. */
 export function fmtDate(date: string | Date): string {
   const d = typeof date === 'string' ? parseISO(date) : date
-  return formatInTimeZone(d, IST, 'dd MMM yyyy')
+  const lang = activeLang()
+  if (lang === 'en') {
+    return formatInTimeZone(d, IST, 'dd MMM yyyy')
+  }
+  return new Intl.DateTimeFormat(intlLocaleTag(lang), {
+    timeZone: IST,
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(d)
 }
 
 /** Format an ISO datetime to IST time. */
 export function fmtTime(date: string | Date): string {
   const d = typeof date === 'string' ? parseISO(date) : date
-  return formatInTimeZone(d, IST, 'h:mm a')
+  const lang = activeLang()
+  if (lang === 'en') {
+    return formatInTimeZone(d, IST, 'h:mm a')
+  }
+  return new Intl.DateTimeFormat(intlLocaleTag(lang), {
+    timeZone: IST,
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(d)
 }
 
 /** Format an ISO datetime to full IST datetime. */
 export function fmtDateTime(date: string | Date): string {
   const d = typeof date === 'string' ? parseISO(date) : date
-  return formatInTimeZone(d, IST, 'dd MMM yyyy, h:mm a')
+  const lang = activeLang()
+  if (lang === 'en') {
+    return formatInTimeZone(d, IST, 'dd MMM yyyy, h:mm a')
+  }
+  return new Intl.DateTimeFormat(intlLocaleTag(lang), {
+    timeZone: IST,
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(d)
 }
 
 /** Check if an ISO datetime is today in IST. */

@@ -50,6 +50,17 @@ export interface FinancialOverview {
   supplierOutstandingPayable: string | number
 }
 
+/** Money customers paid today, whichever day they ordered. Refunds are not taken off the total. */
+export interface MoneyReceived {
+  total: string | number
+  shopCash: string | number
+  shopUpi: string | number
+  riderCash: string | number
+  riderUpi: string | number
+  online: string | number
+  refunded: string | number
+}
+
 export interface RecentActivityItem {
   type: 'ORDER' | 'PURCHASE' | 'STOCK' | 'SUPPLIER_PAYMENT'
   title: string
@@ -65,6 +76,7 @@ export interface BusinessOverviewResponse {
   inventoryAlerts: InventoryAlertItem[]
   topSellingToday: TopSellingProduct[]
   financials: FinancialOverview
+  moneyReceived?: MoneyReceived
   recentActivity: RecentActivityItem[]
 }
 
@@ -76,5 +88,6 @@ export function useBusinessOverview() {
   return useQuery({
     queryKey: ['report', 'overview'],
     queryFn: () => reportOverviewApi.getOverview(),
+    refetchOnWindowFocus: false,
   })
 }

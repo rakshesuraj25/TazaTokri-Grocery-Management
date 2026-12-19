@@ -20,6 +20,12 @@ public interface SupplierPaymentRepository extends JpaRepository<SupplierPayment
     @EntityGraph(attributePaths = {"supplier", "purchase"})
     Optional<SupplierPayment> findByIdempotencyKey(String idempotencyKey);
 
+    @EntityGraph(attributePaths = {"supplier"})
+    List<SupplierPayment> findTop3ByOrderByIdDesc();
+
+    @Query("select coalesce(sum(sp.amount), 0) from SupplierPayment sp")
+    BigDecimal sumAllPayments();
+
     @Query("select coalesce(sum(sp.amount), 0) from SupplierPayment sp where sp.supplier.id = :supplierId")
     BigDecimal sumPaidBySupplier(@Param("supplierId") Long supplierId);
 

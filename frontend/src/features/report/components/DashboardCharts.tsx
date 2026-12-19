@@ -17,6 +17,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { StockMeter } from '@/components/StockMeter'
 import { VegetableImage } from '@/components/VegetableImage'
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { translateUnit } from '@/lib/i18nFormatters'
 import { dec, formatMoney, formatQty } from '@/lib/money'
 import type { DailyReportResponse } from '../types'
 
@@ -137,7 +138,7 @@ export function DashboardCharts({ report, catalogById }: DashboardChartsProps) {
               <ul className="divide-border divide-y text-sm">
                 {report.wastage.map((w) => {
                   const vegMeta = catalogById.get(String(w.vegetableId))
-                  const unit = vegMeta?.baseUnit
+                  const unit = vegMeta?.baseUnit ? translateUnit(vegMeta.baseUnit, t) : undefined
                   return (
                     <li
                       key={String(w.vegetableId)}
@@ -176,7 +177,7 @@ export function DashboardCharts({ report, catalogById }: DashboardChartsProps) {
               <ul className="divide-border max-h-72 divide-y overflow-y-auto">
                 {report.stock.map((s) => {
                   const vegMeta = catalogById.get(String(s.vegetableId))
-                  const unit = vegMeta?.baseUnit
+                  const unit = vegMeta?.baseUnit ? translateUnit(vegMeta.baseUnit, t) : undefined
                   return (
                     <li key={String(s.vegetableId)} className="space-y-2 py-3 first:pt-0">
                       <div className="flex items-center gap-2.5">

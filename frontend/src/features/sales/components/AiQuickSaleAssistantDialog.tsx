@@ -29,6 +29,7 @@ import type {
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { toApiError } from '@/lib/api'
 import { dec, formatInr, formatQty } from '@/lib/money'
+import { canSellItem } from '../quickSaleHelpers'
 
 interface AiQuickSaleAssistantDialogProps {
   open: boolean
@@ -52,6 +53,7 @@ export function AiQuickSaleAssistantDialog({
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState<QuickSaleDraftDto | null>(null)
   const [editableLines, setEditableLines] = useState<QuickSaleDraftLineDto[]>([])
+  const unavailableIds = new Set(catalog.filter((c) => !c.available).map((c) => String(c.id)))
 
   const handleExtract = () => {
     setError(null)
@@ -165,7 +167,7 @@ export function AiQuickSaleAssistantDialog({
       }
       const avail = dec(catItem.stock)
       const reqQty = dec(line.quantity || 0)
-      if (avail.lte(0) || reqQty.lte(0) || catItem.pricePerUnit == null) {
+      if (!canSellItem(catItem) || reqQty.lte(0)) {
         skipped.push(catItem.nameEn)
         continue
       }
@@ -189,6 +191,7 @@ export function AiQuickSaleAssistantDialog({
     onLoadIntoBill(toLoad)
     toast.success(
       t('ai.quickSaleLoadedToast', {
+        count: toLoad.length,
         defaultValue: `Added ${toLoad.length} item(s) to Quick Sale bill for final confirmation.`,
       }),
     )
@@ -376,6 +379,12 @@ export function AiQuickSaleAssistantDialog({
                       </button>
                     </div>
 
+                    {unavailableIds.has(String(line.vegetableId)) && (
+                      <p className="text-warning mt-1 flex items-center gap-1 text-[11px] font-medium">
+                        <AlertTriangle className="size-3" aria-hidden />
+                        {t('staff.sale.aiLineUnavailable')}
+                      </p>
+                    )}
                     {line.warning && (
                       <p className="text-warning mt-1 flex items-center gap-1 text-[11px] font-medium">
                         <AlertTriangle className="size-3" aria-hidden />

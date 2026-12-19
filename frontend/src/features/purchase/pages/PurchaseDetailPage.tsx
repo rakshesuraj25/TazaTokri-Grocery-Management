@@ -12,6 +12,7 @@ import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
 import { toApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
+import { translateUnit } from '@/lib/i18nFormatters'
 import { formatQty } from '@/lib/money'
 import { useCancelPurchase, usePurchase } from '../hooks'
 
@@ -93,13 +94,13 @@ export default function PurchaseDetailPage() {
       {showCancel && (
         <Card className="border-destructive/40 space-y-3 p-4">
           <p className="text-sm font-semibold">
-            Cancel this purchase? This will reverse stock movements for all items.
+            {t('purchases.cancelConfirmPrompt')}
           </p>
           <div className="flex flex-wrap gap-2">
             <Input
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
-              placeholder="Cancellation reason (optional)"
+              placeholder={t('purchases.cancelReasonPlaceholder')}
               className="flex-1"
             />
             <Button
@@ -108,7 +109,9 @@ export default function PurchaseDetailPage() {
               disabled={cancelPurchase.isPending}
               onClick={handleCancel}
             >
-              {cancelPurchase.isPending ? 'Cancelling...' : 'Confirm Cancel'}
+              {cancelPurchase.isPending
+                ? t('purchases.cancellingBtn')
+                : t('purchases.confirmCancelBtn')}
             </Button>
           </div>
         </Card>
@@ -116,7 +119,7 @@ export default function PurchaseDetailPage() {
 
       {p.status === 'CANCELLED' && p.cancelReason && (
         <Card className="border-destructive/30 p-3 text-xs text-destructive">
-          Cancelled: {p.cancelReason}
+          {t('purchases.cancelledReason', { reason: p.cancelReason })}
         </Card>
       )}
 
@@ -131,7 +134,8 @@ export default function PurchaseDetailPage() {
               <div className="min-w-0">
                 <h2 className="font-display truncate font-bold">{item.vegetableName}</h2>
                 <p className="text-muted-foreground text-xs">
-                  {formatQty(item.quantity)} {item.unit ?? ''} × <MoneyDisplay value={item.ratePerUnit} /> ·{' '}
+                  {formatQty(item.quantity)} {item.unit ? translateUnit(item.unit, t) : ''} ×{' '}
+                  <MoneyDisplay value={item.ratePerUnit} /> ·{' '}
                   {t('staff.purchase.transportShare')}: <MoneyDisplay value={item.transportShare} />
                 </p>
               </div>

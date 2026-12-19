@@ -7,6 +7,7 @@ import { EstimatedAmount, MoneyDisplay } from '@/components/MoneyDisplay'
 import { StatusBadge } from '@/components/StatusBadge'
 import type { OrderResponse } from '@/features/orders/types'
 import type { PurchaseResponse } from '@/features/purchase/types'
+import { formatAddressWithPincode } from '@/lib/address'
 import { fmtDate } from '@/lib/dates'
 
 interface DashboardRecentActivityProps {
@@ -52,8 +53,7 @@ export function DashboardRecentActivity({ orders, purchases }: DashboardRecentAc
                       <StatusBadge kind="order" status={order.status} />
                     </div>
                     <p className="text-muted-foreground truncate text-xs">
-                      {order.deliveryAddress}
-                      {order.deliveryPincode ? ` (${order.deliveryPincode})` : ''}
+                      {formatAddressWithPincode(order.deliveryAddress, order.deliveryPincode)}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">

@@ -49,6 +49,7 @@ export function useStaffDeliveryBoard(
     queryKey: deliveryKeys.board(params),
     queryFn: () => deliveryApi.getStaffBoard(params),
     enabled,
+    refetchOnWindowFocus: false,
   })
 }
 
@@ -121,6 +122,7 @@ export function useMyDeliveryOrders() {
   return useQuery({
     queryKey: deliveryKeys.myOrders(),
     queryFn: () => deliveryApi.listMyOrders(),
+    refetchOnWindowFocus: false,
   })
 }
 

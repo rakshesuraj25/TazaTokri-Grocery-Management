@@ -21,6 +21,7 @@ import type {
 } from '@/features/ai/types'
 import type { VegetableResponse } from '@/features/catalog/types'
 import { toApiError } from '@/lib/api'
+import { translateUnit } from '@/lib/i18nFormatters'
 import { formatInr } from '@/lib/money'
 
 export interface VerifiedPurchaseDraftPayload {
@@ -376,7 +377,7 @@ export function InvoiceScannerCard({
                         <option value={0}>-- Select Catalog Vegetable --</option>
                         {vegetables.map((v) => (
                           <option key={String(v.id)} value={v.id}>
-                            {v.nameEn} ({v.baseUnit})
+                            {v.nameEn} ({translateUnit(v.baseUnit, t)})
                           </option>
                         ))}
                       </select>

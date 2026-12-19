@@ -1,5 +1,6 @@
 import { api } from '@/lib/api'
 import type {
+  OrderHistoryEntry,
   OrderResponse,
   OrderStatus,
   PackOrderRequest,
@@ -27,6 +28,9 @@ export const ordersApi = {
   getCustomerOrder: (id: number | string) =>
     api.get<OrderResponse>(`/api/customer/orders/${id}`),
 
+  getCustomerOrderHistory: (id: number | string) =>
+    api.get<OrderHistoryEntry[]>(`/api/customer/orders/${id}/history`),
+
   cancelCustomerOrder: (id: number | string, reason?: string) =>
     api.post<OrderResponse>(`/api/customer/orders/${id}/cancel`, reason ? { reason } : {}),
 
@@ -48,16 +52,26 @@ export const ordersApi = {
       body,
     ),
 
+  /** Issues a fresh delivery code for the customer to read out to the rider. */
+  issueDeliveryCode: (orderId: number | string) =>
+    api.post<{ orderId: number; otp: string; expiresAt: string; maxAttempts: number }>(
+      `/api/customer/orders/${orderId}/delivery-otp`,
+    ),
+
   /** Staff / Owner order endpoints */
-  listStaffOrders: (params: { date?: string; status?: OrderStatus } = {}) => {
+  listStaffOrders: (params: { date?: string; status?: OrderStatus; token?: string } = {}) => {
     const qs = new URLSearchParams()
     if (params.date) qs.set('date', params.date)
     if (params.status) qs.set('status', params.status)
+    if (params.token) qs.set('token', params.token)
     const suffix = qs.toString() ? `?${qs.toString()}` : ''
     return api.get<OrderResponse[]>(`/api/orders${suffix}`)
   },
 
   getStaffOrder: (id: number | string) => api.get<OrderResponse>(`/api/orders/${id}`),
+
+  getStaffOrderHistory: (id: number | string) =>
+    api.get<OrderHistoryEntry[]>(`/api/orders/${id}/history`),
 
   confirmOrder: (id: number | string) =>
     api.post<OrderResponse>(`/api/orders/${id}/confirm`),

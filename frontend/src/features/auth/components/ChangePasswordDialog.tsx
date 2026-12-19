@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -13,13 +14,15 @@ interface ChangePasswordDialogProps {
 }
 
 export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialogProps) {
+  const { t } = useTranslation()
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Change password</DialogTitle>
+          <DialogTitle>{t('auth.changePasswordTitle')}</DialogTitle>
           <DialogDescription>
-            Enter your current password and choose a new password for your account.
+            {t('auth.changePasswordDesc')}
           </DialogDescription>
         </DialogHeader>
         <ChangePasswordForm onSuccess={() => onOpenChange(false)} />

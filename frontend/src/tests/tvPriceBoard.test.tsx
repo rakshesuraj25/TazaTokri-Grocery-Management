@@ -1,0 +1,194 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, render, screen } from '@testing-library/react'
+import i18n from '@/i18n'
+import { catalogApi } from '@/features/catalog/api'
+import { catalogKeys } from '@/features/catalog/hooks'
+import type { PublicVegetable } from '@/features/catalog/types'
+import { handleUnauthorized } from '@/features/auth/sessionExpiry'
+import { useAuthStore } from '@/features/auth/store'
+import ChalkboardPriceBoardPage from '@/features/pricing/pages/ChalkboardPriceBoardPage'
+import {
+  PAGE_MS,
+  buildBoardPages,
+  formatBoardPrice,
+  priceAge,
+  tvLayoutFor,
+} from '@/features/pricing/priceBoard'
+
+let nextId = 1
+function veg(nameEn: string, category: string, extra: Partial<PublicVegetable> = {}) {
+  return {
+    id: nextId++,
+    nameEn,
+    category,
+    baseUnit: 'KG',
+    pricePerUnit: '40.00',
+    inStock: true,
+    options: [],
+    ...extra,
+  } as PublicVegetable
+}
+const many = (count: number, category: string) =>
+  Array.from({ length: count }, (_, i) => veg(`${category} ${i + 1}`, category))
+
+describe('buildBoardPages', () => {
+  it('gives each category its own page and splits long ones', () => {
+    const pages = buildBoardPages([...many(8, 'Leafy Greens'), ...many(20, 'Roots & Tubers')], 18)
+    expect(pages.map((p) => [p.category, p.part, p.parts, p.items.length])).toEqual([
+      ['Leafy Greens', 1, 1, 8],
+      ['Roots & Tubers', 1, 2, 18],
+      ['Roots & Tubers', 2, 2, 2],
+    ])
+  })
+
+  it('shows every sellable vegetable exactly once and leaves out sold-out or unpriced ones', () => {
+    const sellable = [...many(19, 'Leafy Greens'), ...many(3, 'Roots & Tubers')]
+    const pages = buildBoardPages(
+      [
+        ...sellable,
+        veg('Sold out', 'Leafy Greens', { inStock: false }),
+        veg('No price', 'Other', { pricePerUnit: null }),
+      ],
+      18,
+    )
+    expect(pages.flatMap((p) => p.items.map((v) => v.id))).toEqual(sellable.map((v) => v.id))
+  })
+})
+
+it.each([
+  ['40.00', '₹40'],
+  ['12.50', '₹12.50'],
+  ['100.00', '₹100'],
+])('formatBoardPrice %s', (value, expected) => {
+  expect(formatBoardPrice(value)).toBe(expected)
+})
+
+describe('priceAge', () => {
+  const at = (iso: string) => new Date(`${iso}+05:30`).getTime()
+  it.each([
+    ['just refreshed', '2026-12-19T10:00:00', '2026-12-19T10:04:00', 'fresh'],
+    ['offline for a while', '2026-12-19T10:00:00', '2026-12-19T10:06:00', 'old'],
+    ['yesterday, even minutes ago', '2026-12-18T23:59:00', '2026-12-19T00:01:00', 'expired'],
+  ])('%s', (_name, updated, now, expected) => {
+    expect(priceAge(at(updated), at(now))).toBe(expected)
+  })
+})
+
+describe('tvLayoutFor', () => {
+  it.each([
+    ['Full HD TV', 1920, 1080, 18],
+    ['TV browser at half scale', 960, 540, 18],
+    ['vertical TV', 1080, 1920, 20],
+  ])('%s', (_name, w, h, perPage) => {
+    const layout = tvLayoutFor(w, h)!
+    expect(layout.columns * layout.rows).toBe(perPage)
+  })
+  it.each([
+    ['phone', 375, 812],
+    ['phone on its side', 844, 390],
+  ])('%s scrolls instead', (_name, w, h) => {
+    expect(tvLayoutFor(w, h)).toBeNull()
+  })
+})
+
+describe('price board screen', () => {
+  const catalog = [veg('Spinach', 'Leafy Greens'), veg('Beetroot', 'Roots & Tubers')]
+
+  beforeEach(async () => {
+    await i18n.changeLanguage('en')
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-19T10:00:00+05:30'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+  const open = async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <ChalkboardPriceBoardPage />
+      </QueryClientProvider>,
+    )
+    await pass(10)
+  }
+
+  it('changes page by itself and starts again', async () => {
+    vi.spyOn(catalogApi, 'listPublicVegetables').mockResolvedValue(catalog)
+    await open()
+    expect(screen.getByText('Spinach')).toBeInTheDocument()
+    expect(screen.queryByText('Beetroot')).not.toBeInTheDocument()
+    await pass(PAGE_MS)
+    expect(screen.getByText('Beetroot')).toBeInTheDocument()
+    await pass(PAGE_MS)
+    expect(screen.getByText('Spinach')).toBeInTheDocument()
+  })
+
+  it('keeps prices when the internet drops, says how old they are, and recovers', async () => {
+    const load = vi.spyOn(catalogApi, 'listPublicVegetables').mockResolvedValue([catalog[0]])
+    await open()
+    load.mockRejectedValue(new Error('offline'))
+    await pass(2 * 60_000)
+    expect(screen.getByText('Spinach')).toBeInTheDocument()
+    expect(screen.queryByText(/Prices as of/)).not.toBeInTheDocument()
+    await pass(5 * 60_000)
+    expect(screen.getByText('Spinach')).toBeInTheDocument()
+    expect(screen.getByText('Prices as of 10:00 AM')).toBeInTheDocument()
+
+    load.mockResolvedValue([{ ...catalog[0], pricePerUnit: '45.00' }])
+    await pass(90_000)
+    expect(screen.getByText('₹45')).toBeInTheDocument()
+    expect(screen.queryByText(/Prices as of/)).not.toBeInTheDocument()
+  })
+
+  it("never shows yesterday's prices", async () => {
+    vi.setSystemTime(new Date('2026-12-19T23:58:00+05:30'))
+    const load = vi.spyOn(catalogApi, 'listPublicVegetables').mockResolvedValue([catalog[0]])
+    await open()
+    load.mockRejectedValue(new Error('offline'))
+    await pass(3 * 60_000)
+    expect(screen.queryByText('Spinach')).not.toBeInTheDocument()
+    expect(screen.getByText("Please ask us for today's rates")).toBeInTheDocument()
+  })
+
+  it('has a clear message when it never loaded or everything is sold out', async () => {
+    const load = vi.spyOn(catalogApi, 'listPublicVegetables').mockRejectedValue(new Error('x'))
+    await open()
+    expect(screen.getByText("Please ask us for today's rates")).toBeInTheDocument()
+    load.mockResolvedValue([{ ...catalog[0], inStock: false }])
+    await pass(61_000)
+    expect(screen.getByText('All vegetables are sold out right now')).toBeInTheDocument()
+  })
+})
+
+describe('expired login', () => {
+  const setup = () => {
+    localStorage.setItem('token', 'old')
+    useAuthStore.setState({ user: { roles: ['OWNER'] } as never, activeRole: 'OWNER' })
+    const client = new QueryClient()
+    const boardKey = [...catalogKeys.publicList(), 'display-board']
+    client.setQueryData(boardKey, ['prices'])
+    client.setQueryData(['orders', 'private'], ['secret'])
+    return { client, boardKey, goTo: vi.fn() }
+  }
+
+  it('leaves the price board open but still ends the old session', () => {
+    const { client, boardKey, goTo } = setup()
+    handleUnauthorized(client, '/display/prices', goTo)
+    expect(goTo).not.toHaveBeenCalled()
+    expect(localStorage.getItem('token')).toBeNull()
+    expect(useAuthStore.getState().user).toBeNull()
+    expect(client.getQueryData(['orders', 'private'])).toBeUndefined()
+    expect(client.getQueryData(boardKey)).toEqual(['prices'])
+  })
+
+  it('still sends staff pages to login', () => {
+    const { client, goTo } = setup()
+    handleUnauthorized(client, '/staff/orders', goTo)
+    expect(goTo).toHaveBeenCalledWith('/login?expired=1&next=%2Fstaff%2Forders')
+    expect(client.getQueryCache().getAll()).toHaveLength(0)
+  })
+})

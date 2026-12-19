@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, BookmarkPlus, Printer, RotateCcw, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ErrorState } from '@/components/EmptyState'
@@ -13,11 +14,12 @@ import { VegetableImage } from '@/components/VegetableImage'
 import { useCartStore } from '@/features/cart/store'
 import { useAuthStore } from '@/features/auth/store'
 import { usePublicVegetables } from '@/features/catalog/hooks'
+import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { SaveCurrentBasketDialog } from '@/features/baskets/components/SaveCurrentBasketDialog'
 import { CustomerOrderWhatsAppBar } from '@/features/notifications/components/CustomerOrderWhatsAppBar'
 import { PAYMENT_POLL_INTERVAL_MS } from '@/lib/businessRules'
 import { fmtDate } from '@/lib/dates'
-import { formatQty } from '@/lib/money'
+import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 import { toApiError } from '@/lib/api'
 import {
   useCancelCustomerOrder,
@@ -26,6 +28,7 @@ import {
   useStartOnlinePayment,
   useVerifyOnlinePayment,
 } from '../hooks'
+import { customerDeliveryLabel, customerPaymentLabel } from '../customerStatusLabels'
 import { mapOrderItemsToCart } from '../orderAgain'
 import {
   CustomerOrderReceiptDialog,
@@ -33,6 +36,8 @@ import {
 } from '../components/CustomerOrderReceiptDialog'
 import { OrderStatusStepper } from '../components/OrderStatusStepper'
 import { PendingPaymentCard } from '../components/PendingPaymentCard'
+import { DeliveryCodeCard } from '../components/DeliveryCodeCard'
+import { ReportProblemCard } from '@/features/complaints/components/ReportProblemCard'
 
 interface RazorpaySuccessPayload {
   razorpay_order_id: string
@@ -93,11 +98,13 @@ export default function CustomerOrderDetailPage() {
   const { id } = useParams<{ id: string }>()
   const [polling, setPolling] = useState(false)
   const [payError, setPayError] = useState<string | null>(null)
+  const [onlineUnavailableFromError, setOnlineUnavailableFromError] = useState(false)
   const [skippedNotice, setSkippedNotice] = useState<string[]>([])
   const [saveBasketOpen, setSaveBasketOpen] = useState(false)
   const [receiptOpen, setReceiptOpen] = useState(false)
 
   const orderQuery = useCustomerOrder(id, polling ? PAYMENT_POLL_INTERVAL_MS : false)
+  const { settings } = usePublicStoreSettings()
   const catalog = usePublicVegetables()
   const cancelOrder = useCancelCustomerOrder()
   const startPay = useStartOnlinePayment()
@@ -126,9 +133,12 @@ export default function CustomerOrderDetailPage() {
   }
 
   const order = orderQuery.data
+  const paymentLabel = customerPaymentLabel(order, t)
+  const deliveryLabel = customerDeliveryLabel(order, t)
+  const onlineUnavailable = onlineUnavailableFromError || settings?.onlinePaymentAvailable !== true
 
   const handlePayNow = async () => {
-    if (payingRef.current || startPay.isPending || verifyPay.isPending) return
+    if (onlineUnavailable || payingRef.current || startPay.isPending || verifyPay.isPending) return
     payingRef.current = true
     setPayError(null)
     const isLoaded = await loadRazorpayScript()
@@ -231,9 +241,14 @@ export default function CustomerOrderDetailPage() {
       onError: (err) => {
         payingRef.current = false
         const apiErr = toApiError(err)
-        setPayError(
+        const unavailable =
           apiErr.status === 400 &&
-            apiErr.message.toLowerCase().includes('online payment is not available')
+          apiErr.message.toLowerCase().includes('online payment is not available')
+        if (unavailable) {
+          setOnlineUnavailableFromError(true)
+        }
+        setPayError(
+          unavailable
             ? t('checkout.onlineUnavailableNow', {
                 defaultValue: 'Online payment is not available right now',
               })
@@ -270,7 +285,7 @@ export default function CustomerOrderDetailPage() {
     order.status === 'CONFIRMED'
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
+    <div className="mx-auto max-w-3xl space-y-4 px-3 py-4 min-[390px]:px-4 sm:px-6 sm:py-6">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost" size="icon">
@@ -279,14 +294,25 @@ export default function CustomerOrderDetailPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="font-organic text-2xl font-bold">#{order.id}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-organic text-2xl font-bold">#{order.id}</h1>
+              {order.dailyToken && (
+                <Badge variant="secondary" className="font-mono font-bold">
+                  {t('orders.tokenPrefix', { token: order.dailyToken })}
+                </Badge>
+              )}
+            </div>
             <p className="text-muted-foreground text-xs">
               {t('orders.deliveryDate', { date: fmtDate(order.deliveryDate) })}
             </p>
           </div>
         </div>
 
-        <StatusBadge kind="order" status={order.status} />
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <StatusBadge kind="order" status={order.status} />
+          {paymentLabel && <Badge variant="outline">{paymentLabel}</Badge>}
+          {deliveryLabel && <Badge variant="outline">{deliveryLabel}</Badge>}
+        </div>
       </div>
 
       <Card className="p-4">
@@ -314,9 +340,14 @@ export default function CustomerOrderDetailPage() {
         <PendingPaymentCard
           createdAt={order.createdAt}
           loading={startPay.isPending || verifyPay.isPending}
+          onlineUnavailable={onlineUnavailable}
           onPayNow={handlePayNow}
         />
       )}
+
+      {order.status === 'OUT_FOR_DELIVERY' && <DeliveryCodeCard orderId={order.id} />}
+
+      {order.status === 'DELIVERED' && <ReportProblemCard orderId={order.id} items={order.items} />}
 
       <Card className="divide-border divide-y p-4">
         {order.items.map((item) => (
@@ -330,8 +361,12 @@ export default function CustomerOrderDetailPage() {
                 <p className="font-display truncate font-bold">{item.vegetableName}</p>
                 <p className="text-muted-foreground text-xs">
                   {item.actualQuantity !== null
-                    ? `${formatQty(item.actualQuantity)} (ordered ${formatQty(item.quantity)})`
-                    : formatQty(item.quantity)}{' '}
+                    ? t('staff.orders.packedVsOrdered', {
+                        actual: formatQtyWithUnit(item.actualQuantity, item.baseUnit, t),
+                        ordered: formatQtyWithUnit(item.quantity, item.baseUnit, t),
+                        defaultValue: '{{actual}} packed (ordered {{ordered}})',
+                      })
+                    : formatQtyWithUnit(item.quantity, item.baseUnit, t)}{' '}
                   × <MoneyDisplay value={item.unitPrice} />
                 </p>
               </div>

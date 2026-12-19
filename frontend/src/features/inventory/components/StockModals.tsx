@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { dec, formatQty, isValidDecimal, toApiQty } from '@/lib/money'
 import { toApiError } from '@/lib/api'
+import { translateUnit } from '@/lib/i18nFormatters'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { useRecordWastage } from '../hooks'
 
@@ -89,7 +90,7 @@ export function WastageDialog({ vegetable, onClose }: WastageDialogProps) {
       setServerError(
         t('staff.sale.exceedsStock', {
           stock: formatQty(vegetable.stock),
-          unit: vegetable.baseUnit,
+          unit: translateUnit(vegetable.baseUnit, t),
           defaultValue: `Cannot record wastage above current stock (${formatQty(vegetable.stock)} ${vegetable.baseUnit})`,
         }),
       )
@@ -145,7 +146,7 @@ export function WastageDialog({ vegetable, onClose }: WastageDialogProps) {
 
               <div className="space-y-1.5">
                 <Label htmlFor="wastage-qty">
-                  {t('staff.stock.quantity')} ({vegetable.baseUnit})
+                  {t('staff.stock.quantity')} ({translateUnit(vegetable.baseUnit, t)})
                 </Label>
                 <Input
                   id="wastage-qty"

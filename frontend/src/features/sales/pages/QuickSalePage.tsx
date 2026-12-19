@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FilePlus2, History, Receipt, RotateCcw, ShoppingBag, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -23,10 +23,29 @@ export default function QuickSalePage() {
   const ctrl = useQuickSaleController()
   const [aiDialogOpen, setAiDialogOpen] = useState(false)
 
+  const syncedCount = ctrl.syncedLines.length
+  const setMobileSheetOpen = ctrl.setMobileSheetOpen
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && syncedCount > 0) {
+        e.preventDefault()
+        if (window.matchMedia('(max-width: 1023px)').matches) {
+          setMobileSheetOpen(true)
+        } else {
+          document.querySelector<HTMLButtonElement>('[data-testid="quick-sale-submit"]')?.focus()
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [setMobileSheetOpen, syncedCount])
+
   return (
-    <div className="mx-auto max-w-7xl space-y-4 p-4 pb-28 lg:pb-6">
+    <div className="mx-auto max-w-7xl space-y-4 px-3.5 py-4 pb-36 sm:px-6 lg:pb-6">
       <Tabs defaultValue="pos" className="space-y-4">
         <PageHeader
+          serif
           title={t('staff.sale.title')}
           actions={
             <>
@@ -80,7 +99,7 @@ export default function QuickSalePage() {
         />
 
         <TabsContent value="pos">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px]">
             <QuickSaleCatalogPanel
               search={ctrl.search}
               onSearchChange={ctrl.setSearch}
@@ -93,7 +112,6 @@ export default function QuickSalePage() {
               filtered={ctrl.filtered}
               syncedLines={ctrl.syncedLines}
               onAddQty={ctrl.handleAddQty}
-              onToggleAvailable={ctrl.handleToggleAvail}
             />
 
             <aside className="hidden lg:block">

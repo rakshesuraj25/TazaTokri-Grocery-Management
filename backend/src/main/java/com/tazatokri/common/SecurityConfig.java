@@ -17,6 +17,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import jakarta.servlet.DispatcherType;
+
 import com.tazatokri.auth.JwtAuthFilter;
 
 @Configuration
@@ -57,6 +59,10 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
+                // Container-internal ASYNC redispatches (e.g. SseEmitter completion/timeout after
+                // the initial REQUEST dispatch was already authenticated, authorized, and committed)
+                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
+
                 .requestMatchers("/api/ping/**").permitAll()
 
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
@@ -88,6 +94,9 @@ public class SecurityConfig {
             .exceptionHandling(exception -> exception
 
                 .authenticationEntryPoint((request, response, ex) -> {
+                    if (response.isCommitted()) {
+                        return;
+                    }
                     response.setStatus(401);
                     response.setContentType("application/json");
                     response.getWriter().write(
@@ -96,6 +105,9 @@ public class SecurityConfig {
                 })
 
                 .accessDeniedHandler((request, response, ex) -> {
+                    if (response.isCommitted()) {
+                        return;
+                    }
                     response.setStatus(403);
                     response.setContentType("application/json");
                     response.getWriter().write(

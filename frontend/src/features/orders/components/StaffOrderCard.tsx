@@ -8,11 +8,18 @@ import { EstimatedAmount, MoneyDisplay } from '@/components/MoneyDisplay'
 import { StatusBadge } from '@/components/StatusBadge'
 import { VegetableImage } from '@/components/VegetableImage'
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { useAuthStore } from '@/features/auth/store'
 import { useTriggerOrderNotification } from '@/features/notifications/hooks'
 import { mapOrderStatusToEvent } from '@/features/notifications/whatsappTemplates'
 import { toApiError } from '@/lib/api'
 import { fmtDate, fmtTime } from '@/lib/dates'
-import { formatQty } from '@/lib/money'
+import {
+  translateDeliveryStatus,
+  translatePaymentMethod,
+  translatePaymentStatus,
+} from '@/lib/i18nFormatters'
+import { formatAddressWithPincode } from '@/lib/address'
+import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 import type { OrderResponse } from '../types'
 
 interface StaffOrderCardProps {
@@ -36,6 +43,12 @@ export function StaffOrderCard({
 }: StaffOrderCardProps) {
   const { t } = useTranslation()
   const triggerNotif = useTriggerOrderNotification()
+  const activeRole = useAuthStore((s) => s.activeRole)
+  const canCancelOrder =
+    order.status === 'PENDING_PAYMENT' ||
+    order.status === 'PLACED' ||
+    order.status === 'CONFIRMED' ||
+    (order.status === 'PACKED' && activeRole === 'OWNER')
 
   const handleWhatsAppUpdate = () => {
     const eventType = mapOrderStatusToEvent(order.status)
@@ -66,16 +79,31 @@ export function StaffOrderCard({
   }
 
   return (
-    <Card className="space-y-3 p-4">
+    <Card className="border-border space-y-3 rounded-2xl p-4 shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-display text-lg font-bold">#{order.id}</h2>
+            {order.dailyToken && (
+              <Badge variant="secondary" className="font-mono font-bold">
+                {t('orders.tokenPrefix', { token: order.dailyToken })}
+              </Badge>
+            )}
             <StatusBadge kind="order" status={order.status} />
-            <Badge variant="outline">{order.paymentMethod}</Badge>
+            {order.paymentStatus && (
+              <Badge variant="outline">
+                {t('orders.payPrefix')} {translatePaymentStatus(order.paymentStatus, t)}
+              </Badge>
+            )}
+            {order.deliveryStatus && (
+              <Badge variant="outline">
+                {t('orders.deliveryPrefix')} {translateDeliveryStatus(order.deliveryStatus, t)}
+              </Badge>
+            )}
+            <Badge variant="outline">{translatePaymentMethod(order.paymentMethod, t)}</Badge>
           </div>
           <p className="text-muted-foreground mt-0.5 text-xs">
-            {order.deliveryAddress} ({order.deliveryPincode}) ·{' '}
+            {formatAddressWithPincode(order.deliveryAddress, order.deliveryPincode)} ·{' '}
             {fmtDate(order.deliveryDate)} · {fmtTime(order.createdAt)}
           </p>
         </div>
@@ -120,11 +148,11 @@ export function StaffOrderCard({
                   <p className="text-muted-foreground">
                     {item.actualQuantity !== null
                       ? t('staff.orders.packedVsOrdered', {
-                          actual: formatQty(item.actualQuantity),
-                          ordered: formatQty(item.quantity),
+                          actual: formatQtyWithUnit(item.actualQuantity, item.baseUnit, t),
+                          ordered: formatQtyWithUnit(item.quantity, item.baseUnit, t),
                           defaultValue: '{{actual}} packed (ordered {{ordered}})',
                         })
-                      : `${formatQty(item.quantity)}`}
+                      : formatQtyWithUnit(item.quantity, item.baseUnit, t)}
                   </p>
                 </div>
               </li>
@@ -174,7 +202,7 @@ export function StaffOrderCard({
           {t('notifications.whatsappUpdateBtn', { defaultValue: 'WhatsApp update' })}
         </Button>
 
-        {order.status !== 'DELIVERED' && order.status !== 'CANCELLED' && (
+        {canCancelOrder && (
           <Button
             variant="ghost"
             size="sm"

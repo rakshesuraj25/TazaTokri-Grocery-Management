@@ -27,6 +27,14 @@ public final class DeliveryDtos {
 			String message) {
 	}
 
+	/** Returned only to the customer who owns the order, so they can read the code to the rider. */
+	public record CustomerDeliveryOtpResponse(
+			Long orderId,
+			String otp,
+			LocalDateTime expiresAt,
+			int maxAttempts) {
+	}
+
 	public record OtpVerifyRequest(
 			@NotBlank @Pattern(regexp = "^[0-9]{6}$", message = "OTP must be 6 digits") String otp) {
 	}

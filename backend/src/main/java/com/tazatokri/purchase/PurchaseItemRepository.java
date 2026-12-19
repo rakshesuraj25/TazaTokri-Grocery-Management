@@ -46,4 +46,14 @@ public interface PurchaseItemRepository extends JpaRepository<PurchaseItem, Long
            order by i.purchase.purchaseDate desc, i.id desc
            """)
     java.util.List<PurchaseItem> findAllActiveBatchesDesc();
+
+    /** Completed purchases since a date, for comparing what each supplier charged. */
+    @EntityGraph(attributePaths = {"purchase", "purchase.supplier", "vegetable"})
+    @Query("""
+           select i from PurchaseItem i
+           where i.purchase.status = com.tazatokri.purchase.PurchaseStatus.COMPLETED
+             and i.purchase.purchaseDate >= :since
+           order by i.purchase.purchaseDate desc, i.id desc
+           """)
+    java.util.List<PurchaseItem> findCompletedSince(@Param("since") LocalDate since);
 }

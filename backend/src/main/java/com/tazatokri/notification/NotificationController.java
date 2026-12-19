@@ -56,8 +56,9 @@ public class NotificationController {
     public NotificationService.OrderNotificationDto triggerOrderNotification(
             @PathVariable Long orderId,
             @PathVariable NotificationEventType eventType,
-            @RequestParam(required = false) NotificationLanguage language) {
-        return service.triggerOrderEventNotification(orderId, eventType, language);
+            @RequestParam(required = false) NotificationLanguage language,
+            Authentication auth) {
+        return service.triggerOrderEventNotification(orderId, eventType, language, auth.getName());
     }
 
     @GetMapping("/api/orders/{orderId}/notifications")

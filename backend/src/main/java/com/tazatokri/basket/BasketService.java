@@ -307,6 +307,14 @@ public class BasketService {
             }
         }
 
+        // Batch-load vegetables with units separately from SavedBasket.items to avoid Hibernate MultipleBagFetchException.
+        Map<Long, Vegetable> vegWithUnitsById = new HashMap<>();
+        if (!allVegIds.isEmpty()) {
+            for (Vegetable loadedVeg : vegetables.findWithDetailsByIdIn(allVegIds)) {
+                vegWithUnitsById.put(loadedVeg.getId(), loadedVeg);
+            }
+        }
+
         Map<Long, BigDecimal> stockByVegId = new HashMap<>();
         if (!allVegIds.isEmpty()) {
             movements.stockForVegetables(allVegIds)
@@ -327,7 +335,7 @@ public class BasketService {
             List<BasketItemDto> itemDtos = new ArrayList<>();
 
             for (SavedBasketItem item : b.getItems()) {
-                Vegetable v = item.getVegetable();
+                Vegetable v = vegWithUnitsById.getOrDefault(item.getVegetable().getId(), item.getVegetable());
                 VegetableUnit u = v.getUnits().stream()
                         .filter(opt -> opt.getId().equals(item.getUnitId()))
                         .findFirst()

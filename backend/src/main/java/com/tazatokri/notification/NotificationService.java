@@ -194,6 +194,38 @@ public class NotificationService {
                 supportWaUrl);
     }
 
+    private com.tazatokri.delivery.DeliveryAttemptRepository deliveryAttempts;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setDeliveryAttempts(com.tazatokri.delivery.DeliveryAttemptRepository deliveryAttempts) {
+        this.deliveryAttempts = deliveryAttempts;
+    }
+
+    /**
+     * Endpoint entry point: OWNER/STAFF may notify for any order; a DELIVERY rider only for an
+     * order that has been assigned to them. Unassigned orders look like "not found" to riders.
+     * Transactional here because the inner call is a self-invocation that bypasses the proxy.
+     */
+    @Transactional
+    public OrderNotificationDto triggerOrderEventNotification(
+            Long orderId,
+            NotificationEventType eventType,
+            NotificationLanguage overrideLanguage,
+            String actorPhone) {
+        User actor = users.findByPhone(actorPhone)
+                .orElseThrow(() -> new BadRequestException("Unknown user"));
+        boolean shop = actor.getRoles().contains(com.tazatokri.user.Role.OWNER)
+                || actor.getRoles().contains(com.tazatokri.user.Role.STAFF);
+        if (!shop) {
+            boolean assigned = deliveryAttempts != null && deliveryAttempts.findByOrderIdOrderByIdAsc(orderId).stream()
+                    .anyMatch(a -> actor.getId().equals(a.getDeliveryUserId()));
+            if (!assigned) {
+                throw new ResourceNotFoundException("Order not found: " + orderId);
+            }
+        }
+        return triggerOrderEventNotification(orderId, eventType, overrideLanguage);
+    }
+
     /**
      * Staff/Delivery-triggered order status notification with duplicate-event protection,
      * transition validation, customer consent enforcement, and optional Cloud API dispatch.

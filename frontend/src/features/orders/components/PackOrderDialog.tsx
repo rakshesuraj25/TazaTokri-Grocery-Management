@@ -14,7 +14,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
-import { addMoney, dec, formatQty, isValidDecimal, mulMoney, sumMoney, toApiQty } from '@/lib/money'
+import { formatQtyWithUnit, translateUnit } from '@/lib/i18nFormatters'
+import { addMoney, dec, isValidDecimal, mulMoney, sumMoney, toApiQty } from '@/lib/money'
 import { toApiError } from '@/lib/api'
 import { usePackOrder } from '../hooks'
 import type { OrderResponse } from '../types'
@@ -95,7 +96,7 @@ export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
                         </span>
                       </div>
                       <span className="text-muted-foreground shrink-0 text-xs">
-                        {t('staff.orders.orderedQty')}: {formatQty(item.quantity)}
+                        {t('staff.orders.orderedQty')}: {formatQtyWithUnit(item.quantity, item.baseUnit, t)}
                       </span>
                     </div>
 
@@ -114,6 +115,11 @@ export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
                         }
                         className="ml-auto h-10 w-32 font-mono text-sm"
                       />
+                      {item.baseUnit && (
+                        <span className="text-muted-foreground w-10 text-xs font-medium">
+                          {translateUnit(item.baseUnit, t)}
+                        </span>
+                      )}
                     </div>
 
                     {overLimit && (

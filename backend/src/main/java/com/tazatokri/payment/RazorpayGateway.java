@@ -72,6 +72,24 @@ public class RazorpayGateway {
         }
     }
 
+    /**
+     * Finds a refund already created for this payment with the given receipt, so a retry after a
+     * lost response or failed commit reuses it instead of refunding the customer twice.
+     */
+    public java.util.Optional<String> findRefundIdByReceipt(String razorpayPaymentId, String receipt) {
+        try {
+            for (Refund r : client.payments.fetchAllRefunds(razorpayPaymentId)) {
+                Object rec = r.toJson().opt("receipt");
+                if (receipt.equals(rec)) {
+                    return java.util.Optional.of(r.get("id"));
+                }
+            }
+            return java.util.Optional.empty();
+        } catch (RazorpayException e) {
+            throw new PaymentGatewayException("Razorpay refund lookup failed", e);
+        }
+    }
+
     public boolean verifyPaymentSignature(String razorpayOrderId, String razorpayPaymentId, String signature) {
         if (keySecret.isBlank() || signature == null) return false;
         String expected = hmac((razorpayOrderId + "|" + razorpayPaymentId).getBytes(StandardCharsets.UTF_8), keySecret);

@@ -27,15 +27,30 @@ public class StaffOrderController {
     @GetMapping
     public List<OrderResponse> list(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @RequestParam(required = false) OrderStatus status) {
-        return service.listForStaff(date, status);
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(required = false) String token) {
+        return service.listForStaff(date, status, token);
+    }
+
+    @GetMapping("/tokens")
+    public List<OrderResponse> tokenHistory(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return service.tokenHistory(from, to);
     }
 
     @GetMapping("/{id}")
     public OrderResponse get(@PathVariable Long id) { return service.getForStaff(id); }
 
+    @GetMapping("/{id}/history")
+    public List<OrderLifecycleAuditService.OrderHistoryResponse> history(@PathVariable Long id) {
+        return service.historyForStaff(id);
+    }
+
     @PostMapping("/{id}/confirm")
-    public OrderResponse confirm(@PathVariable Long id) { return service.confirm(id); }
+    public OrderResponse confirm(@PathVariable Long id, Authentication auth) {
+        return service.confirm(id, auth != null ? auth.getName() : null);
+    }
 
     @PostMapping("/{id}/pack")
     public OrderResponse pack(@PathVariable Long id, @Valid @RequestBody PackRequest req,

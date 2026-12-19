@@ -39,6 +39,7 @@ import {
   useSettleCash,
 } from '../hooks'
 import type { PendingCashItem } from '../types'
+import { FailedRefundsCard } from '../components/FailedRefundsCard'
 
 export default function PaymentsPage() {
   const { t } = useTranslation()
@@ -144,6 +145,8 @@ export default function PaymentsPage() {
         }
       />
 
+      <FailedRefundsCard />
+
       {/* Real Payment Summary KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
@@ -238,7 +241,7 @@ export default function PaymentsPage() {
             {(todayOrders.data ?? []).length === 0 ? (
               <p className="text-muted-foreground text-sm">{t('orders.noOrders')}</p>
             ) : (
-              <DataTable compact aria-label="Today's order payments">
+              <DataTable compact aria-label={t('payments.todaysTableAria')}>
                 <thead className="bg-muted/50 text-left text-xs uppercase">
                   <tr>
                     <th className="px-3 py-2">#</th>

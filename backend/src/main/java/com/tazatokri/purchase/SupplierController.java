@@ -33,9 +33,11 @@ import jakarta.validation.constraints.Size;
 public class SupplierController {
 
     private final SupplierService service;
+    private final SupplierRateComparisonService rateComparison;
 
-    public SupplierController(SupplierService service) {
+    public SupplierController(SupplierService service, SupplierRateComparisonService rateComparison) {
         this.service = service;
+        this.rateComparison = rateComparison;
     }
 
     public record SupplierRequest(
@@ -80,6 +82,13 @@ public class SupplierController {
         return service.listBasic(activeOnly).stream()
                 .map(SupplierResponse::from)
                 .toList();
+    }
+
+    @GetMapping("/rate-comparison")
+    @PreAuthorize("hasRole('OWNER')")
+    public java.util.List<SupplierRateComparisonService.VegetableRates> rateComparison(
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "90") int days) {
+        return rateComparison.compare(days);
     }
 
     @GetMapping("/dashboard")

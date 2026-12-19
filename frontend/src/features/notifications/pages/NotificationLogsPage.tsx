@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Bell,
@@ -13,41 +14,13 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
-import { api, toApiError } from '@/lib/api'
+import { toApiError } from '@/lib/api'
 import { fmtDate, fmtTime } from '@/lib/dates'
+import { ownerNotificationsApi } from '../ownerApi'
 import type { NotificationStatus } from '../types'
 
-export interface OwnerNotificationLog {
-  id: number
-  orderId: number
-  customerId: number
-  eventType: string
-  channel: string
-  language: string
-  status: NotificationStatus
-  errorDetail: string | null
-  createdAt: string
-}
-
-export interface NotificationProviderStatus {
-  cloudApiEnabled: boolean
-  shopSupportPhone: string
-  hasBusinessAccountId: boolean
-}
-
-export const ownerNotificationsApi = {
-  getStatus: () => api.get<NotificationProviderStatus>('/api/owner/notifications/status'),
-  getLogs: (status?: NotificationStatus) =>
-    api.get<OwnerNotificationLog[]>(
-      status
-        ? `/api/owner/notifications/logs?status=${encodeURIComponent(status)}`
-        : '/api/owner/notifications/logs',
-    ),
-  retry: (logId: number) =>
-    api.post<OwnerNotificationLog>(`/api/owner/notifications/logs/${logId}/retry`),
-}
-
 export default function NotificationLogsPage() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [statusFilter, setStatusFilter] = useState<NotificationStatus | 'ALL'>('ALL')
 
@@ -65,7 +38,7 @@ export default function NotificationLogsPage() {
   const retryMutation = useMutation({
     mutationFn: (logId: number) => ownerNotificationsApi.retry(logId),
     onSuccess: () => {
-      toast.success('Notification retried')
+      toast.success(t('notifications.retriedToast'))
       void qc.invalidateQueries({ queryKey: ['owner', 'notifications', 'logs'] })
     },
     onError: (err) => toast.error(toApiError(err).message),
@@ -77,9 +50,12 @@ export default function NotificationLogsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5">
       <PageHeader
-        title="WhatsApp & Order Notifications"
+        title={t('notifications.title')}
         count={logs.length}
-        breadcrumbs={[{ label: 'Team' }, { label: 'Notifications' }]}
+        breadcrumbs={[
+          { label: t('settings.teamBreadcrumb') },
+          { label: t('nav.notifications') },
+        ]}
         actions={
           <Button
             type="button"
@@ -90,7 +66,7 @@ export default function NotificationLogsPage() {
             disabled={logsQuery.isFetching}
           >
             <RefreshCw className={`size-4 ${logsQuery.isFetching ? 'animate-spin' : ''}`} aria-hidden />
-            Refresh
+            {t('common.refresh')}
           </Button>
         }
       />
@@ -104,18 +80,20 @@ export default function NotificationLogsPage() {
             </div>
             <div>
               <p className="font-display text-sm font-bold">
-                WhatsApp Business Cloud API
+                {t('notifications.cloudApiTitle')}
               </p>
               <p className="text-muted-foreground text-xs">
-                Shop support: {provider.shopSupportPhone} ·{' '}
+                {t('notifications.shopSupport', { phone: provider.shopSupportPhone })} ·{' '}
                 {provider.cloudApiEnabled
-                  ? 'Automatic Cloud API dispatch active'
-                  : 'Disabled — using manual wa.me fallback'}
+                  ? t('notifications.autoDispatchActive')
+                  : t('notifications.manualFallbackDesc')}
               </p>
             </div>
           </div>
           <Badge variant={provider.cloudApiEnabled ? 'success' : 'secondary'}>
-            {provider.cloudApiEnabled ? 'Cloud API Active' : 'Manual Fallback'}
+            {provider.cloudApiEnabled
+              ? t('notifications.cloudApiActiveBadge')
+              : t('notifications.manualFallbackBadge')}
           </Badge>
         </Card>
       )}
@@ -124,11 +102,11 @@ export default function NotificationLogsPage() {
       <div className="flex flex-wrap gap-1.5">
         {(
           [
-            ['ALL', 'All'],
-            ['SENT', 'Sent'],
-            ['FAILED', 'Failed'],
-            ['PREPARED', 'Manual Prepared'],
-            ['SKIPPED_NO_CONSENT', 'No Consent'],
+            ['ALL', t('notifications.filterAll')],
+            ['SENT', t('notifications.filterSent')],
+            ['FAILED', t('notifications.filterFailed')],
+            ['PREPARED', t('notifications.filterPrepared')],
+            ['SKIPPED_NO_CONSENT', t('notifications.filterNoConsent')],
           ] as const
         ).map(([key, label]) => (
           <Button
@@ -155,8 +133,8 @@ export default function NotificationLogsPage() {
       ) : logs.length === 0 ? (
         <EmptyState
           icon={<Bell className="size-7" aria-hidden />}
-          title="No notification logs found"
-          description="Order status notifications will appear here once triggered."
+          title={t('notifications.emptyTitle')}
+          description={t('notifications.emptyDesc')}
         />
       ) : (
         <Card className="overflow-hidden">
@@ -164,20 +142,24 @@ export default function NotificationLogsPage() {
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-muted/50 text-xs uppercase">
                 <tr>
-                  <th className="px-3 py-2.5">Order</th>
-                  <th className="px-3 py-2.5">Event</th>
-                  <th className="px-3 py-2.5">Channel</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-3 py-2.5">Details</th>
-                  <th className="px-3 py-2.5">Time</th>
-                  <th className="px-3 py-2.5 text-right">Action</th>
+                  <th className="px-3 py-2.5">{t('notifications.colOrder')}</th>
+                  <th className="px-3 py-2.5">{t('notifications.colEvent')}</th>
+                  <th className="px-3 py-2.5">{t('notifications.colChannel')}</th>
+                  <th className="px-3 py-2.5">{t('notifications.colStatus')}</th>
+                  <th className="px-3 py-2.5">{t('notifications.colDetails')}</th>
+                  <th className="px-3 py-2.5">{t('notifications.colTime')}</th>
+                  <th className="px-3 py-2.5 text-right">{t('notifications.colAction')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {logs.map((row) => (
                   <tr key={row.id} className="hover:bg-muted/30">
                     <td className="px-3 py-2.5 font-semibold">#{row.orderId}</td>
-                    <td className="px-3 py-2.5 text-xs">{row.eventType.replaceAll('_', ' ')}</td>
+                    <td className="px-3 py-2.5 text-xs">
+                      {t(`notifications.eventType.${row.eventType}`, {
+                        defaultValue: row.eventType.replaceAll('_', ' '),
+                      })}
+                    </td>
                     <td className="px-3 py-2.5 text-xs">
                       {row.channel} ({row.language})
                     </td>
@@ -216,7 +198,7 @@ export default function NotificationLogsPage() {
                             onClick={() => retryMutation.mutate(row.id)}
                           >
                             <RotateCcw className="size-3" aria-hidden />
-                            Retry
+                            {t('notifications.retryBtn')}
                           </Button>
                         )}
                     </td>

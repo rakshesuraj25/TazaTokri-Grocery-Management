@@ -106,6 +106,7 @@ describe('Customer Journey — Store Settings & Checkout Validation', () => {
       freeDeliveryAbove: 300,
       cutoffTime: '18:00',
       storeOpen: false,
+      onlinePaymentAvailable: false,
     })
 
     renderWithQuery(<CheckoutPage />)
@@ -116,7 +117,7 @@ describe('Customer Journey — Store Settings & Checkout Validation', () => {
     expect(screen.getByRole('button', { name: /place order/i })).toBeDisabled()
   })
 
-  it('flags unserviceable PIN code in CheckoutPage and disables Place Order', async () => {
+  it('allows valid Indian PIN code in CheckoutPage even when absent from configured pincodes list', async () => {
     vi.spyOn(storeSettingsApi, 'getPublic').mockResolvedValue({
       pincodes: ['411039'],
       minOrder: 150,
@@ -124,13 +125,15 @@ describe('Customer Journey — Store Settings & Checkout Validation', () => {
       freeDeliveryAbove: 300,
       cutoffTime: '18:00',
       storeOpen: true,
+      onlinePaymentAvailable: false,
     })
 
     renderWithQuery(<CheckoutPage />)
 
-    await waitFor(() => expect(screen.getByText(/not serviceable/i)).toBeInTheDocument())
-    expect(screen.getByRole('alert')).toHaveTextContent(/411026/i)
-    expect(screen.getByRole('button', { name: /place order/i })).toBeDisabled()
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled(),
+    )
+    expect(screen.queryByText(/not serviceable/i)).not.toBeInTheDocument()
   })
 
   it('allows COD Place Order when store is open, PIN is serviceable, and minimum order is met', async () => {
@@ -141,6 +144,7 @@ describe('Customer Journey — Store Settings & Checkout Validation', () => {
       freeDeliveryAbove: 300,
       cutoffTime: '18:00',
       storeOpen: true,
+      onlinePaymentAvailable: false,
     })
     const postSpy = vi.spyOn(api, 'post').mockResolvedValue({
       id: 99,

@@ -11,11 +11,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import jakarta.persistence.LockModeType;
 
 public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Long> {
 
@@ -25,14 +22,15 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     Optional<CustomerOrder> findWithDetailsByIdAndCustomerId(Long id, Long customerId);
 
-    @EntityGraph(attributePaths = {"items", "items.vegetable"})
-    Page<CustomerOrder> findByCustomerId(Long customerId, Pageable pageable);
+    @Query(
+            value = "select o.id from CustomerOrder o where o.customerId = :customerId order by o.id desc",
+            countQuery = "select count(o) from CustomerOrder o where o.customerId = :customerId")
+    Page<Long> findIdsByCustomerId(@Param("customerId") Long customerId, Pageable pageable);
     
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     Optional<CustomerOrder> findWithDetailsById(Long id);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select o from CustomerOrder o where o.id = :id")
+    @Query(value = "SELECT * FROM orders WHERE id = :id FOR UPDATE", nativeQuery = true)
     Optional<CustomerOrder> findByIdForUpdate(@Param("id") Long id);
 
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
@@ -40,6 +38,13 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
 
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     List<CustomerOrder> findByDeliveryDateAndStatusOrderByIdDesc(LocalDate date, OrderStatus status);
+
+    @EntityGraph(attributePaths = {"items", "items.vegetable"})
+    List<CustomerOrder> findByTokenDateAndDailyTokenOrderByIdDesc(LocalDate tokenDate, String dailyToken);
+
+    @EntityGraph(attributePaths = {"items", "items.vegetable"})
+    List<CustomerOrder> findByTokenDateBetweenAndTokenNumberIsNotNullOrderByTokenDateDescTokenNumberDesc(
+            LocalDate from, LocalDate to);
     
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     List<CustomerOrder> findWithDetailsByIdIn(Collection<Long> ids);
@@ -60,6 +65,14 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
             order by o.id desc
             """)
     List<CustomerOrder> findValidOrdersBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    @Query("""
+            select o from CustomerOrder o
+            where o.createdAt >= :from and o.createdAt < :to
+              and o.status not in (com.tazatokri.order.OrderStatus.CANCELLED, com.tazatokri.order.OrderStatus.PENDING_PAYMENT)
+            order by o.id desc
+            """)
+    List<CustomerOrder> findRecentValidOrders(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to, Pageable pageable);
 
     interface StatusSummary {
         OrderStatus getStatus();

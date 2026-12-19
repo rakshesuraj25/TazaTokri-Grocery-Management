@@ -1,5 +1,6 @@
 package com.tazatokri.order;
 
+import com.tazatokri.catalog.UnitType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -11,7 +12,9 @@ public record OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paym
         BigDecimal subtotal, BigDecimal deliveryFee, BigDecimal estimatedTotal,
         BigDecimal finalTotal, LocalDateTime createdAt, List<Item> items,
         int loyaltyPointsRedeemed, BigDecimal loyaltyDiscountAmount,
-        String promoCode, BigDecimal promoDiscountAmount) {
+        String promoCode, BigDecimal promoDiscountAmount,
+        LocalDate tokenDate, Integer tokenNumber, String dailyToken,
+        OrderPaymentStatus paymentStatus, OrderDeliveryStatus deliveryStatus) {
 
     public OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paymentMethod,
             LocalDate deliveryDate, String deliveryAddress, String deliveryPincode,
@@ -19,7 +22,7 @@ public record OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paym
             BigDecimal finalTotal, LocalDateTime createdAt, List<Item> items) {
         this(id, status, paymentMethod, deliveryDate, deliveryAddress, deliveryPincode, null,
                 subtotal, deliveryFee, estimatedTotal, finalTotal, createdAt, items,
-                0, BigDecimal.ZERO, null, BigDecimal.ZERO);
+                0, BigDecimal.ZERO, null, BigDecimal.ZERO, null, null, null, null, null);
     }
 
     public OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paymentMethod,
@@ -29,7 +32,7 @@ public record OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paym
             BigDecimal finalTotal, LocalDateTime createdAt, List<Item> items) {
         this(id, status, paymentMethod, deliveryDate, deliveryAddress, deliveryPincode,
                 deliveryInstructions, subtotal, deliveryFee, estimatedTotal, finalTotal,
-                createdAt, items, 0, BigDecimal.ZERO, null, BigDecimal.ZERO);
+                createdAt, items, 0, BigDecimal.ZERO, null, BigDecimal.ZERO, null, null, null, null, null);
     }
 
     public OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paymentMethod,
@@ -40,19 +43,48 @@ public record OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paym
             int loyaltyPointsRedeemed, BigDecimal loyaltyDiscountAmount) {
         this(id, status, paymentMethod, deliveryDate, deliveryAddress, deliveryPincode,
                 deliveryInstructions, subtotal, deliveryFee, estimatedTotal, finalTotal,
-                createdAt, items, loyaltyPointsRedeemed, loyaltyDiscountAmount, null, BigDecimal.ZERO);
+                createdAt, items, loyaltyPointsRedeemed, loyaltyDiscountAmount, null, BigDecimal.ZERO,
+                null, null, null, null, null);
     }
 
+    public OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paymentMethod,
+            LocalDate deliveryDate, String deliveryAddress, String deliveryPincode,
+            String deliveryInstructions,
+            BigDecimal subtotal, BigDecimal deliveryFee, BigDecimal estimatedTotal,
+            BigDecimal finalTotal, LocalDateTime createdAt, List<Item> items,
+            int loyaltyPointsRedeemed, BigDecimal loyaltyDiscountAmount,
+            String promoCode, BigDecimal promoDiscountAmount) {
+        this(id, status, paymentMethod, deliveryDate, deliveryAddress, deliveryPincode,
+                deliveryInstructions, subtotal, deliveryFee, estimatedTotal, finalTotal,
+                createdAt, items, loyaltyPointsRedeemed, loyaltyDiscountAmount, promoCode, promoDiscountAmount,
+                null, null, null, null, null);
+    }
+
+    public OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paymentMethod,
+            LocalDate deliveryDate, String deliveryAddress, String deliveryPincode,
+            String deliveryInstructions,
+            BigDecimal subtotal, BigDecimal deliveryFee, BigDecimal estimatedTotal,
+            BigDecimal finalTotal, LocalDateTime createdAt, List<Item> items,
+            int loyaltyPointsRedeemed, BigDecimal loyaltyDiscountAmount,
+            String promoCode, BigDecimal promoDiscountAmount,
+            LocalDate tokenDate, Integer tokenNumber, String dailyToken) {
+        this(id, status, paymentMethod, deliveryDate, deliveryAddress, deliveryPincode,
+                deliveryInstructions, subtotal, deliveryFee, estimatedTotal, finalTotal,
+                createdAt, items, loyaltyPointsRedeemed, loyaltyDiscountAmount, promoCode, promoDiscountAmount,
+                tokenDate, tokenNumber, dailyToken, null, null);
+    }
+
+    /** baseUnit is the unit that quantity and actualQuantity are measured in (KG, PIECE or BUNCH). */
     public record Item(Long vegetableId, String vegetableName, BigDecimal quantity,
             BigDecimal unitPrice, BigDecimal estimatedLineTotal,
-            BigDecimal actualQuantity, BigDecimal finalLineTotal) {}
+            BigDecimal actualQuantity, BigDecimal finalLineTotal, UnitType baseUnit) {}
 
     public static OrderResponse from(CustomerOrder o, boolean withItems) {
         List<Item> items = withItems
                 ? o.getItems().stream().map(i -> new Item(i.getVegetable().getId(),
                         i.getVegetable().getNameEn(), i.getQuantity(), i.getUnitPrice(),
                         i.getEstimatedLineTotal(), i.getActualQuantity(),
-                        i.getFinalLineTotal())).toList()
+                        i.getFinalLineTotal(), i.getVegetable().getBaseUnit())).toList()
                 : List.of();
         return new OrderResponse(o.getId(), o.getStatus(), o.getPaymentMethod(),
                 o.getDeliveryDate(), o.getDeliveryAddress(), o.getDeliveryPincode(),
@@ -62,6 +94,11 @@ public record OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paym
                 o.getLoyaltyPointsRedeemed(),
                 o.getLoyaltyDiscountAmount() != null ? o.getLoyaltyDiscountAmount() : BigDecimal.ZERO,
                 o.getPromoCode(),
-                o.getPromoDiscountAmount() != null ? o.getPromoDiscountAmount() : BigDecimal.ZERO);
+                o.getPromoDiscountAmount() != null ? o.getPromoDiscountAmount() : BigDecimal.ZERO,
+                o.getTokenDate(),
+                o.getTokenNumber(),
+                o.getDailyToken(),
+                o.getPaymentStatus() != null ? o.getPaymentStatus() : OrderPaymentStatus.PENDING,
+                o.getDeliveryStatus() != null ? o.getDeliveryStatus() : OrderDeliveryStatus.PENDING);
     }
 }
