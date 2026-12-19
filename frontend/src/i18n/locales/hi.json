@@ -256,6 +256,18 @@
     "paymentStatusDue": "डिलीवरी पर देय",
     "printPaymentReceipt": "रसीद प्रिंट करें",
     "printOrderConfirmation": "पुष्टि पर्ची प्रिंट करें",
+    "customerPayment": {
+      "payOnDelivery": "डिलीवरी पर भुगतान करें",
+      "paid": "भुगतान हो गया",
+      "failed": "भुगतान नहीं हुआ",
+      "refundInProgress": "रिफ़ंड किया जा रहा है",
+      "refunded": "पैसे वापस कर दिए"
+    },
+    "customerDelivery": {
+      "assigned": "डिलीवरी करने वाला तय हुआ",
+      "failed": "डिलीवरी नहीं हो सकी",
+      "returnedToShop": "ऑर्डर दुकान पर वापस आया"
+    },
     "payPrefix": "भुगतान:",
     "deliveryPrefix": "डिलीवरी:",
     "tokenPrefix": "टोकन #{{token}}",
@@ -1654,6 +1666,7 @@
       "SUCCESS": "सफल",
       "PAID": "भुगतान हो गया",
       "FAILED": "विफल",
+      "CANCELLED": "रद्द",
       "REFUNDED": "रिफ़ंड किया गया",
       "PARTIALLY_PAID": "आंशिक भुगतान",
       "UNPAID": "अवैतनिक",

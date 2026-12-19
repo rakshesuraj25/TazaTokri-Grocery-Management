@@ -18,6 +18,7 @@ import {
   translatePaymentMethod,
   translatePaymentStatus,
 } from '@/lib/i18nFormatters'
+import { formatAddressWithPincode } from '@/lib/address'
 import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 import type { OrderResponse } from '../types'
 
@@ -102,7 +103,7 @@ export function StaffOrderCard({
             <Badge variant="outline">{translatePaymentMethod(order.paymentMethod, t)}</Badge>
           </div>
           <p className="text-muted-foreground mt-0.5 text-xs">
-            {order.deliveryAddress} ({order.deliveryPincode}) ·{' '}
+            {formatAddressWithPincode(order.deliveryAddress, order.deliveryPincode)} ·{' '}
             {fmtDate(order.deliveryDate)} · {fmtTime(order.createdAt)}
           </p>
         </div>

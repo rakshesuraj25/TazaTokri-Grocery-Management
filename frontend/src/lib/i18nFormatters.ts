@@ -95,6 +95,7 @@ const PAYMENT_STATUS_KEY_MAP: Record<string, string> = {
   SUCCESS: 'enums.paymentStatus.SUCCESS',
   PAID: 'enums.paymentStatus.PAID',
   FAILED: 'enums.paymentStatus.FAILED',
+  CANCELLED: 'enums.paymentStatus.CANCELLED',
   REFUNDED: 'enums.paymentStatus.REFUNDED',
   PARTIALLY_PAID: 'enums.paymentStatus.PARTIALLY_PAID',
   UNPAID: 'enums.paymentStatus.UNPAID',
@@ -116,6 +117,8 @@ const DELIVERY_STATUS_KEY_MAP: Record<string, string> = {
   DELIVERED: 'delivery.stage.DELIVERED',
   FAILED: 'delivery.stage.FAILED',
   RETURNED_TO_STORE: 'delivery.stage.RETURNED_TO_STORE',
+  // Orders say SHOP, delivery attempts say STORE; both mean the same thing.
+  RETURNED_TO_SHOP: 'delivery.stage.RETURNED_TO_STORE',
   CANCELLED: 'delivery.stage.CANCELLED',
 }
 

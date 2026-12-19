@@ -14,6 +14,7 @@ import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { formatAddressWithPincode } from '@/lib/address'
 import { toApiError } from '@/lib/api'
 import { formatMoney } from '@/lib/money'
 import { ApproveWithoutCode } from './ApproveWithoutCode'
@@ -273,7 +274,8 @@ export function StaffDeliveryBoardPanel({
                   </p>
 
                   <p className="text-muted-foreground">
-                    {item.deliveryAddress} ({item.deliveryPincode} • {item.locality}){' '}
+                    {formatAddressWithPincode(item.deliveryAddress, item.deliveryPincode)} •{' '}
+                    {item.locality}{' '}
                     <a
                       href={mapsUrl}
                       target="_blank"

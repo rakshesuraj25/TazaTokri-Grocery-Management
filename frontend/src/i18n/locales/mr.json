@@ -256,6 +256,18 @@
     "paymentStatusDue": "डिलिव्हरीवर देय",
     "printPaymentReceipt": "पावती प्रिंट करा",
     "printOrderConfirmation": "पुष्टी पावती प्रिंट करा",
+    "customerPayment": {
+      "payOnDelivery": "डिलिव्हरीच्या वेळी पैसे द्या",
+      "paid": "पैसे मिळाले",
+      "failed": "पेमेंट झाले नाही",
+      "refundInProgress": "पैसे परत करत आहोत",
+      "refunded": "पैसे परत केले"
+    },
+    "customerDelivery": {
+      "assigned": "डिलिव्हरीसाठी व्यक्ती ठरली",
+      "failed": "डिलिव्हरी होऊ शकली नाही",
+      "returnedToShop": "ऑर्डर दुकानात परत आली"
+    },
     "payPrefix": "पेमेंट:",
     "deliveryPrefix": "डिलिव्हरी:",
     "tokenPrefix": "टोकन #{{token}}",
@@ -1654,6 +1666,7 @@
       "SUCCESS": "यशस्वी",
       "PAID": "भरलेले",
       "FAILED": "अयशस्वी",
+      "CANCELLED": "रद्द",
       "REFUNDED": "परत केले",
       "PARTIALLY_PAID": "अंशतः भरलेले",
       "UNPAID": "बाकी",

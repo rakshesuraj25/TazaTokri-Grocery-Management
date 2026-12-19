@@ -28,6 +28,7 @@ import {
   useStartOnlinePayment,
   useVerifyOnlinePayment,
 } from '../hooks'
+import { customerDeliveryLabel, customerPaymentLabel } from '../customerStatusLabels'
 import { mapOrderItemsToCart } from '../orderAgain'
 import {
   CustomerOrderReceiptDialog,
@@ -132,6 +133,8 @@ export default function CustomerOrderDetailPage() {
   }
 
   const order = orderQuery.data
+  const paymentLabel = customerPaymentLabel(order, t)
+  const deliveryLabel = customerDeliveryLabel(order, t)
   const onlineUnavailable = onlineUnavailableFromError || settings?.onlinePaymentAvailable !== true
 
   const handlePayNow = async () => {
@@ -295,7 +298,7 @@ export default function CustomerOrderDetailPage() {
               <h1 className="font-organic text-2xl font-bold">#{order.id}</h1>
               {order.dailyToken && (
                 <Badge variant="secondary" className="font-mono font-bold">
-                  Token #{order.dailyToken}
+                  {t('orders.tokenPrefix', { token: order.dailyToken })}
                 </Badge>
               )}
             </div>
@@ -307,12 +310,8 @@ export default function CustomerOrderDetailPage() {
 
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           <StatusBadge kind="order" status={order.status} />
-          {order.paymentStatus && (
-            <Badge variant="outline">Pay: {order.paymentStatus}</Badge>
-          )}
-          {order.deliveryStatus && (
-            <Badge variant="outline">Delivery: {order.deliveryStatus.replace(/_/g, ' ')}</Badge>
-          )}
+          {paymentLabel && <Badge variant="outline">{paymentLabel}</Badge>}
+          {deliveryLabel && <Badge variant="outline">{deliveryLabel}</Badge>}
         </div>
       </div>
 
