@@ -75,7 +75,6 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
 
   it('renders QuickSaleTile with /vegetables/<slug>.jpg, price, stock badge, in-bill badge, and selling-size buttons', () => {
     const onAddQty = vi.fn()
-    const onToggleAvailable = vi.fn()
 
     render(
       <MemoryRouter>
@@ -83,7 +82,6 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
           item={sweetCornItem}
           inBillQty="2.000"
           onAddQty={onAddQty}
-          onToggleAvailable={onToggleAvailable}
         />
       </MemoryRouter>,
     )
@@ -107,7 +105,6 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
         <QuickSaleTile
           item={zeroStockItem}
           onAddQty={vi.fn()}
-          onToggleAvailable={vi.fn()}
         />
       </MemoryRouter>,
     )
@@ -197,7 +194,6 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
           item={sweetCornItem}
           inBillQty="1.000"
           onAddQty={vi.fn()}
-          onToggleAvailable={vi.fn()}
         />
       </MemoryRouter>,
     )
@@ -211,7 +207,7 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
 
     rerender(
       <MemoryRouter>
-        <QuickSaleTile item={noPriceItem} onAddQty={vi.fn()} onToggleAvailable={vi.fn()} />
+        <QuickSaleTile item={noPriceItem} onAddQty={vi.fn()} />
       </MemoryRouter>,
     )
     expect(screen.getByTestId('quick-sale-card-44')).toHaveAttribute('aria-disabled', 'true')
@@ -220,7 +216,7 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
 
     rerender(
       <MemoryRouter>
-        <QuickSaleTile item={unavailableItem} onAddQty={vi.fn()} onToggleAvailable={vi.fn()} />
+        <QuickSaleTile item={unavailableItem} onAddQty={vi.fn()} />
       </MemoryRouter>,
     )
     expect(screen.getByTestId('quick-sale-card-45')).toHaveAttribute('aria-disabled', 'true')
@@ -246,7 +242,6 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
           filtered={[sweetCornItem, zeroStockItem]}
           syncedLines={[{ item: sweetCornItem, quantity: '2.000' }]}
           onAddQty={vi.fn()}
-          onToggleAvailable={vi.fn()}
         />
       </MemoryRouter>,
     )
@@ -273,7 +268,6 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
           filtered={[]}
           syncedLines={[]}
           onAddQty={vi.fn()}
-          onToggleAvailable={vi.fn()}
         />
       </MemoryRouter>,
     )
@@ -296,7 +290,6 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
           filtered={[]}
           syncedLines={[]}
           onAddQty={vi.fn()}
-          onToggleAvailable={vi.fn()}
         />
       </MemoryRouter>,
     )
@@ -316,7 +309,6 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
           filtered={[]}
           syncedLines={[]}
           onAddQty={vi.fn()}
-          onToggleAvailable={vi.fn()}
         />
       </MemoryRouter>,
     )

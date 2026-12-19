@@ -343,7 +343,6 @@
   },
   "staff": {
     "sale": {
-      "availableToday": "आज उपलब्ध",
       "noPriceBadge": "दर निश्चित नाही",
       "setPriceLink": "दर ठरवा →",
       "outOfStockBadge": "शिल्लक नाही",
@@ -381,6 +380,8 @@
       "upiIdNotConfigured": "दुकानाचा UPI तपशील दाखवण्यासाठी VITE_SHOP_UPI_ID सेट करा.",
       "billLoaded": "बिलात भाज्या भरल्या आहेत",
       "reduceOverStock": "विक्री जतन करण्यासाठी उपलब्ध साठ्यापेक्षा जास्त प्रमाण कमी करा.",
+      "removeUnavailable": "आज उपलब्ध नाही. विक्री जतन करण्यासाठी ही भाजी काढा.",
+      "aiLineUnavailable": "आज उपलब्ध नाही. ही भाजी बिलात जोडली जाणार नाही.",
       "saleDate": "विक्रीची तारीख",
       "unavailable": "आज उपलब्ध नाही",
       "quickTender": "झटपट रोख रक्कम",

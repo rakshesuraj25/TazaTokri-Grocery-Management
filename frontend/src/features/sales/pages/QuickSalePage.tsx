@@ -112,7 +112,6 @@ export default function QuickSalePage() {
               filtered={ctrl.filtered}
               syncedLines={ctrl.syncedLines}
               onAddQty={ctrl.handleAddQty}
-              onToggleAvailable={ctrl.handleToggleAvail}
             />
 
             <aside className="hidden lg:block">

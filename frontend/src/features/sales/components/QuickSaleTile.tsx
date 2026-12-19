@@ -4,26 +4,24 @@ import { useTranslation } from 'react-i18next'
 import { Check, Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { Switch } from '@/components/ui/switch'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { isLowStock } from '@/lib/businessRules'
 import { dec, formatQty } from '@/lib/money'
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { canSellItem } from '../quickSaleHelpers'
 
 interface QuickSaleTileProps {
   item: StaffCatalogItem
   inBillQty?: string
   onAddQty: (item: StaffCatalogItem, baseQty: string) => void
-  onToggleAvailable: (id: string | number, value: boolean) => void
 }
 
 export const QuickSaleTile = memo(function QuickSaleTile({
   item,
   inBillQty,
   onAddQty,
-  onToggleAvailable,
 }: QuickSaleTileProps) {
   const { t } = useTranslation()
   const { name, subtitle } = useVegetableName()
@@ -32,7 +30,7 @@ export const QuickSaleTile = memo(function QuickSaleTile({
 
   const hasPrice = item.pricePerUnit !== null && dec(item.pricePerUnit).gt(0)
   const hasStock = dec(item.stock).gt(0)
-  const canSell = hasPrice && hasStock && item.available
+  const canSell = canSellItem(item)
   const isInBill = Boolean(inBillQty && dec(inBillQty).gt(0))
   const unitLabel = t(`units.${item.baseUnit}`, { defaultValue: item.baseUnit })
   const sortedOptions = useMemo(
@@ -81,33 +79,20 @@ export const QuickSaleTile = memo(function QuickSaleTile({
         </div>
 
         <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex items-start justify-between gap-2">
-            <div
-              onClick={() =>
-                defaultOpt && triggerAdd(String(defaultOpt.quantityInBaseUnit), defaultOpt.unitId)
-              }
-              className={`min-w-0 flex-1 ${canSell && defaultOpt ? 'cursor-pointer' : ''}`}
-            >
-              <h3 className="font-display text-foreground line-clamp-2 text-[15px] leading-snug font-bold">
-                {name(item)}
-              </h3>
-              {subtitle(item) && (
-                <p className="text-muted-foreground mt-0.5 truncate text-xs leading-tight">
-                  {subtitle(item)}
-                </p>
-              )}
-            </div>
-
-            <div
-              className="flex shrink-0 items-center pt-0.5"
-              title={t('staff.sale.availableToday')}
-            >
-              <Switch
-                checked={item.available}
-                onCheckedChange={(v) => onToggleAvailable(item.id, v)}
-                aria-label={`${name(item)} ${t('staff.sale.availableToday')}`}
-              />
-            </div>
+          <div
+            onClick={() =>
+              defaultOpt && triggerAdd(String(defaultOpt.quantityInBaseUnit), defaultOpt.unitId)
+            }
+            className={canSell && defaultOpt ? 'cursor-pointer' : undefined}
+          >
+            <h3 className="font-display text-foreground line-clamp-2 text-[15px] leading-snug font-bold">
+              {name(item)}
+            </h3>
+            {subtitle(item) && (
+              <p className="text-muted-foreground mt-0.5 truncate text-xs leading-tight">
+                {subtitle(item)}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-1.5">

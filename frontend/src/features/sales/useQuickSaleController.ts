@@ -1,20 +1,20 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { useStaffCatalog, useToggleAvailability } from '@/features/catalog/hooks'
+import { useStaffCatalog } from '@/features/catalog/hooks'
 import { matchesVegetableSearch } from '@/features/catalog/shopHelpers'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { toApiError } from '@/lib/api'
 import { createClientRef } from '@/lib/idempotency'
 import { addMoney, dec, isPositive, mulMoney, sumMoney, toApiQty } from '@/lib/money'
 import { useCreateSale } from './hooks'
+import { canSellItem } from './quickSaleHelpers'
 import type { BillLine } from './components/QuickSaleBill'
 import type { SalePaymentMethod, SaleResponse } from './types'
 
 export function useQuickSaleController() {
   const { t } = useTranslation()
   const catalog = useStaffCatalog()
-  const toggleAvail = useToggleAvailability()
   const createSale = useCreateSale()
 
   const [search, setSearch] = useState('')
@@ -93,7 +93,7 @@ export function useQuickSaleController() {
     if (createSale.isPending || submittingRef.current) return
     const validLines = syncedLines.filter((l) => isPositive(l.quantity))
     if (validLines.length === 0) return
-    if (validLines.some((l) => dec(l.quantity).gt(dec(l.item.stock)))) return
+    if (validLines.some((l) => !l.item.available || dec(l.quantity).gt(dec(l.item.stock)))) return
     submittingRef.current = true
     setSubmitError(null)
 
@@ -124,32 +124,6 @@ export function useQuickSaleController() {
     )
   }
 
-  const toggleAvailMutate = toggleAvail.mutate
-  const handleToggleAvail = useCallback(
-    (id: string | number, value: boolean) => {
-      toggleAvailMutate(
-        { id, value },
-        {
-          onSuccess: () => {
-            toast.success(
-              value
-                ? t('staff.sale.markedAvailable', { defaultValue: 'Marked available today' })
-                : t('staff.sale.markedUnavailable', { defaultValue: 'Marked unavailable today' }),
-              {
-                duration: 5000,
-                action: {
-                  label: t('common.undo', { defaultValue: 'Undo' }),
-                  onClick: () => toggleAvailMutate({ id, value: !value }),
-                },
-              },
-            )
-          },
-        },
-      )
-    },
-    [t, toggleAvailMutate],
-  )
-
   const handleRepeatLastBill = () => {
     if (!lastBill?.length) return
     setSubmitError(null)
@@ -162,7 +136,7 @@ export function useQuickSaleController() {
     const nextLines: BillLine[] = []
     for (const sItem of sale.items) {
       const catItem = byId.get(String(sItem.vegetableId))
-      if (catItem && catItem.available && catItem.pricePerUnit !== null && dec(catItem.stock).gt(0)) {
+      if (catItem && canSellItem(catItem)) {
         nextLines.push({ item: catItem, quantity: toApiQty(sItem.quantity) })
       }
     }
@@ -205,7 +179,6 @@ export function useQuickSaleController() {
     handleRemoveLine,
     handleClear,
     handleSubmit,
-    handleToggleAvail,
     handleRepeatLastBill,
     handleRepeatFromSale,
   }
