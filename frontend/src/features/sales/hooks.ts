@@ -37,5 +37,10 @@ export function useCreateSale() {
       void qc.invalidateQueries({ queryKey: inventoryKeys.all })
       void qc.invalidateQueries({ queryKey: reportKeys.all })
     },
+    onError: () => {
+      // A refused sale often means stock, price or availability changed on another device.
+      // Reload the list so the bill marks the line that has to be fixed.
+      void qc.invalidateQueries({ queryKey: catalogKeys.staffCatalog() })
+    },
   })
 }

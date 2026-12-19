@@ -317,9 +317,10 @@ class OrderLifecycleQaStage4Tests {
         assertEquals(DeliveryStatus.FAILED, failed.status());
         assertEquals(OrderStatus.PACKED, order.getStatus());
 
-        // Reassign & reattempt -> DELIVERED with recipient handover
+        // Reassign & reattempt -> DELIVERED with a shop-approved handover
         delivery.assign(201L, rider1.getId(), staff.getPhone());
         delivery.start(201L, rider1.getPhone());
+        delivery.manualOtpOverride(201L, "Customer phone is switched off", staff.getPhone());
         var delivered = delivery.deliver(
                 201L,
                 new CollectionRequest(PaymentMethod.CASH, new BigDecimal("100.00"), null, "Asha", null),

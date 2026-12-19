@@ -161,7 +161,8 @@ class BusinessAnalyticsTests {
             case "sumCashSettledBetween" -> new BigDecimal("400.00");
             case "sumPendingCashTotal" -> new BigDecimal("200.00");
             case "sumSuccessfulRefundsByMethodBetween" ->
-                a[0] == PaymentMethod.RAZORPAY ? new BigDecimal("100.00") : BigDecimal.ZERO;
+                a[0] == PaymentMethod.CASH ? new BigDecimal("50.00") : new BigDecimal("100.00");
+            case "sumSuccessfulRefundsBetween" -> new BigDecimal("175.00");   // cash 50 + Razorpay 100 + UPI 25
             default -> null;
         });
 
@@ -238,7 +239,9 @@ class BusinessAnalyticsTests {
         assertEquals(new BigDecimal("700.00"), r.upiDigitalCollections()); // 400 POS UPI + 300 Razorpay
         assertEquals(new BigDecimal("600.00"), r.codCollected());
         assertEquals(new BigDecimal("200.00"), r.codPendingSettlement());
-        assertEquals(new BigDecimal("100.00"), r.totalRefunds());
+        assertEquals(new BigDecimal("175.00"), r.totalRefunds());
+        assertEquals(new BigDecimal("50.00"), r.cashRefunds());
+        assertEquals(new BigDecimal("125.00"), r.digitalRefunds(), "UPI refunds count as digital");
 
         // Highest sales day = 2026-11-20 (1200.00)
         assertEquals(LocalDate.of(2026, 11, 20), r.highestSalesDay().date());

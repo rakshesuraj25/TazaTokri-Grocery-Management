@@ -25,29 +25,26 @@ public class AddressService {
     @Transactional
     public AddressResponse create(String phone, AddressRequest req) {
         Long userId = userId(phone);
-        if (!rules.isServiceable(req.pincode())) {
-            throw new BadRequestException("We do not deliver to pincode " + req.pincode() + " yet");
-        }
+        String normalizedPincode = normalizeValidPincode(req.pincode());
         Address a = new Address();
         a.setUserId(userId);
         a.setLabel(req.label().trim());
         a.setLine1(req.line1().trim());
         a.setLine2(blankToNull(req.line2()));
         a.setLandmark(blankToNull(req.landmark()));
-        a.setPincode(req.pincode());
+        a.setPincode(normalizedPincode);
         a.setDeliveryInstructions(blankToNull(req.deliveryInstructions()));
         a.setLatitude(req.latitude());
         a.setLongitude(req.longitude());
         a.setDefaultAddress(!addresses.existsByUserIdAndActiveTrue(userId));  // first one is default
-        return AddressResponse.from(addresses.save(a));
+        Address saved = addresses.save(a);
+        return AddressResponse.from(saved, rules.isServiceable(saved.getPincode()));
     }
 
     @Transactional
     public AddressResponse update(String phone, Long addressId, AddressRequest req) {
         Long userId = userId(phone);
-        if (!rules.isServiceable(req.pincode())) {
-            throw new BadRequestException("We do not deliver to pincode " + req.pincode() + " yet");
-        }
+        String normalizedPincode = normalizeValidPincode(req.pincode());
         Address a = addresses.findByIdAndUserId(addressId, userId)
                 .filter(Address::isActive)
                 .orElseThrow(() -> new ResourceNotFoundException("Address not found: " + addressId));
@@ -55,17 +52,28 @@ public class AddressService {
         a.setLine1(req.line1().trim());
         a.setLine2(blankToNull(req.line2()));
         a.setLandmark(blankToNull(req.landmark()));
-        a.setPincode(req.pincode());
+        a.setPincode(normalizedPincode);
         a.setDeliveryInstructions(blankToNull(req.deliveryInstructions()));
         a.setLatitude(req.latitude());
         a.setLongitude(req.longitude());
-        return AddressResponse.from(addresses.save(a));
+        Address saved = addresses.save(a);
+        return AddressResponse.from(saved, rules.isServiceable(saved.getPincode()));
     }
 
     @Transactional(readOnly = true)
     public List<AddressResponse> list(String phone) {
         return addresses.findByUserIdAndActiveTrueOrderByIdDesc(userId(phone))
-                .stream().map(AddressResponse::from).toList();
+                .stream()
+                .map(a -> AddressResponse.from(a, rules.isServiceable(a.getPincode())))
+                .toList();
+    }
+
+    private String normalizeValidPincode(String rawPincode) {
+        String pin = rawPincode == null ? "" : rawPincode.trim();
+        if (!DeliveryRules.isValidIndianPincode(pin)) {
+            throw new BadRequestException("Enter a valid 6-digit Indian PIN code");
+        }
+        return pin;
     }
 
     private Long userId(String phone) {

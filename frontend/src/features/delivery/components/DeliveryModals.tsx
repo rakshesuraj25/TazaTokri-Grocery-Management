@@ -45,7 +45,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
   const [dialogError, setDialogError] = useState<string | null>(null)
 
   // Optional OTP state (collapsed by default for real-world speed)
-  const [showOtpSection, setShowOtpSection] = useState(false)
+  const [showOtpSection, setShowOtpSection] = useState(true)
   const [otpVerifiedLocal, setOtpVerifiedLocal] = useState(false)
   const [otpIssuedInfo, setOtpIssuedInfo] = useState<OtpIssueResponse | null>(null)
   const [otpInput, setOtpInput] = useState('')
@@ -56,7 +56,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
     setCollectMethod('CASH')
     setUpiRef('')
     setDialogError(null)
-    setShowOtpSection(false)
+    setShowOtpSection(true)
     setOtpVerifiedLocal(Boolean(order?.otpVerified))
     setOtpIssuedInfo(null)
     setOtpInput('')
@@ -104,11 +104,9 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
     if (!order) return
     setDialogError(null)
 
+    // The server decides whether the code or a shop approval is in place; an approval
+    // given while this dialog is open must not be blocked by stale data here.
     const cleanRecipient = recipientName.trim()
-    if (!isVerified && cleanRecipient.length < 2) {
-      setDialogError('Enter who received the order (e.g. Customer or Family member).')
-      return
-    }
 
     const needsCollection = dec(order.amountToCollect).gt(0)
     if (needsCollection && collectMethod === 'UPI_QR' && upiRef.trim().length < 4) {
@@ -186,14 +184,14 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                 ))}
               </div>
               <Input
-                aria-label="Recipient name"
-                placeholder="Recipient name (e.g. Customer, Mother, Guard)"
+                aria-label={t('delivery.recipientNameAria')}
+                placeholder={t('delivery.recipientNamePlaceholder')}
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
               />
               <Input
-                aria-label="Delivery note (optional)"
-                placeholder="Optional note (e.g. Left at gate)"
+                aria-label={t('delivery.noteAria')}
+                placeholder={t('delivery.notePlaceholder')}
                 value={deliveryNote}
                 onChange={(e) => setDeliveryNote(e.target.value)}
               />
@@ -203,7 +201,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
             {dec(order.amountToCollect).gt(0) ? (
               <div className="space-y-3 rounded-xl border p-3.5">
                 <div className="bg-turmeric-light text-turmeric-foreground flex items-center justify-between rounded-xl px-3.5 py-2.5">
-                  <span className="text-sm font-semibold">Amount to Collect</span>
+                  <span className="text-sm font-semibold">{t('delivery.amountToCollect')}</span>
                   <span className="font-display text-xl font-extrabold">
                     {formatMoney(order.amountToCollect)}
                   </span>
@@ -217,7 +215,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                     onClick={() => setCollectMethod('CASH')}
                   >
                     <Banknote className="size-4" />
-                    Cash
+                    {t('enums.paymentMethod.CASH')}
                   </Button>
                   <Button
                     type="button"
@@ -226,7 +224,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                     onClick={() => setCollectMethod('UPI_QR')}
                   >
                     <QrCode className="size-4" />
-                    UPI
+                    {t('enums.paymentMethod.UPI')}
                   </Button>
                 </div>
 
@@ -237,7 +235,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                       id="del-ref"
                       value={upiRef}
                       onChange={(e) => setUpiRef(e.target.value)}
-                      placeholder="UTR / Transaction ID"
+                      placeholder={t('delivery.upiRefPlaceholder')}
                       required
                     />
                   </div>
@@ -250,7 +248,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
               </div>
             )}
 
-            {/* 3. Optional OTP Verification (non-blocking) */}
+            {/* 3. Customer delivery code (required unless the shop approves) */}
             <div data-testid="delivery-otp-section" className="border-border rounded-xl border p-3 text-xs">
               <button
                 type="button"
@@ -259,7 +257,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
               >
                 <span className="flex items-center gap-1.5">
                   <KeyRound className="text-primary size-4" aria-hidden />
-                  Customer OTP (Optional)
+                  {t('delivery.codeTitle')}
                   {isVerified && (
                     <span className="bg-primary/15 text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]">
                       <ShieldCheck className="size-3" /> Verified
@@ -271,6 +269,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
 
               {showOtpSection && !isVerified && (
                 <div className="mt-2.5 space-y-2">
+                  <p className="text-muted-foreground">{t('delivery.codeHelp')}</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
@@ -408,10 +407,10 @@ export function FailOrderDialog({ order, onClose }: FailOrderDialogProps) {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="fail-note">Note (optional)</Label>
+              <Label htmlFor="fail-note">{t('delivery.failNoteLabel')}</Label>
               <Input
                 id="fail-note"
-                placeholder="Any helpful details..."
+                placeholder={t('delivery.failNotePlaceholder')}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />

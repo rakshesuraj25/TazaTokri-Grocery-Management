@@ -36,6 +36,7 @@ import { buildUsualVegetables, mapOrderItemsToCart } from '@/features/orders/ord
 import { SavedBasketsSection } from '@/features/baskets/components/SavedBasketsSection'
 import { NotificationPreferencesCard } from '@/features/notifications/components/NotificationPreferencesCard'
 import { fmtDate } from '@/lib/dates'
+import { isPincodeServiceable } from '@/lib/businessRules'
 import { useCustomerAddresses } from '../hooks'
 import { AddAddressDialog } from '../components/AddAddressDialog'
 import { ChangePasswordForm } from '@/features/auth/components/ChangePasswordForm'
@@ -207,22 +208,35 @@ export default function AccountPage() {
           />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
-            {(addresses.data ?? []).map((addr) => (
-              <Card key={String(addr.id)} className="flex items-start justify-between gap-2 p-4">
-                <div className="min-w-0 space-y-0.5">
-                  <p className="font-display font-bold">{addr.label}</p>
-                  <p className="text-muted-foreground text-xs leading-relaxed">
-                    {addr.line1}
-                    {addr.line2 ? `, ${addr.line2}` : ''} — {addr.pincode}
-                  </p>
-                </div>
-                {addr.defaultAddress && (
-                  <Badge variant="secondary" className="shrink-0 rounded-full">
-                    {t('addresses.defaultBadge', { defaultValue: 'Default' })}
-                  </Badge>
-                )}
-              </Card>
-            ))}
+            {(addresses.data ?? []).map((addr) => {
+              const serviceable = isPincodeServiceable(addr.pincode)
+              return (
+                <Card key={String(addr.id)} className="flex items-start justify-between gap-2 p-4">
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="font-display font-bold">{addr.label}</p>
+                    <p className="text-muted-foreground text-xs leading-relaxed">
+                      {addr.line1}
+                      {addr.line2 ? `, ${addr.line2}` : ''} — {addr.pincode}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                    <Badge
+                      variant={serviceable ? 'success' : 'destructive'}
+                      className="rounded-full"
+                    >
+                      {serviceable
+                        ? t('addresses.serviceableBadge', { defaultValue: 'Delivery available' })
+                        : t('addresses.invalidPincode', { defaultValue: 'Enter a valid 6-digit pincode' })}
+                    </Badge>
+                    {addr.defaultAddress && (
+                      <Badge variant="secondary" className="shrink-0 rounded-full">
+                        {t('addresses.defaultBadge', { defaultValue: 'Default' })}
+                      </Badge>
+                    )}
+                  </div>
+                </Card>
+              )
+            })}
           </div>
         )}
       </section>

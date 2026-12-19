@@ -33,7 +33,10 @@ public class InventoryService {
         // 1. Lock the vegetable row FIRST, so concurrent changes queue up
         Vegetable v = vegetables.findByIdForUpdate(vegetableId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vegetable not found: " + vegetableId));
-        if (!v.isActive()) {
+        // Returning stock from an already-accepted online order (cancellation, or packing below
+        // the ordered weight) must still work after the vegetable is deactivated; otherwise the
+        // order could never be cancelled. Anything that sells or adds stock re-checks under the lock.
+        if (!v.isActive() && type != MovementType.ONLINE_CANCEL_RETURN) {
             throw new BadRequestException("Vegetable is inactive");
         }
 

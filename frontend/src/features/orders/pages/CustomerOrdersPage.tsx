@@ -16,6 +16,7 @@ import { usePublicVegetables } from '@/features/catalog/hooks'
 import { fmtDate } from '@/lib/dates'
 import { OrderStatusStepper } from '../components/OrderStatusStepper'
 import { useCustomerOrders } from '../hooks'
+import { customerDeliveryLabel, customerPaymentLabel } from '../customerStatusLabels'
 import { mapOrderItemsToCart } from '../orderAgain'
 import type { OrderResponse } from '../types'
 
@@ -85,6 +86,7 @@ export default function CustomerOrdersPage() {
       <div className="mx-auto max-w-4xl p-4">
         <EmptyState
           icon={<Package className="size-8" aria-hidden />}
+          headingLevel="h1"
           title={t('orders.noOrders')}
           description={t('orders.noOrdersHint')}
           actionLabel={t('nav.shop')}
@@ -111,7 +113,7 @@ export default function CustomerOrdersPage() {
   ]
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 p-4">
+    <div className="mx-auto max-w-4xl space-y-5 px-3 py-4 min-[390px]:px-4 sm:px-6 sm:py-6">
       <PageHeader
         title={t('orders.title')}
         count={list.length}
@@ -157,9 +159,13 @@ export default function CustomerOrdersPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-lg font-extrabold">#{order.id}</h2>
                     <StatusBadge kind="order" status={order.status} />
-                    <Badge variant="outline" className="text-[11px]">
-                      {order.paymentMethod}
-                    </Badge>
+                    {[customerPaymentLabel(order, t), customerDeliveryLabel(order, t)]
+                      .filter((label) => label !== null)
+                      .map((label) => (
+                        <Badge key={label} variant="outline" className="text-[11px]">
+                          {label}
+                        </Badge>
+                      ))}
                   </div>
                   <p className="text-muted-foreground text-xs">
                     {t('orders.deliveryDate', { date: fmtDate(order.deliveryDate) })}

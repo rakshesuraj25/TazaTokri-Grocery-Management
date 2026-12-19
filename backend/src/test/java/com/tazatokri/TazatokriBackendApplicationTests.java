@@ -13,9 +13,12 @@ import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -450,6 +453,13 @@ class TazatokriBackendApplicationTests {
                 Long id = (Long) args[0];
                 return id.equals(10L) ? Optional.of(tomato) : Optional.empty();
             }
+            if ("findAllById".equals(method.getName())) {
+                List<Vegetable> found = new ArrayList<>();
+                for (Object rawId : (Iterable<?>) args[0]) {
+                    if (Long.valueOf(10L).equals(rawId)) found.add(tomato);
+                }
+                return found;
+            }
             throw new UnsupportedOperationException(method.getName());
         });
 
@@ -507,6 +517,16 @@ class TazatokriBackendApplicationTests {
             if ("findFirstByVegetableIdOrderByIdDesc".equals(method.getName())) {
                 return Optional.of(new VegetablePrice(tomato, new BigDecimal("40.00"),
                         PriceSource.MANUAL, "Counter rate", 7L));
+            }
+            if ("findLatestForVegetables".equals(method.getName())) {
+                List<VegetablePrice> list = new ArrayList<>();
+                for (Object rawId : (Iterable<?>) args[0]) {
+                    if (Long.valueOf(10L).equals(rawId)) {
+                        list.add(new VegetablePrice(tomato, new BigDecimal("40.00"),
+                                PriceSource.MANUAL, "Counter rate", 7L));
+                    }
+                }
+                return list;
             }
             throw new UnsupportedOperationException(method.getName());
         });
@@ -930,6 +950,11 @@ class TazatokriBackendApplicationTests {
                     return Optional.ofNullable(vegMap.get((Long) a[0]));
                 case "findByActiveTrueOrderByNameEnAsc":
                     return List.of(onion, tomato);
+                case "findWithDetailsByIdIn":
+                    return ((java.util.Collection<?>) a[0]).stream()
+                            .map(id -> vegMap.get((Long) id))
+                            .filter(java.util.Objects::nonNull)
+                            .toList();
                 default:
                     throw new UnsupportedOperationException(m.getName());
             }
@@ -1752,23 +1777,49 @@ class TazatokriBackendApplicationTests {
         assertThrows(BadRequestException.class, () ->
                 deliveryService.deliver(900L, new CollectionRequest(PaymentMethod.CASH, new BigDecimal("230.00"), null), "9222222222"));
 
+        // 3b. The order's customer can reveal a delivery code in their app; nobody else can.
+        var customerCode = deliveryService.issueCustomerOtp(900L, "9888888888");
+        assertTrue(customerCode.otp().matches("^[0-9]{6}$"));
+        assertEquals("CUSTOMER_APP", otpStore.get(0).getDeliveryChannel());
+        assertTrue(new BCryptPasswordEncoder().matches(customerCode.otp(), otpStore.get(0).getOtpHash()),
+                "customer code must be stored only as a hash");
+        assertThrows(ResourceNotFoundException.class, () -> deliveryService.issueCustomerOtp(900L, "9777777777"));
+        assertThrows(ResourceNotFoundException.class, () -> deliveryService.issueCustomerOtp(900L, "9222222222"));
+        // Riders cannot approve their own OTP exception: the endpoint is restricted to the shop.
+        var overrideRule = com.tazatokri.delivery.DeliveryController.class
+                .getMethod("manualOtpOverride", Long.class,
+                        com.tazatokri.delivery.DeliveryDtos.ManualOtpOverrideRequest.class,
+                        org.springframework.security.core.Authentication.class)
+                .getAnnotation(org.springframework.security.access.prepost.PreAuthorize.class);
+        assertNotNull(overrideRule);
+        assertFalse(overrideRule.value().contains("DELIVERY"));
+        // A rider asking for a code must not cancel the one the customer is reading.
+        var riderResp = deliveryService.issueOtp(900L, "9222222222");
+        assertEquals("CUSTOMER_APP", riderResp.deliveryChannel());
+        assertEquals("ACTIVE", otpStore.get(0).getStatus());
+        assertEquals(1, otpStore.size());
+        // Once the customer's code has expired, the rider can issue a new one.
+        otpStore.get(0).setExpiresAt(java.time.LocalDateTime.now().minusMinutes(1));
+        int base = otpStore.size();
+
         // 4. Issue OTP -> verify OTP is hashed (not plaintext) and masked in response
         var otpResp = deliveryService.issueOtp(900L, "9222222222");
         assertEquals("******8888", otpResp.maskedCustomerPhone());
         assertNotNull(capturedOtp.get());
-        assertFalse(otpStore.get(0).getOtpHash().equals(capturedOtp.get()), "OTP must be BCrypt-hashed");
+        assertEquals("INVALIDATED", otpStore.get(0).getStatus(), "issuing a new code replaces the customer's");
+        assertFalse(otpStore.get(base).getOtpHash().equals(capturedOtp.get()), "OTP must be BCrypt-hashed");
 
         // 5. Wrong OTP increments failed attempts & locks after maxAttempts=3
         String wrongOtp = capturedOtp.get().equals("000000") ? "111111" : "000000";
         assertThrows(BadRequestException.class, () -> deliveryService.verifyOtp(900L, wrongOtp, "9222222222"));
         assertThrows(BadRequestException.class, () -> deliveryService.verifyOtp(900L, wrongOtp, "9222222222"));
         assertThrows(BadRequestException.class, () -> deliveryService.verifyOtp(900L, wrongOtp, "9222222222"));
-        assertEquals("LOCKED", otpStore.get(0).getStatus());
+        assertEquals("LOCKED", otpStore.get(base).getStatus());
 
         // 6. Re-issue OTP and verify correct OTP
         deliveryService.issueOtp(900L, "9222222222");
-        assertEquals("LOCKED", otpStore.get(0).getStatus());
-        assertEquals("ACTIVE", otpStore.get(1).getStatus());
+        assertEquals("LOCKED", otpStore.get(base).getStatus());
+        assertEquals("ACTIVE", otpStore.get(base + 1).getStatus());
         var verifyResp = deliveryService.verifyOtp(900L, capturedOtp.get(), "9222222222");
         assertTrue(verifyResp.verified());
 
@@ -2398,6 +2449,14 @@ class TazatokriBackendApplicationTests {
             if ("findByIdForUpdate".equals(m.getName()) || "findById".equals(m.getName()) || "findWithDetailsById".equals(m.getName())) {
                 return Optional.ofNullable(vegMap.get((Long) a[0]));
             }
+            if ("findAllById".equals(m.getName())) {
+                List<Vegetable> found = new ArrayList<>();
+                for (Object rawId : (Iterable<?>) a[0]) {
+                    Vegetable v = vegMap.get((Long) rawId);
+                    if (v != null) found.add(v);
+                }
+                return found;
+            }
             if ("findAll".equals(m.getName())) return new ArrayList<>(vegMap.values());
             throw new UnsupportedOperationException(m.getName());
         });
@@ -2405,6 +2464,14 @@ class TazatokriBackendApplicationTests {
         VegetablePriceRepository priceRepo = stub(VegetablePriceRepository.class, (p, m, a) -> {
             if ("findFirstByVegetableIdOrderByIdDesc".equals(m.getName()) || "findLatestByVegetableId".equals(m.getName())) {
                 return Optional.ofNullable(priceMap.get((Long) a[0]));
+            }
+            if ("findLatestForVegetables".equals(m.getName())) {
+                List<VegetablePrice> found = new ArrayList<>();
+                for (Object rawId : (Iterable<?>) a[0]) {
+                    VegetablePrice vp = priceMap.get((Long) rawId);
+                    if (vp != null) found.add(vp);
+                }
+                return found;
             }
             throw new UnsupportedOperationException(m.getName());
         });
@@ -2447,13 +2514,20 @@ class TazatokriBackendApplicationTests {
         assertEquals(new BigDecimal("40.000"), inventoryService.currentStock(103L));
         assertEquals(new BigDecimal("30.000"), inventoryService.currentStock(104L));
 
-        // Delivery Rules: min-order=150, fee=30, free-above=300, cutoff=18:00
+        // Delivery Rules: min-order=150, fee=30, free-above=300, cutoff=18:00 (Asia/Kolkata)
+        ZoneId ist = ZoneId.of("Asia/Kolkata");
+        LocalDate scenarioDate = LocalDate.of(2026, 11, 26);
+        Clock beforeCutoffClock = Clock.fixed(
+                ZonedDateTime.of(scenarioDate, LocalTime.of(10, 0), ist).toInstant(),
+                ist);
         DeliveryRules deliveryRules = new DeliveryRules(
                 List.of("411026", "411039"),
                 new BigDecimal("150.00"),
                 new BigDecimal("30.00"),
                 new BigDecimal("300.00"),
-                "18:00"
+                "18:00",
+                null,
+                beforeCutoffClock
         );
 
         List<CustomerOrder> orderStore = new ArrayList<>();
@@ -2483,7 +2557,7 @@ class TazatokriBackendApplicationTests {
         });
 
         OrderService orderService = new OrderService(
-                orderRepo, userRepo, addressRepo, vegRepo, priceRepo, inventoryService, deliveryRules);
+                orderRepo, userRepo, addressRepo, vegRepo, priceRepo, inventoryService, deliveryRules, null, beforeCutoffClock);
 
         // --- 2. CUSTOMER ORDERS SIMULATION ---
 
@@ -2505,7 +2579,7 @@ class TazatokriBackendApplicationTests {
         assertEquals(new BigDecimal("150.00"), orderB.subtotal());
         assertEquals(new BigDecimal("30.00"), orderB.deliveryFee());
         assertEquals(new BigDecimal("180.00"), orderB.estimatedTotal());
-        assertEquals(LocalDate.now(), orderB.deliveryDate());
+        assertEquals(scenarioDate, orderB.deliveryDate());
         assertEquals(new BigDecimal("48.000"), inventoryService.currentStock(101L));
 
         // C. Order near Rs 300 threshold (₹270) -> Cancelled before packing, stock restored
@@ -2542,9 +2616,9 @@ class TazatokriBackendApplicationTests {
         assertEquals(BigDecimal.ZERO, orderD.deliveryFee(), "Delivery fee must be 0 for orders >= Rs 300");
         assertEquals(new BigDecimal("300.00"), orderD.estimatedTotal());
 
-        // E. Order above Rs 300 placed after 18:00 cutoff -> Next-day delivery
-        LocalDateTime afterCutoffTime = LocalDateTime.of(LocalDate.now(), LocalTime.of(18, 30));
-        assertEquals(LocalDate.now().plusDays(1), deliveryRules.deliveryDateFor(afterCutoffTime));
+        // E. Order above Rs 300 placed after 18:00 IST cutoff -> Next-day delivery
+        LocalDateTime afterCutoffTime = LocalDateTime.of(scenarioDate, LocalTime.of(18, 30));
+        assertEquals(scenarioDate.plusDays(1), deliveryRules.deliveryDateFor(afterCutoffTime));
 
         // F. Overselling attempt (100kg Tomato when only 43kg remaining) -> Rejected
         assertThrows(InsufficientStockException.class, () -> orderService.place(

@@ -1,15 +1,13 @@
 package com.tazatokri.catalog;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import jakarta.persistence.LockModeType;
 
 public interface VegetableRepository extends JpaRepository<Vegetable, Long> {
 
@@ -25,8 +23,10 @@ public interface VegetableRepository extends JpaRepository<Vegetable, Long> {
 
     @EntityGraph(attributePaths = {"category", "units"})
     Optional<Vegetable> findWithDetailsById(Long id);
+
+    @EntityGraph(attributePaths = {"units"})
+    List<Vegetable> findWithDetailsByIdIn(Collection<Long> ids);
     
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select v from Vegetable v where v.id = :id")
+    @Query(value = "SELECT * FROM vegetables WHERE id = :id FOR UPDATE", nativeQuery = true)
     Optional<Vegetable> findByIdForUpdate(@Param("id") Long id);
 }

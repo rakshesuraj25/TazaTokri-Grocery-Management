@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -5,8 +6,17 @@ import { Input } from '@/components/ui/input'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { getCategoryTheme } from '@/lib/categoryTheme'
+import { translateCategory } from '@/lib/i18nFormatters'
+import { canSellItem } from '../quickSaleHelpers'
 import { QuickSaleTile } from './QuickSaleTile'
 import type { BillLine } from './QuickSaleBill'
+
+/**
+ * As many columns as fit in the space left beside the menu and the bill. Screen-width breakpoints
+ * do not know about those, and squeezed the cards on a tablet held sideways.
+ */
+const CARD_GRID =
+  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.5rem),1fr))] gap-2.5 sm:gap-3'
 
 interface QuickSaleCatalogPanelProps {
   search: string
@@ -20,7 +30,6 @@ interface QuickSaleCatalogPanelProps {
   filtered: StaffCatalogItem[]
   syncedLines: BillLine[]
   onAddQty: (item: StaffCatalogItem, baseQty: string) => void
-  onToggleAvailable: (id: string | number, value: boolean) => void
 }
 
 export function QuickSaleCatalogPanel({
@@ -35,33 +44,96 @@ export function QuickSaleCatalogPanel({
   filtered,
   syncedLines,
   onAddQty,
-  onToggleAvailable,
 }: QuickSaleCatalogPanelProps) {
   const { t } = useTranslation()
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const [highlightedIdx, setHighlightedIdx] = useState(0)
+
+  const clampedIdx = filtered.length > 0 ? Math.min(highlightedIdx, filtered.length - 1) : 0
+  const qtyByVegId = useMemo(
+    () => new Map(syncedLines.map((l) => [String(l.item.id), l.quantity])),
+    [syncedLines],
+  )
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      const tag = target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return
+      }
+      e.preventDefault()
+      searchInputRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      if (filtered.length === 0) return
+      e.preventDefault()
+      setHighlightedIdx((prev) => Math.min(prev + 1, filtered.length - 1))
+    } else if (e.key === 'ArrowUp') {
+      if (filtered.length === 0) return
+      e.preventDefault()
+      setHighlightedIdx((prev) => Math.max(prev - 1, 0))
+    } else if (e.key === 'Enter') {
+      const targetItem = filtered[clampedIdx]
+      if (!targetItem) return
+      if (canSellItem(targetItem)) {
+        e.preventDefault()
+        onAddQty(targetItem, '1')
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      onSearchChange('')
+      setHighlightedIdx(0)
+      searchInputRef.current?.blur()
+    }
+  }
 
   return (
     <div className="min-w-0 space-y-3">
-      <div className="relative">
-        <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
-        <Input
-          type="search"
-          autoComplete="off"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={t('staff.sale.searchVeg')}
-          aria-label={t('staff.sale.searchVeg')}
-          className="bg-card pr-10 pl-10"
-        />
-        {search && (
-          <button
-            type="button"
-            onClick={() => onSearchChange('')}
-            aria-label={t('common.clear', { defaultValue: 'Clear' })}
-            className="touch-target text-muted-foreground hover:text-foreground absolute top-1/2 right-1 inline-flex -translate-y-1/2 items-center justify-center rounded-full"
-          >
-            <X className="size-4" />
-          </button>
-        )}
+      <div className="space-y-1.5">
+        <div className="relative">
+          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
+          <Input
+            ref={searchInputRef}
+            type="search"
+            autoComplete="off"
+            value={search}
+            onChange={(e) => {
+              setHighlightedIdx(0)
+              onSearchChange(e.target.value)
+            }}
+            onKeyDown={handleSearchKeyDown}
+            placeholder={t('staff.sale.searchVeg')}
+            aria-label={t('staff.sale.searchVeg')}
+            className="bg-card pr-10 pl-10"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => {
+                setHighlightedIdx(0)
+                onSearchChange('')
+              }}
+              aria-label={t('common.clear', { defaultValue: 'Clear' })}
+              className="touch-target text-muted-foreground hover:text-foreground absolute top-1/2 right-1 inline-flex -translate-y-1/2 items-center justify-center rounded-full"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
+        <p className="text-muted-foreground hidden text-[11px] sm:block">
+          Shortcuts: <kbd className="bg-muted rounded px-1 py-0.5 font-mono">/</kbd> search ·{' '}
+          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">↑↓</kbd> select ·{' '}
+          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">Enter</kbd> add ·{' '}
+          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">Esc</kbd> clear ·{' '}
+          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">Ctrl+Enter</kbd> payment
+        </p>
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">
@@ -85,16 +157,19 @@ export function QuickSaleCatalogPanel({
                   className={`size-2 rounded-full ${active ? 'bg-primary-foreground' : theme.barClass}`}
                 />
               )}
-              <span>{cat === 'ALL' ? t('common.all') : cat}</span>
+              <span>{cat === 'ALL' ? t('common.all') : translateCategory(cat, t)}</span>
             </button>
           )
         })}
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-3.5 min-[420px]:grid-cols-2 xl:grid-cols-3">
+        <div
+          data-testid="quick-sale-skeleton-grid"
+          className={CARD_GRID}
+        >
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="skeleton h-64 rounded-2xl" />
+            <div key={i} className="skeleton h-[152px] rounded-2xl" />
           ))}
         </div>
       ) : isError ? (
@@ -118,17 +193,24 @@ export function QuickSaleCatalogPanel({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3.5 min-[420px]:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((item) => {
-            const line = syncedLines.find((l) => String(l.item.id) === String(item.id))
+        <div
+          data-testid="quick-sale-grid"
+          className={CARD_GRID}
+        >
+          {filtered.map((item, idx) => {
+            const inBillQty = qtyByVegId.get(String(item.id))
+            const isHighlighted = search.trim().length > 0 && idx === clampedIdx
             return (
-              <QuickSaleTile
+              <div
                 key={String(item.id)}
-                item={item}
-                inBillQty={line?.quantity}
-                onAddQty={onAddQty}
-                onToggleAvailable={onToggleAvailable}
-              />
+                className={isHighlighted ? 'ring-primary/60 rounded-2xl ring-2' : undefined}
+              >
+                <QuickSaleTile
+                  item={item}
+                  inBillQty={inBillQty}
+                  onAddQty={onAddQty}
+                />
+              </div>
             )
           })}
         </div>

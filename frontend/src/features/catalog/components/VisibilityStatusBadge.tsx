@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { AlertTriangle, CheckCircle2, EyeOff, Tag, Zap } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -19,6 +20,8 @@ export function VisibilityStatusBlock({
   onQuickEnableAvailable,
   compact = false,
 }: VisibilityStatusBlockProps) {
+  const { t } = useTranslation()
+
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -55,7 +58,7 @@ export function VisibilityStatusBlock({
               className="h-7 rounded-full px-2.5 text-xs"
             >
               <Tag className="size-3" aria-hidden />
-              {visibility.missingPrice ? 'Set price' : 'Update price'}
+              {visibility.missingPrice ? t('staff.catalog.setPriceBtn') : t('staff.catalog.updatePriceBtn')}
             </Button>
           )}
 
@@ -68,13 +71,13 @@ export function VisibilityStatusBlock({
               className="h-7 rounded-full px-2.5 text-xs"
             >
               <Zap className="size-3" aria-hidden />
-              Enable Available Today
+              {t('staff.catalog.enableAvailableToday')}
             </Button>
           )}
 
           {editTo && (
             <Button asChild variant="ghost" size="sm" className="h-7 rounded-full px-2.5 text-xs">
-              <Link to={editTo}>Edit</Link>
+              <Link to={editTo}>{t('common.edit')}</Link>
             </Button>
           )}
         </div>

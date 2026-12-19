@@ -1,30 +1,24 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { CheckCircle2, Clock, Loader2, MapPin, Plus, Save, Store, Trash2, Truck } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { CheckCircle2, Clock, Loader2, MapPin, Save, Store, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { ErrorState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { toApiError } from '@/lib/api'
+import { formatMoney } from '@/lib/money'
 import { useStoreSettings, useUpdateStoreSettings } from '../hooks'
 import { LoyaltySettingsCard } from '@/features/loyalty/components/LoyaltySettingsCard'
 
-const INDIAN_PIN_REGEX = /^[1-9][0-9]{5}$/
 const TIME_24H_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/
 
 export default function StoreSettingsPage() {
+  const { t } = useTranslation()
   const settingsQuery = useStoreSettings()
   const updateMutation = useUpdateStoreSettings()
 
@@ -35,9 +29,6 @@ export default function StoreSettingsPage() {
   const [cutoffTime, setCutoffTime] = useState('18:00')
   const [pincodes, setPincodes] = useState<string[]>([])
 
-  const [newPin, setNewPin] = useState('')
-  const [pinError, setPinError] = useState<string | null>(null)
-  const [pinToRemove, setPinToRemove] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null)
 
@@ -52,33 +43,6 @@ export default function StoreSettingsPage() {
     }
   }, [settingsQuery.data])
 
-  const handleAddPin = () => {
-    const trimmed = newPin.trim()
-    if (!INDIAN_PIN_REGEX.test(trimmed)) {
-      setPinError('Enter a valid 6-digit Indian PIN code (e.g. 411026).')
-      return
-    }
-    if (pincodes.includes(trimmed)) {
-      setPinError(`PIN code ${trimmed} is already in the serviceable list.`)
-      return
-    }
-    setPinError(null)
-    setPincodes((prev) => [...prev, trimmed])
-    setNewPin('')
-  }
-
-  const confirmRemovePin = () => {
-    if (!pinToRemove) return
-    if (pincodes.length <= 1) {
-      setPinError('At least one serviceable PIN code is required.')
-      setPinToRemove(null)
-      return
-    }
-    setPincodes((prev) => prev.filter((p) => p !== pinToRemove))
-    setPinToRemove(null)
-    setPinError(null)
-  }
-
   const handleSave = async (e: FormEvent) => {
     e.preventDefault()
     if (updateMutation.isPending) return
@@ -90,24 +54,20 @@ export default function StoreSettingsPage() {
     const freeNum = Number(freeDeliveryAbove)
     const minNum = Number(minOrder)
 
-    if (pincodes.length === 0) {
-      setFormError('At least one serviceable PIN code is required.')
-      return
-    }
     if (deliveryFee.trim() === '' || Number.isNaN(feeNum) || feeNum < 0) {
-      setFormError('Delivery fee must be ₹0 or greater.')
+      setFormError(t('settings.errFee'))
       return
     }
     if (freeDeliveryAbove.trim() === '' || Number.isNaN(freeNum) || freeNum < 0) {
-      setFormError('Free-delivery threshold must be ₹0 or greater.')
+      setFormError(t('settings.errFreeAbove'))
       return
     }
     if (minOrder.trim() === '' || Number.isNaN(minNum) || minNum < 0) {
-      setFormError('Minimum order amount must be ₹0 or greater.')
+      setFormError(t('settings.errMinOrder'))
       return
     }
     if (!TIME_24H_REGEX.test(cutoffTime.trim())) {
-      setFormError('Order cutoff time must be in 24-hour HH:mm format (e.g. 18:00).')
+      setFormError(t('settings.errCutoff'))
       return
     }
 
@@ -120,7 +80,7 @@ export default function StoreSettingsPage() {
         cutoffTime: cutoffTime.trim(),
         storeOpen,
       })
-      const msg = 'Store settings saved.'
+      const msg = t('settings.saved')
       setSaveSuccess(msg)
       toast.success(msg)
     } catch (err) {
@@ -131,8 +91,11 @@ export default function StoreSettingsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-5">
       <PageHeader
-        title="Store Settings"
-        breadcrumbs={[{ label: 'Team' }, { label: 'Store Settings' }]}
+        title={t('settings.title')}
+        breadcrumbs={[
+          { label: t('settings.teamBreadcrumb') },
+          { label: t('nav.storeSettings') },
+        ]}
       />
 
       {settingsQuery.isPending || settingsQuery.isLoading ? (
@@ -168,20 +131,22 @@ export default function StoreSettingsPage() {
               <div className="flex items-center gap-2.5">
                 <Store className="text-primary size-5" aria-hidden />
                 <div>
-                  <h2 className="font-display text-base font-bold">Store & Availability</h2>
+                  <h2 className="font-display text-base font-bold">
+                    {t('settings.availabilityTitle')}
+                  </h2>
                   <p className="text-muted-foreground text-xs">
-                    Control whether customers can place new online orders. Existing orders are unaffected.
+                    {t('settings.availabilityDesc')}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2.5">
                 <Badge variant={storeOpen ? 'success' : 'warning'}>
-                  {storeOpen ? 'Open for orders' : 'Paused'}
+                  {storeOpen ? t('settings.openForOrders') : t('settings.paused')}
                 </Badge>
                 <Switch
                   checked={storeOpen}
                   onCheckedChange={setStoreOpen}
-                  aria-label="Store open for online orders"
+                  aria-label={t('settings.storeSwitchAria')}
                 />
               </div>
             </div>
@@ -191,12 +156,14 @@ export default function StoreSettingsPage() {
           <Card className="space-y-4 p-4 sm:p-5">
             <div className="flex items-center gap-2">
               <Truck className="text-primary size-5" aria-hidden />
-              <h2 className="font-display text-base font-bold">Delivery Settings</h2>
+              <h2 className="font-display text-base font-bold">
+                {t('settings.deliverySettingsTitle')}
+              </h2>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="settings-delivery-fee">Delivery fee (₹)</Label>
+                <Label htmlFor="settings-delivery-fee">{t('settings.deliveryFeeLabel')}</Label>
                 <Input
                   id="settings-delivery-fee"
                   type="number"
@@ -206,12 +173,14 @@ export default function StoreSettingsPage() {
                   onChange={(e) => setDeliveryFee(e.target.value)}
                 />
                 <p className="text-muted-foreground text-xs">
-                  Currently ₹{Number(deliveryFee || 0).toLocaleString('en-IN')} per order below threshold.
+                  {t('settings.deliveryFeeHint', {
+                    amount: formatMoney(Number(deliveryFee || 0)),
+                  })}
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="settings-free-above">Free-delivery threshold (₹)</Label>
+                <Label htmlFor="settings-free-above">{t('settings.freeAboveLabel')}</Label>
                 <Input
                   id="settings-free-above"
                   type="number"
@@ -221,87 +190,49 @@ export default function StoreSettingsPage() {
                   onChange={(e) => setFreeDeliveryAbove(e.target.value)}
                 />
                 <p className="text-muted-foreground text-xs">
-                  Free delivery on orders ₹{Number(freeDeliveryAbove || 0).toLocaleString('en-IN')} or above.
+                  {t('settings.freeAboveHint', {
+                    amount: formatMoney(Number(freeDeliveryAbove || 0)),
+                  })}
                 </p>
               </div>
             </div>
           </Card>
 
-          {/* 3. Serviceable PIN Codes */}
-          <Card className="space-y-4 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2">
+          {/* 3. Nationwide Delivery Coverage */}
+          <Card className="space-y-2 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <MapPin className="text-primary size-5" aria-hidden />
                 <div>
-                  <h2 className="font-display text-base font-bold">Serviceable PIN Codes</h2>
+                  <h2 className="font-display text-base font-bold">
+                    {t('settings.nationwideTitle', { defaultValue: 'Nationwide Delivery Coverage' })}
+                  </h2>
                   <p className="text-muted-foreground text-xs">
-                    Customers can add addresses and place orders only for these 6-digit Indian PIN codes.
+                    {t('settings.nationwideDesc', {
+                      defaultValue:
+                        'Delivery is enabled across India for all valid 6-digit Indian PIN codes. No manual PIN-code registration is required.',
+                    })}
                   </p>
                 </div>
               </div>
-              <Badge variant="secondary">{pincodes.length} active</Badge>
+              <Badge variant="success">
+                {t('settings.nationwideBadge', { defaultValue: 'All India' })}
+              </Badge>
             </div>
-
-            <div className="flex flex-wrap gap-2">
-              {pincodes.map((pin) => (
-                <div
-                  key={pin}
-                  className="bg-secondary/60 flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold"
-                >
-                  <span>{pin}</span>
-                  <Badge variant="success" className="px-1.5 py-0 text-[10px]">
-                    Serviceable
-                  </Badge>
-                  <button
-                    type="button"
-                    onClick={() => setPinToRemove(pin)}
-                    aria-label={`Remove PIN ${pin}`}
-                    className="text-muted-foreground hover:text-destructive inline-flex min-h-7 min-w-7 items-center justify-center rounded-full p-1"
-                  >
-                    <Trash2 className="size-3.5" aria-hidden />
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-              <div className="flex-1 space-y-1.5">
-                <Label htmlFor="settings-new-pin">Add 6-digit PIN code</Label>
-                <Input
-                  id="settings-new-pin"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="e.g. 411057"
-                  value={newPin}
-                  onChange={(e) => {
-                    setNewPin(e.target.value)
-                    if (pinError) setPinError(null)
-                  }}
-                />
-              </div>
-              <Button type="button" variant="outline" onClick={handleAddPin} className="shrink-0">
-                <Plus className="size-4" aria-hidden />
-                Add PIN
-              </Button>
-            </div>
-            {pinError && (
-              <p role="alert" className="text-destructive text-xs font-medium">
-                {pinError}
-              </p>
-            )}
           </Card>
 
           {/* 4. Order Rules */}
           <Card className="space-y-4 p-4 sm:p-5">
             <div className="flex items-center gap-2">
               <Clock className="text-primary size-5" aria-hidden />
-              <h2 className="font-display text-base font-bold">Order Rules</h2>
+              <h2 className="font-display text-base font-bold">
+                {t('settings.orderRulesTitle')}
+              </h2>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="settings-min-order">Minimum order amount (₹)</Label>
+                <Label htmlFor="settings-min-order">{t('settings.minOrderLabel')}</Label>
                 <Input
                   id="settings-min-order"
                   type="number"
@@ -311,12 +242,14 @@ export default function StoreSettingsPage() {
                   onChange={(e) => setMinOrder(e.target.value)}
                 />
                 <p className="text-muted-foreground text-xs">
-                  Minimum subtotal ₹{Number(minOrder || 0).toLocaleString('en-IN')} required for delivery.
+                  {t('settings.minOrderHint', {
+                    amount: formatMoney(Number(minOrder || 0)),
+                  })}
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="settings-cutoff">Order cutoff time (IST, 24h HH:mm)</Label>
+                <Label htmlFor="settings-cutoff">{t('settings.cutoffLabel')}</Label>
                 <Input
                   id="settings-cutoff"
                   type="time"
@@ -324,7 +257,7 @@ export default function StoreSettingsPage() {
                   onChange={(e) => setCutoffTime(e.target.value)}
                 />
                 <p className="text-muted-foreground text-xs">
-                  Orders placed after {cutoffTime || '18:00'} IST schedule for next-day delivery.
+                  {t('settings.cutoffHint', { time: cutoffTime || '18:00' })}
                 </p>
               </div>
             </div>
@@ -337,33 +270,13 @@ export default function StoreSettingsPage() {
               ) : (
                 <Save className="size-4" aria-hidden />
               )}
-              {updateMutation.isPending ? 'Saving...' : 'Save settings'}
+              {updateMutation.isPending ? t('pricing.savingPrice') : t('settings.saveSettingsBtn')}
             </Button>
           </div>
         </form>
       )}
 
       <LoyaltySettingsCard />
-
-      <Dialog open={!!pinToRemove} onOpenChange={(open) => !open && setPinToRemove(null)}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Remove PIN code {pinToRemove}?</DialogTitle>
-            <DialogDescription>
-              Customers in PIN {pinToRemove} will no longer be able to place new delivery orders once
-              you save settings.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setPinToRemove(null)}>
-              Cancel
-            </Button>
-            <Button type="button" variant="destructive" onClick={confirmRemovePin}>
-              Remove PIN
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

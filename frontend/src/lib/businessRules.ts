@@ -144,6 +144,26 @@ export const PAYMENT_POLL_MAX_MS = 60000
 /** IST timezone string. */
 export const IST_TIMEZONE = 'Asia/Kolkata'
 
+/** Valid 6-digit Indian PIN code (first digit 1-9, followed by 5 digits). */
+export const INDIAN_PIN_REGEX = /^[1-9][0-9]{5}$/
+
+export function isValidIndianPincode(pincode: string | null | undefined): boolean {
+  if (!pincode) return false
+  return INDIAN_PIN_REGEX.test(pincode.trim())
+}
+
+/**
+ * Nationwide serviceability: every valid 6-digit Indian PIN code is serviceable.
+ * The optional `serviceablePincodes` parameter is retained for backward compatibility.
+ */
+export function isPincodeServiceable(
+  pincode: string | null | undefined,
+  _serviceablePincodes?: readonly string[] | null,
+): boolean {
+  void _serviceablePincodes
+  return isValidIndianPincode(pincode)
+}
+
 export interface StoreRules {
   minOrder: number
   deliveryFee: number

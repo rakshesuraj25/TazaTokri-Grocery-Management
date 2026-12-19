@@ -15,6 +15,7 @@ import type { PromoPreview } from '@/features/retention/api'
 import {
   DEFAULT_STORE_RULES,
   isMinimumOrderMet,
+  isPincodeServiceable,
   isSameDayDeliveryIST,
   type StoreRules,
 } from '@/lib/businessRules'
@@ -76,14 +77,12 @@ export function CheckoutAddressStep({
   activeStep,
   addresses,
   selectedAddressId,
-  serviceablePincodes = [],
   onSelectAddress,
   onAddAddress,
 }: {
   activeStep: boolean
   addresses: CustomerAddress[]
   selectedAddressId: string
-  serviceablePincodes?: string[]
   onSelectAddress: (id: string) => void
   onAddAddress: () => void
 }) {
@@ -108,9 +107,7 @@ export function CheckoutAddressStep({
         <div className="space-y-2" role="radiogroup" aria-label={t('checkout.deliveryAddress')}>
           {addresses.map((addr) => {
             const active = selectedAddressId === String(addr.id)
-            const unserviceable =
-              serviceablePincodes.length > 0 &&
-              !serviceablePincodes.includes(addr.pincode.trim())
+            const unserviceable = !isPincodeServiceable(addr.pincode)
             return (
               <button
                 key={String(addr.id)}
@@ -132,7 +129,7 @@ export function CheckoutAddressStep({
                 <div className="flex shrink-0 items-center gap-1.5">
                   {unserviceable && (
                     <Badge variant="destructive">
-                      {t('addresses.unserviceable', { defaultValue: 'Not serviceable' })}
+                      {t('addresses.invalidPincode', { defaultValue: 'Enter a valid 6-digit pincode' })}
                     </Badge>
                   )}
                   {addr.defaultAddress && <Badge variant="secondary">Default</Badge>}
@@ -386,12 +383,12 @@ export function CheckoutSummaryCard({
       {onPromoInputChange && onApplyPromo && (
         <div className="space-y-2 rounded-xl border p-3 text-xs">
           <Label htmlFor="checkout-promo-code" className="font-bold">
-            Promo Code
+            {t('checkout.promoCodeLabel')}
           </Label>
           <div className="flex items-center gap-2">
             <Input
               id="checkout-promo-code"
-              placeholder="Enter promo code"
+              placeholder={t('checkout.promoPlaceholder')}
               value={promoInput}
               disabled={Boolean(appliedPromo) || promoLoading}
               onChange={(e) => onPromoInputChange(e.target.value.toUpperCase())}

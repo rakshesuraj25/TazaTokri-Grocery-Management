@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
+import { CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   Dialog,
@@ -15,7 +16,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toApiError } from '@/lib/api'
-import { usePublicStoreSettings } from '@/features/settings/hooks'
+import {
+  INDIAN_PIN_REGEX,
+  isValidIndianPincode,
+} from '@/lib/businessRules'
 import { useCreateAddress } from '../hooks'
 import type { CustomerAddress } from '../types'
 
@@ -27,7 +31,7 @@ const addressSchema = z.object({
   pincode: z
     .string()
     .trim()
-    .regex(/^[0-9]{6}$/, 'addresses.invalidPincode'),
+    .regex(INDIAN_PIN_REGEX, 'addresses.invalidPincode'),
   deliveryInstructions: z.string().trim().max(255).optional(),
 })
 
@@ -42,13 +46,13 @@ interface AddAddressDialogProps {
 export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogProps) {
   const { t } = useTranslation()
   const createAddr = useCreateAddress()
-  const { settings } = usePublicStoreSettings()
   const [serverError, setServerError] = useState<string | null>(null)
 
   const {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<AddressForm>({
     resolver: zodResolver(addressSchema),
@@ -62,6 +66,9 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
     },
   })
 
+  const watchedPin = watch('pincode')?.trim() ?? ''
+  const validPinEntered = isValidIndianPincode(watchedPin)
+
   const close = () => {
     reset()
     setServerError(null)
@@ -70,17 +77,6 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
 
   const onSubmit = (values: AddressForm) => {
     setServerError(null)
-    const pin = values.pincode.trim()
-    if (settings.pincodes.length > 0 && !settings.pincodes.includes(pin)) {
-      setServerError(
-        t('addresses.unserviceablePincode', {
-          pincode: pin,
-          pincodes: settings.pincodes.join(', '),
-          defaultValue: `We do not deliver to PIN code ${pin} yet. Serviceable PINs: ${settings.pincodes.join(', ')}`,
-        }),
-      )
-      return
-    }
     createAddr.mutate(
       {
         label: values.label.trim(),
@@ -164,11 +160,12 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
                   {t(errors.pincode.message, { defaultValue: errors.pincode.message })}
                 </p>
               )}
-              {settings.pincodes.length > 0 && (
-                <p className="text-muted-foreground text-[11px]">
-                  {t('addresses.serviceableList', {
-                    pincodes: settings.pincodes.join(', '),
-                    defaultValue: `Serviceable PINs: ${settings.pincodes.join(', ')}`,
+              {validPinEntered && (
+                <p className="text-primary flex items-center gap-1 text-[11px] font-medium">
+                  <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
+                  {t('addresses.deliveryAvailableHint', {
+                    pincode: watchedPin,
+                    defaultValue: `Nationwide delivery is available for PIN ${watchedPin}`,
                   })}
                 </p>
               )}

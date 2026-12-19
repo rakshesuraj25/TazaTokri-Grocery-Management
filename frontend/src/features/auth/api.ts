@@ -44,6 +44,9 @@ export const accountApi = {
   confirmPhoneChange: (body: { newPhone: string; otp: string; challengeToken: string }) =>
     api.post<PhoneUpdateResponse>('/api/account/phone/confirm', body),
 
+  updateOwnerPhone: (body: { newPhone: string; currentPassword: string }) =>
+    api.put<PhoneUpdateResponse>('/api/account/phone', body),
+
   requestEmailVerification: (body: { newEmail: string; currentPassword: string }) =>
     api.post<VerificationChallengeResponse>('/api/account/email/request-verification', body),
 

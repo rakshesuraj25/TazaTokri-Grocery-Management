@@ -9,6 +9,7 @@ import { fmtCountdown } from '@/lib/dates'
 interface PendingPaymentCardProps {
   createdAt: string
   loading: boolean
+  onlineUnavailable?: boolean
   onPayNow: () => void
 }
 
@@ -22,6 +23,7 @@ function computeRemainingSeconds(createdAt: string): number {
 export function PendingPaymentCard({
   createdAt,
   loading,
+  onlineUnavailable = true,
   onPayNow,
 }: PendingPaymentCardProps) {
   const { t } = useTranslation()
@@ -45,8 +47,16 @@ export function PendingPaymentCard({
           <Timer className="size-3.5 shrink-0" aria-hidden />
           {t('checkout.paymentExpires', { time: fmtCountdown(remainingSec) })}
         </p>
+        {onlineUnavailable && (
+          <p role="status" className="text-turmeric-foreground pt-1 text-xs font-medium">
+            {t('checkout.onlineUnavailableOrderNotice', {
+              defaultValue:
+                'Online payment is not available right now. You can cancel this order and place a Cash on Delivery (COD) order instead.',
+            })}
+          </p>
+        )}
       </div>
-      <Button loading={loading} disabled={remainingSec <= 0} onClick={onPayNow}>
+      <Button loading={loading} disabled={remainingSec <= 0 || onlineUnavailable} onClick={onPayNow}>
         <CreditCard className="size-4" aria-hidden />
         {t('checkout.payNow')}
       </Button>

@@ -194,8 +194,9 @@ export default function StockPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5">
+    <div className="mx-auto max-w-6xl space-y-5 px-3.5 py-4 sm:px-6 sm:py-6">
       <PageHeader
+        serif
         title={t('staff.stock.title')}
         count={rawItems.length}
         breadcrumbs={[
@@ -259,7 +260,7 @@ export default function StockPage() {
                 size="sm"
                 variant={view === 'cards' ? 'default' : 'ghost'}
                 onClick={() => setView('cards')}
-                aria-label="Cards view"
+                aria-label={t('purchases.cardsView')}
                 className="rounded-full"
               >
                 <LayoutGrid className="size-4" />
@@ -269,7 +270,7 @@ export default function StockPage() {
                 size="sm"
                 variant={view === 'table' ? 'default' : 'ghost'}
                 onClick={() => setView('table')}
-                aria-label="Table view"
+                aria-label={t('purchases.tableView')}
                 className="rounded-full"
               >
                 <Table2 className="size-4" />

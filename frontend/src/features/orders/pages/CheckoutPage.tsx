@@ -8,7 +8,11 @@ import { EmptyState } from '@/components/EmptyState'
 import { useCartStore } from '@/features/cart/store'
 import { useCustomerAddresses } from '@/features/users/hooks'
 import { AddAddressDialog } from '@/features/users/components/AddAddressDialog'
-import { estimateDeliveryFee, isMinimumOrderMet } from '@/lib/businessRules'
+import {
+  estimateDeliveryFee,
+  isMinimumOrderMet,
+  isPincodeServiceable,
+} from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { useMyLoyalty } from '@/features/loyalty/api'
 import { retentionApi, type PromoPreview } from '@/features/retention/api'
@@ -133,15 +137,14 @@ export default function CheckoutPage() {
   }
   const selectedAddress = (addresses.data ?? []).find((a) => String(a.id) === selectedAddressId)
   const selectedPinServiceable =
-    !selectedAddress ||
-    settings.pincodes.length === 0 ||
-    settings.pincodes.includes(selectedAddress.pincode.trim())
+    !selectedAddress || isPincodeServiceable(selectedAddress.pincode)
 
   if (items.length === 0 && combos.length === 0) {
     return (
       <div className="p-4">
         <EmptyState
           icon={<ShoppingBasket className="size-8" aria-hidden />}
+          headingLevel="h1"
           title={t('shop.cartEmpty')}
           description={t('shop.cartEmptyHint')}
           actionLabel={t('nav.shop')}
@@ -236,9 +239,8 @@ export default function CheckoutPage() {
           role="alert"
           className="bg-tomato-light text-tomato rounded-2xl border border-red-200/70 p-3.5 text-sm font-medium"
         >
-          {t('checkout.unserviceablePin', {
-            pincode: selectedAddress.pincode,
-            defaultValue: `We do not deliver to PIN code ${selectedAddress.pincode} right now. Please choose or add another address.`,
+          {t('addresses.invalidPincode', {
+            defaultValue: 'Enter a valid 6-digit pincode',
           })}
         </div>
       )}
@@ -259,7 +261,6 @@ export default function CheckoutPage() {
             activeStep={step === 1}
             addresses={addresses.data ?? []}
             selectedAddressId={selectedAddressId}
-            serviceablePincodes={settings.pincodes}
             onSelectAddress={(id) => {
               setSelectedAddressId(id)
               setStep(2)
@@ -270,7 +271,7 @@ export default function CheckoutPage() {
           <CheckoutPaymentStep
             activeStep={step === 2}
             paymentMethod={paymentMethod}
-            onlineDisabled={onlineDisabled}
+            onlineDisabled={onlineDisabled || settings?.onlinePaymentAvailable !== true}
             onSelectMethod={(method) => {
               setPaymentMethod(method)
               setStep(3)
