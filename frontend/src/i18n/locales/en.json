@@ -289,6 +289,18 @@
     "paymentStatusDue": "DUE ON DELIVERY",
     "printPaymentReceipt": "Print Receipt",
     "printOrderConfirmation": "Print Confirmation",
+    "customerPayment": {
+      "payOnDelivery": "Pay on delivery",
+      "paid": "Paid",
+      "failed": "Payment failed",
+      "refundInProgress": "Refund in progress",
+      "refunded": "Refunded"
+    },
+    "customerDelivery": {
+      "assigned": "Rider assigned",
+      "failed": "Could not deliver",
+      "returnedToShop": "Back at the shop"
+    },
     "payPrefix": "Pay:",
     "deliveryPrefix": "Delivery:",
     "tokenPrefix": "Token #{{token}}",
@@ -1650,17 +1662,18 @@
       "OTHER": "Other"
     },
     "paymentStatus": {
-      "PENDING": "PENDING",
-      "SUCCESS": "SUCCESS",
-      "PAID": "PAID",
-      "FAILED": "FAILED",
-      "REFUNDED": "REFUNDED",
-      "PARTIALLY_PAID": "PARTIALLY PAID",
-      "UNPAID": "UNPAID",
-      "EXPIRED": "EXPIRED"
+      "PENDING": "Pending",
+      "SUCCESS": "Success",
+      "PAID": "Paid",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled",
+      "REFUNDED": "Refunded",
+      "PARTIALLY_PAID": "Partially paid",
+      "UNPAID": "Unpaid",
+      "EXPIRED": "Expired"
     },
     "deliveryStatus": {
-      "PENDING": "PENDING"
+      "PENDING": "Pending"
     }
   },
   "channels": {

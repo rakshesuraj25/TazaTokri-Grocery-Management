@@ -145,7 +145,7 @@ export default function DeliveryOrdersPage() {
             className="rounded-full"
           >
             <RefreshCw className={`size-4 ${orders.isFetching ? 'animate-spin' : ''}`} />
-            {t('common.retry', { defaultValue: 'Refresh' })}
+            {t('common.refresh', { defaultValue: 'Refresh' })}
           </Button>
         }
       />

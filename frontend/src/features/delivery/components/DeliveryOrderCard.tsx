@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
+import { formatAddressWithPincode } from '@/lib/address'
 import { translateUnit } from '@/lib/i18nFormatters'
 import { dec, formatQty } from '@/lib/money'
 import type { DeliveryOrder } from '../types'
@@ -91,7 +92,7 @@ export function DeliveryOrderCard({
           </div>
           <p className="mt-1 font-semibold">{order.customerName}</p>
           <p className="text-muted-foreground text-sm break-words">
-            {order.address} — {order.pincode}
+            {formatAddressWithPincode(order.address, order.pincode)}
           </p>
           {order.deliveryInstructions && (
             <p className="bg-surface-subtle text-foreground mt-1.5 flex items-start gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium">

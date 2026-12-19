@@ -53,7 +53,7 @@ describe('CustomerOrderReceiptDialog print reliability', () => {
 
     const receipt = await screen.findByTestId('customer-order-printable-receipt')
     expect(receipt).toHaveTextContent('ORD-#42')
-    expect(receipt).toHaveTextContent('12 MG Road, Pune (411001)')
+    expect(receipt).toHaveTextContent('12 MG Road, Pune, 411001')
     expect(receipt).toHaveTextContent('Tomato')
     expect(receipt).toHaveTextContent('Onion')
     expect(receipt).toHaveTextContent('₹230.00')

@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { fmtDate, fmtDateTime } from '@/lib/dates'
+import { formatAddressWithPincode } from '@/lib/address'
 import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 import { formatMoney } from '@/lib/money'
 import {
@@ -215,7 +216,7 @@ export function CustomerOrderReceiptDialog({
                   {t('checkout.address', { defaultValue: 'Delivery Address' })}:{' '}
                 </span>
                 <span>
-                  {order.deliveryAddress} ({order.deliveryPincode})
+                  {formatAddressWithPincode(order.deliveryAddress, order.deliveryPincode)}
                 </span>
               </div>
             </div>

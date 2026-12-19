@@ -16,6 +16,7 @@ import { usePublicVegetables } from '@/features/catalog/hooks'
 import { fmtDate } from '@/lib/dates'
 import { OrderStatusStepper } from '../components/OrderStatusStepper'
 import { useCustomerOrders } from '../hooks'
+import { customerDeliveryLabel, customerPaymentLabel } from '../customerStatusLabels'
 import { mapOrderItemsToCart } from '../orderAgain'
 import type { OrderResponse } from '../types'
 
@@ -158,9 +159,13 @@ export default function CustomerOrdersPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-lg font-extrabold">#{order.id}</h2>
                     <StatusBadge kind="order" status={order.status} />
-                    <Badge variant="outline" className="text-[11px]">
-                      {order.paymentMethod}
-                    </Badge>
+                    {[customerPaymentLabel(order, t), customerDeliveryLabel(order, t)]
+                      .filter((label) => label !== null)
+                      .map((label) => (
+                        <Badge key={label} variant="outline" className="text-[11px]">
+                          {label}
+                        </Badge>
+                      ))}
                   </div>
                   <p className="text-muted-foreground text-xs">
                     {t('orders.deliveryDate', { date: fmtDate(order.deliveryDate) })}
