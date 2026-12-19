@@ -247,9 +247,9 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
     )
 
     const grid = screen.getByTestId('quick-sale-grid')
-    expect(grid.className).toContain('grid-cols-1')
-    expect(grid.className).toContain('sm:grid-cols-2')
-    expect(grid.className).toContain('2xl:grid-cols-3')
+    // Columns follow the space available, not the screen width
+    expect(grid.className).toContain('auto-fill')
+    expect(grid.className).not.toMatch(/(sm|lg|2xl):grid-cols/)
 
     fireEvent.click(screen.getByRole('button', { name: 'Roots & Tubers' }))
     expect(onCategoryChange).toHaveBeenCalledWith('Roots & Tubers')

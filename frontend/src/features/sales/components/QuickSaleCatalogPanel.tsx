@@ -11,6 +11,13 @@ import { canSellItem } from '../quickSaleHelpers'
 import { QuickSaleTile } from './QuickSaleTile'
 import type { BillLine } from './QuickSaleBill'
 
+/**
+ * As many columns as fit in the space left beside the menu and the bill. Screen-width breakpoints
+ * do not know about those, and squeezed the cards on a tablet held sideways.
+ */
+const CARD_GRID =
+  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.5rem),1fr))] gap-2.5 sm:gap-3'
+
 interface QuickSaleCatalogPanelProps {
   search: string
   onSearchChange: (val: string) => void
@@ -159,7 +166,7 @@ export function QuickSaleCatalogPanel({
       {isLoading ? (
         <div
           data-testid="quick-sale-skeleton-grid"
-          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-3"
+          className={CARD_GRID}
         >
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="skeleton h-[152px] rounded-2xl" />
@@ -188,7 +195,7 @@ export function QuickSaleCatalogPanel({
       ) : (
         <div
           data-testid="quick-sale-grid"
-          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-3"
+          className={CARD_GRID}
         >
           {filtered.map((item, idx) => {
             const inBillQty = qtyByVegId.get(String(item.id))
