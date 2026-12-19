@@ -573,6 +573,10 @@
       "note": "नोट (वैकल्पिक)",
       "noPurchases": "हाल की कोई ख़रीद नहीं — सुझाव उपलब्ध नहीं",
       "todaysRates": "आज के ताज़ा भाव",
+      "boardFullScreen": "पूरी स्क्रीन",
+      "boardPricesAsOf": "भाव अपडेट: {{time}}",
+      "boardAskForRates": "आज के भाव कृपया हमसे पूछें",
+      "boardAllSoldOut": "अभी सभी सब्ज़ियाँ बिक चुकी हैं",
       "rate": "दर"
     },
     "payments": {
