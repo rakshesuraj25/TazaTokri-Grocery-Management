@@ -87,6 +87,7 @@ class CashClosingTests {
             case "sumPendingCashTotal" -> new BigDecimal("300.00");   // Rs 300 still held by rider
             case "sumSuccessfulRefundsByMethodBetween" ->
                 a[0] == PaymentMethod.CASH ? new BigDecimal("50.00") : new BigDecimal("100.00");
+            case "sumSuccessfulRefundsBetween" -> new BigDecimal("175.00");   // cash 50 + Razorpay 100 + UPI 25
             default -> null;
         });
 
@@ -124,6 +125,7 @@ class CashClosingTests {
         assertEquals(new BigDecimal("400.00"), openTally.deliveryUpiCollections());
         assertEquals(new BigDecimal("350.00"), openTally.razorpayCollections());
         assertEquals(new BigDecimal("50.00"), openTally.cashRefunds());
+        assertEquals(new BigDecimal("125.00"), openTally.digitalRefunds(), "UPI refunds count as digital");
         assertTrue(openTally.hasTransactions());
 
         // Expected cash = 500 (opening) + 1200 (shop cash) + 600 (COD settled) - 150 (expenses) - 50 (cash refund) = 2100.00

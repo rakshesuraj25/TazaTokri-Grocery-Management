@@ -308,7 +308,8 @@ public class CashClosingService {
         BigDecimal codSettled = scale(payments.sumCashSettledBetween(from, to));
         BigDecimal codPending = scale(payments.sumPendingCashTotal());
         BigDecimal cashRefunds = scale(payments.sumSuccessfulRefundsByMethodBetween(PaymentMethod.CASH, from, to));
-        BigDecimal digitalRefunds = scale(payments.sumSuccessfulRefundsByMethodBetween(PaymentMethod.RAZORPAY, from, to));
+        // everything not paid in cash: UPI and Razorpay
+        BigDecimal digitalRefunds = scale(payments.sumSuccessfulRefundsBetween(from, to)).subtract(cashRefunds);
         BigDecimal purchaseSpend = scale(purchases.totalSpendOn(d));
 
         boolean hasTx = shopCashBills > 0
@@ -318,6 +319,7 @@ public class CashClosingService {
                 || deliveryUpi.signum() > 0
                 || razorpay.signum() > 0
                 || cashRefunds.signum() > 0
+                || digitalRefunds.signum() > 0
                 || purchaseSpend.signum() > 0;
 
         return new LiveTotals(
