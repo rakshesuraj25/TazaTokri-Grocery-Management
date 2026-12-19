@@ -18,7 +18,7 @@ import {
   translatePaymentMethod,
   translatePaymentStatus,
 } from '@/lib/i18nFormatters'
-import { formatQty } from '@/lib/money'
+import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 import type { OrderResponse } from '../types'
 
 interface StaffOrderCardProps {
@@ -147,11 +147,11 @@ export function StaffOrderCard({
                   <p className="text-muted-foreground">
                     {item.actualQuantity !== null
                       ? t('staff.orders.packedVsOrdered', {
-                          actual: formatQty(item.actualQuantity),
-                          ordered: formatQty(item.quantity),
+                          actual: formatQtyWithUnit(item.actualQuantity, item.baseUnit, t),
+                          ordered: formatQtyWithUnit(item.quantity, item.baseUnit, t),
                           defaultValue: '{{actual}} packed (ordered {{ordered}})',
                         })
-                      : `${formatQty(item.quantity)}`}
+                      : formatQtyWithUnit(item.quantity, item.baseUnit, t)}
                   </p>
                 </div>
               </li>

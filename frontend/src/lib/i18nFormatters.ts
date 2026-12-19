@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import i18n from '@/i18n'
 import { toApiError } from './api'
+import { formatQty, type Decimalish } from './money'
 
 export function activeIntlLocale(): 'en-IN' | 'mr-IN' | 'hi-IN' {
   const lang = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0]
@@ -56,6 +57,20 @@ export function translateUnit(unit: string | null | undefined, t: TFunction): st
   if (!unit) return ''
   const key = UNIT_KEY_MAP[unit.trim().toLowerCase()]
   return key ? t(key) : unit
+}
+
+/**
+ * A quantity with its unit in the active language, e.g. "1.5 kg", "2 जुडी".
+ * A non-breaking space keeps the number and unit on one line when text wraps.
+ * Falls back to the bare number when the unit is unknown (older API responses).
+ */
+export function formatQtyWithUnit(
+  quantity: Decimalish | null | undefined,
+  unit: string | null | undefined,
+  t: TFunction,
+): string {
+  const label = translateUnit(unit, t)
+  return label ? `${formatQty(quantity)}\u00A0${label}` : formatQty(quantity)
 }
 
 const PAYMENT_METHOD_KEY_MAP: Record<string, string> = {

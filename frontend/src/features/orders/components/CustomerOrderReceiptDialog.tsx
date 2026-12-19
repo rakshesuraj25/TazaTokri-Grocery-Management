@@ -10,7 +10,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { fmtDate, fmtDateTime } from '@/lib/dates'
-import { formatMoney, formatQty } from '@/lib/money'
+import { formatQtyWithUnit } from '@/lib/i18nFormatters'
+import { formatMoney } from '@/lib/money'
 import {
   getReceiptConfig,
   saveReceiptConfig,
@@ -241,7 +242,7 @@ export function CustomerOrderReceiptDialog({
                     <tr key={`${item.vegetableId}-${idx}`}>
                       <td className="py-1.5 pr-2 font-medium">{item.vegetableName}</td>
                       <td className="text-muted-foreground py-1.5 pr-2 text-right whitespace-nowrap">
-                        {formatQty(qty)} × {formatMoney(item.unitPrice)}
+                        {formatQtyWithUnit(qty, item.baseUnit, t)} × {formatMoney(item.unitPrice)}
                       </td>
                       <td className="py-1.5 text-right font-semibold whitespace-nowrap">
                         {formatMoney(lineTotal)}
