@@ -1,16 +1,17 @@
-# TazaTokri — Environment Variables Reference
+# Environment settings
 
-> **Security Note:** Never commit actual values, passwords, tokens, or private keys. Set all required secrets via your host/container secret manager or protected `.env` file outside version control.
+Set these in Render (backend) and Cloudflare Pages (frontend), or in `.env` on your PC. Never commit real
+values. With the `prod` profile the backend refuses to start if a required one is missing or unsafe.
 
-## 1. Required in Production / Staging (`spring.profiles.active=prod`)
+## 1. Required in production (`prod` profile)
 
 | Variable Name | Purpose | Notes |
 | --- | --- | --- |
 | `DB_NAME` | MySQL database name | Default in Compose: `tazatokri` |
 | `DB_APP_USER` | Application MySQL user | Default in Compose: `tazatokri_app` |
 | `DB_APP_PASSWORD` | Application MySQL password | **Required** (no fallback in `prod`) |
-| `DB_ROOT_PASSWORD` | MySQL root / Flyway migration password | **Required** (no fallback in `prod`) |
-| `JWT_SECRET` | HMAC signing secret for JWT tokens | **Required** (no fallback in `prod`) |
+| `DB_PASSWORD` | Password of the Flyway user, which creates and changes tables | **Required**. Docker Compose fills it from `DB_ROOT_PASSWORD` |
+| `JWT_SECRET` | Signs login tokens | **Required**, at least 32 characters. Changing it logs everyone out |
 | `BOOTSTRAP_OWNER_NAME` | Initial OWNER display name | Default: `TazaTokri Owner` |
 | `BOOTSTRAP_OWNER_PHONE` | Initial OWNER login phone | Default: `9999999999` |
 | `BOOTSTRAP_OWNER_PASSWORD` | Initial OWNER bootstrap password | **Required** (no fallback in `prod`) |
@@ -35,7 +36,7 @@
 | `STORAGE_LOCAL_DIR` | Private upload directory (POD, etc.) | `/app/data/private-uploads` |
 | `APP_BACKUP_DIR` | Private writable directory for ZIP backups | `/app/data/backups` |
 | `BACKUP_STATUS_FILE` | Optional external backup status JSON path | `/app/data/backup-status/backup-status.json` |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | S3-compatible storage for proof photos; bucket and both keys are required when `STORAGE_PROVIDER` is `S3`/`R2` (see `docs/STORAGE_AND_BACKUPS.md`) | Empty |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | S3-compatible storage for proof photos; bucket and both keys are required when `STORAGE_PROVIDER` is `S3`/`R2` (see `BACKUPS.md`) | Empty |
 
 ## 4. Payments (Razorpay)
 
@@ -71,3 +72,10 @@
 | Variable Name | Purpose | Default |
 | --- | --- | --- |
 | `VITE_API_URL` | Optional API base URL (empty when proxied via Nginx) | `""` |
+| `VITE_ENABLE_MSW` | Use made-up data instead of the backend, for UI work | `false` |
+
+## 7. Shop rules
+
+Prices, delivery charges, minimum order and cut-off time are not environment settings. Their starting values
+are the `app.delivery`, `app.order` and `app.pricing` lines in
+[application.properties](../backend/src/main/resources/application.properties).

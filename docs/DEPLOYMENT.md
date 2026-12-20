@@ -1,0 +1,43 @@
+# Deployment
+
+| Part | Where | Updates when |
+| --- | --- | --- |
+| Website | Cloudflare Pages | you push to `qa-tidb` |
+| Backend | Render (Docker, `backend/Dockerfile`) | you push to `qa-tidb` |
+| Database | TiDB Cloud | the backend starts and runs new Flyway migrations |
+
+**Every push to `qa-tidb` goes live, even if a check is red.** Do not delete that branch.
+
+The website finds the backend through `VITE_API_URL`, set in Cloudflare Pages. The backend accepts the
+website through `CORS_ALLOWED_ORIGINS`, set in Render. See [ENVIRONMENT.md](ENVIRONMENT.md).
+
+## Release
+
+1. Work on a branch and open a pull request into `qa-tidb`.
+2. Wait for the checks to pass, then merge.
+3. On Render, wait for the deploy to say **Live**. A start can take more than two minutes.
+4. Check the live app:
+   - `https://<backend>/actuator/health/readiness` says `UP`
+   - log in, and the dashboard opens
+   - the shop and the price board show today's prices
+
+## Undo a bad release
+
+- **The app is broken but the data is fine:** in Render and in Cloudflare Pages, roll back to the previous
+  deployment. Then revert the commit on `qa-tidb`, or the next push brings the problem back.
+- **A rollback does not undo a database migration.** The old version must still work with the new tables,
+  so add columns first and remove old ones only in a later release.
+- **The data is damaged:** stop the backend, then follow [BACKUPS.md](BACKUPS.md). A restore loses
+  everything recorded after that backup, so never use it for an ordinary bug. Afterwards, compare with
+  the Razorpay dashboard and the shop's own records.
+
+Never edit a migration that has already run. Add a new one.
+
+## When something goes wrong
+
+1. Open the Render logs. Every error shown to a user has an `X-Correlation-Id`; search the logs for it.
+2. Check `/actuator/health/readiness`. It fails when the database cannot be reached.
+3. If a password or key may have leaked, change it first and investigate second. A new `JWT_SECRET` logs
+   everyone out. Deleting a secret from Git does not help: it stays in the history.
+
+For alerts, point a free uptime monitor at `https://<backend>/actuator/health/readiness`.

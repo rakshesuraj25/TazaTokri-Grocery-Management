@@ -1,91 +1,74 @@
-# TazaTokri — Grocery & Vegetable Management System
+# TazaTokri
 
-A production full-stack application for a real vegetable store (physical counter POS + online delivery shop).
+The app that runs a real family vegetable shop in India: counter sales, online orders, delivery, stock,
+purchases and daily cash, in English, Marathi and Hindi.
 
----
+**Live:** https://tazatokri-grocery-management.pages.dev
 
-## Monorepo Architecture
+| Who | Where | What they do |
+| --- | --- | --- |
+| Customer | `/shop` | Browse, order, pay by Razorpay or cash on delivery, track orders |
+| Owner and staff | `/staff` | Quick Sale, orders, stock, purchases, prices, reports, cash closing |
+| Delivery rider | `/delivery` | See today's deliveries, collect payment, mark delivered |
+| Shop TV | `/display/prices` | Public price board that refreshes by itself |
+
+## Structure
 
 ```text
-Taza_Tokri/
-├── frontend/                      # React 19 + TypeScript + Vite + Tailwind CSS v4 PWA
-│   ├── src/                       # Components, context, pages, styles
-│   ├── public/                    # 36/36 studio vegetable photos, icons, manifest
-│   ├── docs/                      # Architecture, IMAGES.md (36 studio photos), API specs
-│   ├── scripts/                   # Verification & helper scripts
-│   ├── tests/                     # Playwright & Vitest test suites
-│   ├── Dockerfile                 # Frontend production container
-│   ├── package.json
-│   ├── vite.config.ts
-│   └── tsconfig.json
-│
-├── backend/                       # Spring Boot 4.1.2 + Java 21 + Maven
-│   ├── src/                       # Controllers, entities, repositories, services
-│   ├── pom.xml                    # Maven build configuration
-│   └── mvnw                       # Maven wrapper
-│
-├── docker-compose.yml             # Orchestrates MySQL, Backend, and Frontend
-├── .gitignore                     # Unified git ignore rules
-└── README.md                      # Developer guide & onboarding
+backend/             Spring Boot app: one package per business area (order, sales, inventory, ...)
+frontend/            React app: one folder per business area in src/features
+docs/                DEPLOYMENT, ENVIRONMENT and BACKUPS guides
+infra/               Nginx settings used by Docker Compose
+scripts/             Security check for backend libraries, run by GitHub
+docker-compose.yml   MySQL, backend and frontend together
 ```
 
----
+**Backend:** Java 21, Spring Boot 4, JPA, Spring Security, Flyway, MySQL 8.4 / TiDB.
+**Frontend:** React 19, TypeScript, Vite, TanStack Query, Tailwind CSS 4, installable as an app (PWA).
 
-## Three Role-Based Surfaces + Public Board
+It is one backend (a modular monolith), not microservices: one shop needs one thing that is easy to run.
 
-| Role / Surface | Route | Design Direction & Focus |
-|---|---|---|
-| **CUSTOMER** | `/shop`, `/checkout`, `/orders`, `/account` | **Modern Organic** — mobile-first storefront, EN/MR/HI search, cart & free-delivery progress, Razorpay / COD checkout, order tracking & "Order again" |
-| **OWNER / STAFF** | `/staff/*` | **Mandi Fresh** — Quick Sale counter POS (keypad, UPI text details, WhatsApp receipt, 5s Undo), Stock with `StockMeter` & restock list, Products tabs (Details / Pricing / Stock), Purchases with landed-cost preview, Orders workflow, Cash Settlement & Refund processing |
-| **DELIVERY** | `/delivery` | **Phone-first** — day summary strip, pull-to-refresh, `Collect ₹X` / `Prepaid, collect nothing`, `tel:` & Maps links, Start / Deliver (`CASH` or `UPI_QR`) / Fail sheets |
-| **PUBLIC BOARD** | `/display/prices` | Read-only chalkboard price display auto-refreshing every 60 seconds |
+## Run it on your PC
 
----
+You need Node.js 22, Java 21 and MySQL 8.4. Commands are for PowerShell.
 
-## Tech Stack
+1. Copy `.env.example` to `.env` and fill it in. Also add `DB_PASSWORD`, the password of the MySQL user
+   that creates the tables.
+2. Start the backend at http://localhost:8080:
 
-- **Frontend:** React 19 · Vite · TypeScript (strict) · React Router 7 · TanStack Query v5 · Zustand · Tailwind CSS v4 · shadcn/ui · react-hook-form + zod · react-i18next (en / mr / hi) · Recharts · Lucide Icons · vite-plugin-pwa · Vitest + RTL · Playwright.
-- **Backend:** Java 21 · Spring Boot 4.1.2 · Spring Data JPA / Hibernate · Spring Security · Flyway Migrations · MySQL 8.4 · Maven.
-- **Design System:** Dual theme: **Modern Organic** (customers) & **Mandi Fresh** (staff POS/inventory). 36/36 verified studio photographs on warm cream `#FAF8F2`.
+   ```powershell
+   cd backend
+   ./mvnw spring-boot:run
+   ```
 
----
+3. In a second window, start the frontend at http://localhost:5173:
 
-## Getting Started
+   ```powershell
+   cd frontend
+   npm install
+   copy .env.example .env
+   npm run dev
+   ```
 
-### Prerequisites
-- Node.js 20+ & npm
-- Java 21 JDK
-- MySQL 8.4 (or Docker)
+Docker Compose runs all three together, but its web server uses HTTPS, so it also needs a certificate in
+`infra/certs/` (`fullchain.pem` and `privkey.pem`).
 
-### 1. Frontend Setup
-```powershell
-# From root or inside frontend/:
-cd frontend
-npm install
-copy .env.example .env
-npm run dev                 # http://localhost:5173
-```
+## Check your changes
 
-### 2. Backend Setup
-```powershell
-cd backend
-./mvnw clean spring-boot:run   # http://localhost:8080
-```
+| In `frontend/` | In `backend/` |
+| --- | --- |
+| `npm run typecheck` | `./mvnw test` |
+| `npm run lint` | |
+| `npm test` | |
+| `npm run build` | |
+| `npm run check:images` | |
 
-### 3. Docker Compose (Full Stack)
-```powershell
-docker compose up -d
-```
+GitHub runs the same checks on every push to `main` and `qa-tidb`. Some backend tests need a real MySQL;
+[ci.yml](.github/workflows/ci.yml) shows how it is set up.
 
----
+## Guides
 
-## Useful Commands (Root or Frontend)
-
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Start Vite development server |
-| `npm run build` | Type-check (`tsc -b`) and build production PWA bundle |
-| `npm test` | Run Vitest test suite (16 files, 73 tests) |
-| `npm run lint` | ESLint verification (`--max-warnings 0`) |
-| `npm run typecheck` | TypeScript strict check (`tsc --noEmit`) |
-| `npm run check:images` | Verify all 36 vegetable studio photographs |
+- [Deployment](docs/DEPLOYMENT.md): where the app runs, how to release it and how to undo a release
+- [Environment](docs/ENVIRONMENT.md): every setting and what it does
+- [Backups](docs/BACKUPS.md): how to get and restore a backup
+- [Vegetable photos](frontend/docs/PHOTO_GUIDE.md): how to add one, with its source and licence
