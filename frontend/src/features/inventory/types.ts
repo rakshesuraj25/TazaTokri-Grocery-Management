@@ -7,6 +7,7 @@ export type StockMovementType =
   | 'WASTAGE'
   | 'ADJUSTMENT'
   | 'ONLINE_CANCEL_RETURN'
+  | 'SHOP_SALE_CANCEL_RETURN'
 
 export interface StockSummary {
   vegetableId: number | string

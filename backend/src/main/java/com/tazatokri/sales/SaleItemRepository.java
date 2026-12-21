@@ -22,6 +22,7 @@ public interface SaleItemRepository extends JpaRepository<SaleItem, Long> {
                   sum(i.quantity) as qty, sum(i.lineTotal) as revenue
            from SaleItem i
            where i.sale.createdAt >= :from and i.sale.createdAt < :to
+             and i.sale.status = com.tazatokri.sales.SaleStatus.COMPLETED
            group by i.vegetable.id, i.vegetable.nameEn
            order by sum(i.lineTotal) desc
            """)
@@ -39,6 +40,7 @@ public interface SaleItemRepository extends JpaRepository<SaleItem, Long> {
                   coalesce(sum(i.quantity), 0) as qty
            from SaleItem i
            where i.sale.createdAt >= :from and i.sale.createdAt < :to
+             and i.sale.status = com.tazatokri.sales.SaleStatus.COMPLETED
            group by i.vegetable.id
            """)
     List<ShopSaleDemand> summarizeShopSalesBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);

@@ -256,9 +256,15 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
                       {t('staff.sale.paymentMethod', { defaultValue: 'Payment' })}:{' '}
                       <strong>{sale.paymentMethod}</strong>
                     </span>
-                    <Badge variant="secondary" className="font-mono text-[10px]">
-                      PAID
-                    </Badge>
+                    {sale.status === 'CANCELLED' ? (
+                      <Badge variant="destructive" className="font-mono text-[10px]">
+                        {t('staff.sale.cancelledBadge')}
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary" className="font-mono text-[10px]">
+                        PAID
+                      </Badge>
+                    )}
                   </div>
                 </div>
               </DialogHeader>

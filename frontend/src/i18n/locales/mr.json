@@ -395,7 +395,17 @@
       "thankYouMessage": "ताजा टोकरीमधून ताज्या खरेदीबद्दल धन्यवाद!",
       "printReceipt": "पावती प्रिंट करा",
       "decreaseQtyAria": "प्रमाण कमी करा",
-      "increaseQtyAria": "प्रमाण वाढवा"
+      "increaseQtyAria": "प्रमाण वाढवा",
+      "cancelBill": "बिल रद्द करा",
+      "cancelTitle": "बिल #{{id}} रद्द करायचे?",
+      "cancelExplain": "यातील भाज्या पुन्हा स्टॉकमध्ये जातील आणि अहवालात हे बिल मोजले जाणार नाही. बिल नोंदीत राहील, खोडलेले दिसेल. हे परत करता येणार नाही.",
+      "cancelReason": "कारण? (आवश्यक)",
+      "cancelReasonExample": "उदा.: 0.5 किलोऐवजी 5 किलो टाइप झाले",
+      "cancelKeep": "बिल ठेवा",
+      "cancelConfirm": "बिल रद्द करा",
+      "cancelDone": "बिल #{{id}} रद्द झाले",
+      "cancelledBadge": "रद्द",
+      "cancelledWhy": "{{time}} ला रद्द: {{reason}}"
     },
     "stock": {
       "searchVeg": "साठा शोधा...",
@@ -422,7 +432,8 @@
         "ONLINE_SALE": "ऑनलाइन ऑर्डर",
         "WASTAGE": "नासाडी",
         "ADJUSTMENT": "समायोजन",
-        "ONLINE_CANCEL_RETURN": "ऑर्डर रद्द परतावा"
+        "ONLINE_CANCEL_RETURN": "ऑर्डर रद्द परतावा",
+        "SHOP_SALE_CANCEL_RETURN": "रद्द बिल परतावा"
       },
       "lowStock": "कमी साठा",
       "title": "साठा",

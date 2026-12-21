@@ -36,7 +36,8 @@ public class InventoryService {
         // Returning stock from an already-accepted online order (cancellation, or packing below
         // the ordered weight) must still work after the vegetable is deactivated; otherwise the
         // order could never be cancelled. Anything that sells or adds stock re-checks under the lock.
-        if (!v.isActive() && type != MovementType.ONLINE_CANCEL_RETURN) {
+        if (!v.isActive() && type != MovementType.ONLINE_CANCEL_RETURN
+                && type != MovementType.SHOP_SALE_CANCEL_RETURN) {
             throw new BadRequestException("Vegetable is inactive");
         }
 
@@ -68,6 +69,7 @@ public class InventoryService {
         switch (type) {
             case PURCHASE:
             case ONLINE_CANCEL_RETURN:
+            case SHOP_SALE_CANCEL_RETURN:
                 requirePositive(qty);
                 return qty;
             case SHOP_SALE:
