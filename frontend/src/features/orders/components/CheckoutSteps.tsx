@@ -132,7 +132,7 @@ export function CheckoutAddressStep({
                       {t('addresses.invalidPincode', { defaultValue: 'Enter a valid 6-digit pincode' })}
                     </Badge>
                   )}
-                  {addr.defaultAddress && <Badge variant="secondary">Default</Badge>}
+                  {addr.defaultAddress && <Badge variant="secondary">{t('checkout.defaultAddressBadge')}</Badge>}
                 </div>
               </button>
             )
@@ -441,7 +441,7 @@ export function CheckoutSummaryCard({
         </div>
         {loyaltyDiscount && loyaltyDiscount.gt(0) && (
           <div className="flex justify-between text-primary">
-            <span>Loyalty Discount</span>
+            <span>{t('checkout.loyaltyDiscount')}</span>
             <span>−{formatMoney(loyaltyDiscount.toNumber())}</span>
           </div>
         )}
