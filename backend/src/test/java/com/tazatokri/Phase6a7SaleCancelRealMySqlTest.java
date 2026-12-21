@@ -47,8 +47,8 @@ import com.tazatokri.sales.SaleStatus;
 })
 class Phase6a7SaleCancelRealMySqlTest {
 
-    private static final long STAFF = 99980L, CATEGORY = 99980L, TOMATO = 99980L;
-    private static final String STAFF_PHONE = "9000099980", OWNER = "9999999999";
+    private static final long STAFF = 99960L, CATEGORY = 99960L, TOMATO = 99960L;
+    private static final String STAFF_PHONE = "9000099960", OWNER = "9999999999";
 
     @Autowired SaleService sales;
     @Autowired InventoryService inventory;
@@ -98,13 +98,13 @@ class Phase6a7SaleCancelRealMySqlTest {
     void cancelReturnsStockAndRemovesTheBillFromTheCashTally() {
         BigDecimal before = cashSalesToday();
         Long id = sellFiveKg();
-        assertEquals(new BigDecimal("15"), stock());
+        assertEquals(0, new BigDecimal("15").compareTo(stock()));
         assertEquals(0, before.add(new BigDecimal("200")).compareTo(cashSalesToday()));
 
         var cancelled = sales.cancel(id, "typed 5 kg instead of 0.5 kg", OWNER);
 
         assertEquals(SaleStatus.CANCELLED, cancelled.status());
-        assertEquals(new BigDecimal("20"), stock());
+        assertEquals(0, new BigDecimal("20").compareTo(stock()));
         assertEquals(0, before.compareTo(cashSalesToday()), "cash tally no longer counts the bill");
         assertEquals("CANCELLED typed 5 kg instead of 0.5 kg", jdbc.queryForObject(
                 "SELECT CONCAT_WS(' ', status, cancel_reason) FROM sales WHERE id = ?", String.class, id));
@@ -137,7 +137,7 @@ class Phase6a7SaleCancelRealMySqlTest {
         pool.shutdownNow();
 
         assertEquals(1, ok);
-        assertEquals(new BigDecimal("20"), stock());
+        assertEquals(0, new BigDecimal("20").compareTo(stock()));
     }
 
     @Test
@@ -148,7 +148,7 @@ class Phase6a7SaleCancelRealMySqlTest {
                 + "VALUES (?, 0, 0, 0, 0, 0, 0, 0, 0, ?, NOW())", LocalDate.now(), OWNER);
 
         assertThrows(BadRequestException.class, () -> sales.cancel(id, "too late", OWNER));
-        assertEquals(new BigDecimal("15"), stock());
+        assertEquals(0, new BigDecimal("15").compareTo(stock()));
         jdbc.update("DELETE FROM cash_closings WHERE closing_date = ?", LocalDate.now());
     }
 }
