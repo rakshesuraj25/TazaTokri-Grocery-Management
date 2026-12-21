@@ -129,6 +129,28 @@ class AccountSecurityTests {
     }
 
     @Test
+    void shopLoginsLastAWorkingDayAndCustomerLoginsStayShort() {
+        JwtService jwt = new JwtService(TEST_SECRET, 60, 720);
+        User user = customer(11L, "9876543210", null, "Secret123", new BCryptPasswordEncoder());
+
+        assertEquals(60, jwt.getExpirationMinutes(user));
+        assertEquals(60, tokenMinutes(jwt, user));
+        for (Role role : Set.of(Role.OWNER, Role.STAFF, Role.DELIVERY)) {
+            user.setRoles(new HashSet<>(Set.of(role)));
+            assertEquals(720, jwt.getExpirationMinutes(user), role.name());
+            assertEquals(720, tokenMinutes(jwt, user), role.name());
+        }
+        user.setRoles(new HashSet<>(Set.of(Role.CUSTOMER, Role.STAFF)));
+        assertEquals(720, tokenMinutes(jwt, user), "staff who also shop");
+    }
+
+    private static long tokenMinutes(JwtService jwt, User user) {
+        var claims = jwt.parseToken(jwt.generateToken(user));
+        return java.time.Duration.between(claims.getIssuedAt().toInstant(), claims.getExpiration().toInstant())
+                .toMinutes();
+    }
+
+    @Test
     void changePhoneRequiresVerificationAndRotatesJwt() {
         PasswordEncoder encoder = new BCryptPasswordEncoder();
         JwtService jwt = jwtService();
