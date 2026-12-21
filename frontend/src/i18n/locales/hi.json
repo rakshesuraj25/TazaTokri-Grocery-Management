@@ -488,7 +488,8 @@
       "vegetable": "सब्ज़ी",
       "kgThreshold": "किग्रा सीमा",
       "bunchThreshold": "गड्डी सीमा",
-      "pieceThreshold": "पीस सीमा"
+      "pieceThreshold": "पीस सीमा",
+      "unitThreshold": "{{unit}} सीमा"
     },
     "catalog": {
       "title": "कैटलॉग",
@@ -561,7 +562,8 @@
       "totalSuppliers": "कुल सप्लायर",
       "recentSpend": "हाल की खरीद खर्च",
       "searchHint": "सप्लायर या सब्ज़ी खोजें...",
-      "supplierAdded": "आपूर्तिकर्ता जोड़ा गया"
+      "supplierAdded": "आपूर्तिकर्ता जोड़ा गया",
+      "cancelledReversed": "ख़रीद रद्द, स्टॉक वापस किया गया"
     },
     "orders": {
       "packedBillEstimate": "पैक किए वज़न का अनुमानित बिल",
@@ -779,7 +781,12 @@
     "approveConfirm": "मंज़ूर करें",
     "approved": "कोड के बिना डिलीवरी मंज़ूर",
     "codeTitle": "ग्राहक का डिलीवरी कोड",
-    "codeHelp": "ग्राहक से उनके ऑर्डर में दिख रहा कोड पूछें। कोड न मिले तो दुकान से मंज़ूरी लें।"
+    "codeHelp": "ग्राहक से उनके ऑर्डर में दिख रहा कोड पूछें। कोड न मिले तो दुकान से मंज़ूरी लें।",
+    "board": {
+      "manualOverride": "कोड के बिना मंज़ूर",
+      "unassignedToast": "डिलीवरी हटा दी गई",
+      "assignedTo": "सौंपा गया: {{name}}"
+    }
   },
   "pricing": {
     "priceSet": "कीमत तय",
@@ -1707,7 +1714,8 @@
       "REFUNDED": "रिफ़ंड किया गया",
       "PARTIALLY_PAID": "आंशिक भुगतान",
       "UNPAID": "अवैतनिक",
-      "EXPIRED": "अवधि समाप्त"
+      "EXPIRED": "अवधि समाप्त",
+      "COD_DUE": "डिलीवरी पर नकद लेना है"
     },
     "deliveryStatus": {
       "PENDING": "लंबित"

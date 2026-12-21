@@ -425,10 +425,10 @@ export function SavedBasketsSection({
                     onChange={(e) => setFrequency(e.target.value as ScheduleFrequency)}
                     className="border-input bg-card flex h-10 w-full rounded-lg border px-3 text-sm"
                   >
-                    <option value="DAILY">Daily</option>
-                    <option value="WEEKLY">Weekly</option>
-                    <option value="CUSTOM_WEEKDAY">Custom weekday</option>
-                    <option value="BIWEEKLY">Every two weeks</option>
+                    <option value="DAILY">{t('baskets.freqDaily')}</option>
+                    <option value="WEEKLY">{t('baskets.freqWeekly')}</option>
+                    <option value="CUSTOM_WEEKDAY">{t('baskets.freqCustomWeekday')}</option>
+                    <option value="BIWEEKLY">{t('baskets.freqBiweekly')}</option>
                   </select>
                 </div>
 
@@ -443,13 +443,13 @@ export function SavedBasketsSection({
                       onChange={(e) => setWeekday(Number(e.target.value))}
                       className="border-input bg-card flex h-10 w-full rounded-lg border px-3 text-sm"
                     >
-                      <option value={1}>Monday</option>
-                      <option value={2}>Tuesday</option>
-                      <option value={3}>Wednesday</option>
-                      <option value={4}>Thursday</option>
-                      <option value={5}>Friday</option>
-                      <option value={6}>Saturday</option>
-                      <option value={7}>Sunday</option>
+                      <option value={1}>{t('baskets.dayMon')}</option>
+                      <option value={2}>{t('baskets.dayTue')}</option>
+                      <option value={3}>{t('baskets.dayWed')}</option>
+                      <option value={4}>{t('baskets.dayThu')}</option>
+                      <option value={5}>{t('baskets.dayFri')}</option>
+                      <option value={6}>{t('baskets.daySat')}</option>
+                      <option value={7}>{t('baskets.daySun')}</option>
                     </select>
                   </div>
                 )}

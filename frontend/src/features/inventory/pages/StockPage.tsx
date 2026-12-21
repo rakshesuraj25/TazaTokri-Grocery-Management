@@ -467,7 +467,7 @@ export default function StockPage() {
 
           <div className="grid gap-3 py-2 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="threshold-kg">KG threshold</Label>
+              <Label htmlFor="threshold-kg">{t('staff.stock.unitThreshold', { unit: t('units.KG') })}</Label>
               <Input
                 id="threshold-kg"
                 type="number"
@@ -484,7 +484,7 @@ export default function StockPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="threshold-bunch">BUNCH threshold</Label>
+              <Label htmlFor="threshold-bunch">{t('staff.stock.unitThreshold', { unit: t('units.BUNCH') })}</Label>
               <Input
                 id="threshold-bunch"
                 type="number"
@@ -501,7 +501,7 @@ export default function StockPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="threshold-piece">PIECE threshold</Label>
+              <Label htmlFor="threshold-piece">{t('staff.stock.unitThreshold', { unit: t('units.PIECE') })}</Label>
               <Input
                 id="threshold-piece"
                 type="number"

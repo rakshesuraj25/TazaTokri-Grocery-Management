@@ -280,7 +280,7 @@ export default function StaffCombosPage() {
                       ) : (
                         <StatusBadge kind="stock" status="OUT_OF_STOCK" />
                       )}
-                      {!combo.active && <Badge variant="outline">Disabled</Badge>}
+                      {!combo.active && <Badge variant="outline">{t('staff.combos.disabledBadge')}</Badge>}
                     </div>
                     {combo.descriptionEn && (
                       <p className="text-muted-foreground mt-0.5 text-xs">
