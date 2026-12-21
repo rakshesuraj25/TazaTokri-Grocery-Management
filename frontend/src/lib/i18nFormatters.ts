@@ -60,6 +60,20 @@ export function translateUnit(unit: string | null | undefined, t: TFunction): st
 }
 
 /**
+ * A pack label in the active language when it is just a number and a known unit,
+ * e.g. "1kg" -> "1 किग्रॅ". Labels the owner typed freely ("Small bag") stay as they are.
+ */
+export function translatePackLabel(label: string | null | undefined, t: TFunction): string {
+  if (!label) return ''
+  const match = /^\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)\s*$/.exec(label)
+  if (!match || !UNIT_KEY_MAP[match[2].toLowerCase()]) return label
+  const unit = translateUnit(match[2], t)
+  // English already reads fine as the owner typed it ("1kg", "1 piece"), so only other scripts change.
+  if (/^[a-zA-Z .]*$/.test(unit)) return label
+  return `${match[1]}\u00A0${unit}`
+}
+
+/**
  * A quantity with its unit in the active language, e.g. "1.5 kg", "2 जुडी".
  * A non-breaking space keeps the number and unit on one line when text wraps.
  * Falls back to the bare number when the unit is unknown (older API responses).

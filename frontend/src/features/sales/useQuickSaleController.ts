@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useStaffCatalog } from '@/features/catalog/hooks'
@@ -7,6 +7,7 @@ import type { StaffCatalogItem } from '@/features/catalog/types'
 import { toApiError } from '@/lib/api'
 import { createClientRef } from '@/lib/idempotency'
 import { addMoney, dec, isPositive, mulMoney, sumMoney, toApiQty } from '@/lib/money'
+import { currentBillOwner, loadBillDraft, saveBillDraft } from './billDraft'
 import { useCreateSale } from './hooks'
 import { canSellItem } from './quickSaleHelpers'
 import type { BillLine } from './components/QuickSaleBill'
@@ -17,19 +18,31 @@ export function useQuickSaleController() {
   const catalog = useStaffCatalog()
   const createSale = useCreateSale()
 
+  // Fixed while the screen is open: an expired login clears the user before we leave the page
+  const [billOwner] = useState(currentBillOwner)
+  const [draft] = useState(() => loadBillDraft(billOwner))
+
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<string>('ALL')
-  const [lines, setLines] = useState<BillLine[]>([])
+  const [lines, setLines] = useState<BillLine[]>(draft?.lines ?? [])
   const [lastBill, setLastBill] = useState<BillLine[] | null>(null)
-  const [paymentMethod, setPaymentMethod] = useState<SalePaymentMethod>('CASH')
+  const [paymentMethod, setPaymentMethod] = useState<SalePaymentMethod>(
+    draft?.paymentMethod ?? 'CASH',
+  )
   // Idempotency key: generated ONCE per bill attempt, reused on retry, rotated ONLY on success
-  const [clientRef, setClientRef] = useState<string>(() => createClientRef())
+  const [clientRef, setClientRef] = useState<string>(
+    () => draft?.clientRef ?? createClientRef(),
+  )
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
   const [lastSalesDrawerOpen, setLastSalesDrawerOpen] = useState(false)
   const [keypadTarget, setKeypadTarget] = useState<BillLine | null>(null)
   const [completedSale, setCompletedSale] = useState<SaleResponse | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const submittingRef = useRef(false)
+
+  useEffect(() => {
+    saveBillDraft(billOwner, { lines, paymentMethod, clientRef })
+  }, [billOwner, lines, paymentMethod, clientRef])
 
   const categories = useMemo(() => {
     const set = new Set<string>()

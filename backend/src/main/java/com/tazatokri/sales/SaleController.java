@@ -40,6 +40,13 @@ public class SaleController {
         return service.listForDate(date);
     }
 
+    @PostMapping("/{id}/cancel")
+    @PreAuthorize("hasRole('OWNER')")
+    public SaleResponse cancel(@PathVariable Long id, @Valid @RequestBody CancelSaleRequest req,
+            Authentication auth) {
+        return service.cancel(id, req.reason(), auth.getName());
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('OWNER','STAFF')")
     public SaleResponse get(@PathVariable Long id) { return service.get(id); }
