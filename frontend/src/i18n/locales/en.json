@@ -354,7 +354,6 @@
       "outOfStockBadge": "Out of stock",
       "customQty": "Custom qty",
       "clearBill": "Clear",
-      "itemsCount": "{{count}} items",
       "billReceipt": "Sale #{{id}} saved",
       "newSale": "New sale",
       "noRecentSales": "No shop sales recorded for this date yet",
@@ -395,7 +394,19 @@
       "cancelConfirm": "Cancel bill",
       "cancelDone": "Bill #{{id}} cancelled",
       "cancelledBadge": "Cancelled",
-      "cancelledWhy": "Cancelled {{time}}: {{reason}}"
+      "cancelledWhy": "Cancelled {{time}}: {{reason}}",
+      "itemsCount": "{{count}} items",
+      "itemsCount_one": "{{count}} item",
+      "itemsCount_other": "{{count}} items",
+      "exactCash": "Exact",
+      "shortcuts": {
+        "title": "Shortcuts",
+        "search": "search",
+        "select": "select",
+        "add": "add",
+        "clear": "clear",
+        "payment": "payment"
+      }
     },
     "stock": {
       "title": "Stock",
