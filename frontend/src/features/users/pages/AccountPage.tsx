@@ -167,7 +167,7 @@ export default function AccountPage() {
           </p>
         </div>
         <Button asChild size="sm" variant="outline" className="rounded-full">
-          <Link to="/shop/rewards">View Rewards</Link>
+          <Link to="/shop/rewards">{t('account.viewRewardsBtn')}</Link>
         </Button>
       </Card>
 
