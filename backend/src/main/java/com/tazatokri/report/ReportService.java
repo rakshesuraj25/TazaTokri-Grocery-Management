@@ -41,6 +41,7 @@ import com.tazatokri.sales.Sale;
 import com.tazatokri.sales.SaleItem;
 import com.tazatokri.sales.SaleItemRepository;
 import com.tazatokri.sales.SalePaymentMethod;
+import com.tazatokri.sales.SaleStatus;
 import com.tazatokri.sales.SaleRepository;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
@@ -218,7 +219,9 @@ public class ReportService {
 			BigDecimal purchaseSigned = byType.getOrDefault(MovementType.PURCHASE, BigDecimal.ZERO);
 			BigDecimal onlineSaleSigned = byType.getOrDefault(MovementType.ONLINE_SALE, BigDecimal.ZERO);
 			BigDecimal onlineReturnSigned = byType.getOrDefault(MovementType.ONLINE_CANCEL_RETURN, BigDecimal.ZERO);
-			BigDecimal shopSaleSigned = byType.getOrDefault(MovementType.SHOP_SALE, BigDecimal.ZERO);
+			// A cancelled shop bill puts its stock back, so it is netted against shop sales
+			BigDecimal shopSaleSigned = byType.getOrDefault(MovementType.SHOP_SALE, BigDecimal.ZERO)
+					.add(byType.getOrDefault(MovementType.SHOP_SALE_CANCEL_RETURN, BigDecimal.ZERO));
 			BigDecimal wastageSigned = byType.getOrDefault(MovementType.WASTAGE, BigDecimal.ZERO);
 			BigDecimal adjustmentSigned = byType.getOrDefault(MovementType.ADJUSTMENT, BigDecimal.ZERO);
 
@@ -287,6 +290,9 @@ public class ReportService {
 		Map<Long, VegSalesAgg> bestSellersMap = new HashMap<>();
 
 		for (Sale s : periodSales) {
+			if (s.getStatus() == SaleStatus.CANCELLED) {
+				continue;
+			}
 			BigDecimal saleAmt = s.getTotalAmount() != null ? s.getTotalAmount() : BigDecimal.ZERO;
 			counterRevenue = counterRevenue.add(saleAmt);
 			if (s.getPaymentMethod() == SalePaymentMethod.CASH) {
