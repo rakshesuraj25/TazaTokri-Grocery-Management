@@ -128,11 +128,11 @@ export function QuickSaleCatalogPanel({
           )}
         </div>
         <p className="text-muted-foreground hidden text-[11px] sm:block">
-          Shortcuts: <kbd className="bg-muted rounded px-1 py-0.5 font-mono">/</kbd> search ·{' '}
-          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">↑↓</kbd> select ·{' '}
-          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">Enter</kbd> add ·{' '}
-          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">Esc</kbd> clear ·{' '}
-          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">Ctrl+Enter</kbd> payment
+          {t('staff.sale.shortcuts.title')}: <kbd className="bg-muted rounded px-1 py-0.5 font-mono">/</kbd> {t('staff.sale.shortcuts.search')} ·{' '}
+          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">↑↓</kbd> {t('staff.sale.shortcuts.select')} ·{' '}
+          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">Enter</kbd> {t('staff.sale.shortcuts.add')} ·{' '}
+          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">Esc</kbd> {t('staff.sale.shortcuts.clear')} ·{' '}
+          <kbd className="bg-muted rounded px-1 py-0.5 font-mono">Ctrl+Enter</kbd> {t('staff.sale.shortcuts.payment')}
         </p>
       </div>
 

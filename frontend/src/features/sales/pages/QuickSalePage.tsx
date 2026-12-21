@@ -59,12 +59,18 @@ export default function QuickSalePage() {
                 <Sparkles className="text-primary size-4" aria-hidden />
                 {t('ai.quickSaleListBtn', { defaultValue: 'Scan / Paste List (AI)' })}
               </Button>
-              {ctrl.syncedLines.length > 0 && (
-                <Button type="button" variant="outline" size="sm" onClick={ctrl.handleClear} className="rounded-full">
-                  <FilePlus2 className="size-4" />
-                  {t('staff.sale.newSale')}
-                </Button>
-              )}
+              {/* Always shown (disabled while the bill is empty) so the vegetables below never jump on the first tap. */}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={ctrl.handleClear}
+                disabled={ctrl.syncedLines.length === 0}
+                className="rounded-full"
+              >
+                <FilePlus2 className="size-4" />
+                {t('staff.sale.newSale')}
+              </Button>
               {ctrl.lastBill && ctrl.lastBill.length > 0 && (
                 <Button
                   type="button"

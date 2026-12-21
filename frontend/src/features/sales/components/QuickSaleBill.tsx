@@ -275,7 +275,7 @@ export function QuickSaleBill({
               onClick={() => setCashTendered(estimatedTotal.toNumber())}
               className="border-border bg-card hover:bg-secondary min-h-8 rounded-lg border px-2.5 font-semibold"
             >
-              Exact
+              {t('staff.sale.exactCash')}
             </button>
             {[100, 200, 500, 1000]
               .filter((amt) => dec(amt).gte(estimatedTotal))
