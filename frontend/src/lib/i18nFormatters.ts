@@ -114,6 +114,7 @@ const PAYMENT_STATUS_KEY_MAP: Record<string, string> = {
   PARTIALLY_PAID: 'enums.paymentStatus.PARTIALLY_PAID',
   UNPAID: 'enums.paymentStatus.UNPAID',
   EXPIRED: 'enums.paymentStatus.EXPIRED',
+  COD_DUE: 'enums.paymentStatus.COD_DUE',
 }
 
 export function translatePaymentStatus(status: string | null | undefined, t: TFunction): string {

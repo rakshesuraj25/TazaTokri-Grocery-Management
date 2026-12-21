@@ -478,7 +478,8 @@
       "vegetable": "Vegetable",
       "kgThreshold": "KG threshold",
       "bunchThreshold": "BUNCH threshold",
-      "pieceThreshold": "PIECE threshold"
+      "pieceThreshold": "PIECE threshold",
+      "unitThreshold": "{{unit}} threshold"
     },
     "orders": {
       "title": "Orders",
@@ -630,7 +631,8 @@
       "totalSuppliers": "Total suppliers",
       "recentSpend": "Recent purchases spend",
       "searchHint": "Search supplier or vegetable...",
-      "supplierAdded": "Supplier added"
+      "supplierAdded": "Supplier added",
+      "cancelledReversed": "Purchase cancelled and stock reversed"
     },
     "payments": {
       "processRefunds": "Process Pending Refunds",
@@ -769,7 +771,12 @@
     "approveConfirm": "Approve",
     "approved": "Delivery approved without code",
     "codeTitle": "Customer delivery code",
-    "codeHelp": "Ask the customer for the code shown in their order. If they cannot give it, call the shop to approve."
+    "codeHelp": "Ask the customer for the code shown in their order. If they cannot give it, call the shop to approve.",
+    "board": {
+      "manualOverride": "Approved without code",
+      "unassignedToast": "Delivery unassigned",
+      "assignedTo": "Assigned: {{name}}"
+    }
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -1707,7 +1714,8 @@
       "REFUNDED": "Refunded",
       "PARTIALLY_PAID": "Partially paid",
       "UNPAID": "Unpaid",
-      "EXPIRED": "Expired"
+      "EXPIRED": "Expired",
+      "COD_DUE": "Cash due on delivery"
     },
     "deliveryStatus": {
       "PENDING": "Pending"
