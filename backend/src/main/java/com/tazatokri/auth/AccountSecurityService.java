@@ -323,7 +323,7 @@ public class AccountSecurityService {
                 "Mobile number updated successfully",
                 toUserResponse(saved),
                 freshToken,
-                jwtService.getExpirationMinutes());
+                jwtService.getExpirationMinutes(saved));
     }
 
     @Transactional
@@ -350,7 +350,7 @@ public class AccountSecurityService {
                 "Owner mobile number updated successfully",
                 toUserResponse(saved),
                 freshToken,
-                jwtService.getExpirationMinutes());
+                jwtService.getExpirationMinutes(saved));
     }
 
     @Transactional(readOnly = true)
