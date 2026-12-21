@@ -59,7 +59,7 @@ public class AuthService {
         log.info("Login timing: outcome=SUCCESS role={} dbLookupMs={} bcryptMs={} jwtMs={} totalMs={}",
                 primaryRole, dbMs, bcryptMs, jwtMs, totalMs);
 
-        return new LoginResponse(token, "Bearer", jwtService.getExpirationMinutes(),
+        return new LoginResponse(token, "Bearer", jwtService.getExpirationMinutes(user),
                 user.getId(), user.getFullName(), user.getRoles());
     }
 
