@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { formatAddressWithPincode } from '@/lib/address'
 import { toApiError } from '@/lib/api'
+import { translateDeliveryStatus, translatePaymentMethod, translatePaymentStatus } from '@/lib/i18nFormatters'
 import { formatMoney } from '@/lib/money'
 import { ApproveWithoutCode } from './ApproveWithoutCode'
 import { useReturnDeliveryToStore, useStaffDeliveryBoard, useUnassignDelivery } from '../hooks'
@@ -61,7 +62,7 @@ export function StaffDeliveryBoardPanel({
     unassignDelivery.mutate(
       { orderId, note: 'Unassigned by staff' },
       {
-        onSuccess: () => toast.success('Delivery unassigned'),
+        onSuccess: () => toast.success(t('delivery.board.unassignedToast')),
         onError: (err) => toast.error(toApiError(err).message),
       },
     )
@@ -238,24 +239,24 @@ export function StaffDeliveryBoardPanel({
                     <span className="font-display text-sm font-extrabold">
                       #{item.orderId}
                     </span>
-                    <Badge variant="outline">{item.deliveryStage}</Badge>
+                    <Badge variant="outline">{translateDeliveryStatus(item.deliveryStage, t)}</Badge>
                     <Badge
                       variant={item.paymentStatus === 'PAID' ? 'success' : 'warning'}
                     >
-                      {item.paymentMethod} • {item.paymentStatus}
+                      {translatePaymentMethod(item.paymentMethod, t)} • {translatePaymentStatus(item.paymentStatus, t)}
                     </Badge>
                     {item.otpVerified && (
                       <Badge variant="success" className="gap-1">
                         <ShieldCheck className="size-3" aria-hidden />
                         {item.otpVerificationMethod === 'MANUAL_OVERRIDE'
-                          ? 'Manual Override'
-                          : 'OTP Verified'}
+                          ? t('delivery.board.manualOverride')
+                          : t('delivery.otpVerifiedBadge')}
                       </Badge>
                     )}
                     {item.hasProofPhoto && (
                       <Badge variant="secondary" className="gap-1">
                         <Camera className="size-3" aria-hidden />
-                        POD Photo
+                        {t('delivery.podUploadedBadge')}
                       </Badge>
                     )}
                   </div>
@@ -306,8 +307,8 @@ export function StaffDeliveryBoardPanel({
                     </span>
                     <span className="text-muted-foreground block text-[11px]">
                       {item.assignedDeliveryUserName
-                        ? `Assigned: ${item.assignedDeliveryUserName}`
-                        : 'Unassigned'}
+                        ? t('delivery.board.assignedTo', { name: item.assignedDeliveryUserName })
+                        : t('delivery.status.UNASSIGNED')}
                     </span>
                   </div>
 
