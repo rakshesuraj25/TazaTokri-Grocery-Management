@@ -8,6 +8,7 @@ import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { isLowStock } from '@/lib/businessRules'
+import { translatePackLabel } from '@/lib/i18nFormatters'
 import { dec, formatQty } from '@/lib/money'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { canSellItem } from '../quickSaleHelpers'
@@ -134,13 +135,14 @@ export const QuickSaleTile = memo(function QuickSaleTile({
             </div>
           </div>
 
-          {isInBill && (
-            <div>
+          {/* The row keeps its height when empty, so adding the first item never pushes the cards below. */}
+          <div className="flex min-h-7 items-center" data-testid="in-bill-row">
+            {isInBill && (
               <Badge variant="default" className="text-[11px] font-bold">
                 +{formatQty(inBillQty!)} {unitLabel}
               </Badge>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
@@ -162,7 +164,7 @@ export const QuickSaleTile = memo(function QuickSaleTile({
               }`}
             >
               <Plus className="size-3.5 shrink-0" aria-hidden />
-              <span>{opt.label}</span>
+              <span>{translatePackLabel(opt.label, t)}</span>
               {opt.defaultOption && <Check className="size-3 shrink-0 opacity-75" aria-hidden />}
             </button>
           )

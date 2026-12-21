@@ -348,7 +348,6 @@
       "outOfStockBadge": "शिल्लक नाही",
       "customQty": "इतर प्रमाण",
       "clearBill": "रिकामे करा",
-      "itemsCount": "{{count}} वस्तू",
       "billReceipt": "विक्री #{{id}} जतन झाली",
       "newSale": "नवीन विक्री",
       "noRecentSales": "या तारखेला कोणतीही विक्री नाही",
@@ -405,7 +404,19 @@
       "cancelConfirm": "बिल रद्द करा",
       "cancelDone": "बिल #{{id}} रद्द झाले",
       "cancelledBadge": "रद्द",
-      "cancelledWhy": "{{time}} ला रद्द: {{reason}}"
+      "cancelledWhy": "{{time}} ला रद्द: {{reason}}",
+      "itemsCount": "{{count}} वस्तू",
+      "itemsCount_one": "{{count}} वस्तू",
+      "itemsCount_other": "{{count}} वस्तू",
+      "exactCash": "अचूक",
+      "shortcuts": {
+        "title": "शॉर्टकट",
+        "search": "शोधा",
+        "select": "निवडा",
+        "add": "जोडा",
+        "clear": "साफ करा",
+        "payment": "पेमेंट"
+      }
     },
     "stock": {
       "searchVeg": "साठा शोधा...",
