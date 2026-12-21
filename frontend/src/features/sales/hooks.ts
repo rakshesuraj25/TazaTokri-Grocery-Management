@@ -27,6 +27,21 @@ export function useSale(id?: number | string) {
   })
 }
 
+/** Owner only. Stock, reports and cash closing all change, so refresh them. */
+export function useCancelSale() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: number | string; reason: string }) =>
+      salesApi.cancelSale(id, reason),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: salesKeys.all })
+      void qc.invalidateQueries({ queryKey: catalogKeys.all })
+      void qc.invalidateQueries({ queryKey: inventoryKeys.all })
+      void qc.invalidateQueries({ queryKey: reportKeys.all })
+    },
+  })
+}
+
 export function useCreateSale() {
   const qc = useQueryClient()
   return useMutation({

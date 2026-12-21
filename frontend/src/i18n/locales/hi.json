@@ -348,7 +348,6 @@
       "outOfStockBadge": "स्टॉक ख़त्म",
       "customQty": "अन्य मात्रा",
       "clearBill": "साफ़ करें",
-      "itemsCount": "{{count}} आइटम",
       "billReceipt": "बिक्री #{{id}} सेव हुई",
       "newSale": "नई बिक्री",
       "noRecentSales": "इस तारीख़ को कोई बिक्री नहीं हुई",
@@ -395,7 +394,29 @@
       "thankYouMessage": "ताज़ा टोकरी से ताज़ा खरीदारी के लिए धन्यवाद!",
       "printReceipt": "रसीद प्रिंट करें",
       "decreaseQtyAria": "मात्रा कम करें",
-      "increaseQtyAria": "मात्रा बढ़ाएं"
+      "increaseQtyAria": "मात्रा बढ़ाएं",
+      "cancelBill": "बिल रद्द करें",
+      "cancelTitle": "बिल #{{id}} रद्द करें?",
+      "cancelExplain": "इसकी सब्ज़ियाँ वापस स्टॉक में जाएँगी और रिपोर्ट में यह बिल नहीं गिना जाएगा। बिल रिकॉर्ड में कटा हुआ दिखेगा। इसे वापस नहीं किया जा सकता।",
+      "cancelReason": "कारण? (ज़रूरी)",
+      "cancelReasonExample": "जैसे: 0.5 किलो की जगह 5 किलो लिख दिया",
+      "cancelKeep": "बिल रखें",
+      "cancelConfirm": "बिल रद्द करें",
+      "cancelDone": "बिल #{{id}} रद्द हुआ",
+      "cancelledBadge": "रद्द",
+      "cancelledWhy": "{{time}} पर रद्द: {{reason}}",
+      "itemsCount": "{{count}} आइटम",
+      "itemsCount_one": "{{count}} आइटम",
+      "itemsCount_other": "{{count}} आइटम",
+      "exactCash": "सटीक",
+      "shortcuts": {
+        "title": "शॉर्टकट",
+        "search": "खोजें",
+        "select": "चुनें",
+        "add": "जोड़ें",
+        "clear": "साफ़ करें",
+        "payment": "भुगतान"
+      }
     },
     "stock": {
       "searchVeg": "स्टॉक खोजें...",
@@ -422,7 +443,8 @@
         "ONLINE_SALE": "ऑनलाइन ऑर्डर",
         "WASTAGE": "ख़राबी",
         "ADJUSTMENT": "समायोजन",
-        "ONLINE_CANCEL_RETURN": "ऑर्डर रद्द वापसी"
+        "ONLINE_CANCEL_RETURN": "ऑर्डर रद्द वापसी",
+        "SHOP_SALE_CANCEL_RETURN": "रद्द बिल वापसी"
       },
       "lowStock": "कम स्टॉक",
       "title": "स्टॉक",

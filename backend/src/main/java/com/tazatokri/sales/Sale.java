@@ -46,6 +46,17 @@ public class Sale {
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt = LocalDateTime.now();
 
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 10)
+	private SaleStatus status = SaleStatus.COMPLETED;
+
+	private LocalDateTime cancelledAt;
+
+	private Long cancelledBy;
+
+	@Column(length = 200)
+	private String cancelReason;
+
 	@OneToMany(mappedBy = "sale", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<SaleItem> items = new ArrayList<>();
 }

@@ -354,7 +354,6 @@
       "outOfStockBadge": "Out of stock",
       "customQty": "Custom qty",
       "clearBill": "Clear",
-      "itemsCount": "{{count}} items",
       "billReceipt": "Sale #{{id}} saved",
       "newSale": "New sale",
       "noRecentSales": "No shop sales recorded for this date yet",
@@ -385,7 +384,29 @@
       "thankYouMessage": "Thank you for shopping fresh at TazaTokri!",
       "printReceipt": "Print receipt",
       "decreaseQtyAria": "Decrease quantity",
-      "increaseQtyAria": "Increase quantity"
+      "increaseQtyAria": "Increase quantity",
+      "cancelBill": "Cancel bill",
+      "cancelTitle": "Cancel bill #{{id}}?",
+      "cancelExplain": "Its vegetables go back into stock and reports stop counting it. The bill stays on record, crossed out. This cannot be undone.",
+      "cancelReason": "Why? (required)",
+      "cancelReasonExample": "For example: typed 5 kg instead of 0.5 kg",
+      "cancelKeep": "Keep bill",
+      "cancelConfirm": "Cancel bill",
+      "cancelDone": "Bill #{{id}} cancelled",
+      "cancelledBadge": "Cancelled",
+      "cancelledWhy": "Cancelled {{time}}: {{reason}}",
+      "itemsCount": "{{count}} items",
+      "itemsCount_one": "{{count}} item",
+      "itemsCount_other": "{{count}} items",
+      "exactCash": "Exact",
+      "shortcuts": {
+        "title": "Shortcuts",
+        "search": "search",
+        "select": "select",
+        "add": "add",
+        "clear": "clear",
+        "payment": "payment"
+      }
     },
     "stock": {
       "title": "Stock",
@@ -422,7 +443,8 @@
         "ONLINE_SALE": "Online order",
         "WASTAGE": "Wastage",
         "ADJUSTMENT": "Adjustment",
-        "ONLINE_CANCEL_RETURN": "Order cancel return"
+        "ONLINE_CANCEL_RETURN": "Order cancel return",
+        "SHOP_SALE_CANCEL_RETURN": "Cancelled bill return"
       },
       "totalProducts": "Total products",
       "sortHighFirst": "Sort: Stock high to low",

@@ -7,7 +7,8 @@ import java.util.List;
 import com.tazatokri.catalog.UnitType;
 
 public record SaleResponse(Long id, LocalDateTime createdAt, SalePaymentMethod paymentMethod,
-        BigDecimal totalAmount, Long soldBy, List<Item> items) {
+        BigDecimal totalAmount, Long soldBy, List<Item> items,
+        SaleStatus status, LocalDateTime cancelledAt, String cancelReason) {
 
     public record Item(Long vegetableId, String vegetableName, UnitType baseUnit,
                        BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal) {
@@ -24,6 +25,7 @@ public record SaleResponse(Long id, LocalDateTime createdAt, SalePaymentMethod p
                         i.getQuantity(), i.getUnitPrice(), i.getLineTotal())).toList()
                 : List.of();
         return new SaleResponse(s.getId(), s.getCreatedAt(), s.getPaymentMethod(),
-                s.getTotalAmount(), s.getCreatedBy(), items);
+                s.getTotalAmount(), s.getCreatedBy(), items,
+                s.getStatus(), s.getCancelledAt(), s.getCancelReason());
     }
 }

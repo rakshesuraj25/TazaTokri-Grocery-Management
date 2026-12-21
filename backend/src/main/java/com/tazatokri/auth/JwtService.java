@@ -8,9 +8,11 @@ import java.util.List;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
 
 import io.jsonwebtoken.Claims;
@@ -23,9 +25,17 @@ public class JwtService {
 
     private final SecretKey key;
     private final long expirationMinutes;
+    private final long shopExpirationMinutes;
 
+    /** Same lifetime for everyone, for tests. */
+    public JwtService(String secret, long expirationMinutes) {
+        this(secret, expirationMinutes, expirationMinutes);
+    }
+
+    @Autowired
     public JwtService(@Value("${app.jwt.secret}") String secret,
-                      @Value("${app.jwt.expiration-minutes}") long expirationMinutes) {
+                      @Value("${app.jwt.expiration-minutes}") long expirationMinutes,
+                      @Value("${app.jwt.shop-expiration-minutes}") long shopExpirationMinutes) {
         if (secret == null || secret.isBlank()) {
             throw new IllegalStateException("CRITICAL SECURITY ERROR: app.jwt.secret must not be empty or null.");
         }
@@ -37,6 +47,7 @@ public class JwtService {
         }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expirationMinutes = expirationMinutes;
+        this.shopExpirationMinutes = shopExpirationMinutes;
     }
 
     public String generateToken(User user) {
@@ -47,7 +58,7 @@ public class JwtService {
                 .claim("roles", user.getRoles().stream().map(Enum::name).toList())
                 .claim("pf", user.getPasswordHash() == null ? null : passwordFingerprint(user.getPasswordHash()))
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(expirationMinutes, ChronoUnit.MINUTES)))
+                .expiration(Date.from(now.plus(getExpirationMinutes(user), ChronoUnit.MINUTES)))
                 .signWith(key)
                 .compact();
     }
@@ -90,8 +101,10 @@ public class JwtService {
         return keyedDigest("access-pf:" + passwordHash).substring(0, 16);
     }
 
-    public long getExpirationMinutes() {
-        return expirationMinutes;
+    /** Owner, staff and riders stay logged in for a working day; customers for a short session. */
+    public long getExpirationMinutes(User user) {
+        boolean worksInShop = user.getRoles().stream().anyMatch(role -> role != Role.CUSTOMER);
+        return worksInShop ? shopExpirationMinutes : expirationMinutes;
     }
     
     public Claims parseToken(String token) {
