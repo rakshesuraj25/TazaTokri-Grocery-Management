@@ -179,13 +179,13 @@ export function SaveCurrentBasketDialog({
                   onChange={(e) => setWeekday(Number(e.target.value))}
                   className="border-input bg-card flex h-9 w-full rounded-lg border px-3 text-xs"
                 >
-                  <option value={1}>Monday</option>
-                  <option value={2}>Tuesday</option>
-                  <option value={3}>Wednesday</option>
-                  <option value={4}>Thursday</option>
-                  <option value={5}>Friday</option>
-                  <option value={6}>Saturday</option>
-                  <option value={7}>Sunday</option>
+                  <option value={1}>{t('baskets.dayMon')}</option>
+                  <option value={2}>{t('baskets.dayTue')}</option>
+                  <option value={3}>{t('baskets.dayWed')}</option>
+                  <option value={4}>{t('baskets.dayThu')}</option>
+                  <option value={5}>{t('baskets.dayFri')}</option>
+                  <option value={6}>{t('baskets.daySat')}</option>
+                  <option value={7}>{t('baskets.daySun')}</option>
                 </select>
               </div>
             )}

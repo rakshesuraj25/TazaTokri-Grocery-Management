@@ -43,7 +43,7 @@ export default function PurchaseDetailPage() {
   async function handleCancel() {
     try {
       await cancelPurchase.mutateAsync({ id: p.id, reason: cancelReason.trim() || undefined })
-      toast.success('Purchase cancelled and stock reversed')
+      toast.success(t('staff.purchase.cancelledReversed'))
       setShowCancel(false)
     } catch (err) {
       toast.error(toApiError(err).message)

@@ -488,7 +488,8 @@
       "vegetable": "भाजी",
       "kgThreshold": "किग्रॅ मर्यादा",
       "bunchThreshold": "जुडी मर्यादा",
-      "pieceThreshold": "नग मर्यादा"
+      "pieceThreshold": "नग मर्यादा",
+      "unitThreshold": "{{unit}} मर्यादा"
     },
     "catalog": {
       "title": "कॅटलॉग",
@@ -561,7 +562,8 @@
       "totalSuppliers": "एकूण पुरवठादार",
       "recentSpend": "अलीकडील खरेदी खर्च",
       "searchHint": "पुरवठादार किंवा भाजी शोधा...",
-      "supplierAdded": "पुरवठादार जोडला"
+      "supplierAdded": "पुरवठादार जोडला",
+      "cancelledReversed": "खरेदी रद्द, स्टॉक परत केला"
     },
     "orders": {
       "packedBillEstimate": "पॅक केलेल्या वजनाचा अंदाजित तपशील",
@@ -779,7 +781,12 @@
     "approveConfirm": "मंजूर करा",
     "approved": "कोडशिवाय डिलिव्हरी मंजूर",
     "codeTitle": "ग्राहकाचा डिलिव्हरी कोड",
-    "codeHelp": "ग्राहकाच्या ऑर्डरमध्ये दिसणारा कोड विचारा. कोड मिळत नसल्यास दुकानाकडून मंजुरी घ्या."
+    "codeHelp": "ग्राहकाच्या ऑर्डरमध्ये दिसणारा कोड विचारा. कोड मिळत नसल्यास दुकानाकडून मंजुरी घ्या.",
+    "board": {
+      "manualOverride": "कोडशिवाय मंजूर",
+      "unassignedToast": "डिलिव्हरी काढून घेतली",
+      "assignedTo": "सोपवले: {{name}}"
+    }
   },
   "pricing": {
     "priceSet": "दर ठरलेला",
@@ -1707,7 +1714,8 @@
       "REFUNDED": "परत केले",
       "PARTIALLY_PAID": "अंशतः भरलेले",
       "UNPAID": "बाकी",
-      "EXPIRED": "मुदत संपली"
+      "EXPIRED": "मुदत संपली",
+      "COD_DUE": "डिलिव्हरीला रोख घ्यायचे"
     },
     "deliveryStatus": {
       "PENDING": "प्रलंबित"
