@@ -2,13 +2,16 @@ package com.tazatokri.sales;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,10 +33,19 @@ public class SaleService {
     private final VegetablePriceRepository prices;
     private final UserRepository users;
     private final InventoryService inventory;
+    private final Clock clock;
 
     public SaleService(SaleRepository sales, VegetableRepository vegetables,
                        VegetablePriceRepository prices, UserRepository users,
                        InventoryService inventory) {
+        this(sales, vegetables, prices, users, inventory, Clock.systemDefaultZone());
+    }
+
+    @Autowired
+    public SaleService(SaleRepository sales, VegetableRepository vegetables,
+                       VegetablePriceRepository prices, UserRepository users,
+                       InventoryService inventory, Clock clock) {
+        this.clock = clock;
         this.sales = sales;
         this.vegetables = vegetables;
         this.prices = prices;
@@ -110,6 +122,42 @@ public class SaleService {
                     "SALE", saved.getId(), actorPhone);
         }
         return SaleResponse.from(saved, true);
+    }
+
+    /**
+     * Cancels a wrong shop bill: its vegetables go back into stock and reports stop counting it.
+     * Only today's bills, and only before today's cash is closed, so a closed day never changes.
+     */
+    @Transactional
+    public SaleResponse cancel(Long id, String reason, String ownerPhone) {
+        String why = reason == null ? "" : reason.trim();
+        if (why.isEmpty()) {
+            throw new BadRequestException("Write why the bill is cancelled");
+        }
+        Sale sale = sales.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Sale not found: " + id));
+        if (sale.getStatus() == SaleStatus.CANCELLED) {
+            throw new BadRequestException("Bill #" + id + " is already cancelled");
+        }
+        LocalDate today = LocalDate.now(clock);
+        if (!sale.getCreatedAt().toLocalDate().equals(today)) {
+            throw new BadRequestException("Only today's bills can be cancelled");
+        }
+        if (sales.countCashClosingsOn(today) > 0) {
+            throw new BadRequestException("Today's cash is already closed, so its bills cannot be cancelled");
+        }
+        Long ownerId = users.findByPhone(ownerPhone)
+                .orElseThrow(() -> new BadRequestException("Unknown user")).getId();
+
+        for (SaleItem item : sale.getItems()) {
+            inventory.record(item.getVegetable().getId(), MovementType.SHOP_SALE_CANCEL_RETURN,
+                    item.getQuantity(), "Cancelled sale #" + id, "SALE", id, ownerPhone);
+        }
+        sale.setStatus(SaleStatus.CANCELLED);
+        sale.setCancelledAt(LocalDateTime.now(clock));
+        sale.setCancelledBy(ownerId);
+        sale.setCancelReason(why);
+        return SaleResponse.from(sales.save(sale), true);
     }
 
     @Transactional(readOnly = true)

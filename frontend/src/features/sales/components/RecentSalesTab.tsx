@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RotateCcw } from 'lucide-react'
+import { Ban, RotateCcw } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
+import { useAuthStore } from '@/features/auth/store'
+import { cn } from '@/lib/utils'
 import { fmtTime, todayIST } from '@/lib/dates'
 import { useSalesByDate } from '../hooks'
 import type { SaleResponse } from '../types'
+import { CancelSaleDialog } from './CancelSaleDialog'
 
 interface RecentSalesTabProps {
   onSelectSale: (sale: SaleResponse) => void
@@ -20,6 +23,10 @@ export function RecentSalesTab({ onSelectSale, onRepeatSale }: RecentSalesTabPro
   const { t } = useTranslation()
   const [date, setDate] = useState(() => todayIST())
   const recentSales = useSalesByDate(date)
+  const isOwner = useAuthStore((s) => Boolean(s.user?.roles.includes('OWNER')))
+  const [toCancel, setToCancel] = useState<SaleResponse | null>(null)
+  // The server refuses older bills and closed days; this only hides a button that cannot work
+  const canCancel = isOwner && date === todayIST()
 
   return (
     <div className="space-y-3">
@@ -46,10 +53,16 @@ export function RecentSalesTab({ onSelectSale, onRepeatSale }: RecentSalesTabPro
         <EmptyState title={t('staff.sale.noRecentSales')} />
       ) : (
         <div className="grid gap-2.5 sm:grid-cols-2">
-          {(recentSales.data ?? []).map((sale) => (
+          {(recentSales.data ?? []).map((sale) => {
+            const cancelled = sale.status === 'CANCELLED'
+            return (
             <Card
               key={String(sale.id)}
-              className="hover:border-primary/60 flex items-center justify-between gap-2 p-4 transition-colors"
+              data-testid={`sale-${sale.id}`}
+              className={cn(
+                'hover:border-primary/60 flex items-center justify-between gap-2 p-4 transition-colors',
+                cancelled && 'bg-muted/40',
+              )}
             >
               <button
                 type="button"
@@ -59,17 +72,41 @@ export function RecentSalesTab({ onSelectSale, onRepeatSale }: RecentSalesTabPro
                 <div className="flex items-center gap-2">
                   <p className="font-display font-bold">#{sale.id}</p>
                   <Badge variant="secondary">{sale.paymentMethod}</Badge>
+                  {cancelled && <Badge variant="destructive">{t('staff.sale.cancelledBadge')}</Badge>}
                 </div>
                 <p className="text-muted-foreground mt-0.5 text-xs">
                   {fmtTime(sale.createdAt)} · {sale.items.length} {t('common.items')}
                 </p>
+                {cancelled && sale.cancelReason && (
+                  <p className="text-muted-foreground mt-0.5 text-xs">
+                    {t('staff.sale.cancelledWhy', {
+                      time: sale.cancelledAt ? fmtTime(sale.cancelledAt) : '',
+                      reason: sale.cancelReason,
+                    })}
+                  </p>
+                )}
               </button>
 
               <div className="flex shrink-0 items-center gap-2">
                 <MoneyDisplay
                   value={sale.totalAmount}
-                  className="font-display text-primary text-lg font-extrabold"
+                  className={cn(
+                    'font-display text-lg font-extrabold',
+                    cancelled ? 'text-muted-foreground line-through' : 'text-primary',
+                  )}
                 />
+                {canCancel && !cancelled && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setToCancel(sale)}
+                    title={t('staff.sale.cancelBill')}
+                    aria-label={`${t('staff.sale.cancelBill')} #${sale.id}`}
+                  >
+                    <Ban className="size-3.5" />
+                  </Button>
+                )}
                 {onRepeatSale && (
                   <Button
                     type="button"
@@ -84,9 +121,12 @@ export function RecentSalesTab({ onSelectSale, onRepeatSale }: RecentSalesTabPro
                 )}
               </div>
             </Card>
-          ))}
+            )
+          })}
         </div>
       )}
+
+      <CancelSaleDialog sale={toCancel} onClose={() => setToCancel(null)} />
     </div>
   )
 }

@@ -2,6 +2,8 @@ import type { BaseUnit } from '@/features/catalog/types'
 
 export type SalePaymentMethod = 'CASH' | 'UPI'
 
+export type SaleStatus = 'COMPLETED' | 'CANCELLED'
+
 export interface CreateSaleItemInput {
   vegetableId: number | string
   /** Quantity in vegetable's BASE unit (> 0, max 3 decimals) */
@@ -31,4 +33,8 @@ export interface SaleResponse {
   totalAmount: string | number
   soldBy: number | string
   items: SaleItemResponse[]
+  /** Older servers send no status: treat that as COMPLETED */
+  status?: SaleStatus
+  cancelledAt?: string | null
+  cancelReason?: string | null
 }
