@@ -49,7 +49,7 @@
   --border: #E9E1D4;              /* warm beige hairline */
   --input: #D6CEBF;
   --ring: #245C3B;
-  --radius: 1rem;
+  --radius: 0.75rem;              /* 12px cards; buttons and inputs use radius-md (10px) */
   --shadow-card: 0 1px 2px rgba(30, 36, 32, 0.04), 0 6px 18px -6px rgba(30, 36, 32, 0.07);
   --shadow-floating: 0 12px 32px -8px rgba(30, 36, 32, 0.16);
 }
@@ -137,6 +137,51 @@
   font-family: var(--font-sans);
 }
 
+/* Dark mode inside the scoped storefront/admin/delivery themes (their light tokens would otherwise win). */
+.dark .storefront-theme,
+.dark .admin-theme,
+.dark .delivery-theme {
+  --background: #0F1A12;
+  --foreground: #F0FDF4;
+  --card: #1A2D1F;
+  --card-foreground: #F0FDF4;
+  --popover: #1A2D1F;
+  --popover-foreground: #F0FDF4;
+  --surface-subtle: #152419;
+  --primary: #4CAF7A;
+  --primary-foreground: #0B1A10;
+  --deep-green: #1F4A30;
+  --sage: #1F3A28;
+  --cream: #152419;
+  --secondary: #1F3A28;
+  --secondary-foreground: #C8ECD6;
+  --muted: #213827;
+  --muted-foreground: #A3BCAB;
+  --brand-muted: #8FA395;
+  --accent: #1F3A28;
+  --accent-foreground: #C8ECD6;
+  --destructive: #EF6B5E;
+  --destructive-foreground: #1A0A08;
+  --tomato: #EF6B5E;
+  --tomato-light: #3A1A17;
+  --turmeric: #F2C14E;
+  --turmeric-light: #3A2E0F;
+  --turmeric-foreground: #F8E2A6;
+  --brinjal: #B088C5;
+  --brinjal-light: #2D1F36;
+  --brinjal-foreground: #EBDDF2;
+  --soil: #C28561;
+  --soil-light: #2C1E16;
+  --soil-foreground: #F2DFD2;
+  --success: #4ADE80;
+  --warning: #FACC15;
+  --border: #2F4A37;
+  --input: #3A5944;
+  --ring: #4CAF7A;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -181,8 +226,9 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --font-sans: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-display: 'Nunito', 'Noto Sans Devanagari', system-ui, sans-serif;
+  /* Only these fonts are loaded (index.html); Inter/Nunito were never loaded and fell back to system fonts. */
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-organic: 'Fraunces', 'Noto Sans Devanagari', Georgia, serif;
 
   --animate-bump: bump 0.25s ease-in-out;

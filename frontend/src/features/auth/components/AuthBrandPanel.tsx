@@ -91,7 +91,7 @@ export function AuthBrandPanel() {
           ))}
         </div>
 
-        <Button asChild variant="secondary" className="w-full rounded-full font-bold">
+        <Button asChild variant="secondary" className="w-full font-bold">
           <Link to="/shop">
             {t('landing.browseCta')}
             <ArrowRight className="size-4" aria-hidden />

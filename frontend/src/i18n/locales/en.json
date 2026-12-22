@@ -56,7 +56,12 @@
     "reset": "Reset defaults",
     "total": "Total",
     "breadcrumbAria": "Breadcrumb",
-    "inactive": "Inactive"
+    "inactive": "Inactive",
+    "themeOption": {
+      "system": "Same as phone",
+      "light": "Light",
+      "dark": "Dark"
+    }
   },
   "auth": {
     "login": "Log in",

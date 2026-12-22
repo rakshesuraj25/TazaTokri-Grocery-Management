@@ -137,7 +137,7 @@ export default function PaymentsPage() {
             size="sm"
             loading={processRefunds.isPending}
             onClick={handleProcessRefunds}
-            className="rounded-full"
+            className=""
           >
             <RefreshCw className="size-4" aria-hidden />
             {t('staff.payments.processRefunds', { defaultValue: 'Process Pending Refunds' })}
@@ -304,7 +304,7 @@ export default function PaymentsPage() {
                 placeholder={t('staff.payments.orderIdPlaceholder', { defaultValue: 'Order ID' })}
                 aria-label={t('staff.payments.orderIdPlaceholder', { defaultValue: 'Order ID' })}
               />
-              <Button type="submit" variant="outline" className="rounded-full">
+              <Button type="submit" variant="outline" className="">
                 <Search className="size-4" aria-hidden />
                 {t('common.search')}
               </Button>

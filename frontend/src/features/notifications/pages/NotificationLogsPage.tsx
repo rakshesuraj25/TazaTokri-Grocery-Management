@@ -61,7 +61,7 @@ export default function NotificationLogsPage() {
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-full"
+            className=""
             onClick={() => void logsQuery.refetch()}
             disabled={logsQuery.isFetching}
           >
@@ -193,7 +193,7 @@ export default function NotificationLogsPage() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-7 rounded-full text-xs"
+                            className="h-7 text-xs"
                             disabled={retryMutation.isPending}
                             onClick={() => retryMutation.mutate(row.id)}
                           >

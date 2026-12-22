@@ -2,6 +2,7 @@ import { Outlet, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Bike, LogOut } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/features/auth/store'
@@ -29,6 +30,7 @@ export function DeliveryLayout() {
 
           <div className="flex flex-wrap items-center gap-2">
             <RoleSwitcher />
+            <ThemeSwitcher />
             <LanguageSwitcher />
             {displayIdentity && (
               <span className="text-muted-foreground hidden text-xs font-medium sm:inline">

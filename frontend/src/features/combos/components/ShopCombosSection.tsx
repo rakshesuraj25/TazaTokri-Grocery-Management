@@ -10,7 +10,7 @@ import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { useCartStore } from '@/features/cart/store'
 import type { PublicVegetable } from '@/features/catalog/types'
-import { dec, formatMoney } from '@/lib/money'
+import { dec, formatPrice } from '@/lib/money'
 import type { ComboDto } from '../types'
 
 interface ShopCombosSectionProps {
@@ -89,8 +89,8 @@ export function ShopCombosSection({
                   {hasSavings && (
                     <Badge variant="warning" className="rounded-md font-bold">
                       {t('combos.saveBadge', {
-                        amount: formatMoney(combo.savingsAmount),
-                        defaultValue: `Save ${formatMoney(combo.savingsAmount)}`,
+                        amount: formatPrice(combo.savingsAmount),
+                        defaultValue: `Save ${formatPrice(combo.savingsAmount)}`,
                       })}
                     </Badge>
                   )}
@@ -128,13 +128,13 @@ export function ShopCombosSection({
               <div className="border-border/70 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                 <div>
                   <div className="flex items-baseline gap-2">
-                    <MoneyDisplay
+                    <MoneyDisplay trimZeroPaise
                       value={combo.sellingPrice}
                       className="font-display text-primary text-xl font-extrabold"
                     />
                     {combo.regularCombinedPrice !== null && hasSavings && (
                       <span className="text-muted-foreground money-num text-xs line-through">
-                        {formatMoney(combo.regularCombinedPrice)}
+                        {formatPrice(combo.regularCombinedPrice)}
                       </span>
                     )}
                   </div>

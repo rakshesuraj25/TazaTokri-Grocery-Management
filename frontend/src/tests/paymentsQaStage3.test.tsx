@@ -260,7 +260,7 @@ describe('Customer Journey QA Stage 3 — Payments (COD & Razorpay)', () => {
       ),
     )
 
-    // ₹300.00 subtotal -> ₹0.00 delivery fee -> ₹300.00 total
+    // ₹300 subtotal -> ₹0 delivery fee -> ₹300 total
     useCartStore.getState().addItem({
       vegetableId: '1',
       unitId: '1',
@@ -273,7 +273,7 @@ describe('Customer Journey QA Stage 3 — Payments (COD & Razorpay)', () => {
 
     renderApp('/shop/checkout')
     await screen.findByText('Home', undefined, { timeout: 5000 })
-    expect(screen.getByText('₹0.00')).toBeInTheDocument()
+    expect(screen.getByText('₹0')).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: /online/i }))
     await user.click(screen.getByRole('button', { name: /place order/i }))
 

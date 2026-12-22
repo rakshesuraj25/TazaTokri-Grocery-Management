@@ -163,7 +163,7 @@ export default function SignupPage() {
               )}
             </div>
 
-            <Button type="submit" size="lg" className="w-full rounded-full" loading={signup.isPending}>
+            <Button type="submit" size="lg" className="w-full" loading={signup.isPending}>
               {signup.isPending ? t('auth.signingUp') : t('auth.signup')}
             </Button>
           </form>

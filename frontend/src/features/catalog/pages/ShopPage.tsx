@@ -21,7 +21,7 @@ import { buildUsualVegetables } from '@/features/orders/orderAgain'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { estimateDeliveryFee } from '@/lib/businessRules'
-import { addMoney, formatMoney, mulMoney, subMoney, sumMoney } from '@/lib/money'
+import { addMoney, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
 import { usePublicVegetables } from '../hooks'
 import { useFavouritesStore } from '../favouritesStore'
 import {
@@ -185,10 +185,10 @@ export default function ShopPage() {
       >
         <span>
           {t('shop.deliveryStripSummary', {
-            min: formatMoney(settings.minOrder),
-            free: formatMoney(settings.freeDeliveryAbove),
-            fee: formatMoney(settings.deliveryFee),
-            defaultValue: `Min order ${formatMoney(settings.minOrder)} • Free delivery ≥ ${formatMoney(settings.freeDeliveryAbove)} (${formatMoney(settings.deliveryFee)} fee below)`,
+            min: formatPrice(settings.minOrder),
+            free: formatPrice(settings.freeDeliveryAbove),
+            fee: formatPrice(settings.deliveryFee),
+            defaultValue: `Min order ${formatPrice(settings.minOrder)} • Free delivery ≥ ${formatPrice(settings.freeDeliveryAbove)} (${formatPrice(settings.deliveryFee)} fee below)`,
           })}
         </span>
       </div>
@@ -309,11 +309,11 @@ export default function ShopPage() {
               <p className="px-2 pb-1 text-[11px] font-medium text-white/90">
                 {subtotal.lt(settings.minOrder)
                   ? t('shop.minOrderHint', {
-                      amount: formatMoney(subMoney(settings.minOrder, subtotal)),
+                      amount: formatPrice(subMoney(settings.minOrder, subtotal)),
                     })
                   : subtotal.lt(settings.freeDeliveryAbove)
                     ? t('shop.freeDeliveryHint', {
-                        amount: formatMoney(subMoney(settings.freeDeliveryAbove, subtotal)),
+                        amount: formatPrice(subMoney(settings.freeDeliveryAbove, subtotal)),
                       })
                     : t('shop.freeDeliveryMet')}
               </p>
@@ -327,7 +327,7 @@ export default function ShopPage() {
                 <ShoppingBag className="size-5" aria-hidden />
                 {t('shop.viewCart')} ({totalCartLines})
               </span>
-              <EstimatedAmount
+              <EstimatedAmount trimZeroPaise
                 value={subtotal.gt(0) ? estimatedTotal.toFixed(2) : '0.00'}
                 className="font-display text-base font-extrabold text-white [&_*]:text-white/90"
               />

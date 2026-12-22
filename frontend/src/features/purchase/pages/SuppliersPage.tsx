@@ -179,7 +179,7 @@ export default function SuppliersPage() {
           { label: t('staff.purchase.suppliersTitle', { defaultValue: 'Suppliers' }) },
         ]}
         actions={
-          <Button asChild size="sm" className="rounded-full">
+          <Button asChild size="sm" className="">
             <Link to="/staff/purchases/new">
               <ShoppingBag className="size-4" aria-hidden />
               {t('staff.purchase.newPurchase', { defaultValue: 'New Purchase' })}
@@ -275,7 +275,7 @@ export default function SuppliersPage() {
             </div>
             <Button
               type="submit"
-              className="w-full rounded-full"
+              className="w-full"
               disabled={createSupplier.isPending || updateSupplier.isPending}
             >
               <Plus className="size-4" aria-hidden />
@@ -402,12 +402,12 @@ export default function SuppliersPage() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="rounded-full text-xs"
+                        className="text-xs"
                         onClick={() => handleToggleStatus(s)}
                       >
                         {s.active ? t('suppliers.deactivateBtn') : t('suppliers.activateBtn')}
                       </Button>
-                      <Button asChild size="sm" className="rounded-full text-xs">
+                      <Button asChild size="sm" className="text-xs">
                         <Link to={`/staff/suppliers/${s.id}`}>
                           {t('suppliers.detailsBtn')} <ChevronRight className="size-3.5" />
                         </Link>
