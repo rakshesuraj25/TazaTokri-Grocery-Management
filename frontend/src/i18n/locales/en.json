@@ -58,7 +58,7 @@
     "breadcrumbAria": "Breadcrumb",
     "inactive": "Inactive",
     "themeOption": {
-      "system": "Same as phone",
+      "system": "Same as device",
       "light": "Light",
       "dark": "Dark"
     }
