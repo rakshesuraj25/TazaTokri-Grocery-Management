@@ -1900,5 +1900,29 @@
     "belowCost": "Sold below buying cost today: {{names}}. Check their prices.",
     "negativeStock": "Stock shows below zero: {{names}}. Correct the stock count.",
     "andMore": " and {{count}} more"
+  },
+  "shopList": {
+    "open": "Have a shopping list? Paste it here",
+    "openHint": "We fill your cart from it, and you check everything first.",
+    "title": "Your shopping list",
+    "hint": "Write or paste your list, one item per line, in English, Marathi or Hindi.",
+    "placeholder": "2 kg onion\npaav kilo ginger\n1 bunch coriander\nआधा किलो टमाटर",
+    "privacy": "Your list is only used to fill the cart. It is not saved.",
+    "read": "Read my list",
+    "reading": "Reading…",
+    "readFailed": "Could not read the list. Please try again.",
+    "reviewHint": "Check the items below. Remove anything that is wrong, then add them to your cart.",
+    "youWrote": "You wrote: {{text}}",
+    "check": "Please check this amount or item",
+    "limited": "Only this much is available today",
+    "remove": "Remove {{name}}",
+    "notAddedTitle": "Not added",
+    "unmatched": "not found in our shop. Try the search.",
+    "outOfStock": "not available today",
+    "notSold": "not sold online right now",
+    "nothingFound": "We could not find any items in the list.",
+    "edit": "Edit list",
+    "add": "Add {{count}} items · {{total}}",
+    "added": "Added {{count}} items to your cart"
   }
 }
