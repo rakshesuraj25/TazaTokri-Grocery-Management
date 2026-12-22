@@ -224,7 +224,7 @@ test.describe('TazaTokri Phase 4 End-to-End Workflows (Customer, Staff, Delivery
     })
 
     await page.goto('/login')
-    await page.getByLabel(/phone/i).fill('9876543210')
+    await page.getByRole('textbox', { name: /phone/i }).fill('9876543210')
     await page.getByLabel(/^password$/i).fill('password123')
     await page.getByRole('button', { name: /log in/i }).click()
 
@@ -369,7 +369,7 @@ test.describe('TazaTokri Phase 4 End-to-End Workflows (Customer, Staff, Delivery
     })
 
     await page.goto('/login')
-    await page.getByLabel(/phone/i).fill('9123456789')
+    await page.getByRole('textbox', { name: /phone/i }).fill('9123456789')
     await page.getByLabel(/^password$/i).fill('password123')
     await page.getByRole('button', { name: /^Log in$/i }).click()
 
