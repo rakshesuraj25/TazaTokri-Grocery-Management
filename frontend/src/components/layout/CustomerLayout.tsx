@@ -32,7 +32,8 @@ export function CustomerLayout() {
       <header className="bg-card/95 border-border sticky top-0 z-40 border-b backdrop-blur-md">
         <div className="mx-auto flex h-[60px] max-w-[1280px] items-center justify-between gap-1.5 px-3 min-[390px]:gap-2 min-[390px]:px-4 sm:h-[68px] sm:px-6 lg:px-8">
           <Link to="/shop" className="touch-target flex shrink-0 items-center">
-            <Logo size="sm" className="min-[400px]:hidden" wordmarkClassName="text-base" />
+            {/* Small phones: basket mark only, so the dark mode button fits; the name stays for screen readers. */}
+            <Logo size="sm" className="min-[400px]:hidden" wordmarkClassName="sr-only" />
             <Logo size="md" className="hidden min-[400px]:inline-flex" />
           </Link>
 
@@ -59,7 +60,7 @@ export function CustomerLayout() {
             <div className="hidden lg:inline-flex">
               <RoleSwitcher />
             </div>
-            <ThemeSwitcher className="hidden sm:inline-flex" />
+            <ThemeSwitcher />
             <LanguageSwitcher />
 
             {isShopRoute ? (
