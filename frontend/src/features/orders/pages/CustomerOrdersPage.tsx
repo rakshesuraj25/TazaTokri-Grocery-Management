@@ -120,7 +120,7 @@ export default function CustomerOrdersPage() {
         serif
         weave
         actions={
-          <Button asChild variant="outline" size="sm" className="rounded-full">
+          <Button asChild variant="outline" size="sm" className="">
             <Link to="/shop">
               {t('nav.shop')}
               <ArrowRight className="size-3.5" aria-hidden />
@@ -176,12 +176,12 @@ export default function CustomerOrdersPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="text-right">
                     {order.finalTotal !== null ? (
-                      <MoneyDisplay
+                      <MoneyDisplay trimZeroPaise
                         value={order.finalTotal}
                         className="font-display text-primary text-xl font-extrabold"
                       />
                     ) : (
-                      <EstimatedAmount
+                      <EstimatedAmount trimZeroPaise
                         value={order.estimatedTotal}
                         className="font-display text-primary text-base font-extrabold"
                       />
@@ -193,7 +193,7 @@ export default function CustomerOrdersPage() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="rounded-full"
+                      className=""
                       onClick={() => handleOrderAgain(order)}
                     >
                       <RotateCcw className="size-3.5" aria-hidden />
@@ -201,7 +201,7 @@ export default function CustomerOrdersPage() {
                     </Button>
                   )}
 
-                  <Button asChild size="sm" variant="secondary" className="rounded-full">
+                  <Button asChild size="sm" variant="secondary" className="">
                     <Link to={`/shop/orders/${order.id}`}>
                       {t('orders.viewDetails', { defaultValue: 'Details' })}
                     </Link>
@@ -223,7 +223,7 @@ export default function CustomerOrdersPage() {
         <Button
           variant="outline"
           size="sm"
-          className="rounded-full"
+          className=""
           disabled={page === 0}
           onClick={() => setPage((p) => Math.max(0, p - 1))}
         >
@@ -232,7 +232,7 @@ export default function CustomerOrdersPage() {
         <Button
           variant="outline"
           size="sm"
-          className="rounded-full"
+          className=""
           disabled={list.length === 0}
           onClick={() => setPage((p) => p + 1)}
         >

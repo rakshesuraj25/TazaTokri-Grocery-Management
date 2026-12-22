@@ -43,7 +43,7 @@ import {
   type LowStockThresholds,
 } from '@/lib/businessRules'
 import { todayIST } from '@/lib/dates'
-import { dec, formatQty } from '@/lib/money'
+import { dec } from '@/lib/money'
 import { AdjustmentDialog, WastageDialog } from '../components/StockModals'
 import { StockMovementsSheet } from '../components/StockMovementsSheet'
 import { StockToolbar, type StockFilter, type StockSort } from '../components/StockToolbar'
@@ -52,6 +52,7 @@ import { WastageReportPanel } from '../components/WastageReportPanel'
 import { BusinessIntelligencePanel } from '@/features/report/components/BusinessIntelligencePanel'
 import { buildWhatsAppRestockText } from '../restockHelpers'
 import { QuickPriceDialog, type QuickPriceTarget } from '@/features/catalog/components/QuickPriceDialog'
+import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 
 function safeStockDec(value: string | number | null | undefined) {
   try {
@@ -244,7 +245,7 @@ export default function StockPage() {
               <Printer className="size-4" />
               {t('common.print', { defaultValue: 'Print' })}
             </Button>
-            <Button variant="outline" size="sm" asChild className="rounded-full">
+            <Button variant="outline" size="sm" asChild className="">
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(restockText)}`}
                 target="_blank"
@@ -367,12 +368,12 @@ export default function StockPage() {
           <div className="flex flex-wrap gap-1.5">
             {outItems.slice(0, 6).map((v) => (
               <Badge key={`alert-out-${v.id}`} variant="destructive">
-                {name(v)} (0 {v.baseUnit})
+                {name(v)} ({formatQtyWithUnit(0, v.baseUnit, t)})
               </Badge>
             ))}
             {lowItems.slice(0, 6).map((v) => (
               <Badge key={`alert-low-${v.id}`} variant="warning">
-                {name(v)} ({formatQty(v.stock)} {v.baseUnit})
+                {name(v)} ({formatQtyWithUnit(v.stock, v.baseUnit, t)})
               </Badge>
             ))}
           </div>

@@ -636,7 +636,7 @@ export function BusinessIntelligencePanel() {
                                   type="button"
                                   variant="outline"
                                   size="sm"
-                                  className="h-7 rounded-full px-2.5 text-[11px]"
+                                  className="h-7 px-2.5 text-[11px]"
                                   onClick={() =>
                                     setMarkdownTarget({
                                       vegetableId: b.vegetableId,

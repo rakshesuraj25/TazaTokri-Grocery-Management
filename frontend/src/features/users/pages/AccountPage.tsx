@@ -94,7 +94,7 @@ export default function AccountPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <LanguageSwitcher />
-            <Button variant="outline" size="sm" onClick={logout} className="rounded-full">
+            <Button variant="outline" size="sm" onClick={logout} className="">
               <LogOut className="size-4" aria-hidden />
               {t('common.logout')}
             </Button>
@@ -129,7 +129,7 @@ export default function AccountPage() {
           </div>
 
           {recentCompletedOrder && catalog.data && (
-            <Button size="sm" onClick={handleOrderAgain} className="rounded-full">
+            <Button size="sm" onClick={handleOrderAgain} className="">
               <RotateCcw className="size-4" aria-hidden />
               {t('orders.orderAgain', { defaultValue: 'Order again' })} (#{recentCompletedOrder.id})
             </Button>
@@ -166,7 +166,7 @@ export default function AccountPage() {
             View your reward points balance and transaction history.
           </p>
         </div>
-        <Button asChild size="sm" variant="outline" className="rounded-full">
+        <Button asChild size="sm" variant="outline" className="">
           <Link to="/shop/rewards">{t('account.viewRewardsBtn')}</Link>
         </Button>
       </Card>
@@ -248,7 +248,7 @@ export default function AccountPage() {
             <Package className="text-primary size-5" aria-hidden />
             {t('orders.title')}
           </h2>
-          <Button asChild variant="ghost" size="sm" className="rounded-full">
+          <Button asChild variant="ghost" size="sm" className="">
             <Link to="/shop/orders">
               {t('common.viewAll', { defaultValue: 'View all' })}
               <ArrowRight className="size-3.5" aria-hidden />

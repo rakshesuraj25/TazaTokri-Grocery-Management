@@ -56,14 +56,14 @@ export function CustomerOrderWhatsAppBar({ order }: CustomerOrderWhatsAppBarProp
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline" size="sm" className="rounded-full">
+        <Button asChild variant="outline" size="sm" className="">
           <a href={shareUrl} target="_blank" rel="noopener noreferrer">
             <MessageCircle className="size-4" aria-hidden />
             {t('notifications.shareStatusWa', { defaultValue: 'Share status' })}
           </a>
         </Button>
 
-        <Button asChild variant="secondary" size="sm" className="rounded-full">
+        <Button asChild variant="secondary" size="sm" className="">
           <a href={supportUrl} target="_blank" rel="noopener noreferrer">
             <HelpCircle className="size-4" aria-hidden />
             {t('notifications.orderSupportWa', { defaultValue: 'WhatsApp support' })}

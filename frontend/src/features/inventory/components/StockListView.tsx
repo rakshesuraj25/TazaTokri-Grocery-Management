@@ -275,7 +275,7 @@ export function StockListView({
               <Button
                 variant="ghost"
                 size="sm"
-                className="ml-auto rounded-full"
+                className="ml-auto"
                 onClick={() => onMovements(item)}
               >
                 <History className="size-3.5" />

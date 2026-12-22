@@ -140,7 +140,7 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
     expect(within(catalogEl).getByText('Spinach (Palak)')).toBeInTheDocument()
     expect(within(catalogEl).getByText('Fresh Coriander')).toBeInTheDocument()
     expect(within(catalogEl).getAllByText(/out of stock/i).length).toBeGreaterThanOrEqual(1)
-    expect(within(catalogEl).getAllByText('₹20.00').length).toBeGreaterThanOrEqual(2)
+    expect(within(catalogEl).getAllByText('₹20').length).toBeGreaterThanOrEqual(2)
 
     // Categories display
     expect(screen.getAllByRole('button', { name: /everyday vegetables/i }).length).toBeGreaterThanOrEqual(1)
@@ -226,8 +226,8 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
 
     const drawer = await screen.findByRole('dialog')
     // Subtotal is ₹20 (< ₹150 min order): Checkout button must be disabled and ₹30 delivery fee shown
-    expect(within(drawer).getAllByText('₹20.00').length).toBeGreaterThanOrEqual(2)
-    expect(within(drawer).getByText('₹30.00')).toBeInTheDocument()
+    expect(within(drawer).getAllByText('₹20').length).toBeGreaterThanOrEqual(2)
+    expect(within(drawer).getByText('₹30')).toBeInTheDocument()
     expect(within(drawer).getByRole('button', { name: /checkout/i })).toBeDisabled()
 
     await user.keyboard('{Escape}')
@@ -239,19 +239,19 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
 
     await user.click(within(headerEl).getByRole('button', { name: /cart \(3\)/i }))
     const drawerMid = await screen.findByRole('dialog')
-    expect(within(drawerMid).getByText('₹260.00')).toBeInTheDocument()
-    expect(within(drawerMid).getByText('₹30.00')).toBeInTheDocument()
-    expect(within(drawerMid).getByText('₹290.00')).toBeInTheDocument()
+    expect(within(drawerMid).getByText('₹260')).toBeInTheDocument()
+    expect(within(drawerMid).getByText('₹30')).toBeInTheDocument()
+    expect(within(drawerMid).getByText('₹290')).toBeInTheDocument()
     expect(within(drawerMid).getByRole('button', { name: /checkout/i })).toBeEnabled()
 
     await user.keyboard('{Escape}')
 
-    // Increase Onion once more -> subtotal = 20 + 360 = ₹380 (>= ₹300 free delivery -> ₹0.00 delivery, ₹380.00 total)
+    // Increase Onion once more -> subtotal = 20 + 360 = ₹380 (>= ₹300 free delivery -> ₹0 delivery, ₹380 total)
     await user.click(within(onionCard as HTMLElement).getByRole('button', { name: /increase/i }))
     await user.click(within(headerEl).getByRole('button', { name: /cart \(4\)/i }))
     const drawerFree = await screen.findByRole('dialog')
-    expect(within(drawerFree).getAllByText('₹380.00').length).toBeGreaterThanOrEqual(2)
-    expect(within(drawerFree).getByText('₹0.00')).toBeInTheDocument()
+    expect(within(drawerFree).getAllByText('₹380').length).toBeGreaterThanOrEqual(2)
+    expect(within(drawerFree).getByText('₹0')).toBeInTheDocument()
 
     // Verify cart persistence in localStorage across simulated page refresh (unmount + remount)
     const persistedRaw = localStorage.getItem('tazatokri-cart')

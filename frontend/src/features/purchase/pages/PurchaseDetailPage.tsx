@@ -83,7 +83,7 @@ export default function PurchaseDetailPage() {
             type="button"
             variant="destructive"
             size="sm"
-            className="rounded-full"
+            className=""
             onClick={() => setShowCancel((v) => !v)}
           >
             <Ban className="size-4" /> Cancel Purchase

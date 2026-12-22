@@ -112,7 +112,7 @@ export default function BusinessReportsPage() {
               type="button"
               variant="outline"
               size="sm"
-              className="rounded-full"
+              className=""
               onClick={() => void query.refetch()}
               disabled={query.isFetching}
             >
@@ -124,7 +124,7 @@ export default function BusinessReportsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-full"
+                className=""
                 onClick={() => exportAnalyticsCsv(report)}
               >
                 <Download className="size-4" aria-hidden />
@@ -377,7 +377,7 @@ export default function BusinessReportsPage() {
                   <Package className="text-primary size-4" aria-hidden />
                   {t('reports.inventoryPurchaseSpend')}
                 </CardTitle>
-                <Button asChild size="sm" variant="outline" className="h-7 rounded-full text-xs">
+                <Button asChild size="sm" variant="outline" className="h-7 text-xs">
                   <Link to="/staff/stock">{t('reports.viewStock')}</Link>
                 </Button>
               </CardHeader>

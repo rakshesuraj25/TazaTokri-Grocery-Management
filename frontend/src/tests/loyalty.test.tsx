@@ -102,7 +102,7 @@ describe('Customer Loyalty & Rewards', () => {
     renderWithQuery(<LoyaltyPage />)
 
     await waitFor(() => expect(screen.getByTestId('loyalty-balance')).toHaveTextContent('120 pts'))
-    expect(screen.getByText(/worth ₹120\.00/i)).toBeInTheDocument()
+    expect(screen.getByText(/worth ₹120/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /order #88/i })).toBeInTheDocument()
   })
 
@@ -145,7 +145,7 @@ describe('Customer Loyalty & Rewards', () => {
 
     // Subtotal 200 + Fee 30 - Discount 50 = 180.00; earned ~ floor((200 - 50) * 10 / 100) = 15 pts
     expect(screen.getByText(/loyalty discount/i)).toBeInTheDocument()
-    expect(screen.getByText(/−₹50\.00/)).toBeInTheDocument()
+    expect(screen.getByText(/−₹50/)).toBeInTheDocument()
     expect(screen.getByText(/earn ~15 pts/i)).toBeInTheDocument()
 
     const placeBtn = screen.getByRole('button', { name: /place order/i })

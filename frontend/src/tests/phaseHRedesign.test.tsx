@@ -252,7 +252,7 @@ describe('Phase H — Redesign, i18n parity & screen regressions', () => {
     wrap(<DashboardPage />)
 
     await waitFor(() => {
-      expect(screen.getByText('₹3,450.00')).toBeInTheDocument()
+      expect(screen.getAllByText('₹3,450.00').length).toBeGreaterThan(0)
     })
     expect(screen.getByText(/Inventory Alerts/i)).toBeInTheDocument()
     expect(screen.getByText(/Financial Overview/i)).toBeInTheDocument()

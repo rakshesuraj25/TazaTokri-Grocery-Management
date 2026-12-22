@@ -56,7 +56,12 @@
     "reset": "मूळ सेटिंग्ज करा",
     "total": "एकूण",
     "breadcrumbAria": "नेव्हिगेशन मार्ग",
-    "inactive": "निष्क्रिय"
+    "inactive": "निष्क्रिय",
+    "themeOption": {
+      "system": "फोनप्रमाणे",
+      "light": "लाइट",
+      "dark": "डार्क"
+    }
   },
   "auth": {
     "login": "लॉगिन करा",
@@ -209,7 +214,10 @@
     "deliveryStripSummary": "किमान ऑर्डर {{min}} · {{free}} वरील ऑर्डरवर मोफत डिलिव्हरी · शुल्क {{fee}}",
     "addAllUsuals": "नेहमीच्या सर्व भाज्या जोडा",
     "catalogHeading": "ताज्या भाज्या",
-    "itemsCountLabel": "वस्तू"
+    "itemsCountLabel": "वस्तू",
+    "viewLabel": "दाखवा",
+    "viewCards": "कार्ड",
+    "viewList": "यादी"
   },
   "cart": {
     "title": "तुमची कार्ट",
@@ -416,7 +424,12 @@
         "add": "जोडा",
         "clear": "साफ करा",
         "payment": "पेमेंट"
-      }
+      },
+      "recentTag": "नुकतेच",
+      "lowStock": "कमी",
+      "viewLabel": "दाखवा",
+      "viewGrid": "कार्ड",
+      "viewList": "यादी"
     },
     "stock": {
       "searchVeg": "स्टॉक शोधा...",
@@ -489,7 +502,8 @@
       "kgThreshold": "किग्रॅ मर्यादा",
       "bunchThreshold": "जुडी मर्यादा",
       "pieceThreshold": "नग मर्यादा",
-      "unitThreshold": "{{unit}} मर्यादा"
+      "unitThreshold": "{{unit}} मर्यादा",
+      "quickAmounts": "झटपट प्रमाण"
     },
     "catalog": {
       "title": "कॅटलॉग",
@@ -695,6 +709,17 @@
       "disabledBadge": "बंद",
       "namePlaceholder": "दैनिक स्वयंपाक कॉम्बो",
       "descPlaceholder": "दररोजच्या स्वयंपाकासाठी ताज्या भाज्या"
+    },
+    "packing": {
+      "start": "पॅकिंग मोड",
+      "title": "पॅकिंग मोड",
+      "progress": "ऑर्डर {{current}} / {{total}}",
+      "tickAll": "पुढे जाण्यासाठी सर्व माल टिक करा",
+      "packedNext": "पॅक झाले, पुढची ऑर्डर",
+      "skip": "नंतर",
+      "exit": "बाहेर",
+      "allDone": "सर्व कन्फर्म ऑर्डर पॅक झाल्या",
+      "noOrders": "पॅक करायला कन्फर्म ऑर्डर नाहीत"
     }
   },
   "delivery": {
@@ -786,7 +811,14 @@
       "manualOverride": "कोडशिवाय मंजूर",
       "unassignedToast": "डिलिव्हरी काढून घेतली",
       "assignedTo": "सोपवले: {{name}}"
-    }
+    },
+    "showDetails": "वस्तू, कॉल आणि नकाशा दाखवा ({{count}} वस्तू)",
+    "hideDetails": "तपशील लपवा",
+    "dayTitle": "माझा दिवस",
+    "dayCounts": "आज दिलेल्या: {{delivered}} · न दिलेल्या: {{failed}}",
+    "dayCashToday": "आज घेतलेली रोख",
+    "dayHandOver": "दुकानात द्यायची रोख",
+    "dayHandOverHint": "दिवस संपल्यावर ही रक्कम काउंटरवर द्या."
   },
   "pricing": {
     "priceSet": "दर ठरलेला",
@@ -845,7 +877,8 @@
     "enterPromoPlaceholder": "प्रोमो कोड टाका",
     "loyaltyDiscount": "लॉयल्टी सवलत",
     "promoCodeLabel": "प्रोमो कोड",
-    "promoPlaceholder": "प्रोमो कोड टाका"
+    "promoPlaceholder": "प्रोमो कोड टाका",
+    "changeAddress": "पत्ता बदला ({{count}} सेव्ह)"
   },
   "addresses": {
     "title": "माझे पत्ते",
@@ -1153,7 +1186,20 @@
     "qtySold": "{{qty}} {{unit}} विक्री",
     "recentActivity": "अलीकडील घडामोडी",
     "noRecentActivity": "अलीकडील कोणतीही नोंद नाही",
-    "recentActivityEmptyDesc": "अलीकडील ऑर्डर्स, खरेदी, स्टॉक बदल आणि पुरवठादार पेमेंट येथे दिसतात."
+    "recentActivityEmptyDesc": "अलीकडील ऑर्डर्स, खरेदी, स्टॉक बदल आणि पुरवठादार पेमेंट येथे दिसतात.",
+    "glanceTitle": "आजचा दिवस एका नजरेत",
+    "glanceSales": "आजची विक्री",
+    "glanceReceived": "मिळालेले पैसे",
+    "glanceWaiting": "बाकी ऑर्डर",
+    "glanceRiderCash": "रायडरकडे रोख",
+    "attnTitle": "लक्ष द्या",
+    "attnConfirm": "कन्फर्म करायच्या ऑर्डर: {{count}}",
+    "attnPack": "पॅक करायच्या ऑर्डर: {{count}}",
+    "attnOutOfStock": "स्टॉक संपलेल्या वस्तू: {{count}}",
+    "attnRunningLow": "स्टॉक कमी असलेल्या वस्तू: {{count}}",
+    "attnRiderCash": "रायडरकडून {{amount}} रोख घ्या",
+    "attnSupplierDue": "सप्लायरला {{amount}} द्यायचे आहेत",
+    "attnAllClear": "सगळं ठीक आहे. आत्ता काही करायचं नाही."
   },
   "reports": {
     "title": "व्यवसाय अहवाल आणि विश्लेषण",

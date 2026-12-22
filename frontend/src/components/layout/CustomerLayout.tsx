@@ -2,6 +2,7 @@ import { Outlet, NavLink, Link, useLocation } from 'react-router-dom'
 import { ShoppingBag, Package, User, Store } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Logo } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
 import { useAuthStore } from '@/features/auth/store'
@@ -58,6 +59,7 @@ export function CustomerLayout() {
             <div className="hidden lg:inline-flex">
               <RoleSwitcher />
             </div>
+            <ThemeSwitcher className="hidden sm:inline-flex" />
             <LanguageSwitcher />
 
             {isShopRoute ? (

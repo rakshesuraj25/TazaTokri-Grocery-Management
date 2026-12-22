@@ -9,6 +9,7 @@ import { fmtDateTime } from '@/lib/dates'
 import { dec, formatQty } from '@/lib/money'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { useStockMovements } from '../hooks'
+import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 
 interface StockMovementsSheetProps {
   vegetable: StaffCatalogItem | null
@@ -77,7 +78,7 @@ export function StockMovementsSheet({ vegetable, onClose }: StockMovementsSheetP
                           }`}
                         >
                           {positive ? '+' : ''}
-                          {formatQty(m.quantity)} {vegetable.baseUnit}
+                          {formatQtyWithUnit(m.quantity, vegetable.baseUnit, t)}
                         </span>
                       </li>
                     )

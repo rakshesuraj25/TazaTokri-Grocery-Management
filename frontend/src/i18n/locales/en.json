@@ -56,7 +56,12 @@
     "reset": "Reset defaults",
     "total": "Total",
     "breadcrumbAria": "Breadcrumb",
-    "inactive": "Inactive"
+    "inactive": "Inactive",
+    "themeOption": {
+      "system": "Same as device",
+      "light": "Light",
+      "dark": "Dark"
+    }
   },
   "auth": {
     "login": "Log in",
@@ -209,7 +214,10 @@
     "deliveryStripSummary": "Min order {{min}} · Free delivery above {{free}} · Fee {{fee}}",
     "addAllUsuals": "Add all usuals",
     "catalogHeading": "Fresh Vegetables",
-    "itemsCountLabel": "items"
+    "itemsCountLabel": "items",
+    "viewLabel": "View",
+    "viewCards": "Cards",
+    "viewList": "List"
   },
   "cart": {
     "title": "Your Cart",
@@ -251,7 +259,8 @@
     "enterPromoPlaceholder": "Enter promo code",
     "loyaltyDiscount": "Loyalty Discount",
     "promoCodeLabel": "Promo Code",
-    "promoPlaceholder": "Enter promo code"
+    "promoPlaceholder": "Enter promo code",
+    "changeAddress": "Change address ({{count}} saved)"
   },
   "orders": {
     "title": "My Orders",
@@ -406,7 +415,12 @@
         "add": "add",
         "clear": "clear",
         "payment": "payment"
-      }
+      },
+      "recentTag": "recent",
+      "lowStock": "Low",
+      "viewLabel": "View",
+      "viewGrid": "Cards",
+      "viewList": "List"
     },
     "stock": {
       "title": "Stock",
@@ -479,7 +493,8 @@
       "kgThreshold": "KG threshold",
       "bunchThreshold": "BUNCH threshold",
       "pieceThreshold": "PIECE threshold",
-      "unitThreshold": "{{unit}} threshold"
+      "unitThreshold": "{{unit}} threshold",
+      "quickAmounts": "Quick amounts"
     },
     "orders": {
       "title": "Orders",
@@ -685,6 +700,17 @@
       "disabledBadge": "Disabled",
       "namePlaceholder": "Daily Cooking Combo",
       "descPlaceholder": "Fresh everyday kitchen essentials"
+    },
+    "packing": {
+      "start": "Packing mode",
+      "title": "Packing mode",
+      "progress": "Order {{current}} of {{total}}",
+      "tickAll": "Tick every item to continue",
+      "packedNext": "Packed, next order",
+      "skip": "Skip",
+      "exit": "Exit",
+      "allDone": "All confirmed orders are packed",
+      "noOrders": "No confirmed orders to pack"
     }
   },
   "delivery": {
@@ -776,7 +802,14 @@
       "manualOverride": "Approved without code",
       "unassignedToast": "Delivery unassigned",
       "assignedTo": "Assigned: {{name}}"
-    }
+    },
+    "showDetails": "Show items, call and map ({{count}} items)",
+    "hideDetails": "Hide details",
+    "dayTitle": "My day",
+    "dayCounts": "Delivered today: {{delivered}} · Not delivered: {{failed}}",
+    "dayCashToday": "Cash collected today",
+    "dayHandOver": "Cash to give the shop",
+    "dayHandOverHint": "Hand this over at the counter at the end of the day."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -1153,7 +1186,20 @@
     "qtySold": "{{qty}} {{unit}} sold",
     "recentActivity": "Recent Activity",
     "noRecentActivity": "No recent activity",
-    "recentActivityEmptyDesc": "Recent orders, purchases, stock movements, and supplier payments appear here."
+    "recentActivityEmptyDesc": "Recent orders, purchases, stock movements, and supplier payments appear here.",
+    "glanceTitle": "Today at a glance",
+    "glanceSales": "Sales today",
+    "glanceReceived": "Money received",
+    "glanceWaiting": "Orders waiting",
+    "glanceRiderCash": "Cash with riders",
+    "attnTitle": "Needs attention",
+    "attnConfirm": "Orders to confirm: {{count}}",
+    "attnPack": "Orders to pack: {{count}}",
+    "attnOutOfStock": "Items out of stock: {{count}}",
+    "attnRunningLow": "Items running low: {{count}}",
+    "attnRiderCash": "Collect {{amount}} cash from riders",
+    "attnSupplierDue": "{{amount}} to pay suppliers",
+    "attnAllClear": "All clear. Nothing needs you right now."
   },
   "reports": {
     "title": "Business Reports & Analytics",

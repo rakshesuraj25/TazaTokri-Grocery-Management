@@ -318,7 +318,7 @@ export function StaffDeliveryBoardPanel({
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="h-7 rounded-full px-2.5 text-xs"
+                        className="h-7 px-2.5 text-xs"
                         onClick={() => onRequestAssign(item.orderId)}
                       >
                         <UserCheck className="size-3.5" aria-hidden />
@@ -335,7 +335,7 @@ export function StaffDeliveryBoardPanel({
                           type="button"
                           size="sm"
                           variant="ghost"
-                          className="h-7 rounded-full px-2.5 text-xs"
+                          className="h-7 px-2.5 text-xs"
                           loading={unassignDelivery.isPending}
                           onClick={() => handleUnassign(item.orderId)}
                         >
@@ -353,7 +353,7 @@ export function StaffDeliveryBoardPanel({
                         type="button"
                         size="sm"
                         variant="secondary"
-                        className="h-7 rounded-full px-2.5 text-xs"
+                        className="h-7 px-2.5 text-xs"
                         loading={returnToStore.isPending}
                         onClick={() => handleReturnToStore(item.orderId)}
                       >

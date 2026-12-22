@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle2, MapPin, Phone, RefreshCw, Truck, WifiOff } from 'lucide-react'
+import { CheckCircle2, MapPin, Phone, RefreshCw, Truck, Wallet, WifiOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { Stat } from '@/components/Stat'
 import { toApiError } from '@/lib/api'
 import { dec, formatMoney, sumMoney } from '@/lib/money'
-import { useMyDeliveryOrders, useStartDelivery } from '../hooks'
+import { useMyDeliveryDay, useMyDeliveryOrders, useStartDelivery } from '../hooks'
 import { useOrderLiveUpdates } from '@/features/orders/useOrderLiveUpdates'
 import type { DeliveryOrder } from '../types'
 import { DeliverOrderDialog, FailOrderDialog } from '../components/DeliveryModals'
@@ -19,6 +20,9 @@ export default function DeliveryOrdersPage() {
   useOrderLiveUpdates('ops')
   const orders = useMyDeliveryOrders()
   const startDelivery = useStartDelivery()
+  const myDay = useMyDeliveryDay()
+  // Cards the rider opened or closed by hand; the rest follow the default below.
+  const [manualOpen, setManualOpen] = useState<Record<string, boolean>>({})
 
   const [deliverTarget, setDeliverTarget] = useState<DeliveryOrder | null>(null)
   const [failTarget, setFailTarget] = useState<DeliveryOrder | null>(null)
@@ -55,7 +59,9 @@ export default function DeliveryOrdersPage() {
   const list = orders.data ?? []
   const assignedCount = list.filter((o) => o.deliveryStatus === 'ASSIGNED').length
   const outCount = list.filter((o) => o.deliveryStatus === 'OUT_FOR_DELIVERY').length
-  const doneCount = list.filter((o) => o.deliveryStatus === 'DELIVERED').length
+  // The order list only holds unfinished drops, so "done" comes from the day summary.
+  const doneCount =
+    myDay.data?.deliveredToday ?? list.filter((o) => o.deliveryStatus === 'DELIVERED').length
   const cashToCollect = sumMoney(
     list
       .filter(
@@ -83,6 +89,13 @@ export default function DeliveryOrdersPage() {
   }
 
   const activeOrder = list.find((o) => o.deliveryStatus === 'OUT_FOR_DELIVERY') ?? null
+  // Open the drop in progress; with none, open the next one to start.
+  const defaultOpenId = String(
+    (activeOrder ?? list.find((o) => o.deliveryStatus === 'ASSIGNED'))?.orderId ?? '',
+  )
+  const isOpen = (o: DeliveryOrder) =>
+    manualOpen[String(o.orderId)] ?? String(o.orderId) === defaultOpenId
+
   const activePhone = (activeOrder?.customerPhone ?? '').replace(/[^\d+]/g, '')
   const activeMapsUrl = activeOrder
     ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
@@ -192,8 +205,46 @@ export default function DeliveryOrdersPage() {
           }
           onDeliver={setDeliverTarget}
           onFail={setFailTarget}
+          expanded={list.length === 1 || isOpen(order)}
+          onToggle={
+            list.length > 1
+              ? () =>
+                  setManualOpen((m) => ({ ...m, [String(order.orderId)]: !isOpen(order) }))
+              : undefined
+          }
         />
       ))}
+
+      {myDay.data && (
+        <Card
+          data-testid="rider-day-card"
+          className="border-border space-y-2 rounded-2xl p-4 shadow-[var(--shadow-card)]"
+        >
+          <h2 className="flex items-center gap-2 text-sm font-bold">
+            <Wallet className="text-primary size-4" aria-hidden />
+            {t('delivery.dayTitle')}
+          </h2>
+          <p className="text-muted-foreground text-sm">
+            {t('delivery.dayCounts', {
+              delivered: myDay.data.deliveredToday,
+              failed: myDay.data.failedToday,
+            })}
+          </p>
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="text-muted-foreground">{t('delivery.dayCashToday')}</span>
+            <span className="money-num font-semibold">
+              {formatMoney(myDay.data.cashCollectedToday)}
+            </span>
+          </div>
+          <div className="bg-turmeric-light text-turmeric-foreground flex items-baseline justify-between gap-3 rounded-xl px-3 py-2.5">
+            <span className="text-sm font-semibold">{t('delivery.dayHandOver')}</span>
+            <span className="money-num font-display text-xl font-extrabold" data-testid="rider-hand-over">
+              {formatMoney(myDay.data.cashToHandOver)}
+            </span>
+          </div>
+          <p className="text-muted-foreground text-xs">{t('delivery.dayHandOverHint')}</p>
+        </Card>
+      )}
 
       {activeOrder && (
         <div

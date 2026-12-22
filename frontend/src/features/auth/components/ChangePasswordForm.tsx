@@ -160,7 +160,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
         </div>
       </div>
 
-      <Button type="submit" disabled={mutation.isPending} className="rounded-full">
+      <Button type="submit" disabled={mutation.isPending} className="">
         {mutation.isPending ? (
           <Loader2 className="size-4 animate-spin" aria-hidden />
         ) : (
