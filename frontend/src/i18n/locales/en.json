@@ -802,7 +802,14 @@
       "manualOverride": "Approved without code",
       "unassignedToast": "Delivery unassigned",
       "assignedTo": "Assigned: {{name}}"
-    }
+    },
+    "showDetails": "Show items, call and map ({{count}} items)",
+    "hideDetails": "Hide details",
+    "dayTitle": "My day",
+    "dayCounts": "Delivered today: {{delivered}} · Not delivered: {{failed}}",
+    "dayCashToday": "Cash collected today",
+    "dayHandOver": "Cash to give the shop",
+    "dayHandOverHint": "Hand this over at the counter at the end of the day."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -1179,7 +1186,20 @@
     "qtySold": "{{qty}} {{unit}} sold",
     "recentActivity": "Recent Activity",
     "noRecentActivity": "No recent activity",
-    "recentActivityEmptyDesc": "Recent orders, purchases, stock movements, and supplier payments appear here."
+    "recentActivityEmptyDesc": "Recent orders, purchases, stock movements, and supplier payments appear here.",
+    "glanceTitle": "Today at a glance",
+    "glanceSales": "Sales today",
+    "glanceReceived": "Money received",
+    "glanceWaiting": "Orders waiting",
+    "glanceRiderCash": "Cash with riders",
+    "attnTitle": "Needs attention",
+    "attnConfirm": "Orders to confirm: {{count}}",
+    "attnPack": "Orders to pack: {{count}}",
+    "attnOutOfStock": "Items out of stock: {{count}}",
+    "attnRunningLow": "Items running low: {{count}}",
+    "attnRiderCash": "Collect {{amount}} cash from riders",
+    "attnSupplierDue": "{{amount}} to pay suppliers",
+    "attnAllClear": "All clear. Nothing needs you right now."
   },
   "reports": {
     "title": "Business Reports & Analytics",
