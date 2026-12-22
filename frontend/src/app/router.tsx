@@ -34,6 +34,7 @@ const DashboardPage = lazy(() => import('@/features/report/pages/DashboardPage')
 const QuickSalePage = lazy(() => import('@/features/sales/pages/QuickSalePage'))
 const StockPage = lazy(() => import('@/features/inventory/pages/StockPage'))
 const InventoryInsightsPage = lazy(() => import('@/features/inventory/pages/InventoryInsightsPage'))
+const BuyListPage = lazy(() => import('@/features/inventory/pages/BuyListPage'))
 const StaffOrdersPage = lazy(() => import('@/features/orders/pages/StaffOrdersPage'))
 const StaffComplaintsPage = lazy(() => import('@/features/complaints/pages/StaffComplaintsPage'))
 const RiderOperationsPage = lazy(() => import('@/features/delivery/pages/RiderOperationsPage'))
@@ -134,6 +135,7 @@ export const router = createBrowserRouter([
             children: [
               { path: '/staff/dashboard', element: wrap(<DashboardPage />) },
               { path: '/staff/inventory-insights', element: wrap(<InventoryInsightsPage />) },
+              { path: '/staff/buy-list', element: wrap(<BuyListPage />) },
               { path: '/staff/suppliers', element: wrap(<SuppliersPage />) },
               { path: '/staff/suppliers/:id', element: wrap(<SupplierDetailPage />) },
               { path: '/staff/catalog/images', element: wrap(<CatalogImagesPage />) },
