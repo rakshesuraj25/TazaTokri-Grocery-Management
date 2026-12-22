@@ -421,7 +421,12 @@
         "add": "जोड़ें",
         "clear": "साफ़ करें",
         "payment": "पेमेंट"
-      }
+      },
+      "recentTag": "हाल में",
+      "lowStock": "कम",
+      "viewLabel": "दिखाएँ",
+      "viewGrid": "कार्ड",
+      "viewList": "सूची"
     },
     "stock": {
       "searchVeg": "स्टॉक खोजें...",
@@ -494,7 +499,8 @@
       "kgThreshold": "किग्रा सीमा",
       "bunchThreshold": "गड्डी सीमा",
       "pieceThreshold": "पीस सीमा",
-      "unitThreshold": "{{unit}} सीमा"
+      "unitThreshold": "{{unit}} सीमा",
+      "quickAmounts": "झटपट मात्रा"
     },
     "catalog": {
       "title": "कैटलॉग",
@@ -700,6 +706,17 @@
       "disabledBadge": "निष्क्रिय",
       "namePlaceholder": "दैनिक कुकिंग कॉम्बो",
       "descPlaceholder": "रोज़मर्रा की रसोई की ताज़ा ज़रूरतें"
+    },
+    "packing": {
+      "start": "पैकिंग मोड",
+      "title": "पैकिंग मोड",
+      "progress": "ऑर्डर {{current}} / {{total}}",
+      "tickAll": "आगे बढ़ने के लिए सारा माल टिक करें",
+      "packedNext": "पैक हो गया, अगला ऑर्डर",
+      "skip": "बाद में",
+      "exit": "बाहर",
+      "allDone": "सभी कन्फर्म ऑर्डर पैक हो गए",
+      "noOrders": "पैक करने के लिए कोई कन्फर्म ऑर्डर नहीं"
     }
   },
   "delivery": {

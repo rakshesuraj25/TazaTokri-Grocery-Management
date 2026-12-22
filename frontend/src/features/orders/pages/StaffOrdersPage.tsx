@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Search, Truck, X } from 'lucide-react'
+import { PackageCheck, Search, Truck, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,6 +19,7 @@ import {
   PackOrderDialog,
 } from '../components/StaffOrderModals'
 import { StaffOrderCard } from '../components/StaffOrderCard'
+import { PackingMode } from '../components/PackingMode'
 
 const STATUS_FILTERS: Array<OrderStatus | 'ALL'> = [
   'ALL',
@@ -38,6 +39,7 @@ export default function StaffOrdersPage() {
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'ALL'>('ALL')
   const [search, setSearch] = useState('')
   const [showDispatchBoard, setShowDispatchBoard] = useState(false)
+  const [packingMode, setPackingMode] = useState(false)
 
   const catalog = useStaffCatalog()
   const orders = useStaffOrders({ date })
@@ -96,6 +98,16 @@ export default function StaffOrdersPage() {
         ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setPackingMode(true)}
+              data-testid="packing-mode-start"
+            >
+              <PackageCheck className="size-4" aria-hidden />
+              {t('staff.packing.start')}
+              {(statusCounts.get('CONFIRMED') ?? 0) > 0 && ` (${statusCounts.get('CONFIRMED')})`}
+            </Button>
             <Button
               type="button"
               variant={showDispatchBoard ? 'default' : 'outline'}
@@ -230,6 +242,9 @@ export default function StaffOrdersPage() {
         </div>
       )}
 
+      {packingMode && (
+        <PackingMode orders={orders.data ?? []} onClose={() => setPackingMode(false)} />
+      )}
       <PackOrderDialog order={packTarget} onClose={() => setPackTarget(null)} />
       <AssignDeliveryDialog order={assignTarget} onClose={() => setAssignTarget(null)} />
       <CancelStaffOrderDialog order={cancelTarget} onClose={() => setCancelTarget(null)} />

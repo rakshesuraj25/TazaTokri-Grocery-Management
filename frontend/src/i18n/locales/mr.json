@@ -421,7 +421,12 @@
         "add": "जोडा",
         "clear": "साफ करा",
         "payment": "पेमेंट"
-      }
+      },
+      "recentTag": "नुकतेच",
+      "lowStock": "कमी",
+      "viewLabel": "दाखवा",
+      "viewGrid": "कार्ड",
+      "viewList": "यादी"
     },
     "stock": {
       "searchVeg": "स्टॉक शोधा...",
@@ -494,7 +499,8 @@
       "kgThreshold": "किग्रॅ मर्यादा",
       "bunchThreshold": "जुडी मर्यादा",
       "pieceThreshold": "नग मर्यादा",
-      "unitThreshold": "{{unit}} मर्यादा"
+      "unitThreshold": "{{unit}} मर्यादा",
+      "quickAmounts": "झटपट प्रमाण"
     },
     "catalog": {
       "title": "कॅटलॉग",
@@ -700,6 +706,17 @@
       "disabledBadge": "बंद",
       "namePlaceholder": "दैनिक स्वयंपाक कॉम्बो",
       "descPlaceholder": "दररोजच्या स्वयंपाकासाठी ताज्या भाज्या"
+    },
+    "packing": {
+      "start": "पॅकिंग मोड",
+      "title": "पॅकिंग मोड",
+      "progress": "ऑर्डर {{current}} / {{total}}",
+      "tickAll": "पुढे जाण्यासाठी सर्व माल टिक करा",
+      "packedNext": "पॅक झाले, पुढची ऑर्डर",
+      "skip": "नंतर",
+      "exit": "बाहेर",
+      "allDone": "सर्व कन्फर्म ऑर्डर पॅक झाल्या",
+      "noOrders": "पॅक करायला कन्फर्म ऑर्डर नाहीत"
     }
   },
   "delivery": {
