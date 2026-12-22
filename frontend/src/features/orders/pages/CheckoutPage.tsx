@@ -24,7 +24,6 @@ import type { OrderPaymentMethod } from '../types'
 import {
   CheckoutAddressStep,
   CheckoutPaymentStep,
-  CheckoutStepBar,
   CheckoutSummaryCard,
   type CheckoutStep,
 } from '../components/CheckoutSteps'
@@ -219,8 +218,6 @@ export default function CheckoutPage() {
         </Button>
         <h1 className="font-organic text-2xl font-bold">{t('checkout.title')}</h1>
       </div>
-
-      <CheckoutStepBar step={step} onSelectStep={setStep} />
 
       {!settings.storeOpen && (
         <div
