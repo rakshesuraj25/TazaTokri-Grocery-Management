@@ -18,11 +18,18 @@ import { Label } from '@/components/ui/label'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { dec, formatQty, isValidDecimal, toApiQty } from '@/lib/money'
 import { toApiError } from '@/lib/api'
-import { translateUnit } from '@/lib/i18nFormatters'
+import { formatQtyWithUnit, translateUnit } from '@/lib/i18nFormatters'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { useRecordWastage } from '../hooks'
 
 export { AdjustmentDialog } from './AdjustmentDialog'
+
+/** One-tap wastage amounts per unit (kg / bunch / piece). */
+const QUICK_WASTAGE_AMOUNTS: Record<string, string[]> = {
+  KG: ['0.25', '0.5', '1', '2'],
+  BUNCH: ['1', '2', '5'],
+  PIECE: ['1', '2', '5', '10'],
+}
 
 export const WASTAGE_REASONS = [
   'Spoiled',
@@ -155,9 +162,31 @@ export function WastageDialog({ vegetable, onClose }: WastageDialogProps) {
                   step="0.1"
                   min="0.001"
                   max={String(vegetable.stock)}
+                  autoFocus
                   aria-invalid={!!errors.quantity}
                   {...register('quantity')}
                 />
+                <div
+                  className="flex flex-wrap gap-1.5"
+                  aria-label={t('staff.stock.quickAmounts')}
+                  data-testid="wastage-quick-amounts"
+                >
+                  {(QUICK_WASTAGE_AMOUNTS[vegetable.baseUnit] ?? [])
+                    .filter((amt) => dec(amt).lte(dec(vegetable.stock)))
+                    .map((amt) => (
+                      <Button
+                        key={amt}
+                        type="button"
+                        size="sm"
+                        variant={watch('quantity') === amt ? 'default' : 'outline'}
+                        onClick={() =>
+                          setValue('quantity', amt, { shouldDirty: true, shouldValidate: true })
+                        }
+                      >
+                        {formatQtyWithUnit(amt, vegetable.baseUnit, t)}
+                      </Button>
+                    ))}
+                </div>
                 {errors.quantity?.message && (
                   <p role="alert" className="text-destructive text-xs font-medium">
                     {t(errors.quantity.message, { defaultValue: errors.quantity.message })}
