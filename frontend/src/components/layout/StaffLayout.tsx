@@ -29,6 +29,7 @@ import {
   TrendingUp,
   DatabaseBackup,
   MessageSquareWarning,
+  ClipboardList,
 } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
@@ -157,6 +158,12 @@ export function StaffLayout() {
         id: 'buy',
         heading: t('staff.groups.buy', { defaultValue: 'Buy' }),
         items: [
+          {
+            to: '/staff/buy-list',
+            icon: <ClipboardList className="size-5 shrink-0" aria-hidden />,
+            label: t('nav.buyList'),
+            roles: ['OWNER'],
+          },
           {
             to: '/staff/purchases',
             icon: <ShoppingBag className="size-5 shrink-0" aria-hidden />,

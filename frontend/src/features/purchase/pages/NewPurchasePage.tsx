@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -17,6 +17,7 @@ import { todayIST } from '@/lib/dates'
 import { toApiError } from '@/lib/api'
 import { translateUnit } from '@/lib/i18nFormatters'
 import { useCreatePurchase, useSuppliers } from '../hooks'
+import type { PurchasePrefill } from '@/features/inventory/buyListApi'
 import {
   InvoiceScannerCard,
   type VerifiedPurchaseDraftPayload,
@@ -62,6 +63,9 @@ type PurchaseFormInput = z.input<typeof purchaseSchema>
 export default function NewPurchasePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Filled in when the owner taps "Start purchase" on the buy list.
+  const prefill = (location.state as { buyListPrefill?: PurchasePrefill } | null)?.buyListPrefill
   const suppliers = useSuppliers(true)
   const vegetables = useVegetables()
   const createPurchase = useCreatePurchase()
@@ -82,16 +86,28 @@ export default function NewPurchasePage() {
   } = useForm<PurchaseFormInput, unknown, PurchaseFormValues>({
     resolver: zodResolver(purchaseSchema),
     defaultValues: {
-      supplierId: 0,
+      supplierId: prefill?.supplierId ?? 0,
       purchaseDate: todayIST(),
       transportCost: '0',
       invoiceNumber: '',
       note: '',
-      items: [{ vegetableId: 0, quantity: '', ratePerUnit: '' }],
+      items: prefill?.items.length
+        ? prefill.items
+        : [{ vegetableId: 0, quantity: '', ratePerUnit: '' }],
     },
   })
 
   const { fields, append, remove, replace } = useFieldArray({ control, name: 'items' })
+
+  // The dropdown options arrive after the first render, so apply the buy-list prefill again once
+  // suppliers and vegetables have loaded; otherwise the selects show the empty choice.
+  const prefillApplied = useRef(false)
+  useEffect(() => {
+    if (!prefill || prefillApplied.current || !suppliers.data || !vegetables.data) return
+    prefillApplied.current = true
+    if (prefill.supplierId) setValue('supplierId', prefill.supplierId)
+    if (prefill.items.length) replace(prefill.items)
+  }, [prefill, suppliers.data, vegetables.data, setValue, replace])
 
   const handleApplyAiDraft = (payload: VerifiedPurchaseDraftPayload) => {
     if (payload.matchedSupplierId) {
