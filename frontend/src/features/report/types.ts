@@ -183,6 +183,29 @@ export interface BusinessIntelligenceReportResponse {
   salesPerformance: SalesPerformanceDto
   profitability: ProfitabilitySummaryDto
   freshnessBatches: PurchaseBatchLineDto[]
+  /** Phase 4.2; optional so an older backend still type-checks. */
+  vegetableProfit?: VegetableProfitLineDto[]
+}
+
+/** Profit and wastage for one vegetable over the report period (costs are estimates). */
+export interface VegetableProfitLineDto {
+  vegetableId: number
+  nameEn: string
+  nameMr: string | null
+  nameHi: string | null
+  baseUnit: string
+  qtySold: string | number
+  revenue: string | number
+  /** null when the vegetable has no purchase entries, so its profit is unknown */
+  unitCost: string | number | null
+  estimatedCost: string | number | null
+  grossProfit: string | number | null
+  marginPercent: string | number | null
+  wastageQty: string | number
+  wastageCost: string | number | null
+  wastagePercent: string | number
+  netProfit: string | number | null
+  lossMaking: boolean
 }
 
 export interface OperationalHealthResponse {
