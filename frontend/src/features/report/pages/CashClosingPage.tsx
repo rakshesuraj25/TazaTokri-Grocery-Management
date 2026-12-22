@@ -303,7 +303,7 @@ export default function CashClosingPage() {
                     <div className="flex items-center gap-2">
                       <MoneyDisplay value={tally.codCashPendingSettlement} className="font-bold" />
                       {tally.codCashPendingSettlement > 0 && (
-                        <Button asChild size="sm" variant="outline" className="h-7 rounded-full text-xs">
+                        <Button asChild size="sm" variant="outline" className="h-7 text-xs">
                           <Link to="/staff/payments">{t('cashClosing.settleBtn')}</Link>
                         </Button>
                       )}

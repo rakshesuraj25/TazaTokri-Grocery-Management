@@ -220,9 +220,9 @@ describe('Phase 2 — WhatsApp Communication, Combo Packs, Recurring Baskets & R
       const comboCard = screen.getByTestId('combo-card-501')
       expect(comboCard).toHaveTextContent('Daily Cooking Combo')
       expect(comboCard).toHaveTextContent('Matches your usual')
-      expect(comboCard).toHaveTextContent('Save ₹26.00')
-      expect(comboCard).toHaveTextContent('₹149.00')
-      expect(comboCard).toHaveTextContent('₹175.00')
+      expect(comboCard).toHaveTextContent('Save ₹26')
+      expect(comboCard).toHaveTextContent('₹149')
+      expect(comboCard).toHaveTextContent('₹175')
 
       // Add combo to cart
       const addComboBtn = screen.getByRole('button', { name: /add combo/i })

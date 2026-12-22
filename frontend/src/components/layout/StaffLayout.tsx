@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Outlet, NavLink, Link, useLocation } from 'react-router-dom'
+import { StaffChromeContext } from './staffChrome'
 import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard,
@@ -30,6 +31,7 @@ import {
   MessageSquareWarning,
 } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Logo, LogoMark } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -469,7 +471,7 @@ export function StaffLayout() {
 
             {/* Breadcrumb / active context pill on >= sm */}
             <div className="hidden min-w-0 items-center gap-1.5 text-sm sm:flex">
-              <span className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">
+              <span className="text-muted-foreground text-xs font-medium">
                 {currentLocationInfo.group}
               </span>
               <ChevronRight className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden />
@@ -481,13 +483,13 @@ export function StaffLayout() {
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <div className="hidden items-center gap-1.5 xl:flex">
-              <Button asChild variant="ghost" size="sm" className="text-muted-foreground rounded-full text-xs">
+              <Button asChild variant="ghost" size="sm" className="text-muted-foreground text-xs">
                 <Link to="/shop">
                   <Store className="size-3.5" aria-hidden />
                   <span>{t('staff.sidebar.viewShop')}</span>
                 </Link>
               </Button>
-              <Button asChild variant="ghost" size="sm" className="text-muted-foreground rounded-full text-xs">
+              <Button asChild variant="ghost" size="sm" className="text-muted-foreground text-xs">
                 <Link to="/display/prices">
                   <Monitor className="size-3.5" aria-hidden />
                   <span>{t('staff.sidebar.priceBoard')}</span>
@@ -496,12 +498,15 @@ export function StaffLayout() {
             </div>
 
             <RoleSwitcher />
+            <ThemeSwitcher />
             <LanguageSwitcher />
           </div>
         </header>
 
         <main className="flex-1 overflow-y-auto pb-8">
-          <Outlet />
+          <StaffChromeContext.Provider value={true}>
+            <Outlet />
+          </StaffChromeContext.Provider>
         </main>
       </div>
 

@@ -255,7 +255,7 @@ export default function UsersPage() {
                 </div>
               </div>
 
-              <Button type="submit" loading={registerUser.isPending} className="rounded-full">
+              <Button type="submit" loading={registerUser.isPending} className="">
                 <UserPlus className="size-4" aria-hidden />
                 {t('common.save')}
               </Button>
@@ -334,7 +334,7 @@ export default function UsersPage() {
                       <Badge variant="secondary" className="rounded-full">
                         {t('roles.DELIVERY')}
                       </Badge>
-                      <Button asChild variant="outline" size="sm" className="rounded-full">
+                      <Button asChild variant="outline" size="sm" className="">
                         <a href={`tel:${p.phone}`}>
                           <Phone className="size-3.5" aria-hidden />
                           {t('common.call', { defaultValue: 'Call' })}

@@ -127,7 +127,7 @@ export default function BackupsPage() {
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-full"
+            className=""
             onClick={() => void dashboard.refetch()}
           >
             <RefreshCw className="size-4" /> {t('common.refresh')}
@@ -183,7 +183,7 @@ export default function BackupsPage() {
                 />
                 <Button
                   type="button"
-                  className="rounded-full"
+                  className=""
                   disabled={createBackup.isPending}
                   onClick={handleCreate}
                 >
@@ -312,7 +312,7 @@ export default function BackupsPage() {
                           type="button"
                           size="sm"
                           variant="outline"
-                          className="h-8 rounded-full text-xs"
+                          className="h-8 text-xs"
                           onClick={() => handleVerify(b)}
                           disabled={verifyBackup.isPending}
                         >
@@ -322,7 +322,7 @@ export default function BackupsPage() {
                           type="button"
                           size="sm"
                           variant="outline"
-                          className="h-8 rounded-full text-xs"
+                          className="h-8 text-xs"
                           onClick={() => handleCheckReadiness(b.backupId)}
                         >
                           {t('backups.readinessBtn')}
@@ -331,7 +331,7 @@ export default function BackupsPage() {
                           <Button
                             type="button"
                             size="sm"
-                            className="h-8 rounded-full text-xs"
+                            className="h-8 text-xs"
                             onClick={() => handleDownload(b.backupId)}
                           >
                             <Download className="size-3.5" /> {t('backups.downloadBtn')}

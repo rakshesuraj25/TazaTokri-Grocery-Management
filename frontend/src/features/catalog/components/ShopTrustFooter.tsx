@@ -4,7 +4,7 @@ import { Banknote, Clock, Scale, Sprout, Truck } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { WeaveDivider } from '@/components/WeaveDivider'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
-import { formatMoney } from '@/lib/money'
+import { formatPrice } from '@/lib/money'
 
 export function ShopTrustFooter() {
   const { t } = useTranslation()
@@ -73,10 +73,10 @@ export function ShopTrustFooter() {
           <p className="text-muted-foreground flex items-center gap-1.5">
             <Truck className="text-primary size-3.5 shrink-0" aria-hidden />
             <span>
-              {t('shop.minOrderRule', { amount: formatMoney(settings.minOrder) })} ·{' '}
+              {t('shop.minOrderRule', { amount: formatPrice(settings.minOrder) })} ·{' '}
               {t('shop.deliveryRule', {
-                fee: formatMoney(settings.deliveryFee),
-                threshold: formatMoney(settings.freeDeliveryAbove),
+                fee: formatPrice(settings.deliveryFee),
+                threshold: formatPrice(settings.freeDeliveryAbove),
               })}
             </span>
           </p>

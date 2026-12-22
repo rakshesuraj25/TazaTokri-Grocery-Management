@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Banknote, CheckCircle2, CreditCard, MapPin, Plus } from 'lucide-react'
+import { Banknote, CreditCard, MapPin, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -19,59 +20,11 @@ import {
   isSameDayDeliveryIST,
   type StoreRules,
 } from '@/lib/businessRules'
-import { formatMoney, mulMoney, subMoney } from '@/lib/money'
+import { mulMoney, subMoney, formatPrice } from '@/lib/money'
 import type Decimal from 'decimal.js'
 import type { OrderPaymentMethod } from '../types'
 
 export type CheckoutStep = 1 | 2 | 3
-
-export function CheckoutStepBar({
-  step,
-  onSelectStep,
-}: {
-  step: CheckoutStep
-  onSelectStep: (step: CheckoutStep) => void
-}) {
-  const { t } = useTranslation()
-  const steps: { id: CheckoutStep; label: string }[] = [
-    { id: 1, label: t('checkout.deliveryAddress') },
-    { id: 2, label: t('checkout.paymentMethod') },
-    { id: 3, label: t('checkout.orderSummary') },
-  ]
-
-  return (
-    <ol className="grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label={t('checkout.title')}>
-      {steps.map((s) => {
-        const active = step === s.id
-        const done = step > s.id
-        return (
-          <li key={s.id}>
-            <button
-              type="button"
-              onClick={() => onSelectStep(s.id)}
-              className={`touch-target flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left text-xs font-semibold transition-colors ${
-                active
-                  ? 'border-primary bg-secondary text-primary'
-                  : done
-                    ? 'border-primary/40 bg-card text-foreground'
-                    : 'border-border bg-card text-muted-foreground'
-              }`}
-            >
-              {done ? (
-                <CheckCircle2 className="text-primary size-4 shrink-0" aria-hidden />
-              ) : (
-                <span className="bg-primary/15 text-primary flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">
-                  {s.id}
-                </span>
-              )}
-              <span className="truncate">{s.label}</span>
-            </button>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
 
 export function CheckoutAddressStep({
   activeStep,
@@ -87,6 +40,10 @@ export function CheckoutAddressStep({
   onAddAddress: () => void
 }) {
   const { t } = useTranslation()
+  const [showAll, setShowAll] = useState(false)
+  // With an address already chosen, show only that one; "Change" opens the full list.
+  const selected = addresses.find((a) => String(a.id) === selectedAddressId)
+  const visible = selected && !showAll && addresses.length > 1 ? [selected] : addresses
 
   return (
     <Card className={`space-y-3 p-4 sm:p-5 ${activeStep ? 'ring-primary/25 ring-2' : ''}`}>
@@ -95,7 +52,7 @@ export function CheckoutAddressStep({
           <MapPin className="text-primary size-4" aria-hidden />
           1. {t('checkout.deliveryAddress')}
         </h2>
-        <Button variant="outline" size="sm" onClick={onAddAddress} className="rounded-full">
+        <Button variant="outline" size="sm" onClick={onAddAddress} className="">
           <Plus className="size-4" aria-hidden />
           {t('checkout.addAddress')}
         </Button>
@@ -105,7 +62,7 @@ export function CheckoutAddressStep({
         <p className="text-muted-foreground text-xs">{t('checkout.addAddress')}</p>
       ) : (
         <div className="space-y-2" role="radiogroup" aria-label={t('checkout.deliveryAddress')}>
-          {addresses.map((addr) => {
+          {visible.map((addr) => {
             const active = selectedAddressId === String(addr.id)
             const unserviceable = !isPincodeServiceable(addr.pincode)
             return (
@@ -114,7 +71,10 @@ export function CheckoutAddressStep({
                 type="button"
                 role="radio"
                 aria-checked={active}
-                onClick={() => onSelectAddress(String(addr.id))}
+                onClick={() => {
+                  onSelectAddress(String(addr.id))
+                  setShowAll(false)
+                }}
                 className={`flex w-full items-start justify-between rounded-2xl border p-3.5 text-left text-sm transition-colors ${
                   active ? 'border-primary bg-secondary/50 ring-primary ring-1' : 'bg-card hover:bg-secondary/25'
                 }`}
@@ -137,6 +97,17 @@ export function CheckoutAddressStep({
               </button>
             )
           })}
+          {visible.length < addresses.length && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowAll(true)}
+              data-testid="checkout-change-address"
+            >
+              {t('checkout.changeAddress', { count: addresses.length })}
+            </Button>
+          )}
         </div>
       )}
     </Card>
@@ -277,7 +248,7 @@ export function CheckoutSummaryCard({
       {!isMinimumOrderMet(subtotal, rules) && (
         <p className="text-warning text-xs font-medium">
           {t('shop.minOrderHint', {
-            amount: formatMoney(subMoney(rules.minOrder, subtotal)),
+            amount: formatPrice(subMoney(rules.minOrder, subtotal)),
           })}
         </p>
       )}
@@ -285,7 +256,7 @@ export function CheckoutSummaryCard({
       {isMinimumOrderMet(subtotal, rules) && subtotal.lt(rules.freeDeliveryAbove) && (
         <p className="text-muted-foreground text-xs">
           {t('shop.freeDeliveryHint', {
-            amount: formatMoney(subMoney(rules.freeDeliveryAbove, subtotal)),
+            amount: formatPrice(subMoney(rules.freeDeliveryAbove, subtotal)),
           })}
         </p>
       )}
@@ -302,7 +273,7 @@ export function CheckoutSummaryCard({
               </p>
               <p className="text-muted-foreground truncate text-xs">{c.contentsSummary}</p>
             </div>
-            <MoneyDisplay value={mulMoney(c.sellingPrice, c.count).toFixed(2)} />
+            <MoneyDisplay trimZeroPaise value={mulMoney(c.sellingPrice, c.count).toFixed(2)} />
           </li>
         ))}
         {items.map((i) => (
@@ -316,7 +287,7 @@ export function CheckoutSummaryCard({
                 {name(i)} ({i.unitLabel}) × {i.count}
               </span>
             </div>
-            <MoneyDisplay value={mulMoney(i.pricePerUnit, i.count).toFixed(2)} />
+            <MoneyDisplay trimZeroPaise value={mulMoney(i.pricePerUnit, i.count).toFixed(2)} />
           </li>
         ))}
       </ul>
@@ -326,7 +297,7 @@ export function CheckoutSummaryCard({
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold">Loyalty Points ({loyalty.balance} pts available)</span>
             <span className="text-muted-foreground">
-              1 pt = {formatMoney(loyalty.rupeesPerPoint)}
+              1 pt = {formatPrice(loyalty.rupeesPerPoint)}
             </span>
           </div>
           {onRedeemPointsChange && (
@@ -424,7 +395,7 @@ export function CheckoutSummaryCard({
           )}
           {appliedPromo && (
             <p className="text-primary font-medium">
-              Code {appliedPromo.code} applied (−{formatMoney(appliedPromo.discountAmount)})
+              Code {appliedPromo.code} applied (−{formatPrice(appliedPromo.discountAmount)})
             </p>
           )}
         </div>
@@ -433,27 +404,27 @@ export function CheckoutSummaryCard({
       <div className="space-y-1 border-t pt-2 text-sm" aria-live="polite">
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t('cart.subtotal')}</span>
-          <EstimatedAmount value={subtotal.toFixed(2)} />
+          <EstimatedAmount trimZeroPaise value={subtotal.toFixed(2)} />
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t('cart.deliveryFee')}</span>
-          <EstimatedAmount value={deliveryFee.toFixed(2)} />
+          <EstimatedAmount trimZeroPaise value={deliveryFee.toFixed(2)} />
         </div>
         {loyaltyDiscount && loyaltyDiscount.gt(0) && (
           <div className="flex justify-between text-primary">
             <span>{t('checkout.loyaltyDiscount')}</span>
-            <span>−{formatMoney(loyaltyDiscount.toNumber())}</span>
+            <span>−{formatPrice(loyaltyDiscount.toNumber())}</span>
           </div>
         )}
         {appliedPromo && appliedPromo.discountAmount > 0 && (
           <div className="flex justify-between text-primary">
             <span>Promo ({appliedPromo.code})</span>
-            <span>−{formatMoney(appliedPromo.discountAmount)}</span>
+            <span>−{formatPrice(appliedPromo.discountAmount)}</span>
           </div>
         )}
         <div className="flex justify-between border-t pt-2 font-bold">
           <span>{t('cart.estimatedTotal')}</span>
-          <EstimatedAmount
+          <EstimatedAmount trimZeroPaise
             value={estimatedTotal.toFixed(2)}
             className="font-display text-primary text-lg font-extrabold"
           />

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import {
   Camera,
   CheckCircle2,
+  ChevronDown,
   MapPin,
   MessageSquareText,
   Phone,
@@ -26,6 +27,9 @@ interface DeliveryOrderCardProps {
   onStart: (orderId: string | number) => void
   onDeliver: (order: DeliveryOrder) => void
   onFail: (order: DeliveryOrder) => void
+  /** Folded cards hide the item list and call/map buttons; the main action stays visible. */
+  expanded?: boolean
+  onToggle?: () => void
 }
 
 export function DeliveryOrderCard({
@@ -35,6 +39,8 @@ export function DeliveryOrderCard({
   onStart,
   onDeliver,
   onFail,
+  expanded = true,
+  onToggle,
 }: DeliveryOrderCardProps) {
   const { t } = useTranslation()
   const cleanPhone = (order.customerPhone ?? '').replace(/[^\d+]/g, '')
@@ -121,6 +127,28 @@ export function DeliveryOrderCard({
         )}
       </div>
 
+      {onToggle && (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          data-testid={`delivery-card-toggle-${order.orderId}`}
+          className="text-muted-foreground hover:text-foreground border-border/70 flex min-h-11 w-full items-center justify-between gap-2 border-t pt-2 text-sm font-semibold"
+        >
+          <span>
+            {expanded
+              ? t('delivery.hideDetails')
+              : t('delivery.showDetails', { count: order.items.length })}
+          </span>
+          <ChevronDown
+            className={`size-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
+            aria-hidden
+          />
+        </button>
+      )}
+
+      {expanded && (
+      <>
       <ul className="border-border/70 grid gap-2.5 border-t pt-3 text-sm sm:grid-cols-2">
         {order.items.map((line, i) => (
           <li key={i} className="flex items-center gap-2.5 font-medium">
@@ -156,6 +184,8 @@ export function DeliveryOrderCard({
           </a>
         </Button>
       </div>
+      </>
+      )}
 
       {order.deliveryStatus === 'ASSIGNED' && (
         <Button

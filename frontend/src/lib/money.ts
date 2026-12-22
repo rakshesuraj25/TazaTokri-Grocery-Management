@@ -58,6 +58,22 @@ export function formatMoney(value: Decimalish | null | undefined): string {
 
 export const formatInr = formatMoney
 
+const inrWhole = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+})
+
+/**
+ * Customer-facing price: "₹15" when there are no paise, "₹15.50" when there are.
+ * Bills, receipts, reports and cash closing keep {@link formatMoney} (always 2 dp).
+ */
+export function formatPrice(value: Decimalish | null | undefined): string {
+  const rounded = dec(value).toDecimalPlaces(2, Decimal.ROUND_HALF_UP)
+  return rounded.isInteger() ? inrWhole.format(rounded.toNumber()) : inr.format(rounded.toNumber())
+}
+
 /** Format a quantity to at most 3 dp, trimming trailing zeros ("1.500" -> "1.5"). */
 export function formatQty(value: Decimalish | null | undefined, decimals = 3): string {
   return dec(value).toDecimalPlaces(decimals, Decimal.ROUND_HALF_UP).toFixed()

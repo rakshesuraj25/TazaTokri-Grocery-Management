@@ -34,6 +34,7 @@ import {
   useUpdateCombo,
 } from '../hooks'
 import type { ComboDto, ComboItemInput } from '../types'
+import { translateUnit } from '@/lib/i18nFormatters'
 
 interface DraftComboRow {
   vegetableId: string
@@ -237,7 +238,7 @@ export default function StaffCombosPage() {
               {t('combos.loadStarters', { defaultValue: 'Load starter combos' })}
             </Button>
 
-            <Button type="button" size="sm" onClick={openCreate} className="rounded-full">
+            <Button type="button" size="sm" onClick={openCreate} className="">
               <Plus className="size-4" aria-hidden />
               {t('combos.createCombo', { defaultValue: 'New combo pack' })}
             </Button>
@@ -483,7 +484,7 @@ export default function StaffCombosPage() {
                     >
                       {vegList.map((v) => (
                         <option key={String(v.id)} value={String(v.id)}>
-                          {v.nameEn} ({v.baseUnit})
+                          {v.nameEn} ({translateUnit(v.baseUnit, t)})
                         </option>
                       ))}
                     </select>

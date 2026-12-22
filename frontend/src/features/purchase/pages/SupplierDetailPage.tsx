@@ -155,7 +155,7 @@ export default function SupplierDetailPage() {
         ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Button asChild variant="outline" size="sm" className="">
               <Link to="/staff/suppliers">
                 <ArrowLeft className="size-4" /> {t('common.back')}
               </Link>
@@ -164,7 +164,7 @@ export default function SupplierDetailPage() {
               type="button"
               variant="outline"
               size="sm"
-              className="rounded-full"
+              className=""
               onClick={async () => {
                 await toggleStatus.mutateAsync({ id: summary.id, active: !summary.active })
                 toast.success(
@@ -176,7 +176,7 @@ export default function SupplierDetailPage() {
             >
               {summary.active ? t('suppliers.deactivateBtn') : t('suppliers.activateBtn')}
             </Button>
-            <Button asChild size="sm" className="rounded-full">
+            <Button asChild size="sm" className="">
               <Link to="/staff/purchases/new">
                 <ShoppingBag className="size-4" /> {t('insights.newPurchase')}
               </Link>
@@ -297,7 +297,7 @@ export default function SupplierDetailPage() {
             </div>
             <Button
               type="submit"
-              className="w-full rounded-full"
+              className="w-full"
               disabled={recordPayment.isPending || Number(summary.outstandingPayable) <= 0}
             >
               {recordPayment.isPending ? t('suppliers.recordingBtn') : t('suppliers.recordPaymentBtn')}

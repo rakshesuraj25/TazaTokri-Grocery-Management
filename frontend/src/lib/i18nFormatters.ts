@@ -82,9 +82,17 @@ export function formatQtyWithUnit(
   quantity: Decimalish | null | undefined,
   unit: string | null | undefined,
   t: TFunction,
+  decimals = 3,
 ): string {
   const label = translateUnit(unit, t)
-  return label ? `${formatQty(quantity)}\u00A0${label}` : formatQty(quantity)
+  const qty = formatQty(quantity, decimals)
+  return label ? `${qty}\u00A0${label}` : qty
+}
+
+/** Forecast day counts are estimates: show whole days ("270"), never "2545.5". */
+export function formatDays(days: Decimalish | null | undefined): string {
+  if (days === null || days === undefined || days === '') return ''
+  return formatQty(days, 0)
 }
 
 const PAYMENT_METHOD_KEY_MAP: Record<string, string> = {

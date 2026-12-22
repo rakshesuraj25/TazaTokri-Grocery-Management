@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Check, Plus } from 'lucide-react'
+import { AlertTriangle, Check, Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
@@ -118,8 +118,12 @@ export const QuickSaleTile = memo(function QuickSaleTile({
               {hasStock ? (
                 <Badge
                   variant={isLowStock(item.stock, item.baseUnit) ? 'warning' : 'secondary'}
-                  className="text-[11px]"
+                  className="gap-0.5 text-[11px]"
+                  title={isLowStock(item.stock, item.baseUnit) ? t('staff.sale.lowStock') : undefined}
                 >
+                  {isLowStock(item.stock, item.baseUnit) && (
+                    <AlertTriangle className="size-3" aria-label={t('staff.sale.lowStock')} />
+                  )}
                   {formatQty(item.stock)} {unitLabel}
                 </Badge>
               ) : (

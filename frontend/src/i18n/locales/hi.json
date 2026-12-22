@@ -56,7 +56,12 @@
     "reset": "डिफ़ॉल्ट रीसेट करें",
     "total": "कुल",
     "breadcrumbAria": "नेविगेशन पथ",
-    "inactive": "निष्क्रिय"
+    "inactive": "निष्क्रिय",
+    "themeOption": {
+      "system": "फ़ोन के अनुसार",
+      "light": "लाइट",
+      "dark": "डार्क"
+    }
   },
   "auth": {
     "login": "लॉगिन करें",
@@ -209,7 +214,10 @@
     "deliveryStripSummary": "न्यूनतम ऑर्डर {{min}} · {{free}} से ऊपर मुफ़्त डिलीवरी · शुल्क {{fee}}",
     "addAllUsuals": "हमेशा की सभी चीज़ें जोड़ें",
     "catalogHeading": "ताज़ी सब्ज़ियाँ",
-    "itemsCountLabel": "आइटम"
+    "itemsCountLabel": "आइटम",
+    "viewLabel": "दिखाएँ",
+    "viewCards": "कार्ड",
+    "viewList": "सूची"
   },
   "cart": {
     "title": "आपकी कार्ट",
@@ -416,7 +424,12 @@
         "add": "जोड़ें",
         "clear": "साफ़ करें",
         "payment": "पेमेंट"
-      }
+      },
+      "recentTag": "हाल में",
+      "lowStock": "कम",
+      "viewLabel": "दिखाएँ",
+      "viewGrid": "कार्ड",
+      "viewList": "सूची"
     },
     "stock": {
       "searchVeg": "स्टॉक खोजें...",
@@ -489,7 +502,8 @@
       "kgThreshold": "किग्रा सीमा",
       "bunchThreshold": "गड्डी सीमा",
       "pieceThreshold": "पीस सीमा",
-      "unitThreshold": "{{unit}} सीमा"
+      "unitThreshold": "{{unit}} सीमा",
+      "quickAmounts": "झटपट मात्रा"
     },
     "catalog": {
       "title": "कैटलॉग",
@@ -695,6 +709,17 @@
       "disabledBadge": "निष्क्रिय",
       "namePlaceholder": "दैनिक कुकिंग कॉम्बो",
       "descPlaceholder": "रोज़मर्रा की रसोई की ताज़ा ज़रूरतें"
+    },
+    "packing": {
+      "start": "पैकिंग मोड",
+      "title": "पैकिंग मोड",
+      "progress": "ऑर्डर {{current}} / {{total}}",
+      "tickAll": "आगे बढ़ने के लिए सारा माल टिक करें",
+      "packedNext": "पैक हो गया, अगला ऑर्डर",
+      "skip": "बाद में",
+      "exit": "बाहर",
+      "allDone": "सभी कन्फर्म ऑर्डर पैक हो गए",
+      "noOrders": "पैक करने के लिए कोई कन्फर्म ऑर्डर नहीं"
     }
   },
   "delivery": {
@@ -786,7 +811,14 @@
       "manualOverride": "कोड के बिना मंज़ूर",
       "unassignedToast": "डिलीवरी हटा दी गई",
       "assignedTo": "सौंपा गया: {{name}}"
-    }
+    },
+    "showDetails": "आइटम, कॉल और नक्शा दिखाएँ ({{count}} आइटम)",
+    "hideDetails": "विवरण छिपाएँ",
+    "dayTitle": "मेरा दिन",
+    "dayCounts": "आज डिलीवर: {{delivered}} · डिलीवर नहीं: {{failed}}",
+    "dayCashToday": "आज ली गई नकद",
+    "dayHandOver": "दुकान को देनी नकद",
+    "dayHandOverHint": "दिन खत्म होने पर यह रकम काउंटर पर दें।"
   },
   "pricing": {
     "priceSet": "दाम तय",
@@ -845,7 +877,8 @@
     "enterPromoPlaceholder": "प्रोमो कोड दर्ज करें",
     "loyaltyDiscount": "लॉयल्टी छूट",
     "promoCodeLabel": "प्रोमो कोड",
-    "promoPlaceholder": "प्रोमो कोड दर्ज करें"
+    "promoPlaceholder": "प्रोमो कोड दर्ज करें",
+    "changeAddress": "पता बदलें ({{count}} सेव)"
   },
   "addresses": {
     "title": "मेरे पते",
@@ -1153,7 +1186,20 @@
     "qtySold": "{{qty}} {{unit}} बिका",
     "recentActivity": "हालिया गतिविधि",
     "noRecentActivity": "कोई हालिया गतिविधि नहीं",
-    "recentActivityEmptyDesc": "हालिया ऑर्डर, खरीद, स्टॉक मूवमेंट और आपूर्तिकर्ता पेमेंट यहाँ दिखाई देते हैं।"
+    "recentActivityEmptyDesc": "हालिया ऑर्डर, खरीद, स्टॉक मूवमेंट और आपूर्तिकर्ता पेमेंट यहाँ दिखाई देते हैं।",
+    "glanceTitle": "आज एक नज़र में",
+    "glanceSales": "आज की बिक्री",
+    "glanceReceived": "मिले पैसे",
+    "glanceWaiting": "बाकी ऑर्डर",
+    "glanceRiderCash": "राइडर के पास नकद",
+    "attnTitle": "ध्यान दें",
+    "attnConfirm": "कन्फर्म करने वाले ऑर्डर: {{count}}",
+    "attnPack": "पैक करने वाले ऑर्डर: {{count}}",
+    "attnOutOfStock": "स्टॉक खत्म आइटम: {{count}}",
+    "attnRunningLow": "कम स्टॉक वाले आइटम: {{count}}",
+    "attnRiderCash": "राइडर से {{amount}} नकद लें",
+    "attnSupplierDue": "सप्लायर को {{amount}} देने हैं",
+    "attnAllClear": "सब ठीक है। अभी कुछ करना नहीं है।"
   },
   "reports": {
     "title": "व्यवसाय रिपोर्ट और विश्लेषण",

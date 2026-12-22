@@ -6,9 +6,13 @@ import { handleUnauthorized } from './features/auth/sessionExpiry'
 import { queryClient } from './app/providers'
 import './i18n/index'
 import './styles/globals.css'
+import { initTheme } from './lib/theme'
 
 // The Content-Security-Policy forbids eval; tell Zod not to probe for it on every page.
 z.config({ jitless: true })
+
+// Apply light/dark before the first render (follows the device unless the user chose).
+initTheme()
 
 /** Global 401 handler: the API client dispatches `auth:unauthorized`. */
 window.addEventListener('auth:unauthorized', () => {

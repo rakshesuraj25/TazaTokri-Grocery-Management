@@ -21,6 +21,7 @@ import { dec, formatQty, isValidDecimal, toApiMoney } from '@/lib/money'
 import { toApiError } from '@/lib/api'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { useApplyPriceSuggestion, usePriceSuggestion, useSetPrice } from '../hooks'
+import { translateUnit } from '@/lib/i18nFormatters'
 
 export { PriceHistorySheet } from './PriceHistorySheet'
 
@@ -104,7 +105,7 @@ export function SetPriceDialog({ vegetable, onClose }: SetPriceDialogProps) {
           <>
             <DialogHeader>
               <DialogTitle>
-                {t('staff.pricing.setPrice')} — {name(vegetable)} ({vegetable.baseUnit})
+                {t('staff.pricing.setPrice')} — {name(vegetable)} ({translateUnit(vegetable.baseUnit, t)})
               </DialogTitle>
             </DialogHeader>
 
@@ -117,7 +118,7 @@ export function SetPriceDialog({ vegetable, onClose }: SetPriceDialogProps) {
 
               <div className="space-y-1.5">
                 <Label htmlFor="price-input">
-                  {t('staff.pricing.currentPrice')} (₹ / {vegetable.baseUnit})
+                  {t('staff.pricing.currentPrice')} (₹ / {translateUnit(vegetable.baseUnit, t)})
                 </Label>
                 <Input
                   id="price-input"

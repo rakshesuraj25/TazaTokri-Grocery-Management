@@ -149,7 +149,7 @@ export default function CatalogPage() {
           <>
             {isOwner && (
               <>
-                <Button asChild variant="outline" size="sm" className="rounded-full">
+                <Button asChild variant="outline" size="sm" className="">
                   <Link to="/staff/catalog/images">
                     <ImageIcon className="size-4" aria-hidden />
                     {t('staff.catalog.manageImages', { defaultValue: 'Images' })}
@@ -158,7 +158,7 @@ export default function CatalogPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-full"
+                  className=""
                   loading={seedCatalog.isPending}
                   onClick={() => setImportDialogOpen(true)}
                 >
@@ -167,13 +167,13 @@ export default function CatalogPage() {
                 </Button>
               </>
             )}
-            <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Button asChild variant="outline" size="sm" className="">
               <Link to="/staff/categories">
                 <FolderTree className="size-4" />
                 {t('staff.catalog.categories')}
               </Link>
             </Button>
-            <Button asChild size="sm" className="rounded-full">
+            <Button asChild size="sm" className="">
               <Link to="/staff/catalog/new">
                 <Plus className="size-4" />
                 {t('staff.catalog.addVeg')}

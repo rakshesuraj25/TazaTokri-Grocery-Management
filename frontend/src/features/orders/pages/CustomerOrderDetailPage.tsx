@@ -367,14 +367,14 @@ export default function CustomerOrderDetailPage() {
                         defaultValue: '{{actual}} packed (ordered {{ordered}})',
                       })
                     : formatQtyWithUnit(item.quantity, item.baseUnit, t)}{' '}
-                  × <MoneyDisplay value={item.unitPrice} />
+                  × <MoneyDisplay trimZeroPaise value={item.unitPrice} />
                 </p>
               </div>
             </div>
             {item.finalLineTotal !== null ? (
-              <MoneyDisplay value={item.finalLineTotal} className="font-display font-bold" />
+              <MoneyDisplay trimZeroPaise value={item.finalLineTotal} className="font-display font-bold" />
             ) : (
-              <EstimatedAmount
+              <EstimatedAmount trimZeroPaise
                 value={item.estimatedLineTotal}
                 className="font-display font-bold"
               />
@@ -386,23 +386,23 @@ export default function CustomerOrderDetailPage() {
       <Card className="space-y-1.5 p-4 text-sm">
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t('cart.subtotal')}</span>
-          <MoneyDisplay value={order.subtotal} />
+          <MoneyDisplay trimZeroPaise value={order.subtotal} />
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t('cart.deliveryFee')}</span>
-          <MoneyDisplay value={order.deliveryFee} />
+          <MoneyDisplay trimZeroPaise value={order.deliveryFee} />
         </div>
         <div className="flex justify-between border-t pt-2 font-bold">
           <span>
             {order.finalTotal !== null ? t('orders.finalBill') : t('orders.estimatedBill')}
           </span>
           {order.finalTotal !== null ? (
-            <MoneyDisplay
+            <MoneyDisplay trimZeroPaise
               value={order.finalTotal}
               className="font-display text-primary text-lg font-extrabold"
             />
           ) : (
-            <EstimatedAmount
+            <EstimatedAmount trimZeroPaise
               value={order.estimatedTotal}
               className="font-display text-primary text-lg font-extrabold"
             />
