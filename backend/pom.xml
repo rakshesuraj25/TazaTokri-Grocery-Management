@@ -25,6 +25,9 @@
 		<java.version>21</java.version>
 		<lombok.version>1.18.48</lombok.version>
 		<maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
+		<!-- Spring Boot 4.1.2 ships Tomcat 11.0.27 (GHSA-hjgg-fgrg-v37h, RewriteValve).
+		     We don't use RewriteValve, but stay on the fixed release. Remove once Boot ships >= 11.0.29. -->
+		<tomcat.version>11.0.29</tomcat.version>
 	</properties>
 
 	<!-- Dependencies -->
