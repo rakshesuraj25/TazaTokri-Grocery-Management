@@ -176,7 +176,7 @@ export function LoyaltySettingsCard() {
           variant="outline"
           disabled={update.isPending}
           onClick={handleSave}
-          className="rounded-full"
+          className=""
         >
           {update.isPending ? (
             <Loader2 className="size-4 animate-spin" aria-hidden />

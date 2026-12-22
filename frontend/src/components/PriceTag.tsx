@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { formatMoney } from '@/lib/money'
+import { formatPrice } from '@/lib/money'
 import { cn } from '@/lib/utils'
 
 export interface PriceTagProps {
@@ -52,7 +52,7 @@ export function PriceTag({
       className={cn('inline-flex flex-wrap items-baseline gap-1', className)}
     >
       <span className={cn('money-num font-display text-foreground font-extrabold', SIZE_STYLES[size])}>
-        {formatMoney(price)}
+        {formatPrice(price)}
       </span>
       {unitLabel && (
         <span className="text-muted-foreground text-xs font-medium">/ {unitLabel}</span>

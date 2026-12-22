@@ -10,7 +10,7 @@ import type { PublicVegetable } from '@/features/catalog/types'
 import { isSameDayDeliveryIST } from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { fmtDate, todayIST } from '@/lib/dates'
-import { formatMoney } from '@/lib/money'
+import { formatPrice } from '@/lib/money'
 
 interface ShopHeroProps {
   featuredVegetables?: PublicVegetable[]
@@ -153,15 +153,15 @@ export function ShopHero({ featuredVegetables = [] }: ShopHeroProps) {
           </div>
           <p className="text-foreground text-[13px] font-medium">
             {t('shop.minOrderRule', {
-              amount: formatMoney(settings.minOrder),
-              defaultValue: `Min. order ${formatMoney(settings.minOrder)}`,
+              amount: formatPrice(settings.minOrder),
+              defaultValue: `Min. order ${formatPrice(settings.minOrder)}`,
             })}{' '}
             ·{' '}
             <span className="text-brand-muted font-normal">
               {t('shop.deliveryRule', {
-                fee: formatMoney(settings.deliveryFee),
-                threshold: formatMoney(settings.freeDeliveryAbove),
-                defaultValue: `Delivery ${formatMoney(settings.deliveryFee)} · Free above ${formatMoney(settings.freeDeliveryAbove)}`,
+                fee: formatPrice(settings.deliveryFee),
+                threshold: formatPrice(settings.freeDeliveryAbove),
+                defaultValue: `Delivery ${formatPrice(settings.deliveryFee)} · Free above ${formatPrice(settings.freeDeliveryAbove)}`,
               })}
             </span>
           </p>

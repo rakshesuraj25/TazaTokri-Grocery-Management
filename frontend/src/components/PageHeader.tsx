@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { WeaveDivider } from '@/components/WeaveDivider'
 import { cn } from '@/lib/utils'
+import { useInStaffChrome } from '@/components/layout/staffChrome'
 
 export interface PageBreadcrumb {
   label: string
@@ -36,10 +37,18 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   const { t } = useTranslation()
+  const inStaff = useInStaffChrome()
   return (
     <header className={cn('space-y-3', className)}>
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label={t('common.breadcrumbAria')} className="text-muted-foreground flex flex-wrap items-center gap-1 text-xs font-medium">
+        <nav
+          aria-label={t('common.breadcrumbAria')}
+          className={cn(
+            'text-muted-foreground flex flex-wrap items-center gap-1 text-xs font-medium',
+            // Staff top bar shows "Group › Page" from the sm breakpoint up: show only one breadcrumb.
+            inStaff && 'sm:hidden',
+          )}
+        >
           {breadcrumbs.map((crumb, index) => {
             const isLast = index === breadcrumbs.length - 1
             return (
@@ -62,8 +71,10 @@ export function PageHeader({
           <div className="flex flex-wrap items-center gap-2">
             <h1
               className={cn(
-                'text-foreground text-2xl leading-tight font-bold tracking-tight sm:text-3xl',
-                serif ? 'font-organic' : 'font-display font-extrabold',
+                'text-foreground leading-tight tracking-tight',
+                inStaff
+                  ? 'font-display text-xl font-semibold sm:text-2xl'
+                  : cn('text-2xl font-bold sm:text-3xl', serif ? 'font-organic' : 'font-display font-extrabold'),
               )}
             >
               {title}

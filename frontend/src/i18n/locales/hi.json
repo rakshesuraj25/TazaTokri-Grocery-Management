@@ -56,7 +56,12 @@
     "reset": "डिफ़ॉल्ट रीसेट करें",
     "total": "कुल",
     "breadcrumbAria": "नेविगेशन पथ",
-    "inactive": "निष्क्रिय"
+    "inactive": "निष्क्रिय",
+    "themeOption": {
+      "system": "फ़ोन के अनुसार",
+      "light": "लाइट",
+      "dark": "डार्क"
+    }
   },
   "auth": {
     "login": "लॉगिन करें",

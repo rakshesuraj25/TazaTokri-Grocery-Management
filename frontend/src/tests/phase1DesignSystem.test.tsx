@@ -150,7 +150,7 @@ describe('Phase 1 Design System components', () => {
     )
 
     expect(screen.getByTestId('stock-meter')).toHaveAttribute('data-stock-state', 'low')
-    expect(screen.getByTestId('price-tag')).toHaveTextContent('₹45.00')
+    expect(screen.getByTestId('price-tag')).toHaveTextContent('₹45')
     expect(screen.getByTestId('price-tag-missing')).toHaveTextContent('Price not set')
     expect(screen.getByTestId('section-header')).toHaveAttribute('data-category-tone', 'roots')
     expect(screen.getByTestId('stat-card')).toHaveTextContent('₹4,500')

@@ -14,9 +14,10 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toApiError } from '@/lib/api'
-import { formatInr, formatQty } from '@/lib/money'
+import { formatInr } from '@/lib/money'
 import type { BaseUnit } from '@/features/catalog/types'
 import { useApplyMarkdownPrice } from '../hooks'
+import { formatQtyWithUnit, translateUnit } from '@/lib/i18nFormatters'
 
 export interface MarkdownTargetVegetable {
   vegetableId: number | string
@@ -140,7 +141,7 @@ export function MarkdownPriceDialog({ target, onClose }: MarkdownPriceDialogProp
                   {t('staff.stock.currentStock', { defaultValue: 'Current Stock' })}:
                 </span>
                 <span className="font-semibold">
-                  {formatQty(target.currentStock)} {target.baseUnit}
+                  {formatQtyWithUnit(target.currentStock, target.baseUnit, t)}
                 </span>
               </div>
               {target.currentPrice != null && (
@@ -149,7 +150,7 @@ export function MarkdownPriceDialog({ target, onClose }: MarkdownPriceDialogProp
                     {t('pricing.currentPrice', { defaultValue: 'Current Selling Price' })}:
                   </span>
                   <span className="font-semibold">
-                    {formatInr(target.currentPrice)} / {target.baseUnit}
+                    {formatInr(target.currentPrice)} / {translateUnit(target.baseUnit, t)}
                   </span>
                 </div>
               )}
@@ -159,7 +160,7 @@ export function MarkdownPriceDialog({ target, onClose }: MarkdownPriceDialogProp
                     {t('pricing.landedCost', { defaultValue: 'Purchase Landed Cost' })}:
                   </span>
                   <span>
-                    {formatInr(target.landedCost)} / {target.baseUnit}
+                    {formatInr(target.landedCost)} / {translateUnit(target.baseUnit, t)}
                   </span>
                 </div>
               )}

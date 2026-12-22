@@ -30,6 +30,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Stat } from '@/components/Stat'
 import { toApiError } from '@/lib/api'
 import { formatMoney, formatQty } from '@/lib/money'
+import { formatDays, formatQtyWithUnit, translateUnit } from '@/lib/i18nFormatters'
 import {
   useInventoryInsights,
   type DemandCategory,
@@ -167,8 +168,8 @@ export default function InventoryInsightsPage() {
     if (!data?.totalInventoryByUnit) return '—'
     const entries = Object.entries(data.totalInventoryByUnit)
     if (entries.length === 0) return '0'
-    return entries.map(([unit, qty]) => `${formatQty(qty)} ${unit}`).join(' · ')
-  }, [data])
+    return entries.map(([unit, qty]) => formatQtyWithUnit(qty, unit, t)).join(' · ')
+  }, [data, t])
 
   const chartData = useMemo(() => {
     return (data?.bestSelling ?? []).map((item) => ({
@@ -206,7 +207,7 @@ export default function InventoryInsightsPage() {
                 </Button>
               ))}
             </div>
-            <Button asChild size="sm" variant="outline" className="rounded-full">
+            <Button asChild size="sm" variant="outline" className="">
               <Link to="/staff/purchases/new">
                 <ShoppingBag className="size-4" /> {t('insights.newPurchase')}
               </Link>
@@ -328,7 +329,7 @@ export default function InventoryInsightsPage() {
                       <li key={p.vegetableId} className="flex items-center justify-between">
                         <span className="font-medium">{p.name}</span>
                         <span className="text-emerald-700">
-                          {formatQty(p.avgDailyLast7d)} {p.unit}
+                          {formatQtyWithUnit(p.avgDailyLast7d, p.unit, t, 1)}
                           {t('insights.perDayShort')}
                         </span>
                       </li>
@@ -349,7 +350,7 @@ export default function InventoryInsightsPage() {
                       <li key={p.vegetableId} className="flex items-center justify-between">
                         <span className="font-medium">{p.name}</span>
                         <span className="text-rose-700">
-                          {formatQty(p.avgDailyLast7d)} {p.unit}
+                          {formatQtyWithUnit(p.avgDailyLast7d, p.unit, t, 1)}
                           {t('insights.perDayShort')}
                         </span>
                       </li>
@@ -374,7 +375,7 @@ export default function InventoryInsightsPage() {
                             {p.name}:{' '}
                             {t('insights.sold30dBadge', {
                               qty: formatQty(p.totalQtySold30d),
-                              unit: p.unit,
+                              unit: translateUnit(p.unit, t),
                             })}
                           </Badge>
                         ))}
@@ -393,7 +394,7 @@ export default function InventoryInsightsPage() {
                           >
                             {p.name} (
                             {p.daysRemaining !== null
-                              ? t('insights.daysStock', { days: p.daysRemaining })
+                              ? t('insights.daysStock', { days: formatDays(p.daysRemaining) })
                               : t('insights.overstockedBadge')}
                             )
                           </Badge>
@@ -490,24 +491,24 @@ export default function InventoryInsightsPage() {
                         <p className="text-muted-foreground text-xs">
                           {t('overview.stockLabel')}:{' '}
                           <strong>
-                            {formatQty(p.currentStock)} {p.unit}
+                            {formatQtyWithUnit(p.currentStock, p.unit, t)}
                           </strong>{' '}
                           · {t('insights.sold7d')}{' '}
                           <strong>
-                            {formatQty(p.totalQtySold7d)} {p.unit}
+                            {formatQtyWithUnit(p.totalQtySold7d, p.unit, t)}
                           </strong>{' '}
                           · {t('insights.sold30d')}{' '}
                           <strong>
-                            {formatQty(p.totalQtySold30d)} {p.unit}
+                            {formatQtyWithUnit(p.totalQtySold30d, p.unit, t)}
                           </strong>{' '}
                           ({t('insights.ordersCount', { count: p.orderCount30d })}) ·{' '}
                           {t('insights.avgDay')}{' '}
                           <strong>
-                            {formatQty(p.avgDailyDemand)} {p.unit}
+                            {formatQtyWithUnit(p.avgDailyDemand, p.unit, t, 1)}
                           </strong>{' '}
                           · {t('insights.daysLeftLabel')}{' '}
                           <strong>
-                            {p.daysRemaining !== null ? `${p.daysRemaining}d` : t('insights.na')}
+                            {p.daysRemaining !== null ? `${formatDays(p.daysRemaining)}d` : t('insights.na')}
                           </strong>
                         </p>
                       </div>
@@ -518,7 +519,7 @@ export default function InventoryInsightsPage() {
                             htmlFor={`buy-${p.vegetableId}`}
                             className="text-muted-foreground text-xs font-medium"
                           >
-                            {t('insights.buyLabel', { unit: p.unit })}
+                            {t('insights.buyLabel', { unit: translateUnit(p.unit, t) })}
                           </label>
                           <Input
                             id={`buy-${p.vegetableId}`}
@@ -535,7 +536,7 @@ export default function InventoryInsightsPage() {
                             className="h-8 w-24 text-xs"
                           />
                         </div>
-                        <Button asChild size="sm" variant="outline" className="rounded-full text-xs">
+                        <Button asChild size="sm" variant="outline" className="text-xs">
                           <Link to="/staff/purchases/new">{t('overview.purchaseBtn')}</Link>
                         </Button>
                         <Button
@@ -564,21 +565,21 @@ export default function InventoryInsightsPage() {
                         <div className="text-muted-foreground flex flex-wrap gap-4">
                           <span>
                             {t('insights.sevenDayAvg', {
-                              qty: formatQty(p.avgDailyLast7d),
-                              unit: p.unit,
+                              qty: formatQty(p.avgDailyLast7d, 1),
+                              unit: translateUnit(p.unit, t),
                             })}
                           </span>
                           <span>
                             {t('insights.thirtyDayAvg', {
-                              qty: formatQty(p.avgDailyLast30d),
-                              unit: p.unit,
+                              qty: formatQty(p.avgDailyLast30d, 1),
+                              unit: translateUnit(p.unit, t),
                             })}
                           </span>
                           <span>
                             {t('insights.forecastDemand', {
                               days: data.planningHorizonDays,
-                              qty: formatQty(p.forecastDemand),
-                              unit: p.unit,
+                              qty: formatQty(p.forecastDemand, 1),
+                              unit: translateUnit(p.unit, t),
                             })}
                           </span>
                           {p.estimatedStockValue !== null && (
