@@ -211,6 +211,7 @@ public class ReportService {
 
 		List<BusinessIntelligenceReport.StockMovementLine> movementLines = new ArrayList<>();
 		BigDecimal periodWastageCost = BigDecimal.ZERO;
+		Map<Long, BigDecimal> wastageQtyById = new HashMap<>();
 
 		for (Vegetable v : activeVegetables) {
 			BigDecimal opening = openingById.getOrDefault(v.getId(), BigDecimal.ZERO);
@@ -238,6 +239,7 @@ public class ReportService {
 					.add(wastageSigned)
 					.add(adjustmentSigned);
 
+			wastageQtyById.put(v.getId(), wastageQty);
 			BigDecimal rawCost = avgCostByVegId.get(v.getId());
 			if (rawCost != null && wastageQty.signum() > 0) {
 				periodWastageCost = periodWastageCost.add(wastageQty.multiply(rawCost));
@@ -278,13 +280,15 @@ public class ReportService {
 			final Long id;
 			final String nameEn;
 			final UnitType unit;
+			final Vegetable vegetable;
 			BigDecimal qty = BigDecimal.ZERO;
 			BigDecimal revenue = BigDecimal.ZERO;
 
-			VegSalesAgg(Long id, String nameEn, UnitType unit) {
-				this.id = id;
-				this.nameEn = nameEn;
-				this.unit = unit;
+			VegSalesAgg(Vegetable v) {
+				this.id = v.getId();
+				this.nameEn = v.getNameEn();
+				this.unit = v.getBaseUnit();
+				this.vegetable = v;
 			}
 		}
 		Map<Long, VegSalesAgg> bestSellersMap = new HashMap<>();
@@ -309,7 +313,7 @@ public class ReportService {
 				BigDecimal lineTotal = item.getLineTotal() != null ? item.getLineTotal() : BigDecimal.ZERO;
 
 				VegSalesAgg agg = bestSellersMap.computeIfAbsent(
-						v.getId(), id -> new VegSalesAgg(v.getId(), v.getNameEn(), v.getBaseUnit()));
+						v.getId(), id -> new VegSalesAgg(v));
 				agg.qty = agg.qty.add(qty);
 				agg.revenue = agg.revenue.add(lineTotal);
 
@@ -360,7 +364,7 @@ public class ReportService {
 				onlineMerchRevenue = onlineMerchRevenue.add(lineTotal);
 
 				VegSalesAgg agg = bestSellersMap.computeIfAbsent(
-						v.getId(), id -> new VegSalesAgg(v.getId(), v.getNameEn(), v.getBaseUnit()));
+						v.getId(), id -> new VegSalesAgg(v));
 				agg.qty = agg.qty.add(qty);
 				agg.revenue = agg.revenue.add(lineTotal);
 
@@ -441,6 +445,19 @@ public class ReportService {
 						uncostedSoldVegIds.size(),
 						true);
 
+		// 3b. Profit and wastage per vegetable (Phase 4.2)
+		Map<Long, Vegetable> vegById = new HashMap<>();
+		activeVegetables.forEach(v -> vegById.put(v.getId(), v));
+		Map<Long, BigDecimal> soldQtyById = new HashMap<>();
+		Map<Long, BigDecimal> revenueById = new HashMap<>();
+		for (VegSalesAgg a : bestSellersMap.values()) {
+			vegById.putIfAbsent(a.id, a.vegetable);
+			soldQtyById.put(a.id, a.qty);
+			revenueById.put(a.id, a.revenue);
+		}
+		List<VegetableProfit.Line> vegetableProfit =
+				VegetableProfit.build(vegById, soldQtyById, revenueById, wastageQtyById, avgCostByVegId);
+
 		// 4. Freshness / Purchase Batches (FIFO allocation of currentStock across recent batches)
 		Map<Long, BigDecimal> priceByVegId = new HashMap<>();
 		if (prices != null) {
@@ -495,7 +512,8 @@ public class ReportService {
 				movementLines,
 				salesPerformance,
 				profitability,
-				freshnessBatches);
+				freshnessBatches,
+				vegetableProfit);
 	}
 
 	private BigDecimal computeCombinedRevenue(LocalDateTime from, LocalDateTime to) {
