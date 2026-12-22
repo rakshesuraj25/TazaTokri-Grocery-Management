@@ -265,7 +265,7 @@ export function AccountSecuritySection() {
               />
             </div>
             <div className="flex items-end">
-              <Button type="submit" size="sm" className="w-full rounded-full" loading={phoneLoading}>
+              <Button type="submit" size="sm" className="w-full" loading={phoneLoading}>
                 {t('auth.sendVerificationCode')}
               </Button>
             </div>
@@ -296,7 +296,7 @@ export function AccountSecuritySection() {
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="rounded-full"
+                  className=""
                   onClick={() => {
                     setPhoneStep('request')
                     setPhoneOtp('')
@@ -305,7 +305,7 @@ export function AccountSecuritySection() {
                 >
                   {t('common.cancel')}
                 </Button>
-                <Button type="submit" size="sm" className="flex-1 rounded-full" loading={phoneLoading}>
+                <Button type="submit" size="sm" className="flex-1" loading={phoneLoading}>
                   {t('accountSecurity.verifyAndUpdateBtn')}
                 </Button>
               </div>
@@ -360,7 +360,7 @@ export function AccountSecuritySection() {
               />
             </div>
             <div className="flex items-end">
-              <Button type="submit" size="sm" className="w-full rounded-full" loading={emailLoading}>
+              <Button type="submit" size="sm" className="w-full" loading={emailLoading}>
                 {t('auth.sendVerificationCode')}
               </Button>
             </div>
@@ -391,7 +391,7 @@ export function AccountSecuritySection() {
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="rounded-full"
+                  className=""
                   onClick={() => {
                     setEmailStep('request')
                     setEmailOtp('')
@@ -400,7 +400,7 @@ export function AccountSecuritySection() {
                 >
                   {t('common.cancel')}
                 </Button>
-                <Button type="submit" size="sm" className="flex-1 rounded-full" loading={emailLoading}>
+                <Button type="submit" size="sm" className="flex-1" loading={emailLoading}>
                   {t('accountSecurity.verifyAndUpdateBtn')}
                 </Button>
               </div>
@@ -456,7 +456,7 @@ export function AccountSecuritySection() {
               type="submit"
               size="sm"
               variant="destructive"
-              className="w-full rounded-full"
+              className="w-full"
               loading={deleteLoading}
             >
               <Trash2 className="size-3.5" aria-hidden />

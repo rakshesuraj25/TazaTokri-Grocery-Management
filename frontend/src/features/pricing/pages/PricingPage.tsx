@@ -103,13 +103,13 @@ export default function PricingPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-full"
+                className=""
                 onClick={() => setDenseTable((v) => !v)}
               >
                 {denseTable ? 'Comfortable' : 'Compact'}
               </Button>
             )}
-            <Button variant="outline" size="sm" asChild className="rounded-full">
+            <Button variant="outline" size="sm" asChild className="">
               <Link to="/display/prices">
                 <Monitor className="size-4" />
                 {t('staff.pricing.chalkboardBoard', { defaultValue: 'Chalkboard board' })}

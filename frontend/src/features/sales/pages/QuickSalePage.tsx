@@ -66,7 +66,7 @@ export default function QuickSalePage() {
                 size="sm"
                 onClick={ctrl.handleClear}
                 disabled={ctrl.syncedLines.length === 0}
-                className="rounded-full"
+                className=""
               >
                 <FilePlus2 className="size-4" />
                 {t('staff.sale.newSale')}
@@ -77,7 +77,7 @@ export default function QuickSalePage() {
                   variant="outline"
                   size="sm"
                   onClick={ctrl.handleRepeatLastBill}
-                  className="rounded-full"
+                  className=""
                 >
                   <RotateCcw className="size-4" />
                   {t('staff.sale.repeatLastBill', { defaultValue: 'Repeat last bill' })}

@@ -20,7 +20,7 @@ export function ApproveWithoutCode({ orderId }: { orderId: number | string }) {
         type="button"
         size="sm"
         variant="outline"
-        className="h-7 rounded-full px-2.5 text-xs"
+        className="h-7 px-2.5 text-xs"
         onClick={() => setOpen(true)}
       >
         <ShieldCheck className="size-3.5" aria-hidden />

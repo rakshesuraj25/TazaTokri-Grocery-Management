@@ -220,7 +220,7 @@ export default function RetentionMarketingPage() {
           { label: t('nav.retentionPromos') },
         ]}
         actions={
-          <Button type="button" size="sm" className="rounded-full" onClick={openCreate}>
+          <Button type="button" size="sm" className="" onClick={openCreate}>
             <Plus className="size-4" aria-hidden />
             {t('retention.newPromoBtn')}
           </Button>
@@ -524,7 +524,7 @@ export default function RetentionMarketingPage() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="rounded-full"
+                    className=""
                     onClick={() => openEdit(offer)}
                   >
                     {t('retention.editOfferBtn')}

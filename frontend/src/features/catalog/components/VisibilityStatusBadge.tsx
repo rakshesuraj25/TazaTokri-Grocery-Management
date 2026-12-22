@@ -68,7 +68,7 @@ export function VisibilityStatusBlock({
               variant="secondary"
               size="sm"
               onClick={onQuickEnableAvailable}
-              className="h-7 rounded-full px-2.5 text-xs"
+              className="h-7 px-2.5 text-xs"
             >
               <Zap className="size-3" aria-hidden />
               {t('staff.catalog.enableAvailableToday')}
@@ -76,7 +76,7 @@ export function VisibilityStatusBlock({
           )}
 
           {editTo && (
-            <Button asChild variant="ghost" size="sm" className="h-7 rounded-full px-2.5 text-xs">
+            <Button asChild variant="ghost" size="sm" className="h-7 px-2.5 text-xs">
               <Link to={editTo}>{t('common.edit')}</Link>
             </Button>
           )}

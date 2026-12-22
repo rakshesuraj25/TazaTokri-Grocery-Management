@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { ListSkeleton } from '@/components/Skeletons'
 import { fmtDate, fmtTime } from '@/lib/dates'
-import { formatMoney } from '@/lib/money'
+import { formatPrice } from '@/lib/money'
 import { useMyLoyalty } from '../api'
 
 export default function LoyaltyPage() {
@@ -54,8 +54,8 @@ export default function LoyaltyPage() {
         </p>
         <p className="text-sm text-white/90">
           {t('loyalty.worthLine', {
-            worth: formatMoney(data.balance * data.rupeesPerPoint),
-            rate: formatMoney(data.rupeesPerPoint),
+            worth: formatPrice(data.balance * data.rupeesPerPoint),
+            rate: formatPrice(data.rupeesPerPoint),
           })}
         </p>
         <div className="flex flex-wrap gap-3 border-t border-white/15 pt-3 text-xs text-white/85">

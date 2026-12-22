@@ -201,7 +201,7 @@ describe('Inventory Forecasting & Demand Insights', () => {
     // Change planning horizon to 14 Days
     await user.click(screen.getByRole('button', { name: '14 Days' }))
     await waitFor(() => expect(spy).toHaveBeenCalledWith(14))
-    const buyInput = screen.getByLabelText('Buy (KG):', { selector: '#buy-1' }) as HTMLInputElement
+    const buyInput = screen.getByLabelText('Buy (kg):', { selector: '#buy-1' }) as HTMLInputElement
     await waitFor(() => expect(buyInput.value).toBe('28.000'))
 
     // Adjust suggested quantity manually

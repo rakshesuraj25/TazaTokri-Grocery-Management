@@ -23,7 +23,7 @@ import { Stat } from '@/components/Stat'
 import { StatGridSkeleton } from '@/components/Skeletons'
 import { toApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
-import { translateUnit } from '@/lib/i18nFormatters'
+import { translateUnit, formatDays } from '@/lib/i18nFormatters'
 import { formatMoney, formatQty } from '@/lib/money'
 import { MoneyTodayCards } from '../components/MoneyTodayCards'
 import { useBusinessOverview, type InventoryAlertItem } from '../overviewApi'
@@ -74,7 +74,7 @@ export default function DashboardPage() {
               type="button"
               size="sm"
               variant="outline"
-              className="rounded-full"
+              className=""
               onClick={() => void overview.refetch()}
               disabled={overview.isFetching}
             >
@@ -128,37 +128,37 @@ export default function DashboardPage() {
           <Card className="border-border rounded-2xl border p-4 shadow-[var(--shadow-card)]">
             <h2 className="mb-3 text-sm font-bold">{t('overview.quickActions')}</h2>
             <div className="flex flex-wrap gap-2">
-              <Button asChild size="sm" className="rounded-full">
+              <Button asChild size="sm" className="">
                 <Link to="/staff/catalog/new">
                   <Plus className="size-4" /> {t('overview.addVegetable')}
                 </Link>
               </Button>
-              <Button asChild size="sm" variant="outline" className="rounded-full">
+              <Button asChild size="sm" variant="outline" className="">
                 <Link to="/staff/purchases/new">
                   <ShoppingBag className="size-4" /> {t('overview.createPurchase')}
                 </Link>
               </Button>
-              <Button asChild size="sm" variant="outline" className="rounded-full">
+              <Button asChild size="sm" variant="outline" className="">
                 <Link to="/staff/orders">
                   <ClipboardList className="size-4" /> {t('overview.viewOrders')}
                 </Link>
               </Button>
-              <Button asChild size="sm" variant="outline" className="rounded-full">
+              <Button asChild size="sm" variant="outline" className="">
                 <Link to="/staff/stock">
                   <Warehouse className="size-4" /> {t('overview.manageInventory')}
                 </Link>
               </Button>
-              <Button asChild size="sm" variant="outline" className="rounded-full">
+              <Button asChild size="sm" variant="outline" className="">
                 <Link to="/staff/cash-closing">
                   <Calculator className="size-4" /> {t('nav.cashClosing')}
                 </Link>
               </Button>
-              <Button asChild size="sm" variant="outline" className="rounded-full">
+              <Button asChild size="sm" variant="outline" className="">
                 <Link to="/staff/suppliers">
                   <Truck className="size-4" /> {t('nav.suppliers')}
                 </Link>
               </Button>
-              <Button asChild size="sm" variant="outline" className="rounded-full">
+              <Button asChild size="sm" variant="outline" className="">
                 <Link to="/staff/users">
                   <Users className="size-4" /> {t('overview.customerManagement')}
                 </Link>
@@ -298,15 +298,15 @@ export default function DashboardPage() {
                             {t('overview.stockLabel')}: {formatQty(alert.currentStock)}{' '}
                             {translateUnit(alert.unit, t)}
                             {alert.daysRemaining !== null
-                              ? ` · ${t('overview.daysLeft', { days: alert.daysRemaining })}`
+                              ? ` · ${t('overview.daysLeft', { days: formatDays(alert.daysRemaining) })}`
                               : ''}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Button asChild size="sm" variant="outline" className="h-7 rounded-full text-xs">
+                          <Button asChild size="sm" variant="outline" className="h-7 text-xs">
                             <Link to="/staff/purchases/new">{t('overview.purchaseBtn')}</Link>
                           </Button>
-                          <Button asChild size="sm" variant="ghost" className="h-7 rounded-full text-xs">
+                          <Button asChild size="sm" variant="ghost" className="h-7 text-xs">
                             <Link to="/staff/stock">{t('overview.stockBtn')}</Link>
                           </Button>
                         </div>
