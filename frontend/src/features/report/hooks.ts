@@ -8,6 +8,16 @@ export const reportKeys = {
   intelligence: (from?: string, to?: string) =>
     [...reportKeys.all, 'intelligence', from ?? 'default', to ?? 'today'] as const,
   opsHealth: () => [...reportKeys.all, 'ops-health'] as const,
+  daySummary: () => [...reportKeys.all, 'day-summary'] as const,
+}
+
+/** Today's summary for the owner dashboard. No retries: the card simply hides if it fails. */
+export function useDaySummary() {
+  return useQuery({
+    queryKey: reportKeys.daySummary(),
+    queryFn: () => reportApi.getDaySummary(),
+    retry: false,
+  })
 }
 
 export function useDailyReport(date?: string) {

@@ -1879,5 +1879,26 @@
     "wasteLine": "Thrown away {{qty}} ({{pct}}%)",
     "margin": "{{pct}}% margin",
     "noCost": "No purchase entries, so profit is unknown"
+  },
+  "daySummary": {
+    "title": "Today in short",
+    "warningsTitle": "Needs a look",
+    "quiet": "No sales recorded yet today.",
+    "sales": "Sales today: {{sales}}.",
+    "salesSame": "Sales today: {{sales}}, the same as yesterday.",
+    "salesUp": "Sales today: {{sales}}, {{pct}}% more than yesterday ({{yesterday}}).",
+    "salesDown": "Sales today: {{sales}}, {{pct}}% less than yesterday ({{yesterday}}).",
+    "counts": "Counter bills: {{bills}} · Online orders: {{orders}}.",
+    "topSeller": "Most sold: {{name}}, {{qty}} for {{amount}}.",
+    "profit": "Estimated profit after wastage: {{amount}}.",
+    "mostWasted": "Most wasted: {{name}}, {{qty}} (about {{amount}} lost).",
+    "mostWastedNoCost": "Most wasted: {{name}}, {{qty}}.",
+    "wastageTotal": "Lost to wastage today: about {{amount}}.",
+    "cashShort": "Cash was short by {{amount}} at closing on {{date}}.",
+    "cashOver": "Cash was over by {{amount}} at closing on {{date}}.",
+    "cancelledBills": "Cancelled counter bills today: {{count}}. Check why.",
+    "belowCost": "Sold below buying cost today: {{names}}. Check their prices.",
+    "negativeStock": "Stock shows below zero: {{names}}. Correct the stock count.",
+    "andMore": " and {{count}} more"
   }
 }
