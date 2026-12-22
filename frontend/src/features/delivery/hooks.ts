@@ -27,6 +27,7 @@ export const deliveryKeys = {
   evidence: (orderId: number | string) =>
     [...deliveryKeys.all, 'evidence', String(orderId)] as const,
   myOrders: () => [...deliveryKeys.all, 'mine'] as const,
+  myDay: () => [...deliveryKeys.all, 'my-day'] as const,
 }
 
 export function useDeliveryPeople() {
@@ -122,6 +123,16 @@ export function useMyDeliveryOrders() {
   return useQuery({
     queryKey: deliveryKeys.myOrders(),
     queryFn: () => deliveryApi.listMyOrders(),
+    refetchOnWindowFocus: false,
+  })
+}
+
+/** Rider's own end-of-day numbers. Hidden (no retry) if an older server lacks the endpoint. */
+export function useMyDeliveryDay() {
+  return useQuery({
+    queryKey: deliveryKeys.myDay(),
+    queryFn: () => deliveryApi.myDay(),
+    retry: false,
     refetchOnWindowFocus: false,
   })
 }

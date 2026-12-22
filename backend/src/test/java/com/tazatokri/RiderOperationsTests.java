@@ -7,6 +7,10 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -18,8 +22,10 @@ import com.tazatokri.delivery.AttemptResponse;
 import com.tazatokri.delivery.DeliveryAttempt;
 import com.tazatokri.delivery.DeliveryAttemptRepository;
 import com.tazatokri.delivery.DeliveryStatus;
+import com.tazatokri.delivery.RiderDayController;
 import com.tazatokri.delivery.RiderOperationsController;
 import com.tazatokri.delivery.RiderOperationsService;
+import com.tazatokri.delivery.RiderOperationsService.RiderDayDto;
 import com.tazatokri.delivery.RiderOperationsService.RiderSummaryDto;
 import com.tazatokri.payment.PaymentRepository;
 import com.tazatokri.user.Role;
@@ -129,5 +135,41 @@ class RiderOperationsTests {
         List<AttemptResponse> history = service.riderHistory(10L);
         assertEquals(1, history.size());
         assertEquals(101L, history.get(0).orderId());
+    }
+
+    @Test
+    void riderSeesOwnDayAndCashToHandOver() throws Exception {
+        User r1 = rider(10L, "Ramesh Rider", "9000011111", true);
+        UserRepository users = proxy(UserRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "findByPhone" -> "9000011111".equals(a[0]) ? Optional.of(r1) : Optional.empty();
+            default -> null;
+        });
+        LocalDateTime[] since = new LocalDateTime[1];
+        DeliveryAttemptRepository attempts = proxy(DeliveryAttemptRepository.class, (p, m, a) -> {
+            if (m.getName().equals("countByDeliveryUserIdAndStatusAndFinishedAtGreaterThanEqual")) {
+                assertEquals(10L, a[0]);
+                since[0] = (LocalDateTime) a[2];
+                return a[1] == DeliveryStatus.DELIVERED ? 6L : 1L;
+            }
+            return null;
+        });
+        PaymentRepository payments = proxy(PaymentRepository.class, (p, m, a) -> switch (m.getName()) {
+            case "sumCashCollectedByRiderSince" -> new BigDecimal("820");
+            case "sumUnsettledCashByRider" -> new BigDecimal("1020.5");
+            default -> null;
+        });
+        Clock clock = Clock.fixed(Instant.parse("2026-12-22T10:00:00Z"), ZoneId.of("Asia/Kolkata"));
+
+        RiderDayDto day = new RiderOperationsService(users, attempts, payments, clock).myDay("9000011111");
+
+        assertEquals(6L, day.deliveredToday());
+        assertEquals(1L, day.failedToday());
+        assertEquals(new BigDecimal("820.00"), day.cashCollectedToday());
+        assertEquals(new BigDecimal("1020.50"), day.cashToHandOver());
+        assertEquals(LocalDateTime.parse("2026-12-22T00:00:00"), since[0]);
+
+        PreAuthorize ann = RiderDayController.class.getMethod("myDay",
+                org.springframework.security.core.Authentication.class).getAnnotation(PreAuthorize.class);
+        assertEquals("hasRole('DELIVERY')", ann.value());
     }
 }

@@ -2,11 +2,15 @@ package com.tazatokri.delivery;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,17 +38,49 @@ public class RiderOperationsService {
             BigDecimal codSettledTotal,
             BigDecimal codPendingSettlement) {}
 
+    /** The signed-in rider's own day: what they finished today and the cash to hand over. */
+    public record RiderDayDto(
+            long deliveredToday,
+            long failedToday,
+            BigDecimal cashCollectedToday,
+            BigDecimal cashToHandOver) {}
+
     private final UserRepository users;
     private final DeliveryAttemptRepository attempts;
     private final PaymentRepository payments;
+    private final Clock clock;
 
     public RiderOperationsService(
             UserRepository users,
             DeliveryAttemptRepository attempts,
             PaymentRepository payments) {
+        this(users, attempts, payments, Clock.systemDefaultZone());
+    }
+
+    @Autowired
+    public RiderOperationsService(
+            UserRepository users,
+            DeliveryAttemptRepository attempts,
+            PaymentRepository payments,
+            Clock clock) {
         this.users = users;
         this.attempts = attempts;
         this.payments = payments;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public RiderDayDto myDay(String phone) {
+        User me = users.findByPhone(phone)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        LocalDateTime startOfToday = LocalDate.now(clock).atStartOfDay();
+        long delivered = attempts.countByDeliveryUserIdAndStatusAndFinishedAtGreaterThanEqual(
+                me.getId(), DeliveryStatus.DELIVERED, startOfToday);
+        long failed = attempts.countByDeliveryUserIdAndStatusAndFinishedAtGreaterThanEqual(
+                me.getId(), DeliveryStatus.FAILED, startOfToday);
+        BigDecimal collectedToday = scale(payments.sumCashCollectedByRiderSince(me.getId(), startOfToday));
+        BigDecimal toHandOver = scale(payments.sumUnsettledCashByRider(me.getId()));
+        return new RiderDayDto(delivered, failed, collectedToday, toHandOver);
     }
 
     @Transactional(readOnly = true)
