@@ -811,7 +811,14 @@
       "manualOverride": "कोडशिवाय मंजूर",
       "unassignedToast": "डिलिव्हरी काढून घेतली",
       "assignedTo": "सोपवले: {{name}}"
-    }
+    },
+    "showDetails": "वस्तू, कॉल आणि नकाशा दाखवा ({{count}} वस्तू)",
+    "hideDetails": "तपशील लपवा",
+    "dayTitle": "माझा दिवस",
+    "dayCounts": "आज दिलेल्या: {{delivered}} · न दिलेल्या: {{failed}}",
+    "dayCashToday": "आज घेतलेली रोख",
+    "dayHandOver": "दुकानात द्यायची रोख",
+    "dayHandOverHint": "दिवस संपल्यावर ही रक्कम काउंटरवर द्या."
   },
   "pricing": {
     "priceSet": "दर ठरलेला",
@@ -1179,7 +1186,20 @@
     "qtySold": "{{qty}} {{unit}} विक्री",
     "recentActivity": "अलीकडील घडामोडी",
     "noRecentActivity": "अलीकडील कोणतीही नोंद नाही",
-    "recentActivityEmptyDesc": "अलीकडील ऑर्डर्स, खरेदी, स्टॉक बदल आणि पुरवठादार पेमेंट येथे दिसतात."
+    "recentActivityEmptyDesc": "अलीकडील ऑर्डर्स, खरेदी, स्टॉक बदल आणि पुरवठादार पेमेंट येथे दिसतात.",
+    "glanceTitle": "आजचा दिवस एका नजरेत",
+    "glanceSales": "आजची विक्री",
+    "glanceReceived": "मिळालेले पैसे",
+    "glanceWaiting": "बाकी ऑर्डर",
+    "glanceRiderCash": "रायडरकडे रोख",
+    "attnTitle": "लक्ष द्या",
+    "attnConfirm": "कन्फर्म करायच्या ऑर्डर: {{count}}",
+    "attnPack": "पॅक करायच्या ऑर्डर: {{count}}",
+    "attnOutOfStock": "स्टॉक संपलेल्या वस्तू: {{count}}",
+    "attnRunningLow": "स्टॉक कमी असलेल्या वस्तू: {{count}}",
+    "attnRiderCash": "रायडरकडून {{amount}} रोख घ्या",
+    "attnSupplierDue": "सप्लायरला {{amount}} द्यायचे आहेत",
+    "attnAllClear": "सगळं ठीक आहे. आत्ता काही करायचं नाही."
   },
   "reports": {
     "title": "व्यवसाय अहवाल आणि विश्लेषण",

@@ -55,6 +55,14 @@ export interface DeliveryOrder {
   items: DeliveryOrderLine[]
 }
 
+/** The signed-in rider's own day (GET /api/delivery/my-day). */
+export interface RiderDay {
+  deliveredToday: number
+  failedToday: number
+  cashCollectedToday: string | number
+  cashToHandOver: string | number
+}
+
 export interface DeliverCollectionInput {
   method?: 'CASH' | 'UPI_QR'
   amountCollected?: string

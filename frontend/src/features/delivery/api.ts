@@ -1,5 +1,6 @@
 import { api } from '@/lib/api'
 import type {
+  RiderDay,
   DeliverCollectionInput,
   DeliveryAttempt,
   DeliveryAuditLogResponse,
@@ -52,6 +53,7 @@ export const deliveryApi = {
 
   /** Delivery role: own assigned orders */
   listMyOrders: () => api.get<DeliveryOrder[]>('/api/delivery/orders'),
+  myDay: () => api.get<RiderDay>('/api/delivery/my-day'),
 
   startDelivery: (orderId: number | string) =>
     api.post<DeliveryAttempt>(`/api/delivery/orders/${orderId}/start`),
