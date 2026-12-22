@@ -118,14 +118,14 @@ describe('Phase 1 Design System components', () => {
     await act(async () => {
       await i18n.changeLanguage('mr')
     })
-    expect(screen.getByText('कमी साठा')).toBeInTheDocument()
+    expect(screen.getByText('कमी स्टॉक')).toBeInTheDocument()
     expect(screen.getByText('दर ठरवलेला नाही')).toBeInTheDocument()
 
     await act(async () => {
       await i18n.changeLanguage('hi')
     })
     expect(screen.getByText('कम स्टॉक')).toBeInTheDocument()
-    expect(screen.getByText('कीमत तय नहीं')).toBeInTheDocument()
+    expect(screen.getByText('दाम तय नहीं')).toBeInTheDocument()
   })
 
   it('renders StockMeter, PriceTag, SectionHeader, Stat, EmptyState, ErrorState, and Skeletons', () => {
