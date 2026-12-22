@@ -15,7 +15,7 @@ import {
   type StoreRules,
 } from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
-import { addMoney, dec, formatMoney, mulMoney, subMoney, sumMoney } from '@/lib/money'
+import { addMoney, dec, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
 
 export interface CartContentsProps {
   onCheckout: () => void
@@ -103,19 +103,19 @@ export function CartContents({
               <>
                 <p className="font-semibold">
                   {t('shop.minOrderHint', {
-                    amount: formatMoney(subMoney(rules.minOrder, subtotal)),
+                    amount: formatPrice(subMoney(rules.minOrder, subtotal)),
                   })}
                 </p>
                 <Progress
                   value={minProgress}
-                  aria-label={t('shop.minOrderHint', { amount: formatMoney(rules.minOrder) })}
+                  aria-label={t('shop.minOrderHint', { amount: formatPrice(rules.minOrder) })}
                 />
               </>
             ) : subtotal.lt(rules.freeDeliveryAbove) ? (
               <>
                 <p className="font-semibold">
                   {t('shop.freeDeliveryHint', {
-                    amount: formatMoney(subMoney(rules.freeDeliveryAbove, subtotal)),
+                    amount: formatPrice(subMoney(rules.freeDeliveryAbove, subtotal)),
                   })}
                 </p>
                 <Progress value={freeProgress} aria-label={t('shop.freeDeliveryMet')} />
@@ -150,7 +150,7 @@ export function CartContents({
                       {combo.contentsSummary}
                     </p>
                     <p className="text-muted-foreground text-xs">
-                      <MoneyDisplay value={combo.sellingPrice} /> × {combo.count}
+                      <MoneyDisplay trimZeroPaise value={combo.sellingPrice} /> × {combo.count}
                     </p>
                   </div>
 
@@ -215,7 +215,7 @@ export function CartContents({
                         {name(item)} ({item.unitLabel})
                       </p>
                       <p className="text-muted-foreground text-xs">
-                        <MoneyDisplay value={item.pricePerUnit} /> × {item.count}
+                        <MoneyDisplay trimZeroPaise value={item.pricePerUnit} /> × {item.count}
                       </p>
                     </div>
                   </div>
@@ -262,15 +262,15 @@ export function CartContents({
           <div className="space-y-1 text-sm" aria-live="polite">
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t('cart.subtotal')}</span>
-              <EstimatedAmount value={subtotal.toFixed(2)} />
+              <EstimatedAmount trimZeroPaise value={subtotal.toFixed(2)} />
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t('cart.deliveryFee')}</span>
-              <EstimatedAmount value={deliveryFee.toFixed(2)} />
+              <EstimatedAmount trimZeroPaise value={deliveryFee.toFixed(2)} />
             </div>
             <div className="flex justify-between border-t pt-2 font-bold">
               <span>{t('cart.estimatedTotal')}</span>
-              <EstimatedAmount
+              <EstimatedAmount trimZeroPaise
                 value={estimatedTotal.toFixed(2)}
                 className="font-display text-primary text-lg font-extrabold"
               />

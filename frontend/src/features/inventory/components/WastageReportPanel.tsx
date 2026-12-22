@@ -11,6 +11,7 @@ import { VegetableImage } from '@/components/VegetableImage'
 import { useWastageReport } from '@/features/report/hooks'
 import { fmtDate, fmtDateTime, todayIST } from '@/lib/dates'
 import { formatMoney, formatQty } from '@/lib/money'
+import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 
 export function WastageReportPanel() {
   const { t } = useTranslation()
@@ -196,7 +197,7 @@ export function WastageReportPanel() {
                   </div>
                   <div className="shrink-0 text-right text-xs">
                     <Badge variant="destructive">
-                      {formatQty(v.quantity)} {v.baseUnit}
+                      {formatQtyWithUnit(v.quantity, v.baseUnit, t)}
                     </Badge>
                     {v.estimatedLoss !== null && (
                       <p className="text-destructive money-num mt-0.5 font-bold">
@@ -239,7 +240,7 @@ export function WastageReportPanel() {
                     </td>
                     <td className="px-3 py-2 font-semibold">{entry.vegetableName}</td>
                     <td className="money-num whitespace-nowrap px-3 py-2 font-semibold">
-                      {formatQty(entry.quantity)} {entry.baseUnit}
+                      {formatQtyWithUnit(entry.quantity, entry.baseUnit, t)}
                     </td>
                     <td className="px-3 py-2">
                       <Badge variant="outline" className="mr-1.5">

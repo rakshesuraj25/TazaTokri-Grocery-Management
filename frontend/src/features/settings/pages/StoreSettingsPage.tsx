@@ -264,7 +264,7 @@ export default function StoreSettingsPage() {
           </Card>
 
           <div className="flex justify-end">
-            <Button type="submit" disabled={updateMutation.isPending} className="rounded-full px-6">
+            <Button type="submit" disabled={updateMutation.isPending} className="px-6">
               {updateMutation.isPending ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden />
               ) : (

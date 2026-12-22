@@ -81,14 +81,14 @@ export default function RiderOperationsPage() {
         ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Button asChild variant="outline" size="sm" className="">
               <Link to="/staff/orders">
                 <Truck className="size-4" aria-hidden />
                 {t('riders.orderDispatchBtn')}
               </Link>
             </Button>
             {isOwner && (
-              <Button asChild size="sm" className="rounded-full">
+              <Button asChild size="sm" className="">
                 <Link to="/staff/payments">
                   <Wallet className="size-4" aria-hidden />
                   {t('riders.settleCodBtn')}
@@ -234,14 +234,14 @@ export default function RiderOperationsPage() {
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="flex-1 rounded-full"
+                  className="flex-1"
                   onClick={() => setHistoryTarget(rider)}
                 >
                   <History className="size-3.5" aria-hidden />
                   {t('riders.historyBtn')}
                 </Button>
                 {isOwner && rider.codPendingSettlement > 0 && (
-                  <Button asChild size="sm" className="flex-1 rounded-full">
+                  <Button asChild size="sm" className="flex-1">
                     <Link to="/staff/payments">{t('riders.settleCodBtn')}</Link>
                   </Button>
                 )}

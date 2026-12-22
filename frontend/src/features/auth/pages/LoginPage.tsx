@@ -139,7 +139,7 @@ export default function LoginPage() {
                   )}
                 </div>
 
-                <Button type="submit" size="lg" className="w-full rounded-full" loading={login.isPending}>
+                <Button type="submit" size="lg" className="w-full" loading={login.isPending}>
                   {login.isPending ? t('auth.loggingIn') : t('auth.login')}
                 </Button>
 

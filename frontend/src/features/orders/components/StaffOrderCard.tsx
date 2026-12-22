@@ -196,7 +196,7 @@ export function StaffOrderCard({
           size="sm"
           loading={triggerNotif.isPending}
           onClick={handleWhatsAppUpdate}
-          className="rounded-full"
+          className=""
         >
           <MessageCircle className="size-4" />
           {t('notifications.whatsappUpdateBtn', { defaultValue: 'WhatsApp update' })}
@@ -206,7 +206,7 @@ export function StaffOrderCard({
           <Button
             variant="ghost"
             size="sm"
-            className="text-destructive ml-auto rounded-full"
+            className="text-destructive ml-auto"
             onClick={() => onCancel(order)}
           >
             <XCircle className="size-4" />

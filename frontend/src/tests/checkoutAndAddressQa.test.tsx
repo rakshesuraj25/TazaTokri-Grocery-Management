@@ -102,19 +102,19 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     const { unmount: unmountMid } = renderCheckout()
     await screen.findByText('Office')
     await user.click(screen.getByRole('radio', { name: /office/i }))
-    expect(screen.getAllByText('₹200.00').length).toBeGreaterThanOrEqual(1)
-    expect(screen.getByText('₹30.00')).toBeInTheDocument()
-    expect(screen.getByText('₹230.00')).toBeInTheDocument()
+    expect(screen.getAllByText('₹200').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByText('₹30')).toBeInTheDocument()
+    expect(screen.getByText('₹230')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /place order/i })).toBeEnabled()
     unmountMid()
 
-    // 3. ₹300 subtotal (>= ₹300) -> ₹0.00 fee, ₹300.00 total
+    // 3. ₹300 subtotal (>= ₹300) -> ₹0 fee, ₹300 total
     useCartStore.getState().updateCount('1', '1', 3)
     renderCheckout()
     await screen.findByText('Office')
     await user.click(screen.getByRole('radio', { name: /office/i }))
-    expect(screen.getAllByText('₹300.00').length).toBeGreaterThanOrEqual(2)
-    expect(screen.getByText('₹0.00')).toBeInTheDocument()
+    expect(screen.getAllByText('₹300').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByText('₹0')).toBeInTheDocument()
 
     // Back navigation preserves cart
     await user.click(screen.getByRole('link', { name: /back/i }))
@@ -217,7 +217,7 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     })
     renderCheckout()
     await screen.findByText('Old Home')
-    expect(screen.getByText('₹230.00')).toBeInTheDocument()
+    expect(screen.getByText('₹230')).toBeInTheDocument()
   })
 
   it('allows checkout for valid Indian PINs even when store-settings pincodes array is empty', async () => {

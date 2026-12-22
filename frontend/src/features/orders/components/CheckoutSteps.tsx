@@ -19,7 +19,7 @@ import {
   isSameDayDeliveryIST,
   type StoreRules,
 } from '@/lib/businessRules'
-import { formatMoney, mulMoney, subMoney } from '@/lib/money'
+import { mulMoney, subMoney, formatPrice } from '@/lib/money'
 import type Decimal from 'decimal.js'
 import type { OrderPaymentMethod } from '../types'
 
@@ -95,7 +95,7 @@ export function CheckoutAddressStep({
           <MapPin className="text-primary size-4" aria-hidden />
           1. {t('checkout.deliveryAddress')}
         </h2>
-        <Button variant="outline" size="sm" onClick={onAddAddress} className="rounded-full">
+        <Button variant="outline" size="sm" onClick={onAddAddress} className="">
           <Plus className="size-4" aria-hidden />
           {t('checkout.addAddress')}
         </Button>
@@ -277,7 +277,7 @@ export function CheckoutSummaryCard({
       {!isMinimumOrderMet(subtotal, rules) && (
         <p className="text-warning text-xs font-medium">
           {t('shop.minOrderHint', {
-            amount: formatMoney(subMoney(rules.minOrder, subtotal)),
+            amount: formatPrice(subMoney(rules.minOrder, subtotal)),
           })}
         </p>
       )}
@@ -285,7 +285,7 @@ export function CheckoutSummaryCard({
       {isMinimumOrderMet(subtotal, rules) && subtotal.lt(rules.freeDeliveryAbove) && (
         <p className="text-muted-foreground text-xs">
           {t('shop.freeDeliveryHint', {
-            amount: formatMoney(subMoney(rules.freeDeliveryAbove, subtotal)),
+            amount: formatPrice(subMoney(rules.freeDeliveryAbove, subtotal)),
           })}
         </p>
       )}
@@ -302,7 +302,7 @@ export function CheckoutSummaryCard({
               </p>
               <p className="text-muted-foreground truncate text-xs">{c.contentsSummary}</p>
             </div>
-            <MoneyDisplay value={mulMoney(c.sellingPrice, c.count).toFixed(2)} />
+            <MoneyDisplay trimZeroPaise value={mulMoney(c.sellingPrice, c.count).toFixed(2)} />
           </li>
         ))}
         {items.map((i) => (
@@ -316,7 +316,7 @@ export function CheckoutSummaryCard({
                 {name(i)} ({i.unitLabel}) × {i.count}
               </span>
             </div>
-            <MoneyDisplay value={mulMoney(i.pricePerUnit, i.count).toFixed(2)} />
+            <MoneyDisplay trimZeroPaise value={mulMoney(i.pricePerUnit, i.count).toFixed(2)} />
           </li>
         ))}
       </ul>
@@ -326,7 +326,7 @@ export function CheckoutSummaryCard({
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold">Loyalty Points ({loyalty.balance} pts available)</span>
             <span className="text-muted-foreground">
-              1 pt = {formatMoney(loyalty.rupeesPerPoint)}
+              1 pt = {formatPrice(loyalty.rupeesPerPoint)}
             </span>
           </div>
           {onRedeemPointsChange && (
@@ -424,7 +424,7 @@ export function CheckoutSummaryCard({
           )}
           {appliedPromo && (
             <p className="text-primary font-medium">
-              Code {appliedPromo.code} applied (−{formatMoney(appliedPromo.discountAmount)})
+              Code {appliedPromo.code} applied (−{formatPrice(appliedPromo.discountAmount)})
             </p>
           )}
         </div>
@@ -433,27 +433,27 @@ export function CheckoutSummaryCard({
       <div className="space-y-1 border-t pt-2 text-sm" aria-live="polite">
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t('cart.subtotal')}</span>
-          <EstimatedAmount value={subtotal.toFixed(2)} />
+          <EstimatedAmount trimZeroPaise value={subtotal.toFixed(2)} />
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t('cart.deliveryFee')}</span>
-          <EstimatedAmount value={deliveryFee.toFixed(2)} />
+          <EstimatedAmount trimZeroPaise value={deliveryFee.toFixed(2)} />
         </div>
         {loyaltyDiscount && loyaltyDiscount.gt(0) && (
           <div className="flex justify-between text-primary">
             <span>{t('checkout.loyaltyDiscount')}</span>
-            <span>−{formatMoney(loyaltyDiscount.toNumber())}</span>
+            <span>−{formatPrice(loyaltyDiscount.toNumber())}</span>
           </div>
         )}
         {appliedPromo && appliedPromo.discountAmount > 0 && (
           <div className="flex justify-between text-primary">
             <span>Promo ({appliedPromo.code})</span>
-            <span>−{formatMoney(appliedPromo.discountAmount)}</span>
+            <span>−{formatPrice(appliedPromo.discountAmount)}</span>
           </div>
         )}
         <div className="flex justify-between border-t pt-2 font-bold">
           <span>{t('cart.estimatedTotal')}</span>
-          <EstimatedAmount
+          <EstimatedAmount trimZeroPaise
             value={estimatedTotal.toFixed(2)}
             className="font-display text-primary text-lg font-extrabold"
           />

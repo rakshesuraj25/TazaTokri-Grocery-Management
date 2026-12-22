@@ -56,7 +56,12 @@
     "reset": "मूळ सेटिंग्ज करा",
     "total": "एकूण",
     "breadcrumbAria": "नेव्हिगेशन मार्ग",
-    "inactive": "निष्क्रिय"
+    "inactive": "निष्क्रिय",
+    "themeOption": {
+      "system": "फोनप्रमाणे",
+      "light": "लाइट",
+      "dark": "डार्क"
+    }
   },
   "auth": {
     "login": "लॉगिन करा",

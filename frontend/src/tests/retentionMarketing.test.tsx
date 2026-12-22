@@ -180,6 +180,6 @@ describe('Customer Retention & Promotional Offers', () => {
 
     await waitFor(() => expect(validateSpy).toHaveBeenCalledTimes(2))
     expect(screen.getByText(/code fresh20 applied/i)).toBeInTheDocument()
-    expect(screen.getAllByText(/−₹40\.00/).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText(/−₹40/).length).toBeGreaterThanOrEqual(2)
   })
 })

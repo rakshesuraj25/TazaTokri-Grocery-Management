@@ -74,13 +74,13 @@ export default function PurchasesPage() {
         ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Button asChild variant="outline" size="sm" className="">
               <Link to="/staff/suppliers">
                 <Truck className="size-4" aria-hidden />
                 {t('staff.purchase.suppliersTitle')}
               </Link>
             </Button>
-            <Button asChild size="sm" className="rounded-full">
+            <Button asChild size="sm" className="">
               <Link to="/staff/purchases/new">
                 <Plus className="size-4" aria-hidden />
                 {t('staff.purchase.newPurchase')}
@@ -118,7 +118,7 @@ export default function PurchasesPage() {
         <EmptyState
           title={t('staff.purchase.ownerListHint')}
           action={
-            <Button asChild className="rounded-full">
+            <Button asChild className="">
               <Link to="/staff/purchases/new">{t('staff.purchase.newPurchase')}</Link>
             </Button>
           }
@@ -215,7 +215,7 @@ export default function PurchasesPage() {
             <EmptyState
               title={t('common.noData')}
               action={
-                <Button asChild className="rounded-full">
+                <Button asChild className="">
                   <Link to="/staff/purchases/new">{t('staff.purchase.newPurchase')}</Link>
                 </Button>
               }
@@ -308,7 +308,7 @@ export default function PurchasesPage() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-full"
+              className=""
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
             >
@@ -317,7 +317,7 @@ export default function PurchasesPage() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-full"
+              className=""
               disabled={list.length === 0}
               onClick={() => setPage((p) => p + 1)}
             >

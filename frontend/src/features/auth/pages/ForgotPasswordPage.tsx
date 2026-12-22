@@ -145,7 +145,7 @@ export default function ForgotPasswordPage() {
                       onChange={(e) => setPhone(e.target.value)}
                     />
                   </div>
-                  <Button type="submit" size="lg" className="w-full rounded-full" loading={loading}>
+                  <Button type="submit" size="lg" className="w-full" loading={loading}>
                     {t('auth.sendVerificationCode')}
                   </Button>
                 </form>
@@ -200,7 +200,7 @@ export default function ForgotPasswordPage() {
                     <Button
                       type="button"
                       variant="outline"
-                      className="rounded-full"
+                      className=""
                       onClick={() => {
                         setStep('request')
                         setError(null)
@@ -208,7 +208,7 @@ export default function ForgotPasswordPage() {
                     >
                       {t('common.back')}
                     </Button>
-                    <Button type="submit" className="flex-1 rounded-full" loading={loading}>
+                    <Button type="submit" className="flex-1" loading={loading}>
                       {t('auth.resetPasswordTitle')}
                     </Button>
                   </div>
