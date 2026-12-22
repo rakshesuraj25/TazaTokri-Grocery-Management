@@ -2,6 +2,7 @@ import { api } from '@/lib/api'
 import type {
   BusinessIntelligenceReportResponse,
   DailyReportResponse,
+  DaySummaryResponse,
   OperationalHealthResponse,
   WastageReportResponse,
 } from './types'
@@ -27,6 +28,9 @@ export const reportApi = {
     const qs = params.toString() ? `?${params.toString()}` : ''
     return api.get<BusinessIntelligenceReportResponse>(`/api/reports/intelligence${qs}`)
   },
+
+  /** OWNER only — today's summary and warnings as numbers (Phase 4.3) */
+  getDaySummary: () => api.get<DaySummaryResponse>('/api/reports/day-summary'),
 
   /** OWNER and STAFF — Operational health, database connectivity, backup status & provider flags */
   getOperationalHealth: () => api.get<OperationalHealthResponse>('/api/ops/health'),
