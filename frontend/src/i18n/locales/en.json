@@ -152,7 +152,8 @@
     "notifications": "Notifications",
     "retentionPromos": "Retention & Promos",
     "backups": "Backups",
-    "complaints": "Complaints"
+    "complaints": "Complaints",
+    "buyList": "Buy list"
   },
   "roles": {
     "OWNER": "Owner",
@@ -1835,5 +1836,27 @@
       "APPROVED": "Refund approved",
       "REJECTED": "Not approved"
     }
+  },
+  "buyList": {
+    "title": "Tomorrow's buy list",
+    "forDate": "For {{date}}, based on recent sales and stock",
+    "coverLabel": "Buy enough for",
+    "cover1": "1 day",
+    "cover2": "2 days",
+    "cover3": "3 days",
+    "loading": "Working out what to buy…",
+    "emptyTitle": "Nothing to buy",
+    "emptyDesc": "Stock covers the expected sales. Check again tomorrow.",
+    "noHistory": "Items with too little sales history to suggest: {{count}}. Check these yourself.",
+    "items": "Items to buy",
+    "estimatedTotal": "Estimated cost",
+    "howItWorks": "Quantities = average daily sales × days chosen − stock in hand. Each item is placed with the supplier who charged the least last time. Change anything on the purchase form before saving.",
+    "noSupplier": "No recent supplier",
+    "noSupplierHint": "Nobody sold these in the last 90 days. Choose the supplier and rate on the purchase form.",
+    "urgent": "Urgent",
+    "stockAndSales": "In stock {{stock}} · sells {{perDay}} a day",
+    "atRate": "at {{rate}}",
+    "startPurchase": "Start purchase",
+    "startPurchaseNoSupplier": "Start purchase, choose supplier"
   }
 }
