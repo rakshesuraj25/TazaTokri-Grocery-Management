@@ -214,7 +214,10 @@
     "deliveryStripSummary": "Min order {{min}} · Free delivery above {{free}} · Fee {{fee}}",
     "addAllUsuals": "Add all usuals",
     "catalogHeading": "Fresh Vegetables",
-    "itemsCountLabel": "items"
+    "itemsCountLabel": "items",
+    "viewLabel": "View",
+    "viewCards": "Cards",
+    "viewList": "List"
   },
   "cart": {
     "title": "Your Cart",
@@ -256,7 +259,8 @@
     "enterPromoPlaceholder": "Enter promo code",
     "loyaltyDiscount": "Loyalty Discount",
     "promoCodeLabel": "Promo Code",
-    "promoPlaceholder": "Enter promo code"
+    "promoPlaceholder": "Enter promo code",
+    "changeAddress": "Change address ({{count}} saved)"
   },
   "orders": {
     "title": "My Orders",
