@@ -12,6 +12,7 @@ import { useCreateSale } from './hooks'
 import { canSellItem } from './quickSaleHelpers'
 import type { BillLine } from './components/QuickSaleBill'
 import type { SalePaymentMethod, SaleResponse } from './types'
+import { rememberRecentItem } from './recentItems'
 
 export function useQuickSaleController() {
   const { t } = useTranslation()
@@ -73,6 +74,7 @@ export function useQuickSaleController() {
 
   const handleAddQty = useCallback((item: StaffCatalogItem, baseQty: string) => {
     setSubmitError(null)
+    rememberRecentItem(item.id)
     setLines((prev) => {
       const existing = prev.find((l) => String(l.item.id) === String(item.id))
       if (existing) {

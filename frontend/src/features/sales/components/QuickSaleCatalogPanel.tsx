@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Search, X } from 'lucide-react'
+import { LayoutGrid, List, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
@@ -9,6 +9,14 @@ import { getCategoryTheme } from '@/lib/categoryTheme'
 import { translateCategory } from '@/lib/i18nFormatters'
 import { canSellItem } from '../quickSaleHelpers'
 import { QuickSaleTile } from './QuickSaleTile'
+import { QuickSaleRow } from './QuickSaleRow'
+import {
+  getQuickSaleView,
+  getRecentItemIds,
+  setQuickSaleView,
+  sortRecentFirst,
+  type QuickSaleView,
+} from '../recentItems'
 import type { BillLine } from './QuickSaleBill'
 
 /**
@@ -17,6 +25,8 @@ import type { BillLine } from './QuickSaleBill'
  */
 const CARD_GRID =
   'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.5rem),1fr))] gap-2.5 sm:gap-3'
+
+const EMPTY_IDS: string[] = []
 
 interface QuickSaleCatalogPanelProps {
   search: string
@@ -48,8 +58,30 @@ export function QuickSaleCatalogPanel({
   const { t } = useTranslation()
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [highlightedIdx, setHighlightedIdx] = useState(0)
+  const [view, setView] = useState<QuickSaleView>(getQuickSaleView)
+  const changeView = (next: QuickSaleView) => {
+    setView(next)
+    setQuickSaleView(next)
+  }
 
-  const clampedIdx = filtered.length > 0 ? Math.min(highlightedIdx, filtered.length - 1) : 0
+  // List mode puts the vegetables this counter billed recently at the top (while not searching).
+  // The order is only refreshed when a new bill starts, so rows never move under a finger mid-bill.
+  const billEmpty = syncedLines.length === 0
+  const [recentSnapshot, setRecentSnapshot] = useState<string[]>(getRecentItemIds)
+  const [snapshotKey, setSnapshotKey] = useState(`${view}:${billEmpty}`)
+  if (snapshotKey !== `${view}:${billEmpty}`) {
+    // Take a fresh order only when the bill is empty (start of a sale); keep it while billing.
+    setSnapshotKey(`${view}:${billEmpty}`)
+    if (billEmpty) setRecentSnapshot(getRecentItemIds())
+  }
+  const recentIds = view === 'list' ? recentSnapshot : EMPTY_IDS
+  const recentSet = useMemo(() => new Set(recentIds), [recentIds])
+  const displayed = useMemo(
+    () => (view === 'list' && !search.trim() ? sortRecentFirst(filtered, recentIds) : filtered),
+    [view, search, filtered, recentIds],
+  )
+
+  const clampedIdx = displayed.length > 0 ? Math.min(highlightedIdx, displayed.length - 1) : 0
   const qtyByVegId = useMemo(
     () => new Map(syncedLines.map((l) => [String(l.item.id), l.quantity])),
     [syncedLines],
@@ -72,15 +104,15 @@ export function QuickSaleCatalogPanel({
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
-      if (filtered.length === 0) return
+      if (displayed.length === 0) return
       e.preventDefault()
-      setHighlightedIdx((prev) => Math.min(prev + 1, filtered.length - 1))
+      setHighlightedIdx((prev) => Math.min(prev + 1, displayed.length - 1))
     } else if (e.key === 'ArrowUp') {
-      if (filtered.length === 0) return
+      if (displayed.length === 0) return
       e.preventDefault()
       setHighlightedIdx((prev) => Math.max(prev - 1, 0))
     } else if (e.key === 'Enter') {
-      const targetItem = filtered[clampedIdx]
+      const targetItem = displayed[clampedIdx]
       if (!targetItem) return
       if (canSellItem(targetItem)) {
         e.preventDefault()
@@ -136,7 +168,8 @@ export function QuickSaleCatalogPanel({
         </p>
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex items-start gap-2">
+      <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1">
         {categories.map((cat) => {
           const theme = cat === 'ALL' ? null : getCategoryTheme(cat)
           const active = category === cat
@@ -161,6 +194,35 @@ export function QuickSaleCatalogPanel({
             </button>
           )
         })}
+      </div>
+        <div
+          role="radiogroup"
+          aria-label={t('staff.sale.viewLabel')}
+          className="border-border bg-card flex shrink-0 rounded-md border p-0.5"
+        >
+          {(
+            [
+              ['grid', LayoutGrid, t('staff.sale.viewGrid')],
+              ['list', List, t('staff.sale.viewList')],
+            ] as const
+          ).map(([key, Icon, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={view === key}
+              aria-label={label}
+              title={label}
+              data-testid={`quick-sale-view-${key}`}
+              onClick={() => changeView(key)}
+              className={`inline-flex size-9 items-center justify-center rounded-sm transition-colors ${
+                view === key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Icon className="size-4" aria-hidden />
+            </button>
+          ))}
+        </div>
       </div>
 
       {isLoading ? (
@@ -192,12 +254,25 @@ export function QuickSaleCatalogPanel({
             ) : undefined
           }
         />
+      ) : view === 'list' ? (
+        <ul data-testid="quick-sale-list" className="space-y-1.5">
+          {displayed.map((item, idx) => (
+            <QuickSaleRow
+              key={String(item.id)}
+              item={item}
+              inBillQty={qtyByVegId.get(String(item.id))}
+              highlighted={search.trim().length > 0 && idx === clampedIdx}
+              recent={!search.trim() && recentSet.has(String(item.id))}
+              onAddQty={onAddQty}
+            />
+          ))}
+        </ul>
       ) : (
         <div
           data-testid="quick-sale-grid"
           className={CARD_GRID}
         >
-          {filtered.map((item, idx) => {
+          {displayed.map((item, idx) => {
             const inBillQty = qtyByVegId.get(String(item.id))
             const isHighlighted = search.trim().length > 0 && idx === clampedIdx
             return (

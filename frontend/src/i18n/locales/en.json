@@ -411,7 +411,12 @@
         "add": "add",
         "clear": "clear",
         "payment": "payment"
-      }
+      },
+      "recentTag": "recent",
+      "lowStock": "Low",
+      "viewLabel": "View",
+      "viewGrid": "Cards",
+      "viewList": "List"
     },
     "stock": {
       "title": "Stock",
@@ -484,7 +489,8 @@
       "kgThreshold": "KG threshold",
       "bunchThreshold": "BUNCH threshold",
       "pieceThreshold": "PIECE threshold",
-      "unitThreshold": "{{unit}} threshold"
+      "unitThreshold": "{{unit}} threshold",
+      "quickAmounts": "Quick amounts"
     },
     "orders": {
       "title": "Orders",
@@ -690,6 +696,17 @@
       "disabledBadge": "Disabled",
       "namePlaceholder": "Daily Cooking Combo",
       "descPlaceholder": "Fresh everyday kitchen essentials"
+    },
+    "packing": {
+      "start": "Packing mode",
+      "title": "Packing mode",
+      "progress": "Order {{current}} of {{total}}",
+      "tickAll": "Tick every item to continue",
+      "packedNext": "Packed, next order",
+      "skip": "Skip",
+      "exit": "Exit",
+      "allDone": "All confirmed orders are packed",
+      "noOrders": "No confirmed orders to pack"
     }
   },
   "delivery": {
