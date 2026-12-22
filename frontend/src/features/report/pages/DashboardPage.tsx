@@ -21,6 +21,7 @@ import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { Stat } from '@/components/Stat'
 import { DashboardGlance } from '../components/DashboardGlance'
+import { DaySummaryCard } from '../components/DaySummaryCard'
 import { StatGridSkeleton } from '@/components/Skeletons'
 import { toApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
@@ -102,6 +103,9 @@ export default function DashboardPage() {
         <>
           {/* 0. The day at a glance: 4 numbers and what needs doing now */}
           <DashboardGlance data={data} />
+
+          {/* 0b. Today in short: plain sentences and warnings (Phase 4.3) */}
+          <DaySummaryCard />
 
           {/* 1. Money today, then order counts */}
           <MoneyTodayCards data={data} />

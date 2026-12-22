@@ -49,7 +49,7 @@ export function DashboardGlance({ data }: { data: BusinessOverviewResponse }) {
     attention.push({
       key: 'low',
       text: t('overview.attnRunningLow', { count: runningLow }),
-      to: '/staff/purchases/new',
+      to: '/staff/buy-list',
       tone: 'warning',
     })
   if (dec(cashWithRiders).gt(0))
