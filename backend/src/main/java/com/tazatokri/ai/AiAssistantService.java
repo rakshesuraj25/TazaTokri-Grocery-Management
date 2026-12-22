@@ -678,10 +678,10 @@ public class AiAssistantService {
 
 		String unitRegex = "(kg|kilo|किलो|कि\\.?ग्रॅ\\.?|g|gm|gms|gram|grams|ग्रॅम|ग्राम|bunch|bunches|जुडी|गड्डी|pc|pcs|piece|pieces|नग)";
 		Pattern qtyFirst = Pattern.compile(
-				"^\\s*(?:[-*•]|\\d+\\.)?\\s*(\\d+(?:\\.\\d+)?)\\s*" + unitRegex + "?\\s+(.+?)\\s*$",
+				"^\\s*(?:[-*•]|\\d+\\.(?=\\s))?\\s*(\\d+(?:\\.\\d+)?)\\s*" + unitRegex + "?\\s+(.+?)\\s*$",
 				Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 		Pattern nameFirst = Pattern.compile(
-				"^\\s*(?:[-*•]|\\d+\\.)?\\s*(.+?)\\s*[-:]?\\s*(\\d+(?:\\.\\d+)?)\\s*" + unitRegex + "?\\s*$",
+				"^\\s*(?:[-*•]|\\d+\\.(?=\\s))?\\s*(.+?)\\s*[-:]?\\s*(\\d+(?:\\.\\d+)?)\\s*" + unitRegex + "?\\s*$",
 				Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
 		for (String segment : rawLines) {
