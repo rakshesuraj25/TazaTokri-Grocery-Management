@@ -30,6 +30,7 @@ import {
   DatabaseBackup,
   MessageSquareWarning,
   ClipboardList,
+  PieChart,
 } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
@@ -218,6 +219,11 @@ export function StaffLayout() {
                   to: '/staff/reports',
                   icon: <BarChart3 className="size-5 shrink-0" aria-hidden />,
                   label: t('nav.businessReports'),
+                },
+                {
+                  to: '/staff/vegetable-profit',
+                  icon: <PieChart className="size-5 shrink-0" aria-hidden />,
+                  label: t('nav.vegetableProfit'),
                 },
               ],
             },
