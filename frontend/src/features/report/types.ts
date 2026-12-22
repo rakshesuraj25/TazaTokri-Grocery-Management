@@ -187,6 +187,42 @@ export interface BusinessIntelligenceReportResponse {
   vegetableProfit?: VegetableProfitLineDto[]
 }
 
+/** Phase 4.3: today's summary as numbers; the screen writes the sentences. */
+export interface DaySummaryItem {
+  vegetableId: number
+  nameEn: string
+  nameMr: string | null
+  nameHi: string | null
+  unit: string
+  qty: string | number
+  amount: string | number | null
+}
+
+export type DaySummaryWarningCode = 'CASH_DIFFERENCE' | 'CANCELLED_BILLS' | 'BELOW_COST' | 'NEGATIVE_STOCK'
+
+export interface DaySummaryWarning {
+  code: DaySummaryWarningCode
+  amount: string | number | null
+  count: number | null
+  date: string | null
+  items: DaySummaryItem[]
+}
+
+export interface DaySummaryResponse {
+  date: string
+  sales: string | number
+  yesterdaySales: string | number
+  /** null when there were no sales yesterday */
+  changePercent: string | number | null
+  counterBills: number
+  onlineOrders: number
+  topSeller: DaySummaryItem | null
+  mostWasted: DaySummaryItem | null
+  wastageCost: string | number
+  profitAfterWastage: string | number
+  warnings: DaySummaryWarning[]
+}
+
 /** Profit and wastage for one vegetable over the report period (costs are estimates). */
 export interface VegetableProfitLineDto {
   vegetableId: number

@@ -1879,5 +1879,26 @@
     "wasteLine": "{{qty}} फेंका ({{pct}}%)",
     "margin": "{{pct}}% मार्जिन",
     "noCost": "खरीद की एंट्री नहीं, इसलिए मुनाफ़ा पता नहीं"
+  },
+  "daySummary": {
+    "title": "आज का संक्षेप",
+    "warningsTitle": "इसे देखें",
+    "quiet": "आज अभी तक कोई बिक्री दर्ज नहीं हुई.",
+    "sales": "आज की बिक्री: {{sales}}.",
+    "salesSame": "आज की बिक्री: {{sales}}, कल जितनी ही.",
+    "salesUp": "आज की बिक्री: {{sales}}, कल से {{pct}}% ज़्यादा (कल {{yesterday}}).",
+    "salesDown": "आज की बिक्री: {{sales}}, कल से {{pct}}% कम (कल {{yesterday}}).",
+    "counts": "काउंटर बिल: {{bills}} · ऑनलाइन ऑर्डर: {{orders}}.",
+    "topSeller": "सबसे ज़्यादा बिका: {{name}}, {{qty}}, {{amount}}.",
+    "profit": "बर्बादी के बाद अनुमानित मुनाफ़ा: {{amount}}.",
+    "mostWasted": "सबसे ज़्यादा बर्बादी: {{name}}, {{qty}} (लगभग {{amount}} गया).",
+    "mostWastedNoCost": "सबसे ज़्यादा बर्बादी: {{name}}, {{qty}}.",
+    "wastageTotal": "आज बर्बादी में गया: लगभग {{amount}}.",
+    "cashShort": "{{date}} के नकद मिलान में नकद {{amount}} कम निकला.",
+    "cashOver": "{{date}} के नकद मिलान में नकद {{amount}} ज़्यादा निकला.",
+    "cancelledBills": "आज रद्द किए गए काउंटर बिल: {{count}}. वजह देखें.",
+    "belowCost": "आज खरीद दाम से कम पर बिका: {{names}}. इनके दाम देखें.",
+    "negativeStock": "स्टॉक शून्य से नीचे दिख रहा है: {{names}}. स्टॉक गिनती ठीक करें.",
+    "andMore": " और {{count}}"
   }
 }
