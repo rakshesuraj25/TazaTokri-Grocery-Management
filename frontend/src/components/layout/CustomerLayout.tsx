@@ -59,7 +59,7 @@ export function CustomerLayout() {
             <div className="hidden lg:inline-flex">
               <RoleSwitcher />
             </div>
-            <ThemeSwitcher />
+            <ThemeSwitcher className="hidden sm:inline-flex" />
             <LanguageSwitcher />
 
             {isShopRoute ? (

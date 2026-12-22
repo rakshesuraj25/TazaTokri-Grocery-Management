@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Plus, Search, ShoppingBag, Sprout } from 'lucide-react'
+import { LayoutGrid, List, Plus, Search, ShoppingBag, Sprout } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
@@ -36,6 +36,8 @@ import { ShopFeaturedCategories } from '../components/ShopFeaturedCategories'
 import { ShopToolbar } from '../components/ShopToolbar'
 import { ShopTrustFooter } from '../components/ShopTrustFooter'
 
+const SHOP_VIEW_KEY = 'tazatokri-shop-view'
+
 export default function ShopPage() {
   const { t } = useTranslation()
   const { name } = useVegetableName()
@@ -57,6 +59,21 @@ export default function ShopPage() {
   const [category, setCategory] = useState<string>('ALL')
   const [inStockOnly, setInStockOnly] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
+  const [shopView, setShopView] = useState<'card' | 'row'>(() => {
+    try {
+      return localStorage.getItem(SHOP_VIEW_KEY) === 'row' ? 'row' : 'card'
+    } catch {
+      return 'card'
+    }
+  })
+  const changeShopView = (next: 'card' | 'row') => {
+    setShopView(next)
+    try {
+      localStorage.setItem(SHOP_VIEW_KEY, next)
+    } catch {
+      /* ignore */
+    }
+  }
   const [saveBasketOpen, setSaveBasketOpen] = useState(false)
   const [prunedNames, setPrunedNames] = useState<string[]>([])
 
@@ -258,9 +275,41 @@ export default function ShopPage() {
             {t('shop.catalogHeading', { defaultValue: 'Fresh Vegetables' })}
           </h2>
           {hasCatalogData && (
-            <span className="text-brand-muted money-num text-xs font-medium">
-              {filtered.length} {t('shop.itemsCountLabel', { defaultValue: 'items' })}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-brand-muted money-num text-xs font-medium">
+                {filtered.length} {t('shop.itemsCountLabel', { defaultValue: 'items' })}
+              </span>
+              <div
+                role="radiogroup"
+                aria-label={t('shop.viewLabel')}
+                className="border-border bg-card flex rounded-md border p-0.5"
+              >
+                {(
+                  [
+                    ['card', LayoutGrid, t('shop.viewCards')],
+                    ['row', List, t('shop.viewList')],
+                  ] as const
+                ).map(([key, Icon, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="radio"
+                    aria-checked={shopView === key}
+                    aria-label={label}
+                    title={label}
+                    data-testid={`shop-view-${key}`}
+                    onClick={() => changeShopView(key)}
+                    className={`inline-flex size-9 items-center justify-center rounded-sm transition-colors ${
+                      shopView === key
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
         </div>
 
@@ -290,10 +339,14 @@ export default function ShopPage() {
         ) : (
           <div
             id="shop-catalog"
-            className="grid grid-cols-2 gap-2.5 min-[390px]:gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
+            className={
+              shopView === 'row'
+                ? 'grid gap-2 lg:grid-cols-2'
+                : 'grid grid-cols-2 gap-2.5 min-[390px]:gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5'
+            }
           >
             {filtered.map((veg, idx) => (
-              <VegetableCard key={veg.id} vegetable={veg} priority={idx < 4} />
+              <VegetableCard key={veg.id} vegetable={veg} priority={idx < 4} layout={shopView} />
             ))}
           </div>
         )}
