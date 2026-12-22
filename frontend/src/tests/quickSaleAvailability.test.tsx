@@ -87,7 +87,7 @@ describe('Enter key in Quick Sale search', () => {
 describe('Quick Sale bill', () => {
   it.each([
     ['en', 'Unavailable today. Remove it to save the sale.'],
-    ['mr', 'आज उपलब्ध नाही. विक्री जतन करण्यासाठी ही भाजी काढा.'],
+    ['mr', 'आज उपलब्ध नाही. विक्री नोंदवण्यासाठी ही भाजी काढा.'],
     ['hi', 'आज उपलब्ध नहीं है। बिक्री दर्ज करने के लिए यह सब्ज़ी हटाएँ।'],
   ])('blocks saving until the unavailable line is removed (%s)', async (lang, message) => {
     await i18n.changeLanguage(lang)
