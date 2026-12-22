@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LayoutGrid, List, Plus, Search, ShoppingBag, Sprout } from 'lucide-react'
+import { ClipboardList, LayoutGrid, List, Plus, Search, ShoppingBag, Sprout } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
@@ -35,6 +35,7 @@ import { ShopHero } from '../components/ShopHero'
 import { ShopFeaturedCategories } from '../components/ShopFeaturedCategories'
 import { ShopToolbar } from '../components/ShopToolbar'
 import { ShopTrustFooter } from '../components/ShopTrustFooter'
+import { ListToBasketDialog } from '../components/ListToBasketDialog'
 
 const SHOP_VIEW_KEY = 'tazatokri-shop-view'
 
@@ -75,6 +76,7 @@ export default function ShopPage() {
     }
   }
   const [saveBasketOpen, setSaveBasketOpen] = useState(false)
+  const [listOpen, setListOpen] = useState(false)
   const [prunedNames, setPrunedNames] = useState<string[]>([])
 
   useEffect(() => {
@@ -151,6 +153,14 @@ export default function ShopPage() {
     setSaveBasketOpen(true)
   }
 
+  const handleOpenList = () => {
+    if (!user) {
+      navigate('/login?next=%2Fshop')
+      return
+    }
+    setListOpen(true)
+  }
+
   const handleAddAllUsuals = () => {
     let added = 0
     for (const veg of usualVegetables) {
@@ -209,6 +219,21 @@ export default function ShopPage() {
           })}
         </span>
       </div>
+
+      {hasCatalogData && (
+        <button
+          type="button"
+          onClick={handleOpenList}
+          data-testid="shop-list-open"
+          className="border-primary/30 bg-primary/5 hover:bg-primary/10 flex min-h-12 w-full items-center gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-left"
+        >
+          <ClipboardList className="text-primary size-5 shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold">{t('shopList.open')}</span>
+            <span className="text-muted-foreground block text-xs">{t('shopList.openHint')}</span>
+          </span>
+        </button>
+      )}
 
       <ShopToolbar
         search={search}
@@ -398,6 +423,7 @@ export default function ShopPage() {
         onDismissPruned={() => setPrunedNames([])}
       />
 
+      <ListToBasketDialog open={listOpen} onOpenChange={setListOpen} catalog={catalog.data ?? []} />
       <SaveCurrentBasketDialog
         open={saveBasketOpen}
         items={items}

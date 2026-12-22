@@ -13,7 +13,8 @@ public record BusinessIntelligenceReport(
 		List<StockMovementLine> stockMovements,
 		SalesPerformance salesPerformance,
 		ProfitabilitySummary profitability,
-		List<PurchaseBatchLine> freshnessBatches) {
+		List<PurchaseBatchLine> freshnessBatches,
+		List<VegetableProfit.Line> vegetableProfit) {
 
 	public record InventoryValuation(
 			BigDecimal totalEstimatedValue,
