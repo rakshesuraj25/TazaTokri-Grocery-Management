@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { Stat } from '@/components/Stat'
+import { DashboardGlance } from '../components/DashboardGlance'
 import { StatGridSkeleton } from '@/components/Skeletons'
 import { toApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
@@ -99,6 +100,9 @@ export default function DashboardPage() {
         />
       ) : (
         <>
+          {/* 0. The day at a glance: 4 numbers and what needs doing now */}
+          <DashboardGlance data={data} />
+
           {/* 1. Money today, then order counts */}
           <MoneyTodayCards data={data} />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

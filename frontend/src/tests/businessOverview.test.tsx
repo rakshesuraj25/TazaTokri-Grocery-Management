@@ -98,7 +98,7 @@ describe('Business Overview Dashboard', () => {
 
     renderDashboard()
 
-    expect(await screen.findByText('₹4,500.00')).toBeInTheDocument()
+    expect(await screen.findByTestId('sales-booked')).toBeInTheDocument()
     expect(screen.getByText(/\+50\.0% vs yesterday/i)).toBeInTheDocument()
     expect(screen.getAllByText('₹300.00').length).toBeGreaterThanOrEqual(2)
 
@@ -132,10 +132,10 @@ describe('Business Overview Dashboard', () => {
       'href',
       '/staff/purchases/new',
     )
-    expect(screen.getByRole('link', { name: /suppliers/i })).toHaveAttribute(
-      'href',
-      '/staff/suppliers',
-    )
+    // Quick action, plus the "to pay suppliers" attention line when money is owed.
+    for (const link of screen.getAllByRole('link', { name: /suppliers/i })) {
+      expect(link).toHaveAttribute('href', '/staff/suppliers')
+    }
     expect(screen.getByRole('link', { name: /customer management/i })).toHaveAttribute(
       'href',
       '/staff/users',

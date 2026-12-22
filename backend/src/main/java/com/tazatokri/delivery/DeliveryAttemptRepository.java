@@ -22,6 +22,9 @@ public interface DeliveryAttemptRepository extends JpaRepository<DeliveryAttempt
 
 	List<DeliveryAttempt> findByDeliveryUserIdOrderByIdDesc(Long deliveryUserId, Pageable pageable);
 
+	long countByDeliveryUserIdAndStatusAndFinishedAtGreaterThanEqual(
+			Long deliveryUserId, DeliveryStatus status, java.time.LocalDateTime from);
+
 	interface RiderStatusCount {
 		Long getDeliveryUserId();
 		DeliveryStatus getStatus();
