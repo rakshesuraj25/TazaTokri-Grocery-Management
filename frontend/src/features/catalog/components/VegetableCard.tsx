@@ -17,9 +17,11 @@ import type { PublicUnitOption, PublicVegetable } from '../types'
 interface VegetableCardProps {
   vegetable: PublicVegetable
   priority?: boolean
+  /** 'row' is the compact list layout (one line per vegetable); same cart rules as the card. */
+  layout?: 'card' | 'row'
 }
 
-export function VegetableCard({ vegetable, priority = false }: VegetableCardProps) {
+export function VegetableCard({ vegetable, priority = false, layout = 'card' }: VegetableCardProps) {
   const { t } = useTranslation()
   const { name, subtitle } = useVegetableName()
   const sortedOptions = useMemo(
@@ -99,6 +101,126 @@ export function VegetableCard({ vegetable, priority = false }: VegetableCardProp
     })
   }
 
+  const sizeChips = (
+    <div
+            className="flex flex-wrap gap-1.5"
+            role="radiogroup"
+            aria-label={t('shop.chooseSize')}
+          >
+            {sortedOptions.map((opt) => {
+              const active = selectedUnit?.unitId === opt.unitId
+              const optExceedsTotalStock =
+                availableStockDec !== null && dec(opt.quantityInBaseUnit).gt(availableStockDec)
+              return (
+                <button
+                  key={opt.unitId}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  disabled={optExceedsTotalStock}
+                  onClick={() => setSelectedUnitId(opt.unitId)}
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-[8px] border px-2.5 py-1.5 text-[13px] leading-snug font-semibold whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-45 ${
+                    active
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-secondary/60 text-secondary-foreground hover:bg-secondary'
+                  }`}
+                >
+                  {opt.defaultOption && (
+                    <span
+                      aria-hidden
+                      className={`size-1.5 shrink-0 rounded-full ${
+                        active ? 'bg-primary-foreground' : 'bg-primary'
+                      }`}
+                    />
+                  )}
+                  <span>{opt.label}</span>
+                </button>
+              )
+            })}
+          </div>
+  )
+
+  const action = (
+    <>
+        {!vegetable.inStock || !hasPrice ? (
+          <StatusBadge kind="stock" status="OUT_OF_STOCK" />
+        ) : inCart ? (
+          <div className="border-primary/20 bg-accent flex min-h-11 shrink-0 items-center justify-between rounded-[10px] border px-0.5 sm:w-[120px]" aria-live="polite">
+            <button
+              type="button"
+              onClick={() =>
+                updateCount(String(vegetable.id), String(selectedUnit!.unitId), inCart.count - 1)
+              }
+              aria-label={t('common.decrease', { defaultValue: 'Decrease' })}
+              className="text-primary hover:bg-card inline-flex size-11 items-center justify-center rounded-[8px] transition-transform duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none sm:size-10"
+            >
+              <Minus className="size-4" aria-hidden />
+            </button>
+            <span className="money-num text-foreground w-6 text-center text-sm font-bold">{inCart.count}</span>
+            <button
+              type="button"
+              disabled={!canAddSelected}
+              onClick={() => {
+                if (canAddSelected) {
+                  updateCount(String(vegetable.id), String(selectedUnit!.unitId), inCart.count + 1)
+                }
+              }}
+              aria-label={t('common.increase', { defaultValue: 'Increase' })}
+              className="bg-primary text-primary-foreground hover:bg-deep-green inline-flex size-11 items-center justify-center rounded-[8px] transition-transform duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-45 sm:size-10"
+            >
+              <Plus className="size-4" aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <Button
+            size="sm"
+            disabled={!canAddSelected}
+            onClick={handleAdd}
+            className="bg-primary hover:bg-deep-green min-h-11 shrink-0 rounded-[10px] px-3.5 text-[13px] font-semibold transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:transform-none sm:h-10 sm:min-h-10 sm:px-4 sm:text-[14px]"
+          >
+            <ShoppingBasket className="size-4 shrink-0" aria-hidden />
+            <span>{t('shop.addToCart')}</span>
+          </Button>
+        )}
+    </>
+  )
+
+  if (layout === 'row') {
+    return (
+      <Card
+        data-testid={`shop-row-${vegetable.id}`}
+        className="bg-card border-border flex items-center gap-3 rounded-lg border p-2.5 shadow-xs sm:p-3"
+      >
+        <VegetableImage
+          nameEn={vegetable.nameEn}
+          nameMr={vegetable.nameMr}
+          nameHi={vegetable.nameHi}
+          imageUrl={vegetable.imageUrl}
+          category={vegetable.category}
+          alt={name(vegetable)}
+          size="sm"
+          priority={priority}
+          className="!size-14 shrink-0 rounded-md"
+        />
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="text-foreground truncate text-[15px] font-semibold">{name(vegetable)}</h3>
+            <PriceTag
+              price={selectedUnit?.price ?? vegetable.pricePerUnit}
+              unitLabel={selectedUnit?.label ?? unitLabel}
+              size="sm"
+              className="shrink-0"
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {sizeChips}
+            <div className="ml-auto">{action}</div>
+          </div>
+        </div>
+      </Card>
+    )
+  }
+
   return (
     <Card className="bg-card border-border group flex h-full flex-col justify-between overflow-hidden rounded-[14px] border shadow-[var(--shadow-card)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-floating)] sm:rounded-[16px]">
       <div>
@@ -153,43 +275,7 @@ export function VegetableCard({ vegetable, priority = false }: VegetableCardProp
             )}
           </div>
 
-          {/* Ascending label-only size chips with subtle default dot */}
-          <div
-            className="flex flex-wrap gap-1.5"
-            role="radiogroup"
-            aria-label={t('shop.chooseSize')}
-          >
-            {sortedOptions.map((opt) => {
-              const active = selectedUnit?.unitId === opt.unitId
-              const optExceedsTotalStock =
-                availableStockDec !== null && dec(opt.quantityInBaseUnit).gt(availableStockDec)
-              return (
-                <button
-                  key={opt.unitId}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  disabled={optExceedsTotalStock}
-                  onClick={() => setSelectedUnitId(opt.unitId)}
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-[8px] border px-2.5 py-1.5 text-[13px] leading-snug font-semibold whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-45 ${
-                    active
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border bg-secondary/60 text-secondary-foreground hover:bg-secondary'
-                  }`}
-                >
-                  {opt.defaultOption && (
-                    <span
-                      aria-hidden
-                      className={`size-1.5 shrink-0 rounded-full ${
-                        active ? 'bg-primary-foreground' : 'bg-primary'
-                      }`}
-                    />
-                  )}
-                  <span>{opt.label}</span>
-                </button>
-              )
-            })}
-          </div>
+          {sizeChips}
         </div>
       </div>
 
@@ -204,46 +290,7 @@ export function VegetableCard({ vegetable, priority = false }: VegetableCardProp
           />
         </div>
 
-        {!vegetable.inStock || !hasPrice ? (
-          <StatusBadge kind="stock" status="OUT_OF_STOCK" />
-        ) : inCart ? (
-          <div className="border-primary/20 bg-accent flex min-h-11 shrink-0 items-center justify-between rounded-[10px] border px-0.5 sm:w-[120px]" aria-live="polite">
-            <button
-              type="button"
-              onClick={() =>
-                updateCount(String(vegetable.id), String(selectedUnit!.unitId), inCart.count - 1)
-              }
-              aria-label={t('common.decrease', { defaultValue: 'Decrease' })}
-              className="text-primary hover:bg-card inline-flex size-11 items-center justify-center rounded-[8px] transition-transform duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none sm:size-10"
-            >
-              <Minus className="size-4" aria-hidden />
-            </button>
-            <span className="money-num text-foreground w-6 text-center text-sm font-bold">{inCart.count}</span>
-            <button
-              type="button"
-              disabled={!canAddSelected}
-              onClick={() => {
-                if (canAddSelected) {
-                  updateCount(String(vegetable.id), String(selectedUnit!.unitId), inCart.count + 1)
-                }
-              }}
-              aria-label={t('common.increase', { defaultValue: 'Increase' })}
-              className="bg-primary text-primary-foreground hover:bg-deep-green inline-flex size-11 items-center justify-center rounded-[8px] transition-transform duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-45 sm:size-10"
-            >
-              <Plus className="size-4" aria-hidden />
-            </button>
-          </div>
-        ) : (
-          <Button
-            size="sm"
-            disabled={!canAddSelected}
-            onClick={handleAdd}
-            className="bg-primary hover:bg-deep-green min-h-11 shrink-0 rounded-[10px] px-3.5 text-[13px] font-semibold transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:transform-none sm:h-10 sm:min-h-10 sm:px-4 sm:text-[14px]"
-          >
-            <ShoppingBasket className="size-4 shrink-0" aria-hidden />
-            <span>{t('shop.addToCart')}</span>
-          </Button>
-        )}
+        {action}
       </div>
     </Card>
   )

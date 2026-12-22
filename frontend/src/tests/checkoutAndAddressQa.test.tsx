@@ -57,6 +57,13 @@ function renderCheckout() {
   )
 }
 
+// The checkout shows only the chosen address; "Change" opens the full list.
+async function pickAddress(user: ReturnType<typeof userEvent.setup>, name: RegExp) {
+  const change = await screen.findByTestId('checkout-change-address').catch(() => null)
+  if (change) await user.click(change)
+  await user.click(await screen.findByRole('radio', { name }))
+}
+
 describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
   beforeEach(() => {
     useCartStore.getState().clearCart()
@@ -92,16 +99,14 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
       quantityInBaseUnit: '1.000',
     })
     const { unmount } = renderCheckout()
-    await screen.findByText('Office')
-    await user.click(screen.getByRole('radio', { name: /office/i }))
+    await pickAddress(user, /office/i)
     expect(screen.getByRole('button', { name: /place order/i })).toBeDisabled()
     unmount()
 
     // 2. ₹200 subtotal (>= ₹150, < ₹300) -> ₹30 fee, ₹230 total
     useCartStore.getState().updateCount('1', '1', 2)
     const { unmount: unmountMid } = renderCheckout()
-    await screen.findByText('Office')
-    await user.click(screen.getByRole('radio', { name: /office/i }))
+    await pickAddress(user, /office/i)
     expect(screen.getAllByText('₹200').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('₹30')).toBeInTheDocument()
     expect(screen.getByText('₹230')).toBeInTheDocument()
@@ -111,8 +116,7 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     // 3. ₹300 subtotal (>= ₹300) -> ₹0 fee, ₹300 total
     useCartStore.getState().updateCount('1', '1', 3)
     renderCheckout()
-    await screen.findByText('Office')
-    await user.click(screen.getByRole('radio', { name: /office/i }))
+    await pickAddress(user, /office/i)
     expect(screen.getAllByText('₹300').length).toBeGreaterThanOrEqual(2)
     expect(screen.getByText('₹0')).toBeInTheDocument()
 

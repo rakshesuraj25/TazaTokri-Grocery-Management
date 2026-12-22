@@ -214,7 +214,10 @@
     "deliveryStripSummary": "न्यूनतम ऑर्डर {{min}} · {{free}} से ऊपर मुफ़्त डिलीवरी · शुल्क {{fee}}",
     "addAllUsuals": "हमेशा की सभी चीज़ें जोड़ें",
     "catalogHeading": "ताज़ी सब्ज़ियाँ",
-    "itemsCountLabel": "आइटम"
+    "itemsCountLabel": "आइटम",
+    "viewLabel": "दिखाएँ",
+    "viewCards": "कार्ड",
+    "viewList": "सूची"
   },
   "cart": {
     "title": "आपकी कार्ट",
@@ -867,7 +870,8 @@
     "enterPromoPlaceholder": "प्रोमो कोड दर्ज करें",
     "loyaltyDiscount": "लॉयल्टी छूट",
     "promoCodeLabel": "प्रोमो कोड",
-    "promoPlaceholder": "प्रोमो कोड दर्ज करें"
+    "promoPlaceholder": "प्रोमो कोड दर्ज करें",
+    "changeAddress": "पता बदलें ({{count}} सेव)"
   },
   "addresses": {
     "title": "मेरे पते",

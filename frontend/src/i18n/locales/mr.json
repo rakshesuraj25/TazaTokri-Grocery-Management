@@ -214,7 +214,10 @@
     "deliveryStripSummary": "किमान ऑर्डर {{min}} · {{free}} वरील ऑर्डरवर मोफत डिलिव्हरी · शुल्क {{fee}}",
     "addAllUsuals": "नेहमीच्या सर्व भाज्या जोडा",
     "catalogHeading": "ताज्या भाज्या",
-    "itemsCountLabel": "वस्तू"
+    "itemsCountLabel": "वस्तू",
+    "viewLabel": "दाखवा",
+    "viewCards": "कार्ड",
+    "viewList": "यादी"
   },
   "cart": {
     "title": "तुमची कार्ट",
@@ -867,7 +870,8 @@
     "enterPromoPlaceholder": "प्रोमो कोड टाका",
     "loyaltyDiscount": "लॉयल्टी सवलत",
     "promoCodeLabel": "प्रोमो कोड",
-    "promoPlaceholder": "प्रोमो कोड टाका"
+    "promoPlaceholder": "प्रोमो कोड टाका",
+    "changeAddress": "पत्ता बदला ({{count}} सेव्ह)"
   },
   "addresses": {
     "title": "माझे पत्ते",
