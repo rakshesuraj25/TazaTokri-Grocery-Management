@@ -18,7 +18,7 @@ export function MoneyTodayCards({ data }: { data: BusinessOverviewResponse }) {
   const up = Number(kpis.salesChangeAmount) >= 0
 
   return (
-    <div className="grid gap-3 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
       <Card className={CARD} data-testid="sales-booked">
         <h2 className={LABEL}>{t('overview.salesBookedToday')}</h2>
         <p className={AMOUNT}>{formatMoney(kpis.todaySales)}</p>

@@ -40,7 +40,7 @@ export function ShopHero({ featuredVegetables = [] }: ShopHeroProps) {
           <path d="M12 108C22 72 48 44 92 28C76 62 52 92 12 108Z" />
           <path d="M12 108C40 80 64 56 92 28" />
         </svg>
-        <div className="grid items-center gap-5 p-4 min-[390px]:p-5 md:grid-cols-[0.95fr_1.05fr] md:gap-8 md:p-8 lg:min-h-[420px] lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 lg:p-10">
+        <div className="grid grid-cols-1 items-center gap-5 p-4 min-[390px]:p-5 md:grid-cols-[0.95fr_1.05fr] md:gap-8 md:p-8 lg:min-h-[420px] lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 lg:p-10">
           <div className="min-w-0 space-y-3.5 sm:space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="bg-accent text-accent-foreground inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold tracking-wider uppercase">
@@ -118,7 +118,7 @@ export function ShopHero({ featuredVegetables = [] }: ShopHeroProps) {
       </div>
 
       {/* Compact freshness & delivery benefit strip */}
-      <div className="bg-card border-border grid gap-3 rounded-[16px] border px-4 py-3.5 shadow-[0_3px_12px_rgba(34,44,35,0.04)] sm:grid-cols-3 sm:gap-6 sm:px-6">
+      <div className="bg-card border-border grid grid-cols-1 gap-3 rounded-[16px] border px-4 py-3.5 shadow-[0_3px_12px_rgba(34,44,35,0.04)] sm:grid-cols-3 sm:gap-6 sm:px-6">
         <div className="flex items-center gap-3">
           <div className="bg-secondary text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
             <Sprout className="size-4" aria-hidden />
