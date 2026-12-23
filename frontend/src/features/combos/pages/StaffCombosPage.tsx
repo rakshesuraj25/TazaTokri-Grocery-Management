@@ -18,6 +18,7 @@ import { Switch } from '@/components/ui/switch'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
+import { BoughtTogetherIdeas } from '../components/BoughtTogetherIdeas'
 import { StatusBadge } from '@/components/StatusBadge'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
@@ -362,6 +363,8 @@ export default function StaffCombosPage() {
           ))}
         </div>
       )}
+
+      <BoughtTogetherIdeas />
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[88dvh] max-w-2xl overflow-y-auto">

@@ -1,5 +1,6 @@
 import { api } from '@/lib/api'
 import type {
+  BoughtTogetherResponse,
   BusinessIntelligenceReportResponse,
   DailyReportResponse,
   DaySummaryResponse,
@@ -36,6 +37,9 @@ export const reportApi = {
   /** OWNER only. `month` looks like 2026-12. */
   getMissedSales: (month: string) =>
     api.get<MissedSalesResponse>(`/api/reports/missed-sales?month=${encodeURIComponent(month)}`),
+
+  /** OWNER only — pairs often bought together (Phase 5.3) */
+  getBoughtTogether: () => api.get<BoughtTogetherResponse>('/api/reports/bought-together'),
 
   /** OWNER and STAFF — Operational health, database connectivity, backup status & provider flags */
   getOperationalHealth: () => api.get<OperationalHealthResponse>('/api/ops/health'),
