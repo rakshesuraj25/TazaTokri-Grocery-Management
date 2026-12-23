@@ -1899,6 +1899,8 @@
     "cashOver": "Cash was over by {{amount}} at closing on {{date}}.",
     "cancelledBills": "Cancelled counter bills today: {{count}}. Check why.",
     "belowCost": "Sold below buying cost today: {{names}}. Check their prices.",
+    "slowMovers": "No sales since {{date}}, still in stock: {{names}}. Think about a discount before it spoils.",
+    "slowMoversValue": "No sales since {{date}}, still in stock: {{names}} (about {{amount}} of stock). Think about a discount before it spoils.",
     "negativeStock": "Stock shows below zero: {{names}}. Correct the stock count.",
     "andMore": " and {{count}} more"
   },
