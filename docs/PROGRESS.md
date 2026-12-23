@@ -18,7 +18,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 2 | Real-shop pilot (20 customers) | 🟡 App ready; shop-side steps left |
 | 3 | Better look and feel | ✅ Done, live |
 | 4 | Reports and smart help (no outside AI) | ✅ Done, live |
-| 5 | Smart shop: insights, mandi prices, AI assistant | 🟡 Started (5.1–5.4 built) |
+| 5 | Smart shop: insights, mandi prices, AI assistant | 🟡 Started (5.1–5.5 built) |
 | 6 | Upkeep: security, health, tidy-up | 🔁 Ongoing; first round done |
 
 ## Phase 0 — Hosting, backups and safety ✅
@@ -91,7 +91,7 @@ Agreed 23 December 2026. Reports first, so the AI assistant later explains real 
 | 5.2 | Slow-mover warning on the owner dashboard: in stock, nothing sold for 3 days, stock value shown (the below-cost warning already exists from 4.3) | ✅ Built, not released |
 | 5.3 | Often bought together: suggestions in the basket, combo ideas on the owner's Combos page (out-of-stock alternatives left for later: pairs don't show what can replace what) | ✅ Built, not released |
 | 5.4 | "Your usual" for customers (already existed, with "Add all usuals"); new: regulars gone quiet on the owner's Marketing page, judged against each customer's own order gap, with a call button | ✅ Built, not released |
-| 5.5 | Trending this week on the shop page and TV board | ⬜ |
+| 5.5 | Trending this week: row on the shop page, tag on the price board and TV pages (this week vs the usual week of the 3 before; at least 5 sales and 30% up) | ✅ Built, not released |
 
 **5B: India market prices (public data)**
 
