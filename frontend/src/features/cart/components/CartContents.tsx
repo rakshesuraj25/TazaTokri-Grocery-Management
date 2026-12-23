@@ -8,6 +8,7 @@ import { EstimatedAmount, MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { useCartStore } from '@/features/cart/store'
+import { TogetherSuggestions } from './TogetherSuggestions'
 import {
   MAX_ITEM_COUNT,
   estimateDeliveryFee,
@@ -259,6 +260,8 @@ export function CartContents({
               )
             })}
           </ul>
+
+          <TogetherSuggestions />
 
           <div className="space-y-1 text-sm" aria-live="polite">
             <div className="flex justify-between">
