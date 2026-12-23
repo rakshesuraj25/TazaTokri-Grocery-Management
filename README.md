@@ -17,7 +17,7 @@ purchases and daily cash, in English, Marathi and Hindi.
 ```text
 backend/             Spring Boot app: one package per business area (order, sales, inventory, ...)
 frontend/            React app: one folder per business area in src/features
-docs/                DEPLOYMENT, ENVIRONMENT and BACKUPS guides
+docs/                PROGRESS, RULES, TESTING, DEPLOYMENT, ENVIRONMENT and BACKUPS guides
 infra/               Nginx settings used by Docker Compose
 scripts/             Security check for backend libraries, run by GitHub
 docker-compose.yml   MySQL, backend and frontend together
@@ -68,6 +68,10 @@ GitHub runs the same checks on every push to `main` and `qa-tidb`. Some backend 
 
 ## Guides
 
+- [Progress](docs/PROGRESS.md): what is done, what is live and what is next
+- [Rules](docs/RULES.md): safety, branches, code style and responsive UI rules
+- [Testing](docs/TESTING.md): checks to run before a pull request and after a release
+- [AGENTS.md](AGENTS.md): short guide for AI coding assistants
 - [Deployment](docs/DEPLOYMENT.md): where the app runs, how to release it and how to undo a release
 - [Environment](docs/ENVIRONMENT.md): every setting and what it does
 - [Backups](docs/BACKUPS.md): how to get and restore a backup
