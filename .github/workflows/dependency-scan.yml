@@ -22,8 +22,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: npm audit (production dependencies, high and above)
@@ -36,13 +36,22 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
           cache: maven
+      - name: Download Maven (retries on network blips)
+        run: |
+          chmod +x mvnw
+          for i in 1 2 3 4; do
+            if ./mvnw -B -q --version; then exit 0; fi
+            echo "Maven download failed (try $i of 4), retrying..."
+            sleep $((i * 10))
+          done
+          exit 1
       - name: List runtime libraries
-        run: chmod +x mvnw && ./mvnw -B -q dependency:list -DincludeScope=runtime -DoutputFile=deps.txt
+        run: ./mvnw -B -q dependency:list -DincludeScope=runtime -DoutputFile=deps.txt
       - name: Check against OSV (high and above)
         run: python3 ../scripts/check-maven-vulns.py deps.txt
