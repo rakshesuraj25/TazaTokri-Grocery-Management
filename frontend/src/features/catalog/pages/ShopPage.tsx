@@ -48,7 +48,8 @@ export default function ShopPage() {
   const catalog = usePublicVegetables()
   const publicCombos = usePublicCombos()
   const { settings } = usePublicStoreSettings()
-  const pastOrders = useCustomerOrders(0, Boolean(user))
+  // Only customers have order history; owner/staff browsing the shop would just get 403s.
+  const pastOrders = useCustomerOrders(0, Boolean(user?.roles.includes('CUSTOMER')))
   const items = useCartStore((s) => s.items)
   const combos = useCartStore((s) => s.combos)
   const addItem = useCartStore((s) => s.addItem)
