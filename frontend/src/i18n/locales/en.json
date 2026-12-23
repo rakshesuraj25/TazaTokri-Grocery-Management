@@ -1982,5 +1982,17 @@
     "times": "{{count}} times",
     "times_one": "{{count}} time",
     "times_other": "{{count}} times"
+  },
+  "quietRegulars": {
+    "title": "Regulars gone quiet",
+    "hint": "Customers who ordered on at least {{min}} days in the last {{days}} days and are now well past their usual gap. A call or an offer may bring them back.",
+    "empty": "No regular customer is overdue right now.",
+    "usual": "Usually every {{count}} days",
+    "usual_one": "Usually every day",
+    "usual_other": "Usually every {{count}} days",
+    "since": "Last order {{count}} days ago ({{date}})",
+    "since_one": "Last order {{count}} day ago ({{date}})",
+    "since_other": "Last order {{count}} days ago ({{date}})",
+    "call": "Call {{name}}"
   }
 }

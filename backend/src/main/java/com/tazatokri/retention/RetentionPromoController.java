@@ -28,12 +28,22 @@ public class RetentionPromoController {
 
     private final RetentionService retentionService;
     private final PromoOfferService promoService;
+    private final QuietRegularsService quietRegulars;
 
     public RetentionPromoController(
             RetentionService retentionService,
-            PromoOfferService promoService) {
+            PromoOfferService promoService,
+            QuietRegularsService quietRegulars) {
         this.retentionService = retentionService;
         this.promoService = promoService;
+        this.quietRegulars = quietRegulars;
+    }
+
+    /** Phase 5.4: regulars overdue compared with their own habit. Owner only, read-only. */
+    @GetMapping("/api/owner/retention/quiet-regulars")
+    @PreAuthorize("hasRole('OWNER')")
+    public QuietRegularsService.QuietRegularsDto quietRegulars() {
+        return quietRegulars.list();
     }
 
     @GetMapping("/api/owner/retention/insights")
