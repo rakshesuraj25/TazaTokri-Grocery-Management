@@ -52,7 +52,7 @@ export function RecentSalesTab({ onSelectSale, onRepeatSale }: RecentSalesTabPro
       ) : (recentSales.data ?? []).length === 0 ? (
         <EmptyState title={t('staff.sale.noRecentSales')} />
       ) : (
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {(recentSales.data ?? []).map((sale) => {
             const cancelled = sale.status === 'CANCELLED'
             return (

@@ -101,7 +101,7 @@ export default function CategoriesPage() {
       ) : (categories.data ?? []).length === 0 ? (
         <EmptyState title={t('common.noData')} />
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {(categories.data ?? []).map((cat) => (
             <Card key={cat.id} asChild>
               <li className="flex items-center justify-between p-4">

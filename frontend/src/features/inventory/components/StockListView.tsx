@@ -157,7 +157,7 @@ export function StockListView({
   }
 
   return (
-    <div className="grid gap-3.5 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
       {items.map((item) => {
         const unitLabel = t(`units.${item.baseUnit}`, { defaultValue: item.baseUnit })
         const isOut = dec(item.stock).lte(0)
@@ -181,7 +181,7 @@ export function StockListView({
                   : ''
             }`}
           >
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
               <div className="flex min-w-0 flex-1 items-start gap-3">
                 <VegetableImage
                   nameEn={item.nameEn}
@@ -249,7 +249,7 @@ export function StockListView({
                 </div>
               </div>
 
-              <label className="flex shrink-0 items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium sm:justify-start sm:border-0 sm:p-0 print:hidden">
+              <label className="flex shrink-0 items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium xl:justify-start xl:border-0 xl:p-0 print:hidden">
                 <span className="text-muted-foreground">{t('staff.stock.availableToggle')}</span>
                 <Switch
                   checked={item.available}

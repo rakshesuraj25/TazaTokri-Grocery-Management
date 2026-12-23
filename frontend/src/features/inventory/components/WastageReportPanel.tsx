@@ -140,7 +140,7 @@ export function WastageReportPanel() {
           })}
         />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Breakdown by Reason */}
           <div className="space-y-2 rounded-xl border p-3.5">
             <h3 className="font-display text-sm font-bold">
