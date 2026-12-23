@@ -1970,5 +1970,17 @@
     "howItWorksNoHistory": "Amounts use the price the customer saw when ordering. Days switched off are counted from the first time an item is switched off.",
     "emptyTitle": "Nothing missed this month",
     "emptyDesc": "Every order was packed in full and nothing was cancelled or switched off."
+  },
+  "together": {
+    "title": "Often bought together",
+    "add": "Add {{name}}",
+    "ideasTitle": "Often bought together: combo ideas",
+    "ideasHint": "From {{count}} delivered orders and counter bills in the last {{days}} days.",
+    "ideasHint_one": "From {{count}} delivered order or counter bill in the last {{days}} days.",
+    "ideasHint_other": "From {{count}} delivered orders and counter bills in the last {{days}} days.",
+    "ideasEmpty": "Not enough sales yet. Pairs show here once they are bought together at least 3 times.",
+    "times": "{{count}} times",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times"
   }
 }

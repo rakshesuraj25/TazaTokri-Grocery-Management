@@ -319,3 +319,24 @@ export interface MissedSalesResponse {
   totals: MissedSalesTotalsDto
   lines: MissedSalesLineDto[]
 }
+
+/** Phase 5.3: two vegetables bought together in `together` baskets. */
+export interface BoughtTogetherPairDto {
+  firstId: number
+  firstEn: string
+  firstMr: string | null
+  firstHi: string | null
+  firstUnit: BaseUnit | null
+  secondId: number
+  secondEn: string
+  secondMr: string | null
+  secondHi: string | null
+  secondUnit: BaseUnit | null
+  together: number
+}
+
+export interface BoughtTogetherResponse {
+  windowDays: number
+  basketsCounted: number
+  pairs: BoughtTogetherPairDto[]
+}
