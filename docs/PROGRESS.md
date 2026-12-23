@@ -1,0 +1,113 @@
+# Progress
+
+What is done, what is live and what is next. Update this file when a task is finished
+(see [RULES.md §7](RULES.md#7-definition-of-done)).
+
+**Last updated:** 23 December 2026
+**Live:** `qa-tidb` at `5d3e7c1` (release PR #37). `main` and live contain the same code.
+**Database:** Flyway at `V19`.
+
+We work in phases, not dates. A phase moves on when its work is done and checked.
+
+## Summary
+
+| Phase | What it is | Status |
+| --- | --- | --- |
+| 0 | Hosting, backups and safety | ✅ Done |
+| 1 | Screen and money fixes | ✅ Done, live |
+| 2 | Real-shop pilot (20 customers) | 🟡 App ready; shop-side steps left |
+| 3 | Better look and feel | ✅ Done, live |
+| 4 | Reports and smart help (no outside AI) | ✅ Done, live |
+| 5 | New features the shop asks for | ⏸ Waits for pilot feedback |
+| 6 | Upkeep: security, health, tidy-up | 🔁 Ongoing; first round done |
+
+## Phase 0 — Hosting, backups and safety ✅
+
+- Website on Cloudflare Pages, backend on Render, database on TiDB Cloud ([DEPLOYMENT.md](DEPLOYMENT.md)).
+- Nightly encrypted backups to a private GitHub repository, with an automatic restore test
+  ([BACKUPS.md](BACKUPS.md)). Database password and backup passphrase rotated and checked.
+- Uptime monitoring on Better Stack. Unused Cloudflare Workers project removed.
+
+## Phase 1 — Screen and money fixes ✅
+
+- Units on every order quantity; plain status words for customers in all three languages; pincode shown once.
+- Quick Sale shows only items available today; TV price board pages itself and survives outages.
+- Tablet (1024 px) counter layout fixed.
+- "Sales booked" and "money received" reported separately; UPI refunds counted in reports and cash closing.
+- Cash closings saved in the database (`V18`); backend tests run in India time.
+
+## Phase 2 — Real-shop pilot 🟡
+
+**App work (done):**
+
+- Counter login lasts 12 hours; an unfinished bill survives refresh and log-out.
+- Owner can cancel a wrong bill (`V19`): today only, before cash closing, once, with a reason; stock goes
+  back and reports exclude it.
+- Counter layout, everyday Marathi and Hindi words, dispatch board wording.
+- Test proving cash closings survive a backend restart (B6).
+
+**Pilot decisions:** 20 customers · ends after 50 online orders and 300 counter bills · customers message
+the owner's WhatsApp · checkout completion measured by asking customers (no tracking code) · online
+payment stays on with the Razorpay **test** key.
+
+**Left (shop side, by the owner):**
+
+- [ ] Family checks the wording sheet (`pilot-papers/wording-check.xlsx`, 702 lines)
+- [ ] Practice day for staff with the counter guide (English, Marathi, Hindi)
+- [ ] Open *Cash Closing → History* after a normal day to confirm closings are kept
+- [ ] Invite the 20 customers (message ready in `pilot-papers/customer-invite.txt`)
+
+## Phase 3 — Better look and feel ✅
+
+| Step | What | PR |
+| --- | --- | --- |
+| 3.1 | Design rules: whole-rupee prices for customers, one corner radius, one heading font, translated units, dark mode | #18 |
+| 3.2 | Faster counter: Quick Sale list mode, bigger tap targets | #19 |
+| 3.3 | Customer shop and packing screen tidy-up | #20 |
+| 3.4 | Owner "day at a glance", folding rider cards, rider cash card | #21 |
+| — | Dark mode button on phones | #23 |
+| — | Responsive sweep: every screen checked at 360/768/1024/1280 px | #36 |
+
+## Phase 4 — Reports and smart help ✅
+
+All rules-based on our own data; no data leaves the app.
+
+| Step | What | PR |
+| --- | --- | --- |
+| 4.1 | Tomorrow's buy list, grouped by cheapest supplier | #25 |
+| 4.2 | Profit and wastage per vegetable (7 and 30 days) | #26 |
+| 4.3 | End-of-day summary and warnings on the owner dashboard | #27 |
+| 4.4 | Customers paste a shopping list and review the basket | #28 |
+
+## Phase 5 — New features ⏸
+
+Starts after the pilot report. Ideas wait until real use shows they are needed.
+
+## Phase 6 — Upkeep 🔁
+
+**Done in the first round:**
+
+- Spring Boot 4.1.3 (critical security fix) and Tomcat 11.0.29 (#14, #31)
+- npm audit fix, 21 → 12 findings, none critical (#33)
+- Log clean-up: no spare generated password, no needless customer-orders call, logback warning (#34)
+- CI retries the Maven download; GitHub Actions on v5 (#30)
+- 19 merged branches deleted; nightly backups and live logs checked (0 errors in 24 h)
+- Project docs: [RULES.md](RULES.md), [TESTING.md](TESTING.md), this file, [AGENTS.md](../AGENTS.md)
+
+**Next upkeep items:**
+
+- [ ] The remaining 12 npm findings need major upgrades (Vitest, Vite, jsdom, i18next); plan them one at a time
+- [ ] Make the browser tests less sensitive to a slow first page load
+- [ ] Check *Retention & Promos* and the supplier detail page at phone width with real-looking data
+- [ ] Old branch `add-db-backup` is unmerged; decide whether to keep it
+
+## Release history (recent)
+
+| Release PR | Live commit | What went out |
+| --- | --- | --- |
+| #37 | `5d3e7c1` | Responsive sweep (#36) |
+| #35 | `dea0159` | npm audit fix, log clean-up (#33, #34) |
+| #32 | `cea7b76` | Spring Boot 4.1.3 security fix, CI retry (#30, #31) |
+| #29 | `3df869f` | Phase 4 (#25–#28) |
+| #24 | `5fe2138` | Dark mode button on phones (#23) |
+| #22 | `4911495` | Phase 3 (#18–#21) |
