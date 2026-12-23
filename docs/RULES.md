@@ -1,0 +1,98 @@
+# Rules
+
+How we build and release TazaTokri. These rules protect a real shop: money, stock and customer data.
+Everyone follows them, people and AI assistants alike ([AGENTS.md](../AGENTS.md) points here).
+
+## 1. Safety rules (never break these)
+
+| Rule | Why |
+| --- | --- |
+| Never push straight to `qa-tidb` | Every push to `qa-tidb` goes live in a few minutes |
+| Release only through a pull request `main` → `qa-tidb`, after its checks pass, with the owner's yes | Releases restart the backend; the counter is offline for about 5 minutes |
+| Release after the shop closes, unless the owner says otherwise | Same reason |
+| Never edit a Flyway migration that already ran (`V1` … `V19`) | TiDB refuses to start if a ran migration changes; add a new `V20__…` instead |
+| No destructive database commands (`DROP`, `TRUNCATE`, mass `DELETE`) | There is one copy of the live data; backups are a last resort |
+| Never commit secrets (`.env`, passwords, API keys, tokens) | The repository is on GitHub |
+| Never print secrets in logs, screenshots or reports | Logs are kept on Render |
+| No real customer data in tests, screenshots or examples | Use made-up names and phone numbers |
+| Business rules change only after the owner agrees | Prices, cash, refunds and stock decide real money |
+
+## 2. Branches and pull requests
+
+```text
+feature branch  ──PR──▶  main  ──release PR──▶  qa-tidb (live)
+```
+
+1. Start every change on a new branch from the latest `main`. Name it after the change, e.g. `cart-names`.
+2. Open a pull request into `main`. Its description says **what changed, why, how it was tested**.
+3. Merge only when all checks are green. Read the failing check's log before re-running it.
+4. Delete the branch after merging.
+5. To release, open a pull request from `main` into `qa-tidb`, wait for its checks, merge, then follow
+   [DEPLOYMENT.md](DEPLOYMENT.md) to confirm the live app.
+
+Commit messages use the [Conventional Commits](https://www.conventionalcommits.org) style:
+`feat:`, `fix:`, `chore:`, `ci:`, `docs:`, `test:`, with a body that explains why.
+
+## 3. Architecture
+
+- **One backend (modular monolith).** One Java package per business area under
+  `backend/src/main/java/com/tazatokri/` (`order`, `sales`, `inventory`, …). No microservices.
+- **One frontend.** One folder per business area under `frontend/src/features/`, each with
+  `api.ts`, `hooks.ts`, `types.ts`, `components/` and `pages/`.
+- **No new libraries or services** without a reason the owner agrees with. Fewer parts are easier to run
+  for one shop.
+- **No AI services that receive customer or sales data.** The smart features (buy list, day summary,
+  list-to-cart) use fixed rules on our own data.
+
+## 4. Backend code
+
+- Controllers stay thin: check the role with `@PreAuthorize`, validate input, call a service.
+- Services hold the business rules and run in a transaction when they change data.
+- Money uses `BigDecimal`, never `double`. Quantities use `BigDecimal` with their unit.
+- Dates and times use India time (`Asia/Kolkata`).
+- Every endpoint that changes money or stock gets a test.
+- Database changes go in a new Flyway file: `V<next>__short_description.sql`.
+
+## 5. Frontend code
+
+- **React owns the page.** We do not use jQuery or touch the DOM directly: React would overwrite those
+  changes, and jQuery would add 30 KB for things React already does. Use React state, `useRef` for focus
+  and scrolling, and TanStack Query for server data.
+- TypeScript strict mode; no `any` unless a comment explains why.
+- Server calls go through `src/lib/api.ts` and a hook in the feature's `hooks.ts`.
+- Every piece of text a user sees comes from `src/i18n/locales/{en,mr,hi}.json`, and all three files get
+  the new key in the same change. Marathi and Hindi use everyday shop words.
+- Customer prices show whole rupees (`₹15`); bills, receipts, reports and cash closing show paise
+  (`₹15.00`). Use `MoneyDisplay` / `PriceTag`, never hand-formatted numbers.
+- Units are translated (`kg`, `जुडी`, `नग`), never raw codes like `BUNCH`.
+
+## 6. Responsive UI
+
+Every screen must work on all of these, in English, Marathi and Hindi:
+
+| Device | Width to check | Tailwind prefix from |
+| --- | --- | --- |
+| Small phone | 360 px | (none) |
+| Large phone | 390–430 px | (none) |
+| Tablet | 768 px | `sm:` 640, `md:` 768 |
+| Small laptop / tablet sideways | 1024 px | `lg:` 1024 |
+| Laptop / PC | 1280 px and up | `xl:` 1280 |
+
+- Design for the phone first, then add `sm:` / `lg:` / `xl:` for bigger screens.
+- **No page may scroll sideways.** Wide tables sit in `DataTable` (it scrolls inside its own card).
+- A responsive grid always names its phone column: `grid grid-cols-1 lg:grid-cols-2`, not
+  `grid lg:grid-cols-2`. Without `grid-cols-1` a wide table stretches the whole page.
+- Text never hides behind buttons: let names wrap (`line-clamp-2 break-words`) instead of cutting them
+  to a few letters.
+- Buttons and links people tap are at least 44 × 44 px (`touch-target`).
+- Dark mode works on every screen (`ThemeSwitcher`).
+
+## 7. Definition of done
+
+A task is done only when all of these are true:
+
+- [ ] It does what was agreed, and nothing else changed by accident
+- [ ] Checks in [TESTING.md](TESTING.md) pass, locally and on GitHub
+- [ ] Screens checked at 360, 768 and 1280 px in all three languages (if the UI changed)
+- [ ] New text exists in `en`, `mr` and `hi`
+- [ ] [PROGRESS.md](PROGRESS.md) updated
