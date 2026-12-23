@@ -5,7 +5,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 
 **Last updated:** 23 December 2026
 **Live:** `qa-tidb` at `5d3e7c1` (release PR #37). `main` and live contain the same code.
-**Database:** Flyway at `V19`.
+**Database:** Flyway at `V19` live; `V20` (availability history), `V21` (mandi prices) and `V22` (assistant log, monthly notes) wait for the next release.
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -18,7 +18,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 2 | Real-shop pilot (20 customers) | 🟡 App ready; shop-side steps left |
 | 3 | Better look and feel | ✅ Done, live |
 | 4 | Reports and smart help (no outside AI) | ✅ Done, live |
-| 5 | New features the shop asks for | ⏸ Waits for pilot feedback |
+| 5 | Smart shop: insights, mandi prices, AI assistant | 🟡 Built (5.1–5.11), not released; assistant switched off until the Gemini key is set |
 | 6 | Upkeep: security, health, tidy-up | 🔁 Ongoing; first round done |
 
 ## Phase 0 — Hosting, backups and safety ✅
@@ -79,9 +79,44 @@ All rules-based on our own data; no data leaves the app.
 | 4.3 | End-of-day summary and warnings on the owner dashboard | #27 |
 | 4.4 | Customers paste a shopping list and review the basket | #28 |
 
-## Phase 5 — New features ⏸
+## Phase 5 — Smart shop 🟡
 
-Starts after the pilot report. Ideas wait until real use shows they are needed.
+Agreed 23 December 2026. Reports first, so the AI assistant later explains real numbers instead of guessing.
+
+**5A: insights from our own data (no AI, nothing leaves the app)**
+
+| Step | What | Status |
+| --- | --- | --- |
+| 5.1 | Missed-sales report: packed short, not packed, cancelled (shop / customer), payment ran out of time, days switched off, complaints; ₹ per vegetable per month | ✅ Built, not released (adds migration `V20`) |
+| 5.2 | Slow-mover warning on the owner dashboard: in stock, nothing sold for 3 days, stock value shown (the below-cost warning already exists from 4.3) | ✅ Built, not released |
+| 5.3 | Often bought together: suggestions in the basket, combo ideas on the owner's Combos page (out-of-stock alternatives left for later: pairs don't show what can replace what) | ✅ Built, not released |
+| 5.4 | "Your usual" for customers (already existed, with "Add all usuals"); new: regulars gone quiet on the owner's Marketing page, judged against each customer's own order gap, with a call button | ✅ Built, not released |
+| 5.5 | Trending this week: row on the shop page, tag on the price board and TV pages (this week vs the usual week of the 3 before; at least 5 sales and 30% up) | ✅ Built, not released |
+
+**5B: India market prices (public data)**
+
+| Step | What | Status |
+| --- | --- | --- |
+| 5.6 | Mandi prices: owner loads an Agmarknet / data.gov.in CSV, sees our price per kg next to the mandi's, items below mandi or over 2.5× flagged first (adds migration `V21`). Season calendar waits for a year of saved prices | ✅ Built, not released |
+
+**5C: role-based AI assistant (needs the owner's privacy decision first)**
+
+| Step | What | Status |
+| --- | --- | --- |
+| 5.7 | Foundation: Gemini (paid tier) through the existing Gemini connection (no new library), one chat endpoint, role from the login, read-only tools per role, daily limits, masked log (`V22`), off switch `ASSISTANT_ENABLED` | ✅ Built, not released |
+| 5.8 | Owner assistant: today, missed sales, vegetable profit, buy list, trending, bought together, quiet regulars (count only), mandi prices, stock | ✅ Built, not released |
+| 5.9 | Monthly product health note by AI on the Missed sales page; written on the 1st for the month before (en/mr/hi), owner can rewrite | ✅ Built, not released |
+| 5.10 | Customer assistant: own orders, today's prices, delivery rules, shopping list → existing check-and-add screen | ✅ Built, not released |
+| 5.11 | Staff (stock, today's orders without customer details, prices, how-to) and rider (own deliveries without addresses, cash to collect, how-to) | ✅ Built, not released |
+
+**Owner decision, 23 Dec 2026:** AI allowed within the limits in RULES §3 (Gemini paid tier; never phones,
+addresses, passwords or payment details). **Still to do by the owner before switching it on:** Google Cloud
+billing with a spending limit, a Gemini API key in Render (`GEMINI_API_KEY`), then `GEMINI_ENABLED=true` and
+`ASSISTANT_ENABLED=true`. Until then the assistant and the monthly note stay hidden.
+
+**Parked until real use shows a need:** price effect, festival buy list, recipe baskets, handwritten-list
+photos, AI complaint sorting, delivery routes, smart Quick Sale order, cash mismatch patterns, top customers,
+offers by area.
 
 ## Phase 6 — Upkeep 🔁
 

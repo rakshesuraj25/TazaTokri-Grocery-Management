@@ -41,8 +41,13 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
   `api.ts`, `hooks.ts`, `types.ts`, `components/` and `pages/`.
 - **No new libraries or services** without a reason the owner agrees with. Fewer parts are easier to run
   for one shop.
-- **No AI services that receive customer or sales data.** The smart features (buy list, day summary,
-  list-to-cart) use fixed rules on our own data.
+- **AI only within these limits** (owner decision, 23 Dec 2026). The assistant may send Google Gemini
+  (paid tier, which does not train on our data) only what one question needs: shop totals and reports,
+  vegetable names and prices, and a signed-in customer's own orders. Never phone numbers, addresses,
+  passwords, payment details or another customer's data. The AI only reads through fixed tools that check
+  the user's role; it cannot change prices, stock, cash or orders. It has a daily limit and an off switch,
+  and every question is logged without personal details. The smart features (buy list, day summary,
+  list-to-cart) still use fixed rules on our own data.
 
 ## 4. Backend code
 

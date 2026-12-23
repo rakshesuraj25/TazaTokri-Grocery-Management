@@ -25,6 +25,10 @@ const busyDay: DaySummaryResponse = {
       code: 'BELOW_COST', amount: null, count: 1, date: '2026-12-22',
       items: [{ vegetableId: 3, nameEn: 'Coriander', nameMr: 'कोथिंबीर', nameHi: 'धनिया', unit: 'BUNCH', qty: '30', amount: '-40.00' }],
     },
+    {
+      code: 'SLOW_MOVERS', amount: '80.00', count: 1, date: '2026-12-20',
+      items: [{ vegetableId: 5, nameEn: 'Methi', nameMr: 'मेथी', nameHi: 'मेथी', unit: 'BUNCH', qty: '8', amount: '80.00' }],
+    },
   ],
 }
 
@@ -61,6 +65,14 @@ describe("Today's summary and warnings (4.3)", () => {
     expect(screen.getByTestId('day-warning-BELOW_COST')).toHaveAttribute('href', '/staff/pricing')
   })
 
+  it('warns about vegetables in stock that stopped selling (5.2)', async () => {
+    vi.spyOn(reportApi, 'getDaySummary').mockResolvedValue(busyDay)
+    renderCard()
+    const slow = await screen.findByTestId('day-warning-SLOW_MOVERS')
+    expect(slow).toHaveTextContent('No sales since 20 Dec 2026, still in stock: Methi (about ₹80 of stock).')
+    expect(slow).toHaveAttribute('href', '/staff/pricing')
+  })
+
   it('uses the chosen language, including vegetable names', async () => {
     await i18n.changeLanguage('mr')
     vi.spyOn(reportApi, 'getDaySummary').mockResolvedValue(busyDay)
@@ -69,6 +81,7 @@ describe("Today's summary and warnings (4.3)", () => {
     expect(sentences).toHaveTextContent('कालपेक्षा 13% जास्त')
     expect(sentences).toHaveTextContent('कांदा')
     expect(screen.getByTestId('day-warning-BELOW_COST')).toHaveTextContent('कोथिंबीर')
+    expect(screen.getByTestId('day-warning-SLOW_MOVERS')).toHaveTextContent('पासून विक्री नाही, पण स्टॉकमध्ये आहे: मेथी')
   })
 
   it('says so on a quiet day and shows no warnings', async () => {

@@ -15,12 +15,37 @@ export const catalogKeys = {
   categories: () => [...catalogKeys.all, 'categories'] as const,
   vegetables: () => [...catalogKeys.all, 'vegetables'] as const,
   vegetable: (id: number | string) => [...catalogKeys.all, 'vegetable', String(id)] as const,
+  trending: () => [...catalogKeys.all, 'trending'] as const,
+  together: (ids: number[]) => [...catalogKeys.all, 'together', ids.join(',')] as const,
 }
 
 export function usePublicVegetables() {
   return useQuery({
     queryKey: catalogKeys.publicList(),
     queryFn: () => catalogApi.listPublicVegetables(),
+  })
+}
+
+/** Phase 5.5: trending ids. The server re-reads sales at most every 30 minutes, so 10 is plenty here. */
+export function useTrendingIds() {
+  return useQuery({
+    queryKey: catalogKeys.trending(),
+    queryFn: () => catalogApi.trending(),
+    staleTime: 10 * 60_000,
+    refetchInterval: 10 * 60_000,
+    retry: false,
+  })
+}
+
+/** Phase 5.3: suggestions for the basket. Sorted ids, so the same basket shares one cached answer. */
+export function useBoughtTogether(ids: number[]) {
+  const sorted = [...ids].sort((a, b) => a - b)
+  return useQuery({
+    queryKey: catalogKeys.together(sorted),
+    queryFn: () => catalogApi.boughtTogether(sorted),
+    enabled: sorted.length > 0,
+    staleTime: 5 * 60_000,
+    retry: false,
   })
 }
 

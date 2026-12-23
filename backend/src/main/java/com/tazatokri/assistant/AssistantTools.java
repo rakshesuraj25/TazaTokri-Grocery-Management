@@ -1,0 +1,324 @@
+package com.tazatokri.assistant;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.springframework.stereotype.Component;
+
+import com.tazatokri.ai.CustomerListService;
+import com.tazatokri.catalog.VegetableResponse;
+import com.tazatokri.catalog.VegetableService;
+import com.tazatokri.delivery.DeliveryOrderResponse;
+import com.tazatokri.delivery.DeliveryRules;
+import com.tazatokri.delivery.DeliveryService;
+import com.tazatokri.inventory.BuyListService;
+import com.tazatokri.mandi.MandiPriceService;
+import com.tazatokri.order.OrderFlowService;
+import com.tazatokri.order.OrderResponse;
+import com.tazatokri.order.OrderService;
+import com.tazatokri.order.OrderStatus;
+import com.tazatokri.pricing.VegetablePrice;
+import com.tazatokri.pricing.VegetablePriceRepository;
+import com.tazatokri.report.BoughtTogetherService;
+import com.tazatokri.report.BusinessIntelligenceReport;
+import com.tazatokri.report.DaySummaryService;
+import com.tazatokri.report.MissedSalesService;
+import com.tazatokri.report.ReportService;
+import com.tazatokri.report.TrendingService;
+import com.tazatokri.report.VegetableProfit;
+import com.tazatokri.retention.QuietRegularsService;
+import com.tazatokri.user.Role;
+
+/**
+ * Phase 5.7–5.11: the only things the assistant can do. Every tool only reads, checks the caller's role,
+ * and returns plain data without phone numbers, addresses or other customers' details. The AI never sees
+ * the database; it asks for a tool by name and gets this data back.
+ */
+@Component
+public class AssistantTools {
+
+	/** Who is asking. {@code phone} stays on the server: tools use it to find the caller's own orders. */
+	public record Caller(Long userId, String phone, Role role) {}
+
+	/** A tool's name, what the AI is told about it, its parameters (JSON schema), and who may use it. */
+	public record Tool(String name, String description, Map<String, Object> parameters, Set<Role> roles) {}
+
+	static final Set<Role> OWNER = EnumSet.of(Role.OWNER);
+	static final Set<Role> SHOP = EnumSet.of(Role.OWNER, Role.STAFF);
+	static final Set<Role> EVERYONE = EnumSet.allOf(Role.class);
+	static final int MAX_LINES = 20;
+
+	private final DaySummaryService daySummary;
+	private final MissedSalesService missedSales;
+	private final ReportService reports;
+	private final BuyListService buyList;
+	private final TrendingService trending;
+	private final BoughtTogetherService together;
+	private final QuietRegularsService quietRegulars;
+	private final MandiPriceService mandi;
+	private final VegetableService vegetables;
+	private final VegetablePriceRepository prices;
+	private final OrderService customerOrders;
+	private final OrderFlowService shopOrders;
+	private final DeliveryService deliveries;
+	private final DeliveryRules rules;
+	private final CustomerListService listReader;
+	private final Clock clock;
+
+	public AssistantTools(DaySummaryService daySummary, MissedSalesService missedSales, ReportService reports,
+			BuyListService buyList, TrendingService trending, BoughtTogetherService together,
+			QuietRegularsService quietRegulars, MandiPriceService mandi, VegetableService vegetables,
+			VegetablePriceRepository prices, OrderService customerOrders, OrderFlowService shopOrders,
+			DeliveryService deliveries, DeliveryRules rules, CustomerListService listReader, Clock clock) {
+		this.daySummary = daySummary;
+		this.missedSales = missedSales;
+		this.reports = reports;
+		this.buyList = buyList;
+		this.trending = trending;
+		this.together = together;
+		this.quietRegulars = quietRegulars;
+		this.mandi = mandi;
+		this.vegetables = vegetables;
+		this.prices = prices;
+		this.customerOrders = customerOrders;
+		this.shopOrders = shopOrders;
+		this.deliveries = deliveries;
+		this.rules = rules;
+		this.listReader = listReader;
+		this.clock = clock;
+	}
+
+	private static Map<String, Object> noParams() {
+		return Map.of("type", "object", "properties", Map.of());
+	}
+
+	private static Map<String, Object> params(String name, String type, String description) {
+		return Map.of("type", "object", "properties", Map.of(name, Map.of("type", type, "description", description)));
+	}
+
+	/** Every tool, with the roles that may use it. */
+	public static final List<Tool> ALL = List.of(
+			new Tool("prices_today", "Today's selling price and whether each vegetable is in stock. Prices are per base unit (kg, bunch or piece).", noParams(), EVERYONE),
+			new Tool("shop_rules", "Delivery rules: minimum order, delivery fee, free delivery above, order cut-off time, whether the shop is taking orders, number of delivery pincodes.", noParams(), EVERYONE),
+			new Tool("app_help", "Short instructions for the screens this person uses in the TazaTokri app.", noParams(), EVERYONE),
+			new Tool("today_summary", "Today's sales so far vs yesterday, counter bills, online orders, top seller, most wasted, wastage cost, profit after wastage, and warnings (cash difference, cancelled bills, sold below cost, slow movers, negative stock).", noParams(), OWNER),
+			new Tool("missed_sales", "Sales missed in a month: packed short, not packed, cancelled by shop or customer, payment ran out of time, days a vegetable was switched off, complaints. Per vegetable in rupees.", params("month", "string", "Month as YYYY-MM. Leave empty for this month."), OWNER),
+			new Tool("vegetable_profit", "Per vegetable for the last N days: quantity sold, revenue, estimated cost, gross profit, margin, wastage and net profit; loss-making items marked.", params("days", "integer", "7 or 30. Default 7."), OWNER),
+			new Tool("buy_list", "Tomorrow's suggested purchase list grouped by the cheapest supplier, from expected demand and current stock.", noParams(), OWNER),
+			new Tool("trending", "Vegetables selling clearly more this week than in the three weeks before.", noParams(), SHOP),
+			new Tool("bought_together", "Pairs of vegetables most often bought in the same order in the last 90 days.", noParams(), OWNER),
+			new Tool("quiet_regulars", "How many regular customers are overdue compared with their own usual gap between orders. Names and phones are not given; the owner sees them on the Marketing page.", noParams(), OWNER),
+			new Tool("mandi_prices", "Latest saved mandi (wholesale) prices per kg next to our price per kg, flagged when we sell below mandi or above 2.5 times it.", noParams(), OWNER),
+			new Tool("stock_levels", "Current stock of each vegetable in its base unit.", noParams(), SHOP),
+			new Tool("orders_today", "Today's online orders: count by status, and each order's number, token, status and number of items. No customer details.", noParams(), SHOP),
+			new Tool("my_orders", "The signed-in customer's own last 10 orders: number, date, status, total and items.", noParams(), EnumSet.of(Role.CUSTOMER)),
+			new Tool("read_shopping_list", "Turns a shopping list the customer typed (any language, one item per line or comma separated) into matching vegetables and amounts. The app then offers to add them to the basket.", params("text", "string", "The list exactly as the customer wrote it."), EnumSet.of(Role.CUSTOMER)),
+			new Tool("my_deliveries", "The signed-in rider's deliveries: order number, delivery status, payment method, cash to collect, number of items. No addresses or phone numbers; those are on the rider screen.", noParams(), EnumSet.of(Role.DELIVERY)));
+
+	public static List<Tool> forRole(Role role) {
+		return ALL.stream().filter(t -> t.roles().contains(role)).toList();
+	}
+
+	/** Runs a tool for the caller. Refuses tools the caller's role may not use. */
+	public Object run(String name, Map<String, Object> args, Caller caller) {
+		Tool tool = ALL.stream().filter(t -> t.name().equals(name)).findFirst().orElse(null);
+		if (tool == null) return Map.of("error", "unknown tool");
+		if (!tool.roles().contains(caller.role())) return Map.of("error", "not allowed for this user");
+		return switch (name) {
+			case "prices_today" -> pricesToday();
+			case "shop_rules" -> shopRules();
+			case "app_help" -> Map.of("help", help(caller.role()));
+			case "today_summary" -> daySummary.today();
+			case "missed_sales" -> missedSalesFor(text(args, "month"));
+			case "vegetable_profit" -> vegetableProfit(number(args, "days", 7));
+			case "buy_list" -> buyList.tomorrow(1);
+			case "trending" -> trendingNow();
+			case "bought_together" -> together.topPairs();
+			case "quiet_regulars" -> quietCount();
+			case "mandi_prices" -> mandi.compare(null, null);
+			case "stock_levels" -> stockLevels();
+			case "orders_today" -> ordersToday();
+			case "my_orders" -> myOrders(caller);
+			case "read_shopping_list" -> listReader.read(text(args, "text"));
+			case "my_deliveries" -> myDeliveries(caller);
+			default -> Map.of("error", "unknown tool");
+		};
+	}
+
+	private static String text(Map<String, Object> args, String key) {
+		Object v = args == null ? null : args.get(key);
+		return v == null ? null : v.toString().trim();
+	}
+
+	private static int number(Map<String, Object> args, String key, int fallback) {
+		Object v = args == null ? null : args.get(key);
+		if (v instanceof Number n) return n.intValue();
+		try {
+			return v == null ? fallback : Integer.parseInt(v.toString().trim());
+		} catch (NumberFormatException e) {
+			return fallback;
+		}
+	}
+
+	private Object pricesToday() {
+		Map<Long, BigDecimal> current = new HashMap<>();
+		for (VegetablePrice p : prices.findAllCurrent()) current.put(p.getVegetable().getId(), p.getPricePerUnit());
+		List<Map<String, Object>> out = new ArrayList<>();
+		for (VegetableResponse v : vegetables.listActive()) {
+			Map<String, Object> m = new LinkedHashMap<>();
+			m.put("id", v.id());
+			m.put("name", v.nameEn());
+			m.put("nameMr", v.nameMr());
+			m.put("nameHi", v.nameHi());
+			m.put("unit", v.baseUnit());
+			m.put("price", current.get(v.id()));
+			m.put("inStock", v.available());
+			out.add(m);
+		}
+		return Map.of("vegetables", out);
+	}
+
+	private Object shopRules() {
+		DeliveryRules.Snapshot s = rules.getSnapshot();
+		Map<String, Object> m = new LinkedHashMap<>();
+		m.put("takingOrders", s.storeOpen());
+		m.put("minimumOrder", s.minOrder());
+		m.put("deliveryFee", s.fee());
+		m.put("freeDeliveryAbove", s.freeAbove());
+		m.put("orderCutoffTime", s.cutoff() == null ? null : s.cutoff().toString());
+		m.put("deliveryPincodes", s.pincodes() == null ? 0 : s.pincodes().size());
+		return m;
+	}
+
+	private Object missedSalesFor(String month) {
+		String m = month;
+		try {
+			if (m != null && !m.isBlank()) YearMonth.parse(m);
+			else m = YearMonth.now(clock).toString();
+		} catch (RuntimeException e) {
+			m = YearMonth.now(clock).toString();
+		}
+		MissedSalesService.Report r = missedSales.forMonth(m);
+		List<MissedSalesService.Line> top = r.lines().stream()
+				.sorted(Comparator.comparing(MissedSalesService.Line::missedAmount).reversed())
+				.limit(MAX_LINES).toList();
+		return new MissedSalesService.Report(r.month(), r.from(), r.to(), r.availabilityHistoryFrom(), r.totals(), top);
+	}
+
+	private Object vegetableProfit(int days) {
+		int d = days >= 30 ? 30 : 7;
+		LocalDate today = LocalDate.now(clock);
+		List<VegetableProfit.Line> lines = reports.intelligence(today.minusDays(d - 1L), today).vegetableProfit();
+		return Map.of("days", d, "from", today.minusDays(d - 1L).toString(), "to", today.toString(),
+				"vegetables", lines.size() > 40 ? lines.subList(0, 40) : lines);
+	}
+
+	private Object trendingNow() {
+		List<Long> ids = trending.trendingIds();
+		List<String> names = new ArrayList<>();
+		for (VegetableResponse v : vegetables.listActive()) if (ids.contains(v.id())) names.add(v.nameEn());
+		return Map.of("trending", names);
+	}
+
+	private Object quietCount() {
+		QuietRegularsService.QuietRegularsDto d = quietRegulars.list();
+		return Map.of("overdueRegulars", d.customers().size(), "lookedBackDays", d.windowDays(),
+				"seeNamesOn", "Marketing page");
+	}
+
+	private Object stockLevels() {
+		LocalDate today = LocalDate.now(clock);
+		List<Map<String, Object>> out = new ArrayList<>();
+		for (BusinessIntelligenceReport.ValuationLine l : reports.intelligence(today, today).inventoryValuation().items()) {
+			out.add(Map.of("name", l.nameEn(), "unit", l.baseUnit(), "stock", l.currentStock()));
+		}
+		return Map.of("stock", out);
+	}
+
+	private Object ordersToday() {
+		List<OrderResponse> list = shopOrders.listForStaff(LocalDate.now(clock), null, null);
+		Map<OrderStatus, Integer> byStatus = new LinkedHashMap<>();
+		List<Map<String, Object>> orders = new ArrayList<>();
+		for (OrderResponse o : list) {
+			byStatus.merge(o.status(), 1, Integer::sum);
+			if (orders.size() < 30) {
+				Map<String, Object> m = new LinkedHashMap<>();
+				m.put("order", o.id());
+				m.put("token", o.dailyToken());
+				m.put("status", o.status());
+				m.put("items", o.items() == null ? 0 : o.items().size());
+				orders.add(m);
+			}
+		}
+		return Map.of("total", list.size(), "byStatus", byStatus, "orders", orders);
+	}
+
+	private Object myOrders(Caller caller) {
+		List<Map<String, Object>> out = new ArrayList<>();
+		for (OrderResponse o : customerOrders.list(caller.phone(), 0)) {
+			if (out.size() >= 10) break;
+			Map<String, Object> m = new LinkedHashMap<>();
+			m.put("order", o.id());
+			m.put("placed", o.createdAt() == null ? null : o.createdAt().toLocalDate().toString());
+			m.put("deliveryDate", o.deliveryDate() == null ? null : o.deliveryDate().toString());
+			m.put("status", o.status());
+			m.put("delivery", o.deliveryStatus());
+			m.put("payment", o.paymentMethod());
+			m.put("total", o.finalTotal() != null ? o.finalTotal() : o.estimatedTotal());
+			List<Map<String, Object>> items = new ArrayList<>();
+			if (o.items() != null) {
+				for (OrderResponse.Item i : o.items()) {
+					items.add(Map.of("name", String.valueOf(i.vegetableName()), "qty",
+							i.actualQuantity() != null ? i.actualQuantity() : i.quantity(), "unit", String.valueOf(i.baseUnit())));
+				}
+			}
+			m.put("items", items);
+			out.add(m);
+		}
+		return Map.of("orders", out);
+	}
+
+	private Object myDeliveries(Caller caller) {
+		List<Map<String, Object>> out = new ArrayList<>();
+		for (DeliveryOrderResponse d : deliveries.myOrders(caller.phone())) {
+			Map<String, Object> m = new LinkedHashMap<>();
+			m.put("order", d.orderId());
+			m.put("status", d.deliveryStatus());
+			m.put("payment", d.paymentMethod());
+			m.put("cashToCollect", d.amountToCollect());
+			m.put("items", d.items() == null ? 0 : d.items().size());
+			out.add(m);
+		}
+		return Map.of("deliveries", out);
+	}
+
+	/** Plain instructions per role, so answers about the app match the real screens. */
+	static String help(Role role) {
+		return switch (role) {
+			case CUSTOMER -> "Shop page: tap + on a vegetable to add it; the basket button shows the total. "
+					+ "Have a list? Tap 'Have a shopping list? Paste it here' and check the items before they go in the basket. Checkout: choose address, delivery date and "
+					+ "pay by cash on delivery or online. Account page: your orders, 'Order again', your usual items, "
+					+ "loyalty points. An order can be cancelled from the order page before it is packed.";
+			case STAFF -> "Quick Sale: counter bills; tap vegetables or type, enter amounts, take cash or UPI, print or share. "
+					+ "Orders: confirm, then Pack (enter the amounts actually packed; the bill uses the packed amounts), then assign a rider. "
+					+ "Purchases: record what was bought from suppliers. Wastage: record spoiled stock. Prices: set today's prices "
+					+ "(owner). If the internet is down, write bills on paper and enter them later.";
+			case DELIVERY -> "My deliveries: start a delivery, call or navigate from the order card, ask the customer for "
+					+ "the OTP, take a proof photo if needed, collect cash for cash-on-delivery orders, then mark delivered. "
+					+ "If no one is home, mark failed with a reason and return the order to the shop.";
+			case OWNER -> "Dashboard: today's numbers, day summary and warnings. Reports, Vegetable profit, Missed sales, "
+					+ "Mandi prices, Buy list, Marketing (regulars gone quiet), Combos, Cash closing, Backups. "
+					+ "Staff screens (Quick Sale, Orders, Purchases, Wastage, Prices) work for the owner too.";
+		};
+	}
+}

@@ -9,7 +9,7 @@ import { WeaveDivider } from '@/components/WeaveDivider'
 import { getCategoryTheme } from '@/lib/categoryTheme'
 import { translateCategory } from '@/lib/i18nFormatters'
 import { catalogApi } from '@/features/catalog/api'
-import { catalogKeys } from '@/features/catalog/hooks'
+import { catalogKeys, useTrendingIds } from '@/features/catalog/hooks'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { fmtTime } from '@/lib/dates'
 import { TvPricePages } from '../components/TvPricePages'
@@ -49,6 +49,8 @@ function useIsFullscreen(): boolean {
 export default function ChalkboardPriceBoardPage() {
   const { t } = useTranslation()
   const { name, subtitle } = useVegetableName()
+  const trendingIds = useTrendingIds()
+  const trending = useMemo(() => new Set(trendingIds.data ?? []), [trendingIds.data])
   const layout = useTvLayout()
   const now = useNow()
   const isFullscreen = useIsFullscreen()
@@ -134,7 +136,7 @@ export default function ChalkboardPriceBoardPage() {
             {message}
           </p>
         ) : layout ? (
-          <TvPricePages items={items ?? []} layout={layout} />
+          <TvPricePages items={items ?? []} layout={layout} trending={trending} />
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {grouped.map(([category, categoryItems]) => {
@@ -166,6 +168,14 @@ export default function ChalkboardPriceBoardPage() {
                           <div className="min-w-0">
                             <p className="text-base leading-snug font-semibold break-words">
                               {name(veg)}
+                              {trending.has(veg.id) && (
+                                <span
+                                  className="ml-2 inline-block rounded-full bg-amber-300/20 px-2 align-middle text-xs font-bold text-amber-200"
+                                  data-testid={`trend-tag-${veg.id}`}
+                                >
+                                  {t('trending.tag')}
+                                </span>
+                              )}
                             </p>
                             {subtitle(veg) && (
                               <p className="text-xs text-white/65 break-words">{subtitle(veg)}</p>

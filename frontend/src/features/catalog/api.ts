@@ -13,6 +13,13 @@ export const catalogApi = {
   listPublicVegetables: () =>
     api.get<PublicVegetable[]>('/api/public/vegetables', { public: true }),
 
+  /** Phase 5.5: ids of vegetables selling clearly more this week than usual (public) */
+  trending: () => api.get<number[]>('/api/public/vegetables/trending', { public: true }),
+
+  /** Phase 5.3: up to 4 vegetable ids often bought with these (public, ids only) */
+  boughtTogether: (ids: number[]) =>
+    api.get<number[]>(`/api/public/vegetables/together?ids=${ids.join(',')}`, { public: true }),
+
   /** Staff / Owner categories */
   listCategories: () => api.get<Category[]>('/api/categories'),
   createCategory: (body: { name: string }) => api.post<Category>('/api/categories', body),

@@ -26,7 +26,8 @@ rules. This file does not repeat them.
 - Never put real customer names or phone numbers in tests, screenshots, logs or reports.
 - Never change prices, cash, refund or stock rules without the owner agreeing first.
 - No new libraries without a clear reason. No jQuery: React owns the DOM (see RULES §5).
-- No AI services that receive shop or customer data.
+- AI (Google Gemini, paid tier only) may receive shop totals and a signed-in customer's own orders, never
+  phone numbers, addresses, passwords or payment details. Owner decision, 23 Dec 2026; see RULES §3.
 
 ## Where things are
 

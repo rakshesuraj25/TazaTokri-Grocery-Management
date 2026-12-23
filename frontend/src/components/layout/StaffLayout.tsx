@@ -3,36 +3,39 @@ import { Outlet, NavLink, Link, useLocation } from 'react-router-dom'
 import { StaffChromeContext } from './staffChrome'
 import { useTranslation } from 'react-i18next'
 import {
-  LayoutDashboard,
-  ShoppingCart,
-  Package,
-  BookOpen,
-  Truck,
-  Tag,
-  Users,
-  CreditCard,
-  Warehouse,
-  ShoppingBag,
-  LogOut,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Store,
-  ChevronRight,
-  Monitor,
-  KeyRound,
-  Settings,
-  Calculator,
   BarChart3,
   Bell,
-  Megaphone,
-  TrendingUp,
-  DatabaseBackup,
-  MessageSquareWarning,
+  BookOpen,
+  Calculator,
+  ChevronRight,
   ClipboardList,
+  CreditCard,
+  DatabaseBackup,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Menu,
+  MessageSquareWarning,
+  Monitor,
+  Package,
+  PackageX,
+  PanelLeftClose,
+  PanelLeftOpen,
   PieChart,
+  Settings,
+  ShoppingBag,
+  ShoppingCart,
+  Store,
+  Tag,
+  TrendingUp,
+  Truck,
+  Users,
+  Warehouse,
 } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { AssistantButton } from '@/features/assistant/components/AssistantButton'
+import { AssistantPanel } from '@/features/assistant/components/AssistantPanel'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Logo, LogoMark } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
@@ -224,6 +227,16 @@ export function StaffLayout() {
                   to: '/staff/vegetable-profit',
                   icon: <PieChart className="size-5 shrink-0" aria-hidden />,
                   label: t('nav.vegetableProfit'),
+                },
+                {
+                  to: '/staff/missed-sales',
+                  icon: <PackageX className="size-5 shrink-0" aria-hidden />,
+                  label: t('nav.missedSales'),
+                },
+                {
+                  to: '/staff/mandi-prices',
+                  icon: <Store className="size-5 shrink-0" aria-hidden />,
+                  label: t('nav.mandiPrices'),
                 },
               ],
             },
@@ -511,6 +524,7 @@ export function StaffLayout() {
             </div>
 
             <RoleSwitcher />
+            <AssistantButton />
             <ThemeSwitcher />
             <LanguageSwitcher />
           </div>
@@ -519,6 +533,7 @@ export function StaffLayout() {
         <main className="flex-1 overflow-y-auto pb-8">
           <StaffChromeContext.Provider value={true}>
             <Outlet />
+            <AssistantPanel />
           </StaffChromeContext.Provider>
         </main>
       </div>

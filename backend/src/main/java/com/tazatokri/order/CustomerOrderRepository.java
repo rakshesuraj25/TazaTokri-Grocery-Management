@@ -57,6 +57,15 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
             """)
      List<Long> findExpiredPendingIds(@Param("before") LocalDateTime before);
 
+    /** Every order placed in the period, whatever its status (missed-sales report). */
+    @EntityGraph(attributePaths = {"items", "items.vegetable"})
+    @Query("""
+            select o from CustomerOrder o
+            where o.createdAt >= :from and o.createdAt < :to
+            order by o.id
+            """)
+    List<CustomerOrder> findAllCreatedBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     @Query("""
             select o from CustomerOrder o
@@ -159,4 +168,18 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
             group by o.customerId
             """)
     List<CustomerOrderMetrics> summarizeCustomerOrderMetrics();
+
+    /** Phase 5.4: when each customer ordered (any order that was not cancelled or left unpaid). */
+    interface CustomerOrderTime {
+        Long getCustomerId();
+        LocalDateTime getCreatedAt();
+    }
+
+    @Query("""
+            select o.customerId as customerId, o.createdAt as createdAt
+            from CustomerOrder o
+            where o.createdAt >= :from and o.customerId is not null
+              and o.status not in (com.tazatokri.order.OrderStatus.CANCELLED, com.tazatokri.order.OrderStatus.PENDING_PAYMENT)
+            """)
+    List<CustomerOrderTime> findOrderTimesSince(@Param("from") LocalDateTime from);
 }
