@@ -1,5 +1,6 @@
 package com.tazatokri.catalog;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -16,11 +17,14 @@ public class VegetableService {
 
     private final VegetableRepository vegetableRepository;
     private final CategoryRepository categoryRepository;
+    private final AvailabilityChangeRepository availabilityChanges;
 
     public VegetableService(VegetableRepository vegetableRepository,
-                            CategoryRepository categoryRepository) {
+                            CategoryRepository categoryRepository,
+                            AvailabilityChangeRepository availabilityChanges) {
         this.vegetableRepository = vegetableRepository;
         this.categoryRepository = categoryRepository;
+        this.availabilityChanges = availabilityChanges;
     }
 
     @Transactional
@@ -69,7 +73,7 @@ public class VegetableService {
     @Transactional
     public VegetableResponse setAvailable(Long id, boolean available) {
         Vegetable v = load(id);
-        v.setAvailable(available);
+        switchAvailable(v, available);
         return VegetableResponse.from(v);
     }
 
@@ -79,9 +83,18 @@ public class VegetableService {
         // TODO: when active == false, reject if stock > 0 or open orders exist.
         v.setActive(active);
         if (!active) {
-            v.setAvailable(false);
+            switchAvailable(v, false);
         }
         return VegetableResponse.from(v);
+    }
+
+    /** Changes availability and records the switch for the missed-sales report. No row when nothing changes. */
+    private void switchAvailable(Vegetable v, boolean available) {
+        if (v.isAvailable() == available) {
+            return;
+        }
+        v.setAvailable(available);
+        availabilityChanges.save(new AvailabilityChange(v.getId(), available, LocalDateTime.now()));
     }
 
     @Transactional(readOnly = true)
