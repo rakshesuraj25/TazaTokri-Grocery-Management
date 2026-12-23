@@ -36,7 +36,7 @@ export function OperationalHealthCard() {
         </div>
       </div>
 
-      <div className="bg-surface-subtle grid gap-2.5 rounded-xl p-3 sm:grid-cols-3">
+      <div className="bg-surface-subtle grid grid-cols-1 gap-2.5 rounded-xl p-3 sm:grid-cols-3">
         <div className="flex items-start gap-2">
           <Database className="text-primary mt-0.5 size-4 shrink-0" aria-hidden />
           <div>

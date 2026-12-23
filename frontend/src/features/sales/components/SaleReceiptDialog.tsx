@@ -137,7 +137,7 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
 
             {editingSettings && (
               <div className="bg-surface-subtle/60 space-y-2.5 rounded-xl border p-3 text-xs print:hidden">
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div className="space-y-1">
                     <Label htmlFor="rcpt-store-name" className="text-xs">
                       Store name

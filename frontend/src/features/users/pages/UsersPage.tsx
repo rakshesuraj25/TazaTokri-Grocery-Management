@@ -176,7 +176,7 @@ export default function UsersPage() {
         />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr]">
         {/* Section 1: Register Team Member */}
         <Card>
           <CardHeader>
@@ -193,7 +193,7 @@ export default function UsersPage() {
                 </p>
               )}
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="reg-name">{t('auth.fullName')}</Label>
                   <Input id="reg-name" aria-invalid={!!errors.fullName} {...register('fullName')} />
@@ -365,7 +365,7 @@ export default function UsersPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleOwnerPhoneUpdate} noValidate className="grid gap-4 sm:grid-cols-3 sm:items-end">
+            <form onSubmit={handleOwnerPhoneUpdate} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
               <div className="space-y-1.5">
                 <Label htmlFor="owner-new-phone">
                   {t('account.newPhone', { defaultValue: 'New 10-digit mobile' })}

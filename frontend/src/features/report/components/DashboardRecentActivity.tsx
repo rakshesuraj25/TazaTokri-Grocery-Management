@@ -22,7 +22,7 @@ export function DashboardRecentActivity({ orders, purchases }: DashboardRecentAc
   const recentPurchases = purchases.slice(0, 4)
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <CardTitle className="flex items-center gap-2 text-base font-bold">

@@ -255,7 +255,7 @@ export default function BusinessReportsPage() {
           </div>
 
           {/* Sales Trend & Payment Distribution Charts */}
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle className="text-base">{t('reports.dailyTrendTitle')}</CardTitle>
@@ -340,7 +340,7 @@ export default function BusinessReportsPage() {
           </div>
 
           {/* Order Analytics + Inventory & Purchase Spend */}
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">{t('reports.onlineOrderBreakdown')}</CardTitle>
@@ -447,7 +447,7 @@ export default function BusinessReportsPage() {
           </Card>
 
           {/* Product Analytics */}
-          <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle className="text-base">{t('reports.topSellingProducts')}</CardTitle>

@@ -143,7 +143,7 @@ export function StaffDeliveryBoardPanel({
 
       {/* Task 1E: Basic Delivery Grouping by PIN Code, Locality & Assigned Person */}
       {board && (board.byPincode.length > 0 || board.byAssignee.length > 0) && (
-        <div className="bg-surface-subtle grid gap-2.5 rounded-xl p-3 text-xs sm:grid-cols-3">
+        <div className="bg-surface-subtle grid grid-cols-1 gap-2.5 rounded-xl p-3 text-xs sm:grid-cols-3">
           <div>
             <span className="text-muted-foreground mb-1 block text-[11px] font-semibold">
               {t('delivery.groupByPincode', { defaultValue: 'Group by PIN Code' })}

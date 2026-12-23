@@ -249,7 +249,7 @@ export default function StaffCombosPage() {
       <ProductsTabs />
 
       {combos.isPending || combos.isLoading ? (
-        <div className="grid gap-3.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="skeleton h-40 rounded-2xl" />
           ))}
@@ -268,7 +268,7 @@ export default function StaffCombosPage() {
           onAction={() => seedDefaults.mutate()}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(combos.data ?? []).map((combo) => (
             <Card key={String(combo.id)} className="flex flex-col justify-between gap-3 p-4">
               <div className="space-y-2.5">
@@ -380,7 +380,7 @@ export default function StaffCombosPage() {
               </p>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="combo-name-en">{t('staff.catalog.nameEn')}</Label>
                 <Input
@@ -410,7 +410,7 @@ export default function StaffCombosPage() {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="combo-desc-en">
                   {t('combos.description', { defaultValue: 'Description' })}

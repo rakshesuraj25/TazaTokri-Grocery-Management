@@ -233,7 +233,7 @@ export default function InventoryInsightsPage() {
       ) : (
         <>
           {/* Summary KPI Cards */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
             <Stat
               label={t('insights.activelySelling')}
               value={data.activelySellingCount}

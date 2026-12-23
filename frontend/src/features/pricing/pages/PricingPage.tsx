@@ -198,7 +198,7 @@ export default function PricingPage() {
       </div>
 
       {catalog.isPending || catalog.isLoading ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="skeleton h-32 rounded-2xl" />
           ))}
@@ -340,7 +340,7 @@ export default function PricingPage() {
           </table>
         </div>
       ) : (
-        <div className="grid gap-3.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           {filtered.map((item) => {
             const unitLabel = t(`units.${item.baseUnit}`, { defaultValue: item.baseUnit })
             return (
