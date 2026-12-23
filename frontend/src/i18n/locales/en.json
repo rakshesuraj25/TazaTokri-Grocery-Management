@@ -155,7 +155,8 @@
     "complaints": "Complaints",
     "buyList": "Buy list",
     "vegetableProfit": "Profit by vegetable",
-    "missedSales": "Missed sales"
+    "missedSales": "Missed sales",
+    "mandiPrices": "Mandi prices"
   },
   "roles": {
     "OWNER": "Owner",
@@ -1998,5 +1999,40 @@
   "trending": {
     "title": "Trending this week",
     "tag": "Trending"
+  },
+  "mandi": {
+    "title": "Mandi prices",
+    "subtitle": "Wholesale prices from the mandi next to our prices",
+    "loadTitle": "Load a price file",
+    "loadHint": "Download the day's prices from Agmarknet or data.gov.in as a CSV file, then choose the file or paste its text here. Loading the same day again updates it.",
+    "chooseFile": "Choose CSV file",
+    "pasteLabel": "Price file text",
+    "pastePlaceholder": "Market, Commodity, Variety, Min price, Max price, Modal price, Date…",
+    "save": "Save mandi prices",
+    "tooBig": "The file is too large (3 MB at most).",
+    "saved": "Saved {{saved}} new and updated {{updated}} prices ({{from}} to {{to}}).",
+    "skipped": "{{count}} lines could not be read (line {{lines}}).",
+    "skipped_one": "{{count}} line could not be read (line {{lines}}).",
+    "skipped_other": "{{count}} lines could not be read (line {{lines}}).",
+    "loading": "Loading mandi prices…",
+    "empty": "No mandi prices yet. Load a price file above.",
+    "dateLabel": "Price date",
+    "marketLabel": "Market",
+    "allMarkets": "All markets (average of {{count}})",
+    "allMarkets_one": "{{count}} market",
+    "allMarkets_other": "All markets (average of {{count}})",
+    "howItWorks": "Mandi prices are per quintal in the file; here they are per kg. Items we sell below the mandi's usual price, or at more than 2.5 times it, come first. Nothing here changes our prices.",
+    "noMatches": "None of the vegetables in this file matched our vegetables.",
+    "unmatched": "Not in our shop or named differently: {{names}}",
+    "mandiPrice": "Mandi {{price}}/kg",
+    "range": "range {{min}}–{{max}}",
+    "ourPrice": "Ours {{price}}/kg",
+    "flag": {
+      "BELOW_MANDI": "{{pct}}% below mandi",
+      "HIGH": "{{pct}}% above mandi: high",
+      "OK": "{{pct}}% above mandi",
+      "NO_OUR_PRICE": "No price set",
+      "NOT_PER_KG": "Not sold per kg"
+    }
   }
 }

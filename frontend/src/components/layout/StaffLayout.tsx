@@ -231,6 +231,11 @@ export function StaffLayout() {
                   icon: <PackageX className="size-5 shrink-0" aria-hidden />,
                   label: t('nav.missedSales'),
                 },
+                {
+                  to: '/staff/mandi-prices',
+                  icon: <Store className="size-5 shrink-0" aria-hidden />,
+                  label: t('nav.mandiPrices'),
+                },
               ],
             },
             {

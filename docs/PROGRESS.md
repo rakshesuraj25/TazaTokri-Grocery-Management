@@ -5,7 +5,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 
 **Last updated:** 23 December 2026
 **Live:** `qa-tidb` at `5d3e7c1` (release PR #37). `main` and live contain the same code.
-**Database:** Flyway at `V19` live; `V20` (availability history) waits on `main` for the next release.
+**Database:** Flyway at `V19` live; `V20` (availability history) and `V21` (mandi prices) wait for the next release.
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -18,7 +18,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 2 | Real-shop pilot (20 customers) | 🟡 App ready; shop-side steps left |
 | 3 | Better look and feel | ✅ Done, live |
 | 4 | Reports and smart help (no outside AI) | ✅ Done, live |
-| 5 | Smart shop: insights, mandi prices, AI assistant | 🟡 Started (5.1–5.5 built) |
+| 5 | Smart shop: insights, mandi prices, AI assistant | 🟡 Started (5.1–5.6 built; 5.7+ needs owner decision) |
 | 6 | Upkeep: security, health, tidy-up | 🔁 Ongoing; first round done |
 
 ## Phase 0 — Hosting, backups and safety ✅
@@ -97,7 +97,7 @@ Agreed 23 December 2026. Reports first, so the AI assistant later explains real 
 
 | Step | What | Status |
 | --- | --- | --- |
-| 5.6 | Daily mandi prices and arrivals (Agmarknet): our price vs mandi, price alerts, best value today, season calendar | ⬜ |
+| 5.6 | Mandi prices: owner loads an Agmarknet / data.gov.in CSV, sees our price per kg next to the mandi's, items below mandi or over 2.5× flagged first (adds migration `V21`). Season calendar waits for a year of saved prices | ✅ Built, not released |
 
 **5C: role-based AI assistant (needs the owner's privacy decision first)**
 
