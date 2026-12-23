@@ -2034,5 +2034,43 @@
       "NO_OUR_PRICE": "No price set",
       "NOT_PER_KG": "Not sold per kg"
     }
+  },
+  "assistant": {
+    "open": "Ask the assistant",
+    "short": "Ask",
+    "title": "Ask TazaTokri",
+    "subtitle": "Answers from the shop's own data. It only reads: it cannot change prices, stock, cash or orders.",
+    "tryAsking": "Try asking:",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "thinking": "Looking it up…",
+    "checkBasket": "Check and add to basket",
+    "remaining": "{{count}} questions left today",
+    "remaining_one": "{{count}} question left today",
+    "remaining_other": "{{count}} questions left today",
+    "limitReached": "Today's questions are used up. Try again tomorrow.",
+    "ask": {
+      "ownerToday": "How are sales today?",
+      "ownerLoss": "Which vegetables lost money this week?",
+      "ownerBuy": "What should I buy for tomorrow?",
+      "ownerMandi": "Are any of our prices below the mandi rate?",
+      "staffStock": "Which vegetables are low on stock?",
+      "staffOrders": "How many orders are waiting to be packed?",
+      "staffPack": "How do I pack an order?",
+      "riderToday": "What deliveries do I have?",
+      "riderCash": "How much cash do I collect today?",
+      "riderOtp": "What if the customer has no OTP?",
+      "customerOrder": "Where is my last order?",
+      "customerPrice": "What is the price of tomatoes today?",
+      "customerList": "1 kg onion, 2 bunch methi, half kg tomato",
+      "customerDelivery": "What is the delivery fee?"
+    }
+  },
+  "productHealth": {
+    "title": "How each vegetable did (AI note)",
+    "write": "Write note",
+    "rewrite": "Write again",
+    "none": "No note for this month yet. It is written on the 1st for the month before, or tap Write note.",
+    "writtenAt": "Written {{when}} from this month's reports. Check the numbers above before acting."
   }
 }

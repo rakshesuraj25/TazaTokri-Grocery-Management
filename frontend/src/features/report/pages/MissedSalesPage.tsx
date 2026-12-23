@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
+import { ProductHealthCard } from '@/features/assistant/components/ProductHealthCard'
 import { Stat } from '@/components/Stat'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
@@ -86,6 +87,8 @@ export default function MissedSalesPage() {
               tone={report.totals.complaints > 0 ? 'warning' : 'neutral'}
             />
           </div>
+
+          <ProductHealthCard month={month} />
 
           <Card className="rounded-3xl border">
             <CardContent className="grid grid-cols-1 gap-x-6 gap-y-2 p-4 text-sm sm:grid-cols-2" data-testid="missed-reasons">
