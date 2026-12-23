@@ -1994,5 +1994,9 @@
     "since_one": "Last order {{count}} day ago ({{date}})",
     "since_other": "Last order {{count}} days ago ({{date}})",
     "call": "Call {{name}}"
+  },
+  "trending": {
+    "title": "Trending this week",
+    "tag": "Trending"
   }
 }

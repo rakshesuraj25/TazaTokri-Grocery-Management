@@ -10,10 +10,12 @@ import { PAGE_MS, buildBoardPages, formatBoardPrice, type TvLayout } from '../pr
 interface TvPricePagesProps {
   items: PublicVegetable[]
   layout: TvLayout
+  /** Phase 5.5: ids to mark as trending this week. */
+  trending?: ReadonlySet<number>
 }
 
 /** Full-screen pages of prices that change by themselves. Sizes are in design pixels (`--u`). */
-export function TvPricePages({ items, layout }: TvPricePagesProps) {
+export function TvPricePages({ items, layout, trending }: TvPricePagesProps) {
   const { t } = useTranslation()
   const { name, subtitle } = useVegetableName()
   const { columns, rows } = layout
@@ -73,6 +75,11 @@ export function TvPricePages({ items, layout }: TvPricePagesProps) {
             <div className="min-w-0 flex-1">
               <p className="text-[length:calc(var(--u)*32)] leading-tight font-semibold break-words">
                 {name(veg)}
+                {trending?.has(veg.id) && (
+                  <span className="ml-[calc(var(--u)*10)] inline-block rounded-full bg-amber-300/20 px-[calc(var(--u)*10)] align-middle text-[length:calc(var(--u)*18)] font-bold text-amber-200">
+                    {t('trending.tag')}
+                  </span>
+                )}
               </p>
               {subtitle(veg) && (
                 <p className="text-[length:calc(var(--u)*20)] leading-tight break-words text-white/70">
