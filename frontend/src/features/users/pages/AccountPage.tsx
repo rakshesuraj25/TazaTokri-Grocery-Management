@@ -207,7 +207,7 @@ export default function AccountPage() {
             onAction={() => setAddOpen(true)}
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(addresses.data ?? []).map((addr) => {
               const serviceable = isPincodeServiceable(addr.pincode)
               return (

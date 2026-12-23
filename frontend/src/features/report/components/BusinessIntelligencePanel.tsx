@@ -259,7 +259,7 @@ export function BusinessIntelligencePanel() {
 
           {/* TAB 1: SALES & PROFITABILITY */}
           {activeTab === 'SALES_PROFIT' && (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div className="bg-surface-subtle space-y-3 rounded-xl p-3.5 text-xs">
                 <h3 className="font-display text-sm font-bold">
                   {t('bi.salesChannelBreakdown', {

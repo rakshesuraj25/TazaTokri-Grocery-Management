@@ -149,7 +149,7 @@ export function DeliveryOrderCard({
 
       {expanded && (
       <>
-      <ul className="border-border/70 grid gap-2.5 border-t pt-3 text-sm sm:grid-cols-2">
+      <ul className="border-border/70 grid grid-cols-1 gap-2.5 border-t pt-3 text-sm sm:grid-cols-2">
         {order.items.map((line, i) => (
           <li key={i} className="flex items-center gap-2.5 font-medium">
             <VegetableImage nameEn={line.vegetable} size="xs" />
