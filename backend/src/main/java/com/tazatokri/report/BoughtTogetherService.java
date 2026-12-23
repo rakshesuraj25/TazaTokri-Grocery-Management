@@ -1,8 +1,5 @@
 package com.tazatokri.report;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -20,50 +17,32 @@ import org.springframework.transaction.annotation.Transactional;
 import com.tazatokri.catalog.UnitType;
 import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.catalog.VegetableRepository;
-import com.tazatokri.order.CustomerOrder;
-import com.tazatokri.order.CustomerOrderRepository;
-import com.tazatokri.order.OrderStatus;
-import com.tazatokri.sales.Sale;
-import com.tazatokri.sales.SaleRepository;
-import com.tazatokri.sales.SaleStatus;
 
 /**
  * Phase 5.3: which vegetables are bought together, from packed or delivered online orders and completed
- * counter bills of the last {@link #WINDOW_DAYS} days. Uses vegetable ids and counts only, never who
- * bought. No AI. Baskets are read at most once every {@link #CACHE_MINUTES} minutes.
+ * counter bills of the last {@link #WINDOW_DAYS} days (see {@link BasketHistory}). Uses vegetable ids and
+ * counts only, never who bought. No AI.
  */
 @Service
 public class BoughtTogetherService {
 
-	public static final int WINDOW_DAYS = 90;
+	public static final int WINDOW_DAYS = BasketHistory.WINDOW_DAYS;
 	/** A pair must appear in at least this many baskets before it is shown, so one person's habit is never exposed. */
 	public static final int MIN_TOGETHER = 3;
 	public static final int MAX_SUGGESTIONS = 4;
 	public static final int MAX_PAIRS = 15;
-	static final long CACHE_MINUTES = 30;
-
-	private static final Set<OrderStatus> BOUGHT = Set.of(OrderStatus.PACKED, OrderStatus.OUT_FOR_DELIVERY,
-			OrderStatus.DELIVERED);
 
 	public record Pair(Long firstId, String firstEn, String firstMr, String firstHi, UnitType firstUnit,
 			Long secondId, String secondEn, String secondMr, String secondHi, UnitType secondUnit, long together) {}
 
 	public record PairsReport(int windowDays, int basketsCounted, List<Pair> pairs) {}
 
-	private final CustomerOrderRepository orders;
-	private final SaleRepository sales;
+	private final BasketHistory history;
 	private final VegetableRepository vegetables;
-	private final Clock clock;
 
-	private volatile List<Set<Long>> cached = List.of();
-	private volatile Instant cachedAt = Instant.EPOCH;
-
-	public BoughtTogetherService(CustomerOrderRepository orders, SaleRepository sales, VegetableRepository vegetables,
-			Clock clock) {
-		this.orders = orders;
-		this.sales = sales;
+	public BoughtTogetherService(BasketHistory history, VegetableRepository vegetables) {
+		this.history = history;
 		this.vegetables = vegetables;
-		this.clock = clock;
 	}
 
 	/** Up to 4 vegetables, on sale now, most often bought with the given ones (customer basket). */
@@ -94,23 +73,7 @@ public class BoughtTogetherService {
 	}
 
 	private List<Set<Long>> baskets() {
-		Instant now = clock.instant();
-		if (now.isBefore(cachedAt.plusSeconds(CACHE_MINUTES * 60))) return cached;
-		LocalDate today = LocalDate.now(clock);
-		var from = today.minusDays(WINDOW_DAYS - 1L).atStartOfDay();
-		var to = today.plusDays(1).atStartOfDay();
-		List<Set<Long>> fresh = new ArrayList<>();
-		for (CustomerOrder o : orders.findAllCreatedBetween(from, to)) {
-			if (!BOUGHT.contains(o.getStatus())) continue;
-			fresh.add(o.getItems().stream().map(i -> i.getVegetable().getId()).collect(Collectors.toSet()));
-		}
-		for (Sale s : sales.findByCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByIdDesc(from, to)) {
-			if (s.getStatus() != SaleStatus.COMPLETED) continue;
-			fresh.add(s.getItems().stream().map(i -> i.getVegetable().getId()).collect(Collectors.toSet()));
-		}
-		cached = List.copyOf(fresh);
-		cachedAt = now;
-		return cached;
+		return history.recent().stream().map(BasketHistory.Basket::vegetableIds).toList();
 	}
 
 	/** Pure: score each allowed item by how often it shares a basket with the given ones. */
