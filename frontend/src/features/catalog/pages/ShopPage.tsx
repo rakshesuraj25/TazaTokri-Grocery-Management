@@ -23,6 +23,7 @@ import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { estimateDeliveryFee } from '@/lib/businessRules'
 import { addMoney, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
 import { usePublicVegetables } from '../hooks'
+import { TrendingSection } from '../components/TrendingSection'
 import { useFavouritesStore } from '../favouritesStore'
 import {
   filterVegetablesBySearch,
@@ -274,6 +275,8 @@ export default function ShopPage() {
           </div>
         </section>
       )}
+
+      {category === 'ALL' && !search.trim() && <TrendingSection catalog={catalog.data ?? []} />}
 
       <ShopHero featuredVegetables={catalog.data ?? []} />
 
