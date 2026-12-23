@@ -13,6 +13,7 @@ const WARNING_LINK: Record<DaySummaryWarning['code'], string> = {
   CASH_DIFFERENCE: '/staff/cash-closing',
   CANCELLED_BILLS: '/staff/sale',
   BELOW_COST: '/staff/pricing',
+  SLOW_MOVERS: '/staff/pricing',
   NEGATIVE_STOCK: '/staff/stock',
 }
 
@@ -143,6 +144,11 @@ function WarningText({ w }: { w: DaySummaryWarning }) {
       return <>{t('daySummary.cancelledBills', { count: w.count ?? 0 })}</>
     case 'BELOW_COST':
       return <>{t('daySummary.belowCost', { names: names + more })}</>
+    case 'SLOW_MOVERS': {
+      const value = dec(w.amount ?? 0)
+      const vars = { names: names + more, date: w.date ? fmtDate(w.date) : '', amount: formatPrice(value) }
+      return <>{t(value.gt(0) ? 'daySummary.slowMoversValue' : 'daySummary.slowMovers', vars)}</>
+    }
     case 'NEGATIVE_STOCK':
       return <>{t('daySummary.negativeStock', { names: names + more })}</>
   }

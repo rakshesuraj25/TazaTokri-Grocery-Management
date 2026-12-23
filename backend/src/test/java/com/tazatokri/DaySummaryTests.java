@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.tazatokri.catalog.UnitType;
+import com.tazatokri.report.BusinessIntelligenceReport;
 import com.tazatokri.report.DaySummaryController;
 import com.tazatokri.report.DaySummaryService;
 import com.tazatokri.report.DaySummaryService.DaySummary;
@@ -46,8 +48,10 @@ class DaySummaryTests {
 				line(4, "Yam", "5", "250", null, "0", null, null));
 		List<Item> negative = List.of(new Item(9L, "Lemon", null, null, UnitType.PIECE, d("-4"), null));
 
+		List<Item> slow = List.of(new Item(5L, "Methi", null, null, UnitType.BUNCH, d("8"), d("80")));
+
 		DaySummary s = DaySummaryService.build(TODAY, d("4500"), d("4000"), 31, 9, lines, negative, 3,
-				TODAY, d("-150"));
+				TODAY, d("-150"), slow, TODAY.minusDays(2));
 
 		assertEquals(0, d("4500").compareTo(s.sales()));
 		assertEquals(0, d("13").compareTo(s.changePercent())); // 12.5 rounds to 13
@@ -58,16 +62,42 @@ class DaySummaryTests {
 		assertEquals(0, d("724").compareTo(s.profitAfterWastage())); // 414 + 350 - 40
 
 		assertEquals(List.of(WarningCode.CASH_DIFFERENCE, WarningCode.CANCELLED_BILLS, WarningCode.BELOW_COST,
-				WarningCode.NEGATIVE_STOCK), s.warnings().stream().map(w -> w.code()).toList());
+				WarningCode.SLOW_MOVERS, WarningCode.NEGATIVE_STOCK), s.warnings().stream().map(w -> w.code()).toList());
 		assertEquals(0, d("-150").compareTo(s.warnings().get(0).amount()));
 		assertEquals(3L, s.warnings().get(1).count());
 		assertEquals("Coriander", s.warnings().get(2).items().get(0).nameEn());
-		assertEquals("Lemon", s.warnings().get(3).items().get(0).nameEn());
+		assertEquals("Methi", s.warnings().get(3).items().get(0).nameEn());
+		assertEquals(0, d("80").compareTo(s.warnings().get(3).amount())); // stock value waiting to be sold
+		assertEquals(TODAY.minusDays(2), s.warnings().get(3).date()); // "no sales since"
+		assertEquals("Lemon", s.warnings().get(4).items().get(0).nameEn());
+	}
+
+	private static BusinessIntelligenceReport.ValuationLine stock(long id, String name, String qty, String value) {
+		return new BusinessIntelligenceReport.ValuationLine(id, name, null, null, UnitType.KG, d(qty), null,
+				value == null ? null : d(value));
+	}
+
+	@Test
+	void slowMoversAreItemsInStockThatDidNotSell() {
+		List<BusinessIntelligenceReport.ValuationLine> stock = List.of(
+				stock(1, "Onion", "40", "800"), // sold recently: fine
+				stock(2, "Methi", "6", "60"), // in stock, nothing sold
+				stock(3, "Yam", "3", null), // in stock, nothing sold, cost unknown
+				stock(4, "Lemon", "0", "0"), // nothing in stock: nothing to worry about
+				stock(5, "Ginger", "-1", null), // below zero is a different warning
+				stock(6, "Drumstick", "2", "90")); // in stock, sold zero (not missing from the map)
+		Map<Long, BigDecimal> sold = Map.of(1L, d("12"), 6L, d("0"));
+
+		List<Item> slow = DaySummaryService.slowMovers(stock, sold);
+
+		assertEquals(List.of("Drumstick", "Methi", "Yam"), slow.stream().map(Item::nameEn).toList());
+		assertEquals(0, d("2").compareTo(slow.get(0).qty()));
 	}
 
 	@Test
 	void aQuietDayHasNoWarnings() {
-		DaySummary s = DaySummaryService.build(TODAY, d("0"), d("0"), 0, 0, List.of(), List.of(), 2, TODAY, d("99"));
+		DaySummary s = DaySummaryService.build(TODAY, d("0"), d("0"), 0, 0, List.of(), List.of(), 2, TODAY, d("99"),
+				List.of(), TODAY.minusDays(2));
 		assertTrue(s.warnings().isEmpty()); // 2 cancelled bills and a ₹99 difference are under the limits
 		assertNull(s.changePercent()); // no sales yesterday, no percentage
 		assertNull(s.topSeller());
