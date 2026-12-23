@@ -205,7 +205,7 @@ export default function SupplierDetailPage() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <Stat label={t('suppliers.purchaseCount')} value={summary.purchaseCount} />
         <Stat label={t('suppliers.totalPurchases')} value={formatMoney(summary.totalPurchases)} />
         <Stat label={t('suppliers.totalPayments')} value={formatMoney(summary.totalPayments)} />

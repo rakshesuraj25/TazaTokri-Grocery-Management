@@ -405,7 +405,7 @@ export default function StockPage() {
       />
 
       {catalog.isPending || catalog.isLoading ? (
-        <div data-testid="stock-loading" className="grid gap-3 sm:grid-cols-2">
+        <div data-testid="stock-loading" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="skeleton h-32 rounded-2xl" />
           ))}
@@ -466,7 +466,7 @@ export default function StockPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-3 py-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 py-2 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="threshold-kg">{t('staff.stock.unitThreshold', { unit: t('units.KG') })}</Label>
               <Input

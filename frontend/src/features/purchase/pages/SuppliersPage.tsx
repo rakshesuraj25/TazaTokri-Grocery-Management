@@ -189,7 +189,7 @@ export default function SuppliersPage() {
       />
 
       {d && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           <Stat label={t('suppliers.totalSuppliers')} value={d.totalSuppliers} />
           <Stat label={t('suppliers.activeSuppliers')} value={d.activeSuppliers} />
           <Stat label={t('suppliers.totalPurchases')} value={formatMoney(d.totalPurchases)} />

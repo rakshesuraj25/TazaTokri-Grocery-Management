@@ -245,7 +245,7 @@ export function SavedBasketsSection({
           })}
         />
       ) : (
-        <div className="grid gap-3.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           {list.map((basket) => (
             <Card
               key={String(basket.id)}

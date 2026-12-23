@@ -237,7 +237,7 @@ export function AccountSecuritySection() {
         )}
 
         {phoneStep === 'request' ? (
-          <form onSubmit={handleRequestPhoneVerification} className="grid gap-3 sm:grid-cols-3">
+          <form onSubmit={handleRequestPhoneVerification} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <Label htmlFor="new-phone" className="text-xs">
                 {t('accountSecurity.newMobileLabel')}
@@ -277,7 +277,7 @@ export function AccountSecuritySection() {
                 {t('auth.devOtpLabel')}: <strong>{phoneDevOtp}</strong>
               </p>
             )}
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
                 <Label htmlFor="phone-otp" className="text-xs">
                   {t('accountSecurity.codeForTarget', { target: newPhone })}
@@ -334,7 +334,7 @@ export function AccountSecuritySection() {
         )}
 
         {emailStep === 'request' ? (
-          <form onSubmit={handleRequestEmailVerification} className="grid gap-3 sm:grid-cols-3">
+          <form onSubmit={handleRequestEmailVerification} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <Label htmlFor="new-email" className="text-xs">
                 {t('accountSecurity.newEmailLabel')}
@@ -372,7 +372,7 @@ export function AccountSecuritySection() {
                 {t('auth.devOtpLabel')}: <strong>{emailDevOtp}</strong>
               </p>
             )}
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
                 <Label htmlFor="email-otp" className="text-xs">
                   {t('accountSecurity.codeForTarget', { target: newEmail })}
@@ -427,7 +427,7 @@ export function AccountSecuritySection() {
           </p>
         )}
 
-        <form onSubmit={handleDeleteAccount} className="grid gap-3 sm:grid-cols-3">
+        <form onSubmit={handleDeleteAccount} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
             <Label htmlFor="delete-password" className="text-xs">
               {t('auth.currentPassword')}

@@ -42,7 +42,7 @@ export function CatalogCardsGrid({
   const { name, subtitle } = useVegetableName()
 
   return (
-    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((veg) => {
         const staffItem = staffByVegId.get(String(veg.id))
         const pricePerUnit = staffItem?.pricePerUnit ?? null

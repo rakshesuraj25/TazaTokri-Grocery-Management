@@ -483,7 +483,7 @@ export default function RetentionMarketingPage() {
               description={t('retention.noPromosDesc')}
             />
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {promos.map((offer) => (
                 <Card key={offer.id} className="flex flex-col justify-between space-y-3 p-4">
                   <div className="space-y-1.5">
