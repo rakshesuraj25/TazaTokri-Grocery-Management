@@ -5,6 +5,8 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Logo } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
+import { AssistantButton, AssistantNavItem } from '@/features/assistant/components/AssistantButton'
+import { AssistantPanel } from '@/features/assistant/components/AssistantPanel'
 import { useAuthStore } from '@/features/auth/store'
 import { useCartStore } from '@/features/cart/store'
 
@@ -60,6 +62,7 @@ export function CustomerLayout() {
             <div className="hidden lg:inline-flex">
               <RoleSwitcher />
             </div>
+            <AssistantButton withLabel className="hidden lg:inline-flex" />
             <ThemeSwitcher />
             <LanguageSwitcher />
 
@@ -105,6 +108,7 @@ export function CustomerLayout() {
       <main className="mx-auto w-full max-w-[1280px] flex-1 pb-20 lg:pb-12">
         <Outlet />
       </main>
+      <AssistantPanel />
 
       {/* Mobile & Tablet bottom bar: Shop, Orders, Cart, Account */}
       <nav
@@ -112,7 +116,7 @@ export function CustomerLayout() {
         aria-label={t('nav.shop')}
         className="bg-card/95 border-border fixed right-0 bottom-0 left-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
-        <div className="mx-auto grid max-w-6xl grid-cols-4">
+        <div className="mx-auto grid max-w-6xl auto-cols-fr grid-flow-col">
           <NavLink
             to="/shop"
             className={() =>
@@ -158,6 +162,8 @@ export function CustomerLayout() {
             </span>
             <span className="truncate">{t('nav.cart')}</span>
           </NavLink>
+
+          <AssistantNavItem />
 
           <NavLink
             to={accountTarget}

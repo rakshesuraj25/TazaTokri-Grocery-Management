@@ -2,6 +2,8 @@ import { Outlet, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Bike, LogOut } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { AssistantButton } from '@/features/assistant/components/AssistantButton'
+import { AssistantPanel } from '@/features/assistant/components/AssistantPanel'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
 import { Button } from '@/components/ui/button'
@@ -30,6 +32,7 @@ export function DeliveryLayout() {
 
           <div className="flex flex-wrap items-center gap-2">
             <RoleSwitcher />
+            <AssistantButton />
             <ThemeSwitcher />
             <LanguageSwitcher />
             {displayIdentity && (
@@ -53,6 +56,7 @@ export function DeliveryLayout() {
       <main className="mx-auto max-w-2xl px-3.5 py-4 pb-10 sm:px-6">
         <Outlet />
       </main>
+      <AssistantPanel />
     </div>
   )
 }
