@@ -204,9 +204,10 @@ export default function CatalogImagesPage() {
                   onStatusChange={(s) => handleStatusChange(item.slug, s)}
                 />
                 <div className="space-y-1">
-                  <div className="flex items-start justify-between gap-2">
+                  {/* The badge drops below the name when the card is narrow, instead of cutting the name short. */}
+                  <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
                     <div className="min-w-0">
-                      <h2 className="font-display truncate text-sm font-bold">{displayLabel}</h2>
+                      <h2 className="font-display line-clamp-2 text-sm font-bold break-words">{displayLabel}</h2>
                       {subLabel && (
                         <p className="text-muted-foreground truncate text-xs">{subLabel}</p>
                       )}

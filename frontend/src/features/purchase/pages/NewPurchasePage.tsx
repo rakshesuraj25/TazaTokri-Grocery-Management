@@ -197,7 +197,7 @@ export default function NewPurchasePage() {
             </p>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
             <div className="space-y-1.5">
               <Label htmlFor="pur-supplier">{t('staff.purchase.supplier')}</Label>
               <select
@@ -284,7 +284,7 @@ export default function NewPurchasePage() {
 
               return (
                 <div key={field.id} className="space-y-1.5 rounded-lg border p-2.5">
-                  <div className="grid gap-2 sm:grid-cols-[1fr_130px_130px_auto] sm:items-center">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_130px_130px_auto] sm:items-center">
                     <select
                       aria-label={t('staff.purchase.vegetable')}
                       className="border-input bg-card flex h-11 w-full rounded-lg border px-3 text-sm"

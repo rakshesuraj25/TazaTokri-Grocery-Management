@@ -183,7 +183,7 @@ export default function PaymentsPage() {
           {t('staff.payments.cashSettlements', { defaultValue: 'Delivery COD settlements' })}
         </h2>
         {pendingCash.isPending || pendingCash.isLoading ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {Array.from({ length: 2 }).map((_, i) => (
               <div key={i} className="skeleton h-20 rounded-2xl" />
             ))}
@@ -197,7 +197,7 @@ export default function PaymentsPage() {
             })}
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(pendingCash.data ?? []).map((item) => (
               <Card
                 key={String(item.deliveryUserId)}
@@ -229,7 +229,7 @@ export default function PaymentsPage() {
         )}
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Today's Orders Payment Inspector */}
         <Card>
           <CardHeader>

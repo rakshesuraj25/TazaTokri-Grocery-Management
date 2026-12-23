@@ -226,7 +226,7 @@ export function AiQuickSaleAssistantDialog({
             </div>
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="ai-quicksale-text">
                 {t('ai.typeOrPasteCustomerList', {
@@ -326,7 +326,7 @@ export function AiQuickSaleAssistantDialog({
                         : 'border-border bg-card'
                     }`}
                   >
-                    <div className="grid gap-2 sm:grid-cols-[1fr_1.3fr_100px_100px_auto] sm:items-center">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1.3fr_100px_100px_auto] sm:items-center">
                       <div>
                         <span className="text-muted-foreground block text-[10px]">
                           Customer Line

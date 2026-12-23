@@ -144,7 +144,7 @@ export function CartContents({
                         <Package className="mr-0.5 size-3" aria-hidden />
                         {t('combos.badge', { defaultValue: 'Combo' })}
                       </Badge>
-                      <p className="font-display truncate text-sm font-bold">{name(combo)}</p>
+                      <p className="font-display line-clamp-2 text-sm leading-tight font-bold break-words">{name(combo)}</p>
                     </div>
                     <p className="text-muted-foreground truncate text-[11px]">
                       {combo.contentsSummary}
@@ -154,7 +154,7 @@ export function CartContents({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       onClick={() => updateComboCount(combo.comboId, combo.count - 1)}
@@ -211,16 +211,17 @@ export function CartContents({
                   <div className="flex min-w-0 items-center gap-2.5">
                     <VegetableImage nameEn={item.nameEn} alt={name(item)} size="xs" />
                     <div className="min-w-0">
-                      <p className="font-display truncate text-sm font-bold">
-                        {name(item)} ({item.unitLabel})
+                      {/* Name wraps to two lines on phones instead of being cut to a few letters. */}
+                      <p className="font-display line-clamp-2 text-sm leading-tight font-bold break-words">
+                        {name(item)}
                       </p>
                       <p className="text-muted-foreground text-xs">
-                        <MoneyDisplay trimZeroPaise value={item.pricePerUnit} /> × {item.count}
+                        {item.unitLabel} · <MoneyDisplay trimZeroPaise value={item.pricePerUnit} /> × {item.count}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       onClick={() => updateCount(item.vegetableId, item.unitId, item.count - 1)}

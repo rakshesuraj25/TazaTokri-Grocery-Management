@@ -236,7 +236,7 @@ export default function CashClosingPage() {
             />
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]">
             {/* Breakdown */}
             <Card>
               <CardHeader>

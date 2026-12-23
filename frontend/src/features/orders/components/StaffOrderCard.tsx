@@ -129,7 +129,7 @@ export function StaffOrderCard({
       </div>
 
       {order.items.length > 0 && (
-        <ul className="border-border/70 grid gap-2.5 border-t pt-3 text-xs sm:grid-cols-2">
+        <ul className="border-border/70 grid grid-cols-1 gap-2.5 border-t pt-3 text-xs sm:grid-cols-2">
           {order.items.map((item) => {
             const meta = catalogById.get(String(item.vegetableId))
             return (
