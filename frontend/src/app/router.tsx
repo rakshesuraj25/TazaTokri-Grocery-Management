@@ -36,6 +36,7 @@ const StockPage = lazy(() => import('@/features/inventory/pages/StockPage'))
 const InventoryInsightsPage = lazy(() => import('@/features/inventory/pages/InventoryInsightsPage'))
 const BuyListPage = lazy(() => import('@/features/inventory/pages/BuyListPage'))
 const VegetableProfitPage = lazy(() => import('@/features/report/pages/VegetableProfitPage'))
+const MissedSalesPage = lazy(() => import('@/features/report/pages/MissedSalesPage'))
 const StaffOrdersPage = lazy(() => import('@/features/orders/pages/StaffOrdersPage'))
 const StaffComplaintsPage = lazy(() => import('@/features/complaints/pages/StaffComplaintsPage'))
 const RiderOperationsPage = lazy(() => import('@/features/delivery/pages/RiderOperationsPage'))
@@ -146,6 +147,7 @@ export const router = createBrowserRouter([
               { path: '/staff/cash-closing', element: wrap(<CashClosingPage />) },
               { path: '/staff/reports', element: wrap(<BusinessReportsPage />) },
               { path: '/staff/vegetable-profit', element: wrap(<VegetableProfitPage />) },
+              { path: '/staff/missed-sales', element: wrap(<MissedSalesPage />) },
               { path: '/staff/users', element: wrap(<UsersPage />) },
               { path: '/staff/settings', element: wrap(<StoreSettingsPage />) },
               { path: '/staff/notifications', element: wrap(<NotificationLogsPage />) },
