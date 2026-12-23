@@ -15,32 +15,47 @@ import { useCartStore } from '@/features/cart/store'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { formatPrice, sumMoney } from '@/lib/money'
 import { translatePackLabel } from '@/lib/i18nFormatters'
-import { LIST_MAX_CHARS, planList, useReadShoppingList, type PlannedLine } from '../listToBasket'
+import {
+  LIST_MAX_CHARS,
+  planList,
+  useReadShoppingList,
+  type ListLineDto,
+  type PlannedLine,
+} from '../listToBasket'
 import type { PublicVegetable } from '../types'
 
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
   catalog: PublicVegetable[]
+  /** Phase 5.10: lines the assistant already read; the dialog opens straight on the check step. */
+  initialLines?: ListLineDto[] | null
 }
 
 /**
  * Phase 4.4: the customer types or pastes their list, sees what we understood, removes anything
  * wrong, and only then adds it to the basket. Rules only — no AI.
  */
-export function ListToBasketDialog({ open, onOpenChange, catalog }: Props) {
+export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }: Props) {
   const { t } = useTranslation()
   const { name } = useVegetableName()
   const addItem = useCartStore((s) => s.addItem)
   const read = useReadShoppingList()
   const [text, setText] = useState('')
-  const [planned, setPlanned] = useState<PlannedLine[] | null>(null)
+  const [readPlanned, setPlanned] = useState<PlannedLine[] | null>(null)
+  const fromAssistant = useMemo(
+    () => (initialLines && initialLines.length > 0 ? planList(initialLines, catalog) : null),
+    [initialLines, catalog],
+  )
+  const [editingAssistantList, setEditingAssistantList] = useState(false)
+  const planned = readPlanned ?? (editingAssistantList ? null : fromAssistant)
   const [removed, setRemoved] = useState<Set<number>>(new Set())
 
   const close = (next: boolean) => {
     if (!next) {
       setPlanned(null)
       setRemoved(new Set())
+      setEditingAssistantList(false)
       read.reset()
     }
     onOpenChange(next)
@@ -198,7 +213,13 @@ export function ListToBasketDialog({ open, onOpenChange, catalog }: Props) {
                 type="button"
                 variant="outline"
                 className="min-h-11"
-                onClick={() => setPlanned(null)}
+                onClick={() => {
+                  if (!readPlanned && fromAssistant && initialLines) {
+                    setText(initialLines.map((l) => l.text).join('\n'))
+                    setEditingAssistantList(true)
+                  }
+                  setPlanned(null)
+                }}
               >
                 {t('shopList.edit')}
               </Button>

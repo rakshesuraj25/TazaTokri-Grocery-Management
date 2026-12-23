@@ -30,6 +30,10 @@ import com.tazatokri.user.UserRepository;
 @Service
 public class OrderFlowService {
 
+    /** Cancel reason of an unpaid online order that ran out of time; reports use it to tell expiries apart. */
+    public static final String EXPIRED_REASON = "Payment not completed in time";
+
+
     private static final Set<OrderStatus> CANCEL_BEFORE_PACK =
             EnumSet.of(
                     OrderStatus.PENDING_PAYMENT,
@@ -480,6 +484,6 @@ public class OrderFlowService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void expireLocked(CustomerOrder o, String customerPhone) {
         requireStatus(o, OrderStatus.PENDING_PAYMENT);
-        cancel(o, "Payment not completed in time", customerPhone, CANCEL_BEFORE_PACK);
+        cancel(o, EXPIRED_REASON, customerPhone, CANCEL_BEFORE_PACK);
     }
 }

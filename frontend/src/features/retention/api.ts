@@ -36,6 +36,23 @@ export interface RetentionDashboard {
   customers: CustomerInsight[]
 }
 
+/** Phase 5.4: a regular customer overdue compared with their own habit. */
+export interface QuietRegular {
+  customerId: number
+  fullName: string
+  phone: string
+  orderDays: number
+  usualGapDays: number
+  daysSinceLast: number
+  lastOrderDate: string
+}
+
+export interface QuietRegulars {
+  windowDays: number
+  minOrderDays: number
+  customers: QuietRegular[]
+}
+
 export interface PromoOffer {
   id: number
   name: string
@@ -104,6 +121,7 @@ export const retentionApi = {
     if (params.size !== undefined) qs.set('size', String(params.size))
     return api.get<RetentionDashboard>(`/api/owner/retention/insights?${qs.toString()}`)
   },
+  getQuietRegulars: () => api.get<QuietRegulars>('/api/owner/retention/quiet-regulars'),
   listPromos: () => api.get<PromoOffer[]>('/api/owner/promos'),
   createPromo: (body: PromoOfferPayload) => api.post<PromoOffer>('/api/owner/promos', body),
   updatePromo: (id: number, body: PromoOfferPayload) =>
@@ -130,6 +148,14 @@ export function useRetentionInsights(params: {
     queryKey: retentionKeys.insights(params),
     queryFn: () => retentionApi.getInsights(params),
     enabled: Boolean(params.from && params.to),
+  })
+}
+
+export function useQuietRegulars() {
+  return useQuery({
+    queryKey: ['retention', 'quiet-regulars'] as const,
+    queryFn: () => retentionApi.getQuietRegulars(),
+    retry: false,
   })
 }
 

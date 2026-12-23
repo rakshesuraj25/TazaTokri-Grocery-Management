@@ -18,6 +18,9 @@ public interface OrderComplaintRepository extends JpaRepository<OrderComplaint, 
 
 	List<OrderComplaint> findTop100ByOrderByCreatedAtDescIdDesc();
 
+	List<OrderComplaint> findByCreatedAtGreaterThanEqualAndCreatedAtLessThan(java.time.LocalDateTime from,
+			java.time.LocalDateTime to);
+
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select c from OrderComplaint c where c.id = :id")
 	Optional<OrderComplaint> findByIdForUpdate(@Param("id") Long id);

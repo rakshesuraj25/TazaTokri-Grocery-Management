@@ -158,6 +158,39 @@ public class GeminiProvider {
 		}
 	}
 
+	/**
+	 * Phase 5.7: sends a full generateContent request (chat turns, system instruction, tool declarations)
+	 * and returns Gemini's raw answer. Used by the assistant; the key never leaves the server.
+	 */
+	public JsonNode generateRaw(Map<String, Object> payload) {
+		if (!isConfigured()) {
+			throw new BadRequestException("The assistant is switched off.");
+		}
+		try {
+			URI endpoint = URI.create(
+					"https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent");
+			HttpRequest request = HttpRequest.newBuilder(endpoint)
+					.timeout(Duration.ofSeconds(30))
+					.header("Content-Type", "application/json")
+					.header("x-goog-api-key", apiKey)
+					.POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
+					.build();
+			HttpResponse<String> response = client().send(request, HttpResponse.BodyHandlers.ofString());
+			int status = response.statusCode();
+			if (status == 429) {
+				throw new BadRequestException("The assistant is busy (too many questions). Please try again in a minute.");
+			}
+			if (status < 200 || status >= 300) {
+				throw new BadRequestException("The assistant could not answer (HTTP " + status + "). Please try again.");
+			}
+			return objectMapper.readTree(response.body());
+		} catch (BadRequestException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new BadRequestException("The assistant could not answer (" + e.getClass().getSimpleName() + ").");
+		}
+	}
+
 	static String stripMarkdownFences(String text) {
 		String trimmed = text.trim();
 		if (trimmed.startsWith("```")) {
