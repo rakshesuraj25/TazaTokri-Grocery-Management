@@ -1,0 +1,222 @@
+package com.tazatokri;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.security.access.prepost.PreAuthorize;
+
+import com.tazatokri.ai.CustomerListService;
+import com.tazatokri.assistant.AssistantController;
+import com.tazatokri.assistant.AssistantLog;
+import com.tazatokri.assistant.AssistantLogRepository;
+import com.tazatokri.assistant.AssistantModel;
+import com.tazatokri.assistant.AssistantService;
+import com.tazatokri.assistant.AssistantTools;
+import com.tazatokri.assistant.AssistantTools.Caller;
+import com.tazatokri.catalog.UnitType;
+import com.tazatokri.common.BadRequestException;
+import com.tazatokri.report.MissedSalesService;
+import com.tazatokri.report.VegetableProfit;
+import com.tazatokri.user.Role;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** Phase 5.7–5.11: the AI assistant. The AI is faked; these check roles, privacy, limits and the tool loop. */
+class AssistantTests {
+
+	private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-23T06:00:00Z"), ZoneId.of("Asia/Kolkata"));
+	private static final ObjectMapper JSON = new ObjectMapper();
+	private static final Caller CUSTOMER = new Caller(7L, "9000000001", Role.CUSTOMER);
+	private static final Caller OWNER = new Caller(1L, "9000000009", Role.OWNER);
+
+	private static JsonNode reply(String json) {
+		return JSON.readTree(json);
+	}
+
+	private static JsonNode text(String t) {
+		return reply("{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"" + t + "\"}]}}]}");
+	}
+
+	private static JsonNode call(String name, String args) {
+		return reply("{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"functionCall\":{\"name\":\"" + name
+				+ "\",\"args\":" + args + "}}]}}]}");
+	}
+
+	private record Setup(AssistantService service, AssistantModel model, AssistantTools tools, AssistantLogRepository logs,
+			List<Map<String, Object>> requests) {}
+
+	@SuppressWarnings("unchecked")
+	private static Setup setup(boolean enabled, long usedToday, JsonNode... replies) {
+		AssistantModel model = mock(AssistantModel.class);
+		AssistantTools tools = mock(AssistantTools.class);
+		AssistantLogRepository logs = mock(AssistantLogRepository.class);
+		when(model.isConfigured()).thenReturn(true);
+		List<Map<String, Object>> requests = new ArrayList<>();
+		int[] i = {0};
+		when(model.generate(anyMap())).thenAnswer(inv -> {
+			requests.add(JSON.convertValue(JSON.valueToTree(inv.getArgument(0)), Map.class));
+			return replies[Math.min(i[0]++, replies.length - 1)];
+		});
+		when(logs.countByUserIdAndCreatedAtAfter(any(), any())).thenReturn(usedToday);
+		AssistantService s = new AssistantService(model, tools, logs, JSON, CLOCK, enabled, 200, 100, 50, 20);
+		return new Setup(s, model, tools, logs, requests);
+	}
+
+	@Test
+	void eachRoleOnlyGetsItsOwnTools() {
+		List<String> customer = AssistantTools.forRole(Role.CUSTOMER).stream().map(AssistantTools.Tool::name).toList();
+		assertTrue(customer.containsAll(List.of("my_orders", "read_shopping_list", "prices_today", "shop_rules")));
+		assertFalse(customer.contains("today_summary"));
+		assertFalse(customer.contains("orders_today"));
+		List<String> rider = AssistantTools.forRole(Role.DELIVERY).stream().map(AssistantTools.Tool::name).toList();
+		assertTrue(rider.contains("my_deliveries"));
+		assertFalse(rider.contains("stock_levels"));
+		List<String> staff = AssistantTools.forRole(Role.STAFF).stream().map(AssistantTools.Tool::name).toList();
+		assertTrue(staff.containsAll(List.of("stock_levels", "orders_today")));
+		assertFalse(staff.contains("vegetable_profit")); // money reports stay with the owner
+		assertFalse(staff.contains("my_orders"));
+	}
+
+	@Test
+	void aToolOutsideTheCallersRoleIsRefusedEvenIfTheAiAsksForIt() {
+		AssistantTools tools = new AssistantTools(null, null, null, null, null, null, null, null, null, null, null, null,
+				null, null, null, CLOCK);
+		assertEquals(Map.of("error", "not allowed for this user"), tools.run("today_summary", Map.of(), CUSTOMER));
+		assertEquals(Map.of("error", "not allowed for this user"), tools.run("my_orders", Map.of(), OWNER));
+		assertEquals(Map.of("error", "unknown tool"), tools.run("delete_everything", Map.of(), OWNER));
+	}
+
+	@Test
+	void runsTheToolTheAiAsksForAndReturnsItsAnswer() {
+		Setup s = setup(true, 0, call("prices_today", "{}"), text("Tomato is ₹40 per kg today."));
+		when(s.tools().run(eq("prices_today"), anyMap(), eq(CUSTOMER))).thenReturn(Map.of("vegetables", List.of(Map.of("name", "Tomato", "price", 40))));
+
+		AssistantService.Answer a = s.service().ask(CUSTOMER, "Tomato price?", List.of(), "en");
+
+		assertEquals("Tomato is ₹40 per kg today.", a.text());
+		assertEquals(List.of("prices_today"), a.tools());
+		assertEquals(19, a.remainingToday());
+		assertEquals(2, s.requests().size());
+		// The customer's request offered only customer tools.
+		String firstRequest = s.requests().get(0).toString();
+		assertTrue(firstRequest.contains("my_orders"));
+		assertFalse(firstRequest.contains("today_summary"));
+		// The tool's data went back to the AI.
+		assertTrue(s.requests().get(1).toString().contains("functionResponse"));
+		ArgumentCaptor<AssistantLog> log = ArgumentCaptor.forClass(AssistantLog.class);
+		verify(s.logs()).save(log.capture());
+		assertTrue(log.getValue().isOk());
+		assertEquals("prices_today", log.getValue().getTools());
+		assertEquals("CUSTOMER", log.getValue().getRole());
+	}
+
+	@Test
+	void phoneNumbersAndEmailsNeverReachTheAiOrTheLog() {
+		Setup s = setup(true, 0, text("I can't see phone numbers."));
+		s.service().ask(CUSTOMER, "my number is +91 98765 43210, mail a.b@example.com", List.of(), "en");
+		String sent = s.requests().get(0).toString();
+		assertFalse(sent.contains("98765"));
+		assertFalse(sent.contains("example.com"));
+		ArgumentCaptor<AssistantLog> log = ArgumentCaptor.forClass(AssistantLog.class);
+		verify(s.logs()).save(log.capture());
+		assertFalse(log.getValue().getQuestion().contains("98765"));
+	}
+
+	@Test
+	void aShoppingListComesBackAsABasketToConfirm() {
+		Setup s = setup(true, 0, call("read_shopping_list", "{\"text\":\"1 kg tomato\"}"), text("Check and tap Add to basket."));
+		CustomerListService.Line line = new CustomerListService.Line("1 kg tomato", 1L, BigDecimal.ONE, UnitType.KG, true, "HIGH");
+		when(s.tools().run(eq("read_shopping_list"), anyMap(), eq(CUSTOMER))).thenReturn(new CustomerListService.ListResult(List.of(line)));
+		AssistantService.Answer a = s.service().ask(CUSTOMER, "1 kg tomato", List.of(), "mr");
+		assertEquals(List.of(line), a.basket());
+		assertTrue(s.requests().get(0).toString().contains("Marathi"));
+	}
+
+	@Test
+	void stopsAtTheDailyLimitWithoutCallingTheAi() {
+		Setup s = setup(true, 20, text("never"));
+		assertThrows(BadRequestException.class, () -> s.service().ask(CUSTOMER, "hi", List.of(), "en"));
+		verify(s.model(), never()).generate(anyMap());
+	}
+
+	@Test
+	void doesNothingWhenSwitchedOff() {
+		Setup s = setup(false, 0, text("never"));
+		assertFalse(s.service().isEnabled());
+		assertThrows(BadRequestException.class, () -> s.service().ask(OWNER, "sales?", List.of(), "en"));
+		verify(s.model(), never()).generate(anyMap());
+	}
+
+	@Test
+	void anAiThatKeepsCallingToolsIsStopped() {
+		Setup s = setup(true, 0, call("trending", "{}"));
+		when(s.tools().run(any(), anyMap(), any())).thenReturn(Map.of("trending", List.of()));
+		AssistantService.Answer a = s.service().ask(OWNER, "loop", List.of(), "en");
+		assertEquals(AssistantService.MAX_TOOL_ROUNDS + 1, s.requests().size());
+		assertFalse(a.text().isBlank());
+		// The last request offers no tools, so the AI has to answer in words.
+		assertNull(s.requests().get(s.requests().size() - 1).get("tools"));
+	}
+
+	@Test
+	void onlyTheOwnerCanSeeOrWriteTheMonthlyNote() throws NoSuchMethodException {
+		assertEquals("hasRole('OWNER')", AssistantController.class.getMethod("productHealth", String.class, String.class)
+				.getAnnotation(PreAuthorize.class).value());
+		assertEquals("hasRole('OWNER')", AssistantController.class
+				.getMethod("writeProductHealth", AssistantController.HealthRequest.class).getAnnotation(PreAuthorize.class).value());
+		assertEquals("isAuthenticated()", AssistantController.class
+				.getMethod("ask", AssistantController.AskRequest.class, org.springframework.security.core.Authentication.class)
+				.getAnnotation(PreAuthorize.class).value());
+	}
+
+	@Test
+	void theMonthlyNoteGetsSalesWastageAndMissedSalesPerVegetable() throws Exception {
+		VegetableProfit.Line tomato = new VegetableProfit.Line(1L, "Tomato", null, null, UnitType.KG, new BigDecimal("50"),
+				new BigDecimal("2000"), new BigDecimal("20"), new BigDecimal("1000"), new BigDecimal("1000"), new BigDecimal("50"),
+				new BigDecimal("8"), new BigDecimal("160"), new BigDecimal("14"), new BigDecimal("840"), false);
+		MissedSalesService.Line methi = new MissedSalesService.Line(2L, "Methi", null, null, UnitType.BUNCH, BigDecimal.ZERO,
+				BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+				BigDecimal.ZERO, new BigDecimal("3"), new BigDecimal("60"), 4, 3, new BigDecimal("60"));
+		MissedSalesService.Totals totals = new MissedSalesService.Totals(new BigDecimal("60"), BigDecimal.ZERO, BigDecimal.ZERO,
+				BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("60"), BigDecimal.ZERO, 3, 0, 0, 3, 1, BigDecimal.ZERO);
+		MissedSalesService.Report missed = new MissedSalesService.Report("2026-11", LocalDate.of(2026, 11, 1),
+				LocalDate.of(2026, 11, 30), null, totals, List.of(methi));
+
+		var facts = com.tazatokri.assistant.ProductHealthService.class.getDeclaredMethod("facts", String.class, LocalDate.class,
+				LocalDate.class, List.class, MissedSalesService.Report.class);
+		facts.setAccessible(true);
+		@SuppressWarnings("unchecked")
+		Map<String, Object> out = (Map<String, Object>) facts.invoke(null, "2026-11", LocalDate.of(2026, 11, 1),
+				LocalDate.of(2026, 11, 30), List.of(tomato), missed);
+
+		@SuppressWarnings("unchecked")
+		List<Map<String, Object>> vegs = (List<Map<String, Object>>) out.get("vegetables");
+		assertEquals("Tomato", vegs.get(0).get("name")); // biggest seller first
+		assertEquals(new BigDecimal("14"), vegs.get(0).get("wastagePercent"));
+		assertEquals(4, vegs.get(1).get("daysSwitchedOff"));
+		assertEquals(1, out.get("complaints"));
+		assertFalse(JSON.writeValueAsString(out).contains("phone"));
+	}
+}
