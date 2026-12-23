@@ -198,7 +198,12 @@ export interface DaySummaryItem {
   amount: string | number | null
 }
 
-export type DaySummaryWarningCode = 'CASH_DIFFERENCE' | 'CANCELLED_BILLS' | 'BELOW_COST' | 'NEGATIVE_STOCK'
+export type DaySummaryWarningCode =
+  | 'CASH_DIFFERENCE'
+  | 'CANCELLED_BILLS'
+  | 'BELOW_COST'
+  | 'SLOW_MOVERS'
+  | 'NEGATIVE_STOCK'
 
 export interface DaySummaryWarning {
   code: DaySummaryWarningCode
