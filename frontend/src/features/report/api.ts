@@ -3,6 +3,7 @@ import type {
   BusinessIntelligenceReportResponse,
   DailyReportResponse,
   DaySummaryResponse,
+  MissedSalesResponse,
   OperationalHealthResponse,
   WastageReportResponse,
 } from './types'
@@ -31,6 +32,10 @@ export const reportApi = {
 
   /** OWNER only — today's summary and warnings as numbers (Phase 4.3) */
   getDaySummary: () => api.get<DaySummaryResponse>('/api/reports/day-summary'),
+
+  /** OWNER only. `month` looks like 2026-12. */
+  getMissedSales: (month: string) =>
+    api.get<MissedSalesResponse>(`/api/reports/missed-sales?month=${encodeURIComponent(month)}`),
 
   /** OWNER and STAFF — Operational health, database connectivity, backup status & provider flags */
   getOperationalHealth: () => api.get<OperationalHealthResponse>('/api/ops/health'),

@@ -154,7 +154,8 @@
     "backups": "बॅकअप",
     "complaints": "तक्रारी",
     "buyList": "खरेदी यादी",
-    "vegetableProfit": "भाजीनुसार नफा"
+    "vegetableProfit": "भाजीनुसार नफा",
+    "missedSales": "हुकलेली विक्री"
   },
   "roles": {
     "OWNER": "मालक",
@@ -1924,5 +1925,48 @@
     "edit": "यादी बदला",
     "add": "{{count}} वस्तू टाका · {{total}}",
     "added": "{{count}} वस्तू कार्टमध्ये टाकल्या"
+  },
+  "missedSales": {
+    "title": "हुकलेली विक्री",
+    "subtitle": "या महिन्यात होऊ शकली पण झाली नाही अशी विक्री, आणि त्याचे कारण",
+    "monthLabel": "महिना",
+    "prevMonth": "मागील महिना",
+    "nextMonth": "पुढील महिना",
+    "loading": "हुकलेली विक्री लोड होत आहे…",
+    "totalMissed": "एकूण हुकलेली विक्री",
+    "ordersAffected": "परिणाम झालेल्या ऑर्डर",
+    "complaints": "तक्रारी",
+    "refunded": "{{amount}} परत केले",
+    "reason": {
+      "shortPacked": "ऑर्डरपेक्षा कमी पॅक केले",
+      "notPacked": "अजिबात पॅक केले नाही",
+      "shopCancelled": "दुकानाने रद्द केले ({{count}} ऑर्डर)",
+      "shopCancelled_one": "दुकानाने रद्द केले ({{count}} ऑर्डर)",
+      "shopCancelled_other": "दुकानाने रद्द केले ({{count}} ऑर्डर)",
+      "customerCancelled": "ग्राहकाने रद्द केले ({{count}} ऑर्डर)",
+      "customerCancelled_one": "ग्राहकाने रद्द केले ({{count}} ऑर्डर)",
+      "customerCancelled_other": "ग्राहकाने रद्द केले ({{count}} ऑर्डर)",
+      "expired": "वेळेत पेमेंट झाले नाही ({{count}} ऑर्डर)",
+      "expired_one": "वेळेत पेमेंट झाले नाही ({{count}} ऑर्डर)",
+      "expired_other": "वेळेत पेमेंट झाले नाही ({{count}} ऑर्डर)",
+      "packedExtra": "ऑर्डरपेक्षा जास्त पॅक केले (जादा विक्री)"
+    },
+    "part": {
+      "shortPacked": "{{qty}} कमी पॅक",
+      "notPacked": "{{qty}} पॅक नाही",
+      "shopCancelled": "{{qty}} दुकानाने रद्द",
+      "customerCancelled": "{{qty}} ग्राहकाने रद्द",
+      "expired": "{{qty}} पेमेंट अपूर्ण"
+    },
+    "offDays": "{{count}} दिवस बंद",
+    "offDays_one": "{{count}} दिवस बंद",
+    "offDays_other": "{{count}} दिवस बंद",
+    "inOrders": "{{count}} ऑर्डरमध्ये",
+    "inOrders_one": "{{count}} ऑर्डरमध्ये",
+    "inOrders_other": "{{count}} ऑर्डरमध्ये",
+    "howItWorks": "रक्कम ग्राहकाने ऑर्डर करताना पाहिलेल्या दरानुसार आहे. बंद दिवस {{date}} पासून मोजले जातात, तेव्हापासून नोंद सुरू झाली.",
+    "howItWorksNoHistory": "रक्कम ग्राहकाने ऑर्डर करताना पाहिलेल्या दरानुसार आहे. एखादी भाजी पहिल्यांदा बंद केल्यापासून बंद दिवस मोजले जातील.",
+    "emptyTitle": "या महिन्यात काहीही हुकले नाही",
+    "emptyDesc": "प्रत्येक ऑर्डर पूर्ण पॅक झाली, आणि काहीही रद्द किंवा बंद झाले नाही."
   }
 }

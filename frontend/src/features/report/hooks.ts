@@ -9,6 +9,7 @@ export const reportKeys = {
     [...reportKeys.all, 'intelligence', from ?? 'default', to ?? 'today'] as const,
   opsHealth: () => [...reportKeys.all, 'ops-health'] as const,
   daySummary: () => [...reportKeys.all, 'day-summary'] as const,
+  missedSales: (month: string) => [...reportKeys.all, 'missed-sales', month] as const,
 }
 
 /** Today's summary for the owner dashboard. No retries: the card simply hides if it fails. */
@@ -16,6 +17,15 @@ export function useDaySummary() {
   return useQuery({
     queryKey: reportKeys.daySummary(),
     queryFn: () => reportApi.getDaySummary(),
+    retry: false,
+  })
+}
+
+/** Phase 5.1: sales missed in one month, per vegetable (owner only). */
+export function useMissedSales(month: string) {
+  return useQuery({
+    queryKey: reportKeys.missedSales(month),
+    queryFn: () => reportApi.getMissedSales(month),
     retry: false,
   })
 }
