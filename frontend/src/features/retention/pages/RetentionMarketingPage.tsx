@@ -27,6 +27,7 @@ import { Switch } from '@/components/ui/switch'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
+import { QuietRegularsCard } from '../components/QuietRegularsCard'
 import { Stat } from '@/components/Stat'
 import { toApiError } from '@/lib/api'
 import { addDaysIST, fmtDate, todayIST } from '@/lib/dates'
@@ -226,6 +227,8 @@ export default function RetentionMarketingPage() {
           </Button>
         }
       />
+
+      <QuietRegularsCard />
 
       {/* Date Filters */}
       <Card className="p-3.5">
