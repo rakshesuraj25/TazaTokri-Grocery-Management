@@ -34,6 +34,8 @@ import {
   Warehouse,
 } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { AssistantButton } from '@/features/assistant/components/AssistantButton'
+import { AssistantPanel } from '@/features/assistant/components/AssistantPanel'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Logo, LogoMark } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
@@ -522,6 +524,7 @@ export function StaffLayout() {
             </div>
 
             <RoleSwitcher />
+            <AssistantButton />
             <ThemeSwitcher />
             <LanguageSwitcher />
           </div>
@@ -530,6 +533,7 @@ export function StaffLayout() {
         <main className="flex-1 overflow-y-auto pb-8">
           <StaffChromeContext.Provider value={true}>
             <Outlet />
+            <AssistantPanel />
           </StaffChromeContext.Provider>
         </main>
       </div>

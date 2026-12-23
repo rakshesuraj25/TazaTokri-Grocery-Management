@@ -5,7 +5,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 
 **Last updated:** 23 December 2026
 **Live:** `qa-tidb` at `5d3e7c1` (release PR #37). `main` and live contain the same code.
-**Database:** Flyway at `V19` live; `V20` (availability history) and `V21` (mandi prices) wait for the next release.
+**Database:** Flyway at `V19` live; `V20` (availability history), `V21` (mandi prices) and `V22` (assistant log, monthly notes) wait for the next release.
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -18,7 +18,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 2 | Real-shop pilot (20 customers) | 🟡 App ready; shop-side steps left |
 | 3 | Better look and feel | ✅ Done, live |
 | 4 | Reports and smart help (no outside AI) | ✅ Done, live |
-| 5 | Smart shop: insights, mandi prices, AI assistant | 🟡 Started (5.1–5.6 built; 5.7+ needs owner decision) |
+| 5 | Smart shop: insights, mandi prices, AI assistant | 🟡 Built (5.1–5.11), not released; assistant switched off until the Gemini key is set |
 | 6 | Upkeep: security, health, tidy-up | 🔁 Ongoing; first round done |
 
 ## Phase 0 — Hosting, backups and safety ✅
@@ -103,14 +103,16 @@ Agreed 23 December 2026. Reports first, so the AI assistant later explains real 
 
 | Step | What | Status |
 | --- | --- | --- |
-| 5.7 | Foundation: Spring AI + Gemini paid tier, one chat endpoint, role from the login token, limits, log, on/off switch | ⬜ |
-| 5.8 | Owner assistant (read-only, uses 5.1–5.6 as tools) | ⬜ |
-| 5.9 | Monthly product health written by AI | ⬜ |
-| 5.10 | Customer assistant (own orders, prices, list to basket, shop rules) | ⬜ |
-| 5.11 | Staff and rider assistant | ⬜ |
+| 5.7 | Foundation: Gemini (paid tier) through the existing Gemini connection (no new library), one chat endpoint, role from the login, read-only tools per role, daily limits, masked log (`V22`), off switch `ASSISTANT_ENABLED` | ✅ Built, not released |
+| 5.8 | Owner assistant: today, missed sales, vegetable profit, buy list, trending, bought together, quiet regulars (count only), mandi prices, stock | ✅ Built, not released |
+| 5.9 | Monthly product health note by AI on the Missed sales page; written on the 1st for the month before (en/mr/hi), owner can rewrite | ✅ Built, not released |
+| 5.10 | Customer assistant: own orders, today's prices, delivery rules, shopping list → existing check-and-add screen | ✅ Built, not released |
+| 5.11 | Staff (stock, today's orders without customer details, prices, how-to) and rider (own deliveries without addresses, cash to collect, how-to) | ✅ Built, not released |
 
-**Open decisions (owner):** allow shop totals and customers' own order items (never phones or addresses) to go
-to Gemini's paid tier; set up Google Cloud billing with a spending limit. Both are needed before 5.7.
+**Owner decision, 23 Dec 2026:** AI allowed within the limits in RULES §3 (Gemini paid tier; never phones,
+addresses, passwords or payment details). **Still to do by the owner before switching it on:** Google Cloud
+billing with a spending limit, a Gemini API key in Render (`GEMINI_API_KEY`), then `GEMINI_ENABLED=true` and
+`ASSISTANT_ENABLED=true`. Until then the assistant and the monthly note stay hidden.
 
 **Parked until real use shows a need:** price effect, festival buy list, recipe baskets, handwritten-list
 photos, AI complaint sorting, delivery routes, smart Quick Sale order, cash mismatch patterns, top customers,
