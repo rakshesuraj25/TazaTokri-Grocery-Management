@@ -2,8 +2,8 @@
 <configuration>
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
 
-    <conversionRule conversionWord="scrubMsg" converterClass="com.tazatokri.common.ScrubbingMessageConverter"/>
-    <conversionRule conversionWord="scrubEx" converterClass="com.tazatokri.common.ScrubbingThrowableProxyConverter"/>
+    <conversionRule conversionWord="scrubMsg" class="com.tazatokri.common.ScrubbingMessageConverter"/>
+    <conversionRule conversionWord="scrubEx" class="com.tazatokri.common.ScrubbingThrowableProxyConverter"/>
 
     <springProfile name="prod,production">
         <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
