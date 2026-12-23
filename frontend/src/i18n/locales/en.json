@@ -154,7 +154,8 @@
     "backups": "Backups",
     "complaints": "Complaints",
     "buyList": "Buy list",
-    "vegetableProfit": "Profit by vegetable"
+    "vegetableProfit": "Profit by vegetable",
+    "missedSales": "Missed sales"
   },
   "roles": {
     "OWNER": "Owner",
@@ -1924,5 +1925,48 @@
     "edit": "Edit list",
     "add": "Add {{count}} items · {{total}}",
     "added": "Added {{count}} items to your cart"
+  },
+  "missedSales": {
+    "title": "Missed sales",
+    "subtitle": "Sales we could have made this month but didn't, and why",
+    "monthLabel": "Month",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "loading": "Loading missed sales…",
+    "totalMissed": "Total missed",
+    "ordersAffected": "Orders affected",
+    "complaints": "Complaints",
+    "refunded": "{{amount}} refunded",
+    "reason": {
+      "shortPacked": "Packed less than ordered",
+      "notPacked": "Not packed at all",
+      "shopCancelled": "Cancelled by the shop ({{count}} orders)",
+      "shopCancelled_one": "Cancelled by the shop ({{count}} order)",
+      "shopCancelled_other": "Cancelled by the shop ({{count}} orders)",
+      "customerCancelled": "Cancelled by the customer ({{count}} orders)",
+      "customerCancelled_one": "Cancelled by the customer ({{count}} order)",
+      "customerCancelled_other": "Cancelled by the customer ({{count}} orders)",
+      "expired": "Payment not completed in time ({{count}} orders)",
+      "expired_one": "Payment not completed in time ({{count}} order)",
+      "expired_other": "Payment not completed in time ({{count}} orders)",
+      "packedExtra": "Packed more than ordered (extra sales)"
+    },
+    "part": {
+      "shortPacked": "{{qty}} packed short",
+      "notPacked": "{{qty}} not packed",
+      "shopCancelled": "{{qty}} cancelled by shop",
+      "customerCancelled": "{{qty}} cancelled by customer",
+      "expired": "{{qty}} payment not completed"
+    },
+    "offDays": "Off for {{count}} days",
+    "offDays_one": "Off for {{count}} day",
+    "offDays_other": "Off for {{count}} days",
+    "inOrders": "In {{count}} orders",
+    "inOrders_one": "In {{count}} order",
+    "inOrders_other": "In {{count}} orders",
+    "howItWorks": "Amounts use the price the customer saw when ordering. Days switched off are counted from {{date}}, when recording started.",
+    "howItWorksNoHistory": "Amounts use the price the customer saw when ordering. Days switched off are counted from the first time an item is switched off.",
+    "emptyTitle": "Nothing missed this month",
+    "emptyDesc": "Every order was packed in full and nothing was cancelled or switched off."
   }
 }

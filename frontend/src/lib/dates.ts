@@ -44,6 +44,21 @@ export function fmtDate(date: string | Date): string {
   }).format(d)
 }
 
+/** Format a month like "2026-12" as "December 2026" in the active language. */
+export function fmtMonth(month: string): string {
+  const d = parseISO(`${month}-01`)
+  const lang = activeLang()
+  if (lang === 'en') return format(d, 'MMMM yyyy')
+  return new Intl.DateTimeFormat(intlLocaleTag(lang), { month: 'long', year: 'numeric' }).format(d)
+}
+
+/** Move a "2026-12" month by whole months. */
+export function addMonths(month: string, delta: number): string {
+  const [y, m] = month.split('-').map(Number)
+  const total = y * 12 + (m - 1) + delta
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`
+}
+
 /** Format an ISO datetime to IST time. */
 export function fmtTime(date: string | Date): string {
   const d = typeof date === 'string' ? parseISO(date) : date

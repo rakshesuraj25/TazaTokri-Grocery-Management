@@ -266,3 +266,51 @@ export interface OperationalHealthResponse {
     sha256Checksum?: string | null
   }
 }
+
+/** Phase 5.1: GET /api/reports/missed-sales. Money and quantities are decimal strings. */
+export interface MissedSalesLineDto {
+  vegetableId: number
+  nameEn: string
+  nameMr: string | null
+  nameHi: string | null
+  baseUnit: BaseUnit | null
+  shortPackedQty: string
+  shortPackedAmount: string
+  notPackedQty: string
+  notPackedAmount: string
+  shopCancelledQty: string
+  shopCancelledAmount: string
+  customerCancelledQty: string
+  customerCancelledAmount: string
+  expiredQty: string
+  expiredAmount: string
+  unavailableDays: number
+  ordersAffected: number
+  missedAmount: string
+}
+
+export interface MissedSalesTotalsDto {
+  missedAmount: string
+  shortPackedAmount: string
+  notPackedAmount: string
+  shopCancelledAmount: string
+  customerCancelledAmount: string
+  expiredAmount: string
+  packedExtraAmount: string
+  ordersAffected: number
+  shopCancelledOrders: number
+  customerCancelledOrders: number
+  expiredOrders: number
+  complaints: number
+  complaintRefunds: string
+}
+
+export interface MissedSalesResponse {
+  month: string
+  from: string
+  to: string
+  /** First day on/off switches were recorded; null until the first switch. */
+  availabilityHistoryFrom: string | null
+  totals: MissedSalesTotalsDto
+  lines: MissedSalesLineDto[]
+}

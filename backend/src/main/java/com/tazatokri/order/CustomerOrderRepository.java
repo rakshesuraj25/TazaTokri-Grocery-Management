@@ -57,6 +57,15 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
             """)
      List<Long> findExpiredPendingIds(@Param("before") LocalDateTime before);
 
+    /** Every order placed in the period, whatever its status (missed-sales report). */
+    @EntityGraph(attributePaths = {"items", "items.vegetable"})
+    @Query("""
+            select o from CustomerOrder o
+            where o.createdAt >= :from and o.createdAt < :to
+            order by o.id
+            """)
+    List<CustomerOrder> findAllCreatedBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     @Query("""
             select o from CustomerOrder o
