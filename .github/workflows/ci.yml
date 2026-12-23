@@ -15,10 +15,10 @@ jobs:
         working-directory: frontend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -68,10 +68,10 @@ jobs:
           --health-retries=10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -102,5 +102,15 @@ jobs:
             FLUSH PRIVILEGES;
           SQL
 
+      - name: Download Maven (retries on network blips)
+        run: |
+          chmod +x mvnw
+          for i in 1 2 3 4; do
+            if ./mvnw -B -q --version; then exit 0; fi
+            echo "Maven download failed (try $i of 4), retrying..."
+            sleep $((i * 10))
+          done
+          exit 1
+
       - name: Run Maven compilation and JUnit test suites
-        run: chmod +x mvnw && ./mvnw test
+        run: ./mvnw -B test
