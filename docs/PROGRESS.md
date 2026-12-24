@@ -109,9 +109,9 @@ Agreed 23 December 2026. Reports first, so the AI assistant later explains real 
 | 5.10 | Customer assistant: own orders, today's prices, delivery rules, shopping list → existing check-and-add screen | ✅ Built, not released |
 | 5.11 | Staff (stock, today's orders without customer details, prices, how-to) and rider (own deliveries without addresses, cash to collect, how-to) | ✅ Built, not released |
 
-**Owner decision, 23 Dec 2026:** AI allowed within the limits in RULES §3 (Gemini paid tier; never phones,
-addresses, passwords or payment details). **Still to do by the owner before switching it on:** Google Cloud
-billing with a spending limit, a Gemini API key in Render (`GEMINI_API_KEY`), then `GEMINI_ENABLED=true` and
+**Owner decisions, 23–24 Dec 2026:** AI on Gemini's **free tier**, owner and staff only, shop numbers only,
+never customer data (RULES §3). Customer and rider assistants (5.10, 5.11 rider part) are built but switched off
+by `ASSISTANT_ROLES=OWNER,STAFF`. **To switch on (owner, in Render):** `GEMINI_API_KEY`, `GEMINI_ENABLED=true`,
 `ASSISTANT_ENABLED=true`. Until then the assistant and the monthly note stay hidden.
 
 **Parked until real use shows a need:** price effect, festival buy list, recipe baskets, handwritten-list
