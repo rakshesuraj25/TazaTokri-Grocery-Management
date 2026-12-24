@@ -220,6 +220,21 @@ class AssistantTests {
 		assertTrue(log.getValue().isOk());
 	}
 
+	@Test
+	void anEmptyReplyAlsoGoesToTheBackup() {
+		JsonNode empty = reply("{\"candidates\":[{\"finishReason\":\"MALFORMED_FUNCTION_CALL\"}]}");
+		Setup s = setup(true, 0, text("unused"));
+		when(s.model().generate(eq("main"), anyMap())).thenReturn(empty);
+		when(s.model().generate(eq("backup"), anyMap())).thenReturn(text("Backup answer."));
+		assertEquals("Backup answer.", s.service().ask(OWNER, "hi", List.of(), "en").text());
+		// The monthly note treats an empty reply the same way.
+		var noteText = org.springframework.util.ReflectionUtils.findMethod(
+				com.tazatokri.assistant.ProductHealthService.class, "noteText", JsonNode.class);
+		noteText.setAccessible(true);
+		assertEquals("Good month.", org.springframework.util.ReflectionUtils.invokeMethod(noteText, null, text("Good month.")));
+		assertThrows(AiModelException.class, () -> org.springframework.util.ReflectionUtils.invokeMethod(noteText, null, empty));
+	}
+
 	private static Reason bothFail(Reason main, Reason backup) {
 		Setup s = setup(true, 0, text("unused"));
 		when(s.model().generate(eq("main"), anyMap())).thenThrow(new AiModelException(main));

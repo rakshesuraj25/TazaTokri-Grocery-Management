@@ -14,7 +14,6 @@ import tools.jackson.databind.JsonNode;
 public class GeminiAssistantModel implements AssistantModel {
 
 	private final GeminiProvider gemini;
-
 	private final List<String> names;
 
 	public GeminiAssistantModel(GeminiProvider gemini,

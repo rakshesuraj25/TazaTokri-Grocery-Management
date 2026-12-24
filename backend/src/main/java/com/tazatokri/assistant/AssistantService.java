@@ -187,8 +187,8 @@ public class AssistantService {
 			}
 			if (responses.isEmpty()) {
 				text = said.toString().trim();
-				if (text.isEmpty()) text = null;
-				if (text == null) break;
+				// Neither a tool request nor an answer: this model failed, so the backup may try.
+				if (text.isEmpty()) throw new AiModelException(AiModelException.Reason.FAILED);
 			} else {
 				contents.add(content);
 				contents.add(Map.of("role", "user", "parts", responses));

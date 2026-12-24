@@ -141,8 +141,7 @@ public class GeminiProvider {
 					"temperature", 0.1));
 
 			String requestJson = objectMapper.writeValueAsString(payload);
-			URI endpoint = URI.create(
-					"https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent");
+			URI endpoint = URI.create(baseUrl + "/v1beta/models/" + model + ":generateContent");
 
 			HttpRequest request = HttpRequest.newBuilder(endpoint)
 					.timeout(Duration.ofSeconds(25))
