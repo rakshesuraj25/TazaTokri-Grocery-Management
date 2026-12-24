@@ -174,7 +174,8 @@ public class AssistantService {
 			}
 			body.put("tools", List.of(Map.of("functionDeclarations", declarations)));
 		}
-		body.put("generationConfig", Map.of("temperature", 0.2, "maxOutputTokens", 1024));
+		// The model's thinking counts towards this limit, so 1024 cut answers off mid-sentence.
+		body.put("generationConfig", Map.of("temperature", 0.2, "maxOutputTokens", 8192));
 		return body;
 	}
 
