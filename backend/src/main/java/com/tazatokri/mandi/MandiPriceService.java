@@ -171,12 +171,45 @@ public class MandiPriceService {
 	 */
 	public static Vegetable match(String commodity, List<Vegetable> shop) {
 		Set<String> wanted = words(commodity);
+		for (String w : List.copyOf(wanted)) {
+			String alias = ALIASES.get(w);
+			if (alias != null) wanted.add(alias);
+		}
 		for (Vegetable v : shop) {
 			Set<String> have = words(v.getNameEn());
 			for (String w : wanted) if (have.contains(w)) return v;
 		}
 		return null;
 	}
+
+	/**
+	 * Mandi spellings (Agmarknet / data.gov.in) that differ from our shop names. Left: the mandi word after
+	 * {@link #words}; right: a word in our shop's English name. Checked against the APMC Pune file of 24 Dec 2026.
+	 */
+	static final Map<String, String> ALIASES = Map.ofEntries(
+			Map.entry("ladies finger", "okra"),
+			Map.entry("bhindi", "okra"),
+			Map.entry("cucumbar", "cucumber"),
+			Map.entry("kheera", "cucumber"),
+			Map.entry("raddish", "radish"),
+			Map.entry("chilly capsicum", "capsicum"),
+			Map.entry("onion green", "spring onion"),
+			Map.entry("lime", "lemon"),
+			Map.entry("guar", "cluster beans"),
+			Map.entry("beans", "french beans"),
+			Map.entry("peas wet", "green peas"),
+			Map.entry("peas cod", "green peas"),
+			Map.entry("sweet pumpkin", "pumpkin"),
+			Map.entry("banana green", "raw banana"),
+			Map.entry("coriander", "fresh coriander"),
+			Map.entry("corriander leaves", "fresh coriander"),
+			Map.entry("amaranthus", "amaranth"),
+			Map.entry("ridgeguard", "ridge gourd"),
+			Map.entry("ridge gourd", "ridge gourd"),
+			Map.entry("snakeguard", "snake gourd"),
+			Map.entry("little gourd", "ivy gourd"),
+			Map.entry("kundru", "ivy gourd"),
+			Map.entry("parval", "pointed gourd"));
 
 	static Set<String> words(String name) {
 		Set<String> out = new HashSet<>();
