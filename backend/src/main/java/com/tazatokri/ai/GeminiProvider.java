@@ -170,7 +170,8 @@ public class GeminiProvider {
 			URI endpoint = URI.create(
 					"https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent");
 			HttpRequest request = HttpRequest.newBuilder(endpoint)
-					.timeout(Duration.ofSeconds(30))
+					// The model "thinks" before it answers; on the free tier one step can take over 30 seconds.
+					.timeout(Duration.ofSeconds(60))
 					.header("Content-Type", "application/json")
 					.header("x-goog-api-key", apiKey)
 					.POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
@@ -187,6 +188,9 @@ public class GeminiProvider {
 		} catch (BadRequestException e) {
 			throw e;
 		} catch (Exception e) {
+			if (e instanceof java.net.http.HttpTimeoutException) {
+				throw new BadRequestException("The assistant took too long to answer. Please ask again, or ask a shorter question.");
+			}
 			throw new BadRequestException("The assistant could not answer (" + e.getClass().getSimpleName() + ").");
 		}
 	}
