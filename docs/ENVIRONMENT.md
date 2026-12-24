@@ -62,6 +62,7 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `GEMINI_MODEL` | Gemini model identifier | `gemini-4-hydrogen` |
 | `GEMINI_MAX_UPLOAD_BYTES` | Max upload size for AI draft extraction | `5242880` |
 | `ASSISTANT_ENABLED` | Show the AI assistant and monthly note (also needs `GEMINI_ENABLED` and `GEMINI_API_KEY`) | `false` |
+| `ASSISTANT_ROLES` | Who may use the assistant. Keep `OWNER,STAFF` on Gemini's free tier | `OWNER,STAFF` |
 | `ASSISTANT_LIMIT_OWNER` / `_STAFF` / `_DELIVERY` / `_CUSTOMER` | Questions per person per day | `200` / `100` / `50` / `20` |
 | `DELIVERY_OTP_TTL_MINUTES` | Delivery OTP expiration window | `30` |
 | `DELIVERY_OTP_MAX_ATTEMPTS` | Max OTP verification attempts | `5` |
