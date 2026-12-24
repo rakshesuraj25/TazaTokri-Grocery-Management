@@ -6,7 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface AssistantLogRepository extends JpaRepository<AssistantLog, Long> {
 
-	long countByUserIdAndCreatedAtAfter(Long userId, LocalDateTime after);
+	/** Only answered questions count towards the daily limit. */
+	long countByUserIdAndOkTrueAndCreatedAtAfter(Long userId, LocalDateTime after);
 
 	long countByCreatedAtAfter(LocalDateTime after);
 }
