@@ -97,6 +97,32 @@ class MandiPriceTests {
 	}
 
 	@Test
+	void matchesMandiSpellingsToOurNames() {
+		String[] ours = { "Okra (Bhendi)", "Cucumber", "Radish (Mula)", "Capsicum", "Spring Onion", "Lemon (Limbu)",
+				"Cluster Beans (Gawar)", "French Beans", "Green Peas (Matar)", "Pumpkin (Bhopla)",
+				"Raw Banana (Kaccha Kela)", "Fresh Coriander", "Amaranth (Math)", "Ridge Gourd (Dodka)",
+				"Snake Gourd (Padwal)", "Ivy Gourd (Tondli)", "Pointed Gourd (Parval)", "Onion (Kanda)",
+				"Green Chilli (Mirchi)" };
+		List<Vegetable> shop = new java.util.ArrayList<>();
+		for (int i = 0; i < ours.length; i++) shop.add(veg(100 + i, ours[i], UnitType.KG));
+		String[][] cases = { { "Bhindi(Ladies Finger)", "Okra (Bhendi)" }, { "Cucumbar(Kheera)", "Cucumber" },
+				{ "Raddish", "Radish (Mula)" }, { "Chilly Capsicum", "Capsicum" }, { "Onion Green", "Spring Onion" },
+				{ "Lime", "Lemon (Limbu)" }, { "Guar", "Cluster Beans (Gawar)" }, { "Beans", "French Beans" },
+				{ "Peas Wet", "Green Peas (Matar)" }, { "Sweet Pumpkin", "Pumpkin (Bhopla)" },
+				{ "Banana - Green", "Raw Banana (Kaccha Kela)" }, { "Coriander(Leaves)", "Fresh Coriander" },
+				{ "Amaranthus", "Amaranth (Math)" }, { "Ridgeguard(Tori)", "Ridge Gourd (Dodka)" },
+				{ "Snakeguard", "Snake Gourd (Padwal)" }, { "Little gourd(Kundru)", "Ivy Gourd (Tondli)" },
+				{ "Pointed gourd(Parval)", "Pointed Gourd (Parval)" }, { "Onion", "Onion (Kanda)" } };
+		for (String[] c : cases) {
+			Vegetable v = MandiPriceService.match(c[0], shop);
+			assertEquals(c[1], v == null ? null : v.getNameEn(), c[0]);
+		}
+		// Not vegetables we sell: seeds and fruit must stay unmatched.
+		assertNull(MandiPriceService.match("Corriander seed", shop));
+		assertNull(MandiPriceService.match("Banana", shop));
+	}
+
+	@Test
 	void comparesPerKgAndFlagsBelowMandiAndVeryHigh() {
 		List<Vegetable> shop = List.of(veg(1, "Tomato", UnitType.KG), veg(2, "Onion", UnitType.KG),
 				veg(3, "Potato", UnitType.KG), veg(4, "Coriander", UnitType.BUNCH), veg(5, "Brinjal", UnitType.KG));
