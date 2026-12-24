@@ -94,7 +94,11 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(BadRequestException.class)
 	public ResponseEntity<Map<String, Object>> handleBadRequest(BadRequestException ex) {
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(baseBody(ex.getMessage()));
+		Map<String, Object> body = baseBody(ex.getMessage());
+		if (ex.getCode() != null) {
+			body.put("code", ex.getCode());
+		}
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
 	}
 
 	@ExceptionHandler(InsufficientStockException.class)
