@@ -3,8 +3,8 @@ import { Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { toApiError } from '@/lib/api'
 import { fmtDateTime } from '@/lib/dates'
+import { assistantErrorText } from '../errorText'
 import { useProductHealth, useWriteProductHealth } from '../hooks'
 
 /**
@@ -21,7 +21,7 @@ export function ProductHealthCard({ month }: { month: string }) {
   if (!data || (!data.enabled && !data.body)) return null
 
   const onWrite = () =>
-    write.mutate(undefined, { onError: (err) => toast.error(toApiError(err).message) })
+    write.mutate(undefined, { onError: (err) => toast.error(assistantErrorText(t, err)) })
 
   return (
     <Card className="space-y-3 rounded-3xl p-4" data-testid="product-health">

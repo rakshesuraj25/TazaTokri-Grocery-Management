@@ -17,11 +17,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import com.tazatokri.ai.AiModelException;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.report.MissedSalesService;
 import com.tazatokri.report.ReportService;
 import com.tazatokri.report.VegetableProfit;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -91,13 +93,7 @@ public class ProductHealthService {
 				"systemInstruction", Map.of("parts", List.of(Map.of("text", prompt(l)))),
 				"contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", "Month " + m + " data:\n" + data)))),
 				"generationConfig", Map.of("temperature", 0.3, "maxOutputTokens", 8192));
-		StringBuilder text = new StringBuilder();
-		for (var part : model.generate(request).path("candidates").path(0).path("content").path("parts")) {
-			if (part.hasNonNull("text") && !part.path("thought").asBoolean(false)) text.append(part.path("text").asText());
-		}
-		String body = text.toString().trim();
-		if (body.isEmpty()) throw new BadRequestException("The assistant could not write the note. Please try again.");
-		if (body.length() > 4000) body = body.substring(0, 4000);
+		String body = assistant.withBackup(name -> noteText(model.generate(name, request)));
 		ProductHealthNote n = notes.findByMonthAndLang(m, l).orElseGet(ProductHealthNote::new);
 		n.setMonth(m);
 		n.setLang(l);
@@ -105,6 +101,17 @@ public class ProductHealthService {
 		n.setCreatedAt(LocalDateTime.now(clock));
 		notes.save(n);
 		return new Note(m, l, body, n.getCreatedAt(), true);
+	}
+
+	/** The note in the AI's reply. An empty reply counts as a failure, so the backup model may try. */
+	static String noteText(JsonNode reply) {
+		StringBuilder text = new StringBuilder();
+		for (JsonNode part : reply.path("candidates").path(0).path("content").path("parts")) {
+			if (part.hasNonNull("text") && !part.path("thought").asBoolean(false)) text.append(part.path("text").asText());
+		}
+		String body = text.toString().trim();
+		if (body.isEmpty()) throw new AiModelException(AiModelException.Reason.FAILED);
+		return body.length() > 4000 ? body.substring(0, 4000) : body;
 	}
 
 	/** On the 1st at 7 am, write last month's note in all three languages. Skipped when the assistant is off. */

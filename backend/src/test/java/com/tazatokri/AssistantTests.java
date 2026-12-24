@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -26,6 +27,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.security.access.prepost.PreAuthorize;
 
+import com.tazatokri.ai.AiModelException;
+import com.tazatokri.ai.AiModelException.Reason;
 import com.tazatokri.ai.CustomerListService;
 import com.tazatokri.assistant.AssistantController;
 import com.tazatokri.assistant.AssistantLog;
@@ -77,13 +80,14 @@ class AssistantTests {
 		AssistantTools tools = mock(AssistantTools.class);
 		AssistantLogRepository logs = mock(AssistantLogRepository.class);
 		when(model.isConfigured()).thenReturn(true);
+		when(model.names()).thenReturn(List.of("main", "backup"));
 		List<Map<String, Object>> requests = new ArrayList<>();
 		int[] i = {0};
-		when(model.generate(anyMap())).thenAnswer(inv -> {
-			requests.add(JSON.convertValue(JSON.valueToTree(inv.getArgument(0)), Map.class));
+		when(model.generate(anyString(), anyMap())).thenAnswer(inv -> {
+			requests.add(JSON.convertValue(JSON.valueToTree(inv.getArgument(1)), Map.class));
 			return replies[Math.min(i[0]++, replies.length - 1)];
 		});
-		when(logs.countByUserIdAndCreatedAtAfter(any(), any())).thenReturn(usedToday);
+		when(logs.countByUserIdAndOkTrueAndCreatedAtAfter(any(), any())).thenReturn(usedToday);
 		AssistantService s = new AssistantService(model, tools, logs, JSON, CLOCK, enabled, 200, 100, 50, 20, roles);
 		return new Setup(s, model, tools, logs, requests);
 	}
@@ -162,7 +166,7 @@ class AssistantTests {
 	void stopsAtTheDailyLimitWithoutCallingTheAi() {
 		Setup s = setup(true, 20, text("never"));
 		assertThrows(BadRequestException.class, () -> s.service().ask(CUSTOMER, "hi", List.of(), "en"));
-		verify(s.model(), never()).generate(anyMap());
+		verify(s.model(), never()).generate(anyString(), anyMap());
 	}
 
 	@Test
@@ -172,7 +176,7 @@ class AssistantTests {
 		assertTrue(s.service().status(OWNER).enabled());
 		assertFalse(s.service().status(new Caller(3L, "9000000003", Role.DELIVERY)).enabled());
 		assertThrows(BadRequestException.class, () -> s.service().ask(CUSTOMER, "my orders?", List.of(), "en"));
-		verify(s.model(), never()).generate(anyMap());
+		verify(s.model(), never()).generate(anyString(), anyMap());
 	}
 
 	@Test
@@ -180,7 +184,7 @@ class AssistantTests {
 		Setup s = setup(false, 0, text("never"));
 		assertFalse(s.service().isEnabled());
 		assertThrows(BadRequestException.class, () -> s.service().ask(OWNER, "sales?", List.of(), "en"));
-		verify(s.model(), never()).generate(anyMap());
+		verify(s.model(), never()).generate(anyString(), anyMap());
 	}
 
 	@Test
@@ -192,6 +196,61 @@ class AssistantTests {
 		assertFalse(a.text().isBlank());
 		// The last request offers no tools, so the AI has to answer in words.
 		assertNull(s.requests().get(s.requests().size() - 1).get("tools"));
+	}
+
+	@Test
+	void whenTheMainModelFailsHalfwayTheBackupAnswersFromTheStart() {
+		Setup s = setup(true, 0, text("unused"));
+		when(s.tools().run(any(), anyMap(), any())).thenReturn(Map.of("vegetables", List.of()));
+		when(s.model().generate(eq("main"), anyMap())).thenReturn(call("prices_today", "{}"))
+				.thenThrow(new AiModelException(Reason.DAILY_LIMIT));
+		List<String> backupRequests = new ArrayList<>();
+		when(s.model().generate(eq("backup"), anyMap())).thenAnswer(inv -> {
+			backupRequests.add(JSON.writeValueAsString(inv.getArgument(1)));
+			return text("Answer from the backup.");
+		});
+
+		assertEquals("Answer from the backup.", s.service().ask(OWNER, "prices?", List.of(), "en").text());
+
+		// Nothing of the first model's half-finished work goes to the other model.
+		assertEquals(1, backupRequests.size());
+		assertFalse(backupRequests.get(0).contains("functionCall"));
+		ArgumentCaptor<AssistantLog> log = ArgumentCaptor.forClass(AssistantLog.class);
+		verify(s.logs()).save(log.capture());
+		assertTrue(log.getValue().isOk());
+	}
+
+	@Test
+	void anEmptyReplyAlsoGoesToTheBackup() {
+		JsonNode empty = reply("{\"candidates\":[{\"finishReason\":\"MALFORMED_FUNCTION_CALL\"}]}");
+		Setup s = setup(true, 0, text("unused"));
+		when(s.model().generate(eq("main"), anyMap())).thenReturn(empty);
+		when(s.model().generate(eq("backup"), anyMap())).thenReturn(text("Backup answer."));
+		assertEquals("Backup answer.", s.service().ask(OWNER, "hi", List.of(), "en").text());
+		// The monthly note treats an empty reply the same way.
+		var noteText = org.springframework.util.ReflectionUtils.findMethod(
+				com.tazatokri.assistant.ProductHealthService.class, "noteText", JsonNode.class);
+		noteText.setAccessible(true);
+		assertEquals("Good month.", org.springframework.util.ReflectionUtils.invokeMethod(noteText, null, text("Good month.")));
+		assertThrows(AiModelException.class, () -> org.springframework.util.ReflectionUtils.invokeMethod(noteText, null, empty));
+	}
+
+	private static Reason bothFail(Reason main, Reason backup) {
+		Setup s = setup(true, 0, text("unused"));
+		when(s.model().generate(eq("main"), anyMap())).thenThrow(new AiModelException(main));
+		when(s.model().generate(eq("backup"), anyMap())).thenThrow(new AiModelException(backup));
+		AiModelException e = assertThrows(AiModelException.class, () -> s.service().ask(OWNER, "hi", List.of(), "en"));
+		ArgumentCaptor<AssistantLog> log = ArgumentCaptor.forClass(AssistantLog.class);
+		verify(s.logs()).save(log.capture());
+		assertFalse(log.getValue().isOk()); // so it does not count towards the daily limit
+		return e.getReason();
+	}
+
+	@Test
+	void saysTheDailyLimitIsUsedUpOnlyWhenWaitingAMinuteCannotHelp() {
+		assertEquals(Reason.DAILY_LIMIT, bothFail(Reason.DAILY_LIMIT, Reason.DAILY_LIMIT));
+		assertEquals(Reason.BUSY, bothFail(Reason.BUSY, Reason.DAILY_LIMIT));
+		assertEquals(Reason.BUSY, bothFail(Reason.DAILY_LIMIT, Reason.BUSY));
 	}
 
 	@Test
