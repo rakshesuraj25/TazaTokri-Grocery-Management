@@ -90,7 +90,7 @@ public class ProductHealthService {
 		Map<String, Object> request = Map.of(
 				"systemInstruction", Map.of("parts", List.of(Map.of("text", prompt(l)))),
 				"contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", "Month " + m + " data:\n" + data)))),
-				"generationConfig", Map.of("temperature", 0.3, "maxOutputTokens", 1500));
+				"generationConfig", Map.of("temperature", 0.3, "maxOutputTokens", 8192));
 		StringBuilder text = new StringBuilder();
 		for (var part : model.generate(request).path("candidates").path(0).path("content").path("parts")) {
 			if (part.hasNonNull("text") && !part.path("thought").asBoolean(false)) text.append(part.path("text").asText());
