@@ -50,6 +50,8 @@ public class AssistantService {
 	private final Clock clock;
 	private final boolean enabled;
 	private final Map<Role, Integer> dailyLimits;
+	/** Who may use the assistant. Default owner and staff only: on Gemini's free tier no customer data may be sent. */
+	private final Set<Role> allowedRoles;
 
 	public AssistantService(AssistantModel model, AssistantTools tools, AssistantLogRepository logs, ObjectMapper json,
 			Clock clock,
@@ -57,7 +59,8 @@ public class AssistantService {
 			@Value("${app.assistant.daily-limit.owner:200}") int ownerLimit,
 			@Value("${app.assistant.daily-limit.staff:100}") int staffLimit,
 			@Value("${app.assistant.daily-limit.delivery:50}") int deliveryLimit,
-			@Value("${app.assistant.daily-limit.customer:20}") int customerLimit) {
+			@Value("${app.assistant.daily-limit.customer:20}") int customerLimit,
+			@Value("${app.assistant.roles:OWNER,STAFF}") String roles) {
 		this.model = model;
 		this.tools = tools;
 		this.logs = logs;
@@ -66,6 +69,21 @@ public class AssistantService {
 		this.enabled = enabled;
 		this.dailyLimits = Map.of(Role.OWNER, ownerLimit, Role.STAFF, staffLimit, Role.DELIVERY, deliveryLimit,
 				Role.CUSTOMER, customerLimit);
+		this.allowedRoles = parseRoles(roles);
+	}
+
+	static Set<Role> parseRoles(String roles) {
+		Set<Role> out = java.util.EnumSet.noneOf(Role.class);
+		if (roles == null) return out;
+		for (String part : roles.split(",")) {
+			String name = part.trim().toUpperCase(java.util.Locale.ROOT);
+			for (Role r : Role.values()) if (r.name().equals(name)) out.add(r);
+		}
+		return out;
+	}
+
+	public boolean isAllowed(Role role) {
+		return allowedRoles.contains(role);
 	}
 
 	public boolean isEnabled() {
@@ -73,7 +91,7 @@ public class AssistantService {
 	}
 
 	public Status status(AssistantTools.Caller caller) {
-		return new Status(isEnabled(), caller.role(), remaining(caller));
+		return new Status(isEnabled() && isAllowed(caller.role()), caller.role(), remaining(caller));
 	}
 
 	private long remaining(AssistantTools.Caller caller) {
@@ -85,6 +103,7 @@ public class AssistantService {
 
 	public Answer ask(AssistantTools.Caller caller, String question, List<Turn> history, String lang) {
 		if (!isEnabled()) throw new BadRequestException("The assistant is switched off.");
+		if (!isAllowed(caller.role())) throw new BadRequestException("The assistant is not available for this account.");
 		String q = question == null ? "" : question.trim();
 		if (q.isEmpty()) throw new BadRequestException("Please type a question.");
 		if (q.length() > MAX_QUESTION) throw new BadRequestException("Please keep the question under " + MAX_QUESTION + " characters.");
