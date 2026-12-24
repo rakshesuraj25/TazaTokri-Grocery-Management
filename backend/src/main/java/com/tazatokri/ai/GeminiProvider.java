@@ -4,6 +4,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.LinkedHashMap;
@@ -11,12 +12,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.tazatokri.common.BadRequestException;
+import com.tazatokri.common.LogScrubber;
 
 @Component
 public class GeminiProvider {
@@ -27,24 +32,39 @@ public class GeminiProvider {
 			"image/webp",
 			"application/pdf");
 
+	private static final Logger log = LoggerFactory.getLogger(GeminiProvider.class);
+	private static final String GOOGLE = "https://generativelanguage.googleapis.com";
+	private static final int MAX_TRIES = 2;
+
 	private final boolean enabled;
 	private final String apiKey;
 	private final String model;
 	private final long maxUploadBytes;
 	private final ObjectMapper objectMapper;
+	private final String baseUrl;
+	private final Duration retryWait;
 	private volatile HttpClient httpClient;
 
+	@Autowired
 	public GeminiProvider(
 			@Value("${app.gemini.enabled:false}") boolean enabled,
 			@Value("${app.gemini.api-key:}") String apiKey,
 			@Value("${app.gemini.model:gemini-4-hydrogen}") String model,
 			@Value("${app.gemini.max-upload-bytes:5242880}") long maxUploadBytes,
 			ObjectMapper objectMapper) {
+		this(enabled, apiKey, model, maxUploadBytes, objectMapper, GOOGLE, Duration.ofMillis(1500));
+	}
+
+	/** For tests: another address than Google's, and a shorter wait before the second try. */
+	public GeminiProvider(boolean enabled, String apiKey, String model, long maxUploadBytes, ObjectMapper objectMapper,
+			String baseUrl, Duration retryWait) {
 		this.enabled = enabled;
 		this.apiKey = apiKey != null ? apiKey.trim() : "";
 		this.model = (model == null || model.isBlank()) ? "gemini-4-hydrogen" : model.trim();
 		this.maxUploadBytes = maxUploadBytes > 0 ? maxUploadBytes : 5242880L;
 		this.objectMapper = objectMapper;
+		this.baseUrl = baseUrl;
+		this.retryWait = retryWait;
 	}
 
 	private HttpClient client() {
@@ -159,40 +179,63 @@ public class GeminiProvider {
 	}
 
 	/**
-	 * Phase 5.7: sends a full generateContent request (chat turns, system instruction, tool declarations)
-	 * and returns Gemini's raw answer. Used by the assistant; the key never leaves the server.
+	 * Phase 5.7: sends a full generateContent request (chat turns, system instruction, tool declarations) to the
+	 * given model and returns Gemini's raw answer. Used by the assistant; the key never leaves the server.
+	 * A temporary Google error (5xx) is tried once more after a short wait.
 	 */
-	public JsonNode generateRaw(Map<String, Object> payload) {
+	public JsonNode generateRaw(String modelName, Map<String, Object> payload) {
 		if (!isConfigured()) {
 			throw new BadRequestException("The assistant is switched off.");
 		}
 		try {
-			URI endpoint = URI.create(
-					"https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent");
-			HttpRequest request = HttpRequest.newBuilder(endpoint)
+			HttpRequest request = HttpRequest.newBuilder(
+					URI.create(baseUrl + "/v1beta/models/" + modelName + ":generateContent"))
 					// The model "thinks" before it answers; on the free tier one step can take over 30 seconds.
 					.timeout(Duration.ofSeconds(60))
 					.header("Content-Type", "application/json")
 					.header("x-goog-api-key", apiKey)
 					.POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
 					.build();
-			HttpResponse<String> response = client().send(request, HttpResponse.BodyHandlers.ofString());
-			int status = response.statusCode();
-			if (status == 429) {
-				throw new BadRequestException("The assistant is busy (too many questions). Please try again in a minute.");
+			for (int attempt = 1;; attempt++) {
+				HttpResponse<String> response = client().send(request, HttpResponse.BodyHandlers.ofString());
+				int status = response.statusCode();
+				if (status >= 200 && status < 300) {
+					return objectMapper.readTree(response.body());
+				}
+				log.warn("Gemini {} answered HTTP {} (try {}): {}", modelName, status, attempt, errorText(response.body()));
+				if (status >= 500 && attempt < MAX_TRIES) {
+					Thread.sleep(retryWait.toMillis());
+					continue;
+				}
+				throw new AiModelException(reason(status, response.body()));
 			}
-			if (status < 200 || status >= 300) {
-				throw new BadRequestException("The assistant could not answer (HTTP " + status + "). Please try again.");
-			}
-			return objectMapper.readTree(response.body());
 		} catch (BadRequestException e) {
 			throw e;
+		} catch (HttpTimeoutException e) {
+			log.warn("Gemini {} did not answer in time", modelName);
+			throw new AiModelException(AiModelException.Reason.TOO_SLOW);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new AiModelException(AiModelException.Reason.FAILED);
 		} catch (Exception e) {
-			if (e instanceof java.net.http.HttpTimeoutException) {
-				throw new BadRequestException("The assistant took too long to answer. Please ask again, or ask a shorter question.");
-			}
-			throw new BadRequestException("The assistant could not answer (" + e.getClass().getSimpleName() + ").");
+			log.warn("Gemini {} could not be used: {}", modelName, e.getClass().getSimpleName());
+			throw new AiModelException(AiModelException.Reason.FAILED);
 		}
+	}
+
+	private static AiModelException.Reason reason(int status, String body) {
+		if (status == 429) {
+			// Google names the limit that was reached, e.g. "GenerateRequestsPerDayPerProjectPerModel-FreeTier".
+			return body != null && body.contains("PerDay") ? AiModelException.Reason.DAILY_LIMIT : AiModelException.Reason.BUSY;
+		}
+		return status >= 500 ? AiModelException.Reason.BUSY : AiModelException.Reason.FAILED;
+	}
+
+	/** Google's own error text for the server log, shortened and without our key. */
+	private String errorText(String body) {
+		if (body == null) return "";
+		String text = body.replace(apiKey, "[key]").replaceAll("\\s+", " ").trim();
+		return LogScrubber.scrub(text.length() > 600 ? text.substring(0, 600) : text);
 	}
 
 	static String stripMarkdownFences(String text) {

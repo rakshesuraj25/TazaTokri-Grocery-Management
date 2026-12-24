@@ -9,6 +9,8 @@
 export interface ApiError {
   status: number
   message: string
+  /** Set by the server when the app has its own translated text for this error. */
+  code?: string
   fieldErrors?: Record<string, string>
 }
 
@@ -29,17 +31,19 @@ function getToken(): string | null {
 
 async function parseErrorBody(res: Response): Promise<ApiError> {
   let message = `HTTP ${res.status}`
+  let code: string | undefined
   let fieldErrors: Record<string, string> | undefined
 
   try {
-    const body = await res.json() as { message?: string; errors?: Record<string, string> }
+    const body = await res.json() as { message?: string; code?: string; errors?: Record<string, string> }
     message = body.message ?? message
+    code = body.code
     if (body.errors) fieldErrors = body.errors
   } catch {
     // ignore JSON parse errors
   }
 
-  return { status: res.status, message, fieldErrors }
+  return { status: res.status, message, code, fieldErrors }
 }
 
 async function request<T>(

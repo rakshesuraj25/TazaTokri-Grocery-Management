@@ -1,7 +1,9 @@
 package com.tazatokri.assistant;
 
+import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.tazatokri.ai.GeminiProvider;
@@ -13,8 +15,14 @@ public class GeminiAssistantModel implements AssistantModel {
 
 	private final GeminiProvider gemini;
 
-	public GeminiAssistantModel(GeminiProvider gemini) {
+	private final List<String> names;
+
+	public GeminiAssistantModel(GeminiProvider gemini,
+			@Value("${app.assistant.model:gemini-3.5-flash-lite}") String mainModel) {
 		this.gemini = gemini;
+		String backup = gemini.getModel();
+		String main = mainModel == null || mainModel.isBlank() ? backup : mainModel.trim();
+		this.names = main.equals(backup) ? List.of(main) : List.of(main, backup);
 	}
 
 	@Override
@@ -23,7 +31,12 @@ public class GeminiAssistantModel implements AssistantModel {
 	}
 
 	@Override
-	public JsonNode generate(Map<String, Object> request) {
-		return gemini.generateRaw(request);
+	public List<String> names() {
+		return names;
+	}
+
+	@Override
+	public JsonNode generate(String name, Map<String, Object> request) {
+		return gemini.generateRaw(name, request);
 	}
 }

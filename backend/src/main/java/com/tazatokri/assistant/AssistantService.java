@@ -9,11 +9,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.tazatokri.ai.AiModelException;
 import com.tazatokri.ai.CustomerListService;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.user.Role;
@@ -31,11 +33,15 @@ public class AssistantService {
 	public static final int MAX_QUESTION = 500;
 	public static final int MAX_HISTORY = 6;
 	public static final int MAX_TOOL_ROUNDS = 4;
+	/** After this long the person has waited enough: no second start with the backup model. */
+	private static final long BACKUP_WITHIN_MS = 45_000;
 
 	public record Turn(String role, String text) {}
 
 	/** {@code basket} is set when the customer's shopping list was read, so the app can offer "Add to basket". */
 	public record Answer(String text, List<String> tools, List<CustomerListService.Line> basket, long remainingToday) {}
+
+	private record Reply(String text, List<CustomerListService.Line> basket) {}
 
 	public record Status(boolean enabled, Role role, long remainingToday) {}
 
@@ -97,7 +103,7 @@ public class AssistantService {
 	private long remaining(AssistantTools.Caller caller) {
 		if (caller.userId() == null) return 0;
 		LocalDateTime dayStart = LocalDate.now(clock).atStartOfDay();
-		long used = logs.countByUserIdAndCreatedAtAfter(caller.userId(), dayStart);
+		long used = logs.countByUserIdAndOkTrueAndCreatedAtAfter(caller.userId(), dayStart);
 		return Math.max(0, dailyLimits.getOrDefault(caller.role(), 0) - used);
 	}
 
@@ -112,55 +118,83 @@ public class AssistantService {
 
 		long started = System.currentTimeMillis();
 		Set<String> used = new LinkedHashSet<>();
-		List<CustomerListService.Line> basket = null;
-		String error = null;
-		String text;
+		Reply reply;
 		try {
-			List<Object> contents = new ArrayList<>();
-			for (Turn t : trimHistory(history)) {
-				contents.add(Map.of("role", "model".equals(t.role()) ? "model" : "user",
-						"parts", List.of(Map.of("text", mask(t.text())))));
-			}
-			contents.add(Map.of("role", "user", "parts", List.of(Map.of("text", mask(q)))));
-
-			text = null;
-			for (int round = 0; round <= MAX_TOOL_ROUNDS && text == null; round++) {
-				JsonNode content = model.generate(request(caller.role(), lang, contents, round < MAX_TOOL_ROUNDS))
-						.path("candidates").path(0).path("content");
-				List<Map<String, Object>> responses = new ArrayList<>();
-				StringBuilder said = new StringBuilder();
-				for (JsonNode part : content.path("parts")) {
-					JsonNode call = part.path("functionCall");
-					if (!call.isMissingNode() && call.hasNonNull("name")) {
-						String name = call.path("name").asText();
-						@SuppressWarnings("unchecked")
-						Map<String, Object> args = call.has("args") ? json.convertValue(call.path("args"), Map.class) : Map.of();
-						Object result = tools.run(name, args, caller);
-						used.add(name);
-						if (result instanceof CustomerListService.ListResult lr) basket = lr.lines();
-						responses.add(Map.of("functionResponse", Map.of("name", name,
-								"response", Map.of("result", json.valueToTree(result)))));
-					} else if (part.hasNonNull("text") && !part.path("thought").asBoolean(false)) {
-						said.append(part.path("text").asText());
-					}
-				}
-				if (responses.isEmpty()) {
-					text = said.toString().trim();
-					if (text.isEmpty()) text = null;
-					if (text == null) break;
-				} else {
-					contents.add(content);
-					contents.add(Map.of("role", "user", "parts", responses));
-				}
-			}
-			if (text == null) text = fallback(lang);
+			reply = withBackup(name -> converse(name, caller, q, history, lang, used));
 		} catch (RuntimeException e) {
-			error = e.getMessage();
-			log(caller, q, used, false, error, started);
+			log(caller, q, used, false, e.getMessage(), started);
 			throw e instanceof BadRequestException b ? b : new BadRequestException("The assistant could not answer. Please try again.");
 		}
 		log(caller, q, used, true, null, started);
-		return new Answer(text, List.copyOf(used), basket, Math.max(0, left - 1));
+		return new Answer(reply.text(), List.copyOf(used), reply.basket(), Math.max(0, left - 1));
+	}
+
+	/**
+	 * Runs the work with the main model. If that model fails, the work starts again from the beginning with the
+	 * backup model. A question never changes model halfway: Gemini signs its steps, and another model may refuse
+	 * them. Starting again is safe because the tools only read.
+	 */
+	<T> T withBackup(Function<String, T> work) {
+		long started = System.currentTimeMillis();
+		AiModelException busy = null;
+		AiModelException last = null;
+		for (String name : model.names()) {
+			if (last != null && System.currentTimeMillis() - started > BACKUP_WITHIN_MS) break;
+			try {
+				return work.apply(name);
+			} catch (AiModelException e) {
+				last = e;
+				if (e.getReason() == AiModelException.Reason.BUSY) busy = e;
+			}
+		}
+		// "Busy" is the useful thing to say when any model may work again in a minute.
+		if (busy != null) throw busy;
+		throw last != null ? last : new AiModelException(AiModelException.Reason.FAILED);
+	}
+
+	/** One question with one model: the AI asks for tools, gets their data and answers in words. */
+	private Reply converse(String modelName, AssistantTools.Caller caller, String q, List<Turn> history, String lang,
+			Set<String> used) {
+		used.clear();
+		List<CustomerListService.Line> basket = null;
+		List<Object> contents = new ArrayList<>();
+		for (Turn t : trimHistory(history)) {
+			contents.add(Map.of("role", "model".equals(t.role()) ? "model" : "user",
+					"parts", List.of(Map.of("text", mask(t.text())))));
+		}
+		contents.add(Map.of("role", "user", "parts", List.of(Map.of("text", mask(q)))));
+
+		String text = null;
+		for (int round = 0; round <= MAX_TOOL_ROUNDS && text == null; round++) {
+			JsonNode content = model.generate(modelName, request(caller.role(), lang, contents, round < MAX_TOOL_ROUNDS))
+					.path("candidates").path(0).path("content");
+			List<Map<String, Object>> responses = new ArrayList<>();
+			StringBuilder said = new StringBuilder();
+			for (JsonNode part : content.path("parts")) {
+				JsonNode call = part.path("functionCall");
+				if (!call.isMissingNode() && call.hasNonNull("name")) {
+					String name = call.path("name").asText();
+					@SuppressWarnings("unchecked")
+					Map<String, Object> args = call.has("args") ? json.convertValue(call.path("args"), Map.class) : Map.of();
+					Object result = tools.run(name, args, caller);
+					used.add(name);
+					if (result instanceof CustomerListService.ListResult lr) basket = lr.lines();
+					responses.add(Map.of("functionResponse", Map.of("name", name,
+							"response", Map.of("result", json.valueToTree(result)))));
+				} else if (part.hasNonNull("text") && !part.path("thought").asBoolean(false)) {
+					said.append(part.path("text").asText());
+				}
+			}
+			if (responses.isEmpty()) {
+				text = said.toString().trim();
+				if (text.isEmpty()) text = null;
+				if (text == null) break;
+			} else {
+				contents.add(content);
+				contents.add(Map.of("role", "user", "parts", responses));
+			}
+		}
+		return new Reply(text == null ? fallback(lang) : text, basket);
 	}
 
 	private Map<String, Object> request(Role role, String lang, List<Object> contents, boolean allowTools) {
