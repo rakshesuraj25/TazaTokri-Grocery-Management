@@ -67,8 +67,12 @@ class AssistantTests {
 	private record Setup(AssistantService service, AssistantModel model, AssistantTools tools, AssistantLogRepository logs,
 			List<Map<String, Object>> requests) {}
 
-	@SuppressWarnings("unchecked")
 	private static Setup setup(boolean enabled, long usedToday, JsonNode... replies) {
+		return setup("OWNER,STAFF,DELIVERY,CUSTOMER", enabled, usedToday, replies);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static Setup setup(String roles, boolean enabled, long usedToday, JsonNode... replies) {
 		AssistantModel model = mock(AssistantModel.class);
 		AssistantTools tools = mock(AssistantTools.class);
 		AssistantLogRepository logs = mock(AssistantLogRepository.class);
@@ -80,7 +84,7 @@ class AssistantTests {
 			return replies[Math.min(i[0]++, replies.length - 1)];
 		});
 		when(logs.countByUserIdAndCreatedAtAfter(any(), any())).thenReturn(usedToday);
-		AssistantService s = new AssistantService(model, tools, logs, JSON, CLOCK, enabled, 200, 100, 50, 20);
+		AssistantService s = new AssistantService(model, tools, logs, JSON, CLOCK, enabled, 200, 100, 50, 20, roles);
 		return new Setup(s, model, tools, logs, requests);
 	}
 
@@ -158,6 +162,16 @@ class AssistantTests {
 	void stopsAtTheDailyLimitWithoutCallingTheAi() {
 		Setup s = setup(true, 20, text("never"));
 		assertThrows(BadRequestException.class, () -> s.service().ask(CUSTOMER, "hi", List.of(), "en"));
+		verify(s.model(), never()).generate(anyMap());
+	}
+
+	@Test
+	void byDefaultOnlyOwnerAndStaffCanUseIt() {
+		Setup s = setup("OWNER,STAFF", true, 0, text("never"));
+		assertFalse(s.service().status(CUSTOMER).enabled());
+		assertTrue(s.service().status(OWNER).enabled());
+		assertFalse(s.service().status(new Caller(3L, "9000000003", Role.DELIVERY)).enabled());
+		assertThrows(BadRequestException.class, () -> s.service().ask(CUSTOMER, "my orders?", List.of(), "en"));
 		verify(s.model(), never()).generate(anyMap());
 	}
 
