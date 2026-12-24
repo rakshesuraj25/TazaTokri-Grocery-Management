@@ -59,9 +59,10 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `WHATSAPP_SHOP_SUPPORT_PHONE` | Shop support phone for customer templates | `9999999999` |
 | `GEMINI_ENABLED` | Enable AI invoice/list draft assistant | `false` |
 | `GEMINI_API_KEY` | Gemini API key | Empty |
-| `GEMINI_MODEL` | Gemini model identifier | `gemini-4-hydrogen` |
+| `GEMINI_MODEL` | Model for reading bills and lists; also the assistant's backup model | `gemini-4-hydrogen` |
 | `GEMINI_MAX_UPLOAD_BYTES` | Max upload size for AI draft extraction | `5242880` |
 | `ASSISTANT_ENABLED` | Show the AI assistant and monthly note (also needs `GEMINI_ENABLED` and `GEMINI_API_KEY`) | `false` |
+| `ASSISTANT_MODEL` | The assistant's main model. Each model has its own free limit; see it in [AI Studio](https://aistudio.google.com/rate-limit) | `gemini-3.5-flash-lite` |
 | `ASSISTANT_ROLES` | Who may use the assistant. Keep `OWNER,STAFF` on Gemini's free tier | `OWNER,STAFF` |
 | `ASSISTANT_LIMIT_OWNER` / `_STAFF` / `_DELIVERY` / `_CUSTOMER` | Questions per person per day | `200` / `100` / `50` / `20` |
 | `DELIVERY_OTP_TTL_MINUTES` | Delivery OTP expiration window | `30` |

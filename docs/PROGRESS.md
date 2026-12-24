@@ -4,7 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 24 December 2026
-**Live:** `qa-tidb` at `e255f02` (release PR #50). `main` and live contain the same app code.
+**Live:** `qa-tidb` at `d991819` (release PR #53). Merged into `main`, not released yet: the assistant's free-limit fix (see 5C).
 **Database:** Flyway at `V22` live (`V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -116,6 +116,12 @@ by `ASSISTANT_ROLES=OWNER,STAFF`. Switched on 24 Dec 2026 (`GEMINI_API_KEY`, `GE
 Answers take about 20–40 seconds on the free tier (#49 raised the time limit to 60 s and stopped answers
 being cut off). It answers in the language the app is set to.
 
+**Free-limit fix (24 Dec 2026):** the assistant stopped with "too many questions" after about 8 questions,
+because Google allows only 20 free requests a day on `gemini-4-hydrogen` and one question needs 2 to 5. Now
+`gemini-3.5-flash-lite` (500 free requests a day) answers first and the old model is the backup. A busy Google
+(503) is tried once more, the messages say whether to wait a minute or until about 1 pm, in all three
+languages, and failed questions no longer count towards the person's daily limit.
+
 **Parked until real use shows a need:** price effect, festival buy list, recipe baskets, handwritten-list
 photos, AI complaint sorting, delivery routes, smart Quick Sale order, cash mismatch patterns, top customers,
 offers by area.
@@ -144,6 +150,7 @@ offers by area.
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #53 | `d991819` | Mandi spellings matched to our vegetable names (#52) |
 | #50 | `e255f02` | Assistant: 60 s time limit, no cut-off answers (#49) |
 | #48 | `61f2aa7` | Assistant for owner and staff only (free tier); JJWT scan exception with proof test (#47) |
 | #46 | `2701332` | Phase 5: missed sales, slow movers, bought together, quiet regulars, trending, mandi prices, AI assistant (#40–#45); `V20`–`V22` |

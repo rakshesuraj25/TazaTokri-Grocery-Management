@@ -2049,6 +2049,12 @@
     "remaining_one": "{{count}} question left today",
     "remaining_other": "{{count}} questions left today",
     "limitReached": "Today's questions are used up. Try again tomorrow.",
+    "error": {
+      "busy": "The assistant is busy right now. Please try again in a minute.",
+      "dailyLimit": "Google's free limit for today is used up. It starts again around 1 pm.",
+      "tooSlow": "This took too long. Please ask again, or ask a shorter question.",
+      "failed": "The assistant could not answer. Please try again."
+    },
     "ask": {
       "ownerToday": "How are sales today?",
       "ownerLoss": "Which vegetables lost money this week?",

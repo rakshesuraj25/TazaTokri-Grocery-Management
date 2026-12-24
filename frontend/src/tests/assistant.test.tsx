@@ -9,6 +9,7 @@ import { AssistantButton } from '@/features/assistant/components/AssistantButton
 import { AssistantPanel } from '@/features/assistant/components/AssistantPanel'
 import { ProductHealthCard } from '@/features/assistant/components/ProductHealthCard'
 import { catalogApi } from '@/features/catalog/api'
+import { ApiRequestError } from '@/lib/api'
 import type { PublicVegetable } from '@/features/catalog/types'
 
 function renderWithClient(ui: React.ReactNode) {
@@ -120,6 +121,30 @@ describe('Assistant (5.7–5.11)', () => {
     fireEvent.change(screen.getByTestId('assistant-input'), { target: { value: 'hi' } })
     fireEvent.click(screen.getByTestId('assistant-send'))
     expect(await screen.findByTestId('assistant-answer')).toHaveTextContent('limit')
+  })
+
+  it('explains an AI failure in the chosen language and keeps the question', async () => {
+    signIn('OWNER')
+    vi.spyOn(assistantApi, 'status').mockResolvedValue({ enabled: true, role: 'OWNER', remainingToday: 200 })
+    const ask = vi.spyOn(assistantApi, 'ask').mockRejectedValue(
+      new ApiRequestError({ status: 400, message: 'English text', code: 'ASSISTANT_DAILY_LIMIT' }),
+    )
+    await i18n.changeLanguage('mr')
+    renderWithClient(
+      <>
+        <AssistantButton />
+        <AssistantPanel />
+      </>,
+    )
+    fireEvent.click(await screen.findByTestId('assistant-open'))
+    fireEvent.change(screen.getByTestId('assistant-input'), { target: { value: 'आज विक्री?' } })
+    fireEvent.click(screen.getByTestId('assistant-send'))
+    expect(await screen.findByTestId('assistant-answer')).toHaveTextContent('आजची मोफत मर्यादा संपली')
+    expect(screen.getByTestId('assistant-input')).toHaveValue('आज विक्री?')
+    // Asking again starts clean: the failed question is not repeated in the history.
+    fireEvent.click(screen.getByTestId('assistant-send'))
+    await waitFor(() => expect(ask).toHaveBeenCalledTimes(2))
+    expect(ask).toHaveBeenLastCalledWith({ question: 'आज विक्री?', lang: 'mr', role: 'OWNER', history: [] })
   })
 
   it("shows the month's AI note and writes it on request", async () => {

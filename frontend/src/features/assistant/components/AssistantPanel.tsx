@@ -8,7 +8,7 @@ import type { Role } from '@/features/auth/types'
 import { ListToBasketDialog } from '@/features/catalog/components/ListToBasketDialog'
 import { usePublicVegetables } from '@/features/catalog/hooks'
 import type { ListLineDto } from '@/features/catalog/listToBasket'
-import { toApiError } from '@/lib/api'
+import { assistantErrorText } from '../errorText'
 import { useAskAssistant, useAssistantStatus } from '../hooks'
 import type { AssistantTurn } from '../types'
 
@@ -66,8 +66,15 @@ export function AssistantPanel() {
       { question: q, lang: i18n.resolvedLanguage ?? i18n.language ?? 'en', role: activeRole, history },
       {
         onSuccess: (a) => setMessages((m) => [...m, { role: 'model', text: a.text, basket: a.basket }]),
-        onError: (err) =>
-          setMessages((m) => [...m, { role: 'model', text: toApiError(err).message, failed: true }]),
+        onError: (err) => {
+          // The unanswered question is marked too, so it is not sent again as part of the chat so far.
+          setMessages((m) => [
+            ...m.map((x, i) => (i === m.length - 1 ? { ...x, failed: true } : x)),
+            { role: 'model', text: assistantErrorText(t, err), failed: true },
+          ])
+          // Keep the question, so asking again is one tap.
+          setDraft((d) => d || q)
+        },
       },
     )
   }
