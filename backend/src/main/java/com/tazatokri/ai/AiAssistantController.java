@@ -35,44 +35,25 @@ public class AiAssistantController {
 		return service.getStatus();
 	}
 
-	@PostMapping(value = "/purchase-invoice/extract", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public PurchaseInvoiceDraftDto extractPurchaseInvoiceMultipart(
-			@RequestParam(value = "file", required = false) MultipartFile file,
-			@RequestParam(value = "rawText", required = false) String rawText,
-			Authentication auth) {
-		byte[] bytes = readFileBytes(file);
-		String fileName = file != null ? file.getOriginalFilename() : null;
-		String mimeType = file != null ? file.getContentType() : null;
-		String actor = auth != null ? auth.getName() : null;
-		return service.extractPurchaseInvoice(bytes, fileName, mimeType, rawText, actor);
+	/** The photo is already cut to the item lines by the app. A new address, so an old app cannot send a whole bill. */
+	@PostMapping(value = "/bill-photo/read", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public PurchaseInvoiceDraftDto readBillPhoto(@RequestParam("photo") MultipartFile photo, Authentication auth) {
+		return service.readBillPhoto(readFileBytes(photo), photo.getContentType(), actor(auth));
 	}
 
 	@PostMapping(value = "/purchase-invoice/extract-text", consumes = MediaType.APPLICATION_JSON_VALUE)
-	public PurchaseInvoiceDraftDto extractPurchaseInvoiceText(
-			@RequestBody RawTextExtractRequest req,
-			Authentication auth) {
-		String actor = auth != null ? auth.getName() : null;
-		return service.extractPurchaseInvoice(null, null, null, req != null ? req.rawText() : null, actor);
+	public PurchaseInvoiceDraftDto readBillText(@RequestBody RawTextExtractRequest req, Authentication auth) {
+		return service.readBillText(req != null ? req.rawText() : null, actor(auth));
 	}
 
-	@PostMapping(value = "/quick-sale/extract", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public QuickSaleDraftDto extractQuickSaleMultipart(
-			@RequestParam(value = "file", required = false) MultipartFile file,
-			@RequestParam(value = "rawText", required = false) String rawText,
-			Authentication auth) {
-		byte[] bytes = readFileBytes(file);
-		String fileName = file != null ? file.getOriginalFilename() : null;
-		String mimeType = file != null ? file.getContentType() : null;
-		String actor = auth != null ? auth.getName() : null;
-		return service.extractQuickSaleList(bytes, fileName, mimeType, rawText, actor);
-	}
-
+	/** Text only: a customer's list is never sent to an outside AI. */
 	@PostMapping(value = "/quick-sale/extract-text", consumes = MediaType.APPLICATION_JSON_VALUE)
-	public QuickSaleDraftDto extractQuickSaleText(
-			@RequestBody RawTextExtractRequest req,
-			Authentication auth) {
-		String actor = auth != null ? auth.getName() : null;
-		return service.extractQuickSaleList(null, null, null, req != null ? req.rawText() : null, actor);
+	public QuickSaleDraftDto extractQuickSaleText(@RequestBody RawTextExtractRequest req, Authentication auth) {
+		return service.extractQuickSaleList(req != null ? req.rawText() : null, actor(auth));
+	}
+
+	private static String actor(Authentication auth) {
+		return auth != null ? auth.getName() : null;
 	}
 
 	private static byte[] readFileBytes(MultipartFile file) {

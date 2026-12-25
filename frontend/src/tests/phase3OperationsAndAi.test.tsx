@@ -24,14 +24,7 @@ const mockExtractQuickSale = vi.fn()
 
 vi.mock('@/features/ai/hooks', () => ({
   useAiStatus: () => ({
-    data: {
-      enabled: false,
-      configured: false,
-      model: 'gemini-4-hydrogen',
-      maxUploadBytes: 5242880,
-      supportedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
-      message: 'Local multilingual text parsing and manual entry are ready.',
-    },
+    data: { billPhotos: false, maxUploadBytes: 5242880 },
   }),
   useExtractPurchaseInvoice: () => ({
     isPending: false,

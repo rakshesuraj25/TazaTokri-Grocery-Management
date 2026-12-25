@@ -1191,25 +1191,24 @@
   },
   "ai": {
     "invoiceScannerTitle": "Fill this form from a supplier bill",
-    "invoiceScannerSubtitle": "Add a photo or PDF of the bill, or paste its lines. Nothing is saved until you check it and press Save.",
+    "invoiceScannerSubtitle": "Paste the bill lines, or add a photo when photo reading is on. Nothing is saved until you check it and press Save.",
     "openInvoiceScanner": "Scan or paste a bill",
-    "uploadInvoiceFile": "Photo or PDF of the bill (up to 5 MB)",
+    "uploadInvoiceFile": "Photo of the bill",
     "pasteInvoiceText": "Or paste the bill lines",
     "extractDraftBtn": "Read the bill",
     "loadDraftIntoPurchaseForm": "Fill the purchase form",
     "quickSaleListBtn": "Fill from a list",
     "quickSaleAssistantTitle": "Fill the bill from a list",
-    "quickSaleAssistantDesc": "Paste the customer's list in English, Marathi or Hindi. Check every line before it goes into the bill.",
+    "quickSaleAssistantDesc": "Paste the customer's list in English, Marathi or Hindi. It is read inside the app and not sent to Google. Check every line before it goes into the bill.",
     "typeOrPasteCustomerList": "Customer's list",
-    "uploadCustomerListImage": "Or a photo of the list",
     "parseCustomerListBtn": "Read the list",
     "addConfirmedToQuickSaleBtn": "Add to bill ({{count}})",
-    "invoiceInputRequired": "Add a photo or PDF of the bill, or paste its lines first.",
+    "invoiceInputRequired": "Paste the bill lines or add a photo first.",
     "resolveUnmatchedBeforeApply": "Some lines have no vegetable yet. Choose one for each, or remove the line.",
     "noLinesToApply": "There are no lines left.",
     "draftLoadedIntoForm": "The form is filled. Check it, then press Save.",
     "calcVsInvoiceTotal": "Our total / total on the bill",
-    "quickSaleInputRequired": "Paste the customer's list or add a photo of it first.",
+    "quickSaleInputRequired": "Paste the customer's list first.",
     "noSellableItemsInDraft": "Nothing here can go into the bill. Choose a vegetable that is in stock, or change the amount.",
     "quickSaleLoadedToast": "Added to the bill: {{count}}",
     "photosOff": "Reading photos is switched off now. Paste the bill lines as text instead.",
@@ -1225,7 +1224,22 @@
     "lineChoose": "We could not tell which vegetable this is. Choose it, or remove the line.",
     "lineNoPrice": "No selling price yet, so it cannot go into the bill.",
     "lineOut": "Out of stock, so it cannot go into the bill.",
-    "lineShort": "Only {{qty}} in stock, so only that much will be added."
+    "lineShort": "Only {{qty}} in stock, so only that much will be added.",
+    "photoAlt": "The bill photo you chose",
+    "photoUnreadable": "This photo cannot be opened. Take it again as a JPG or PNG.",
+    "cropHelp": "Drag the corners so only the vegetable lines are inside. Only the bright part is sent to Google. Keep names, phone numbers and bank details outside it.",
+    "checkLine": "Check this line",
+    "linesToCheck": "{{count}} lines need a check. Compare them with the paper bill.",
+    "linesToCheck_one": "{{count}} line needs a check. Compare it with the paper bill.",
+    "linesToCheck_other": "{{count}} lines need a check. Compare them with the paper bill.",
+    "totalsDiffer": "Our total and the total on the bill are not the same. Check the lines.",
+    "corner": {
+      "topLeft": "Top left corner of the box",
+      "topRight": "Top right corner of the box",
+      "bottomLeft": "Bottom left corner of the box",
+      "bottomRight": "Bottom right corner of the box"
+    },
+    "boxChecked": "I checked: only vegetable lines are inside the box"
   },
   "ops": {
     "healthTitle": "System & Production Operational Health",
@@ -2189,7 +2203,7 @@
     "open": "Ask the assistant",
     "short": "Ask AI",
     "title": "Ask TazaTokri",
-    "subtitle": "Answers from the shop's own data. It only reads: it cannot change prices, stock, cash or orders.",
+    "subtitle": "Answers from the shop's own data and guide. It cannot change prices, stock, cash or orders, and it never saves anything.",
     "tryAsking": "Try asking:",
     "placeholder": "Type your question…",
     "send": "Send",
@@ -2205,6 +2219,14 @@
       "tooSlow": "This took too long. Please ask again, or ask a shorter question.",
       "failed": "The assistant could not answer. Please try again."
     },
+    "newChat": "New chat",
+    "fromGuide": "From the shop guide: {{titles}}",
+    "openForm": "Open form: {{supplier}} ({{count}} vegetables)",
+    "openForm_one": "Open form: {{supplier}} ({{count}} vegetable)",
+    "openForm_other": "Open form: {{supplier}} ({{count}} vegetables)",
+    "openFormNoSupplier": "Open form: choose supplier ({{count}} vegetables)",
+    "openFormNoSupplier_one": "Open form: choose supplier ({{count}} vegetable)",
+    "openFormNoSupplier_other": "Open form: choose supplier ({{count}} vegetables)",
     "ask": {
       "ownerToday": "How are sales today?",
       "ownerLoss": "Which vegetables lost money this week?",
@@ -2219,9 +2241,11 @@
       "customerOrder": "Where is my last order?",
       "customerPrice": "What is the price of tomatoes today?",
       "customerList": "1 kg onion, 2 bunch methi, half kg tomato",
-      "customerDelivery": "What is the delivery fee?"
-    },
-    "newChat": "New chat"
+      "customerDelivery": "What is the delivery fee?",
+      "ownerForm": "Make tomorrow's buy list",
+      "guideRefund": "How do I refund a customer?",
+      "guideWrongBill": "I made a wrong bill. What now?"
+    }
   },
   "productHealth": {
     "title": "How each vegetable did (AI note)",
@@ -2229,5 +2253,22 @@
     "rewrite": "Write again",
     "none": "No note for this month yet. It is written on the 1st for the month before, or tap Write note.",
     "writtenAt": "Written {{when}} from this month's reports. Check the numbers above before acting."
+  },
+  "morning": {
+    "title": "Morning message",
+    "asOf": "Numbers as of {{time}} today",
+    "buy": "Buy today",
+    "spoil": "Not selling, may spoil",
+    "belowCost": "Priced below buying cost",
+    "riderCash": "Cash to collect from riders",
+    "nothing": "Nothing",
+    "items": "{{count}} vegetables",
+    "items_one": "{{count}} vegetable",
+    "items_other": "{{count}} vegetables",
+    "about": "about {{amount}}",
+    "more": "{{count}} more",
+    "more_one": "{{count}} more",
+    "more_other": "{{count}} more",
+    "priceUnderCost": "{{name}} {{price}} (cost {{cost}})"
   }
 }

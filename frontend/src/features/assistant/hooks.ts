@@ -5,6 +5,7 @@ import { assistantApi } from './api'
 export const assistantKeys = {
   all: ['assistant'] as const,
   status: (role: string | null) => [...assistantKeys.all, 'status', role] as const,
+  morning: (lang: string) => [...assistantKeys.all, 'morning', lang] as const,
   health: (month: string, lang: string) => [...assistantKeys.all, 'health', month, lang] as const,
 }
 
@@ -26,6 +27,15 @@ export function useAskAssistant() {
   return useMutation({
     mutationFn: (body: Parameters<typeof assistantApi.ask>[0]) => assistantApi.ask(body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: [...assistantKeys.all, 'status'] }),
+  })
+}
+
+export function useMorningMessage(lang: string) {
+  return useQuery({
+    queryKey: assistantKeys.morning(lang),
+    queryFn: () => assistantApi.morning(lang),
+    staleTime: 5 * 60_000,
+    retry: false,
   })
 }
 

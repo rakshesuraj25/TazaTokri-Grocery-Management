@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Send, ShoppingBasket, SquarePen } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { BookOpen, ClipboardList, Send, ShoppingBasket, SquarePen } from 'lucide-react'
 import { AiMark } from '@/components/AiMark'
 import { TEXTAREA_CLASS } from '@/components/formStyles'
 import { Button } from '@/components/ui/button'
@@ -16,13 +17,17 @@ import type { Role } from '@/features/auth/types'
 import { ListToBasketDialog } from '@/features/catalog/components/ListToBasketDialog'
 import { usePublicVegetables } from '@/features/catalog/hooks'
 import type { ListLineDto } from '@/features/catalog/listToBasket'
+import type { PurchasePrefill } from '@/features/inventory/buyListApi'
+import { formatQty } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { assistantErrorText } from '../errorText'
 import { useAskAssistant, useAssistantStatus } from '../hooks'
-import type { AssistantTurn } from '../types'
+import type { AssistantPurchaseForm, AssistantTurn } from '../types'
 
 interface Message extends AssistantTurn {
   basket?: ListLineDto[] | null
+  forms?: AssistantPurchaseForm[] | null
+  sources?: string[]
   failed?: boolean
 }
 
@@ -31,9 +36,16 @@ const SUGGESTIONS: Record<Role, string[]> = {
     'assistant.ask.ownerToday',
     'assistant.ask.ownerLoss',
     'assistant.ask.ownerBuy',
+    'assistant.ask.ownerForm',
     'assistant.ask.ownerMandi',
+    'assistant.ask.guideRefund',
   ],
-  STAFF: ['assistant.ask.staffStock', 'assistant.ask.staffOrders', 'assistant.ask.staffPack'],
+  STAFF: [
+    'assistant.ask.staffStock',
+    'assistant.ask.staffOrders',
+    'assistant.ask.staffPack',
+    'assistant.ask.guideWrongBill',
+  ],
   DELIVERY: ['assistant.ask.riderToday', 'assistant.ask.riderCash', 'assistant.ask.riderOtp'],
   CUSTOMER: [
     'assistant.ask.customerOrder',
@@ -45,14 +57,15 @@ const SUGGESTIONS: Record<Role, string[]> = {
 
 /**
  * Phase 5.7–5.11: one assistant for everyone; the server decides what it may read from the login's role.
- * Mounted once per layout (see AssistantHost) and opened with openAssistant(). It only reads: it never
- * changes anything.
+ * Mounted once per layout (see AssistantHost) and opened with openAssistant(). It only reads: it can
+ * fill in a purchase form, but a person has to open, check and save it.
  */
 export function AssistantPanel({ startOpen = false }: { startOpen?: boolean }) {
   const { t, i18n } = useTranslation()
   const status = useAssistantStatus()
   const activeRole = useAuthStore((s) => s.activeRole)
   const ask = useAskAssistant()
+  const navigate = useNavigate()
   const [open, setOpen] = useState(startOpen)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
@@ -92,7 +105,10 @@ export function AssistantPanel({ startOpen = false }: { startOpen?: boolean }) {
       },
       {
         onSuccess: (a) =>
-          setMessages((m) => [...m, { role: 'model', text: a.text, basket: a.basket }]),
+          setMessages((m) => [
+            ...m,
+            { role: 'model', text: a.text, basket: a.basket, forms: a.forms, sources: a.sources },
+          ]),
         onError: (err) => {
           // The unanswered question is marked too, so it is not sent again as part of the chat so far.
           setMessages((m) => [
@@ -104,6 +120,19 @@ export function AssistantPanel({ startOpen = false }: { startOpen?: boolean }) {
         },
       },
     )
+  }
+
+  const openForm = (form: AssistantPurchaseForm) => {
+    const prefill: PurchasePrefill = {
+      supplierId: form.supplierId,
+      items: form.items.map((i) => ({
+        vegetableId: i.vegetableId,
+        quantity: formatQty(i.quantity),
+        ratePerUnit: i.rate != null ? String(i.rate) : '',
+      })),
+    }
+    setOpen(false)
+    navigate('/staff/purchases/new', { state: { buyListPrefill: prefill } })
   }
 
   const onSubmit = (e: FormEvent) => {
@@ -189,6 +218,33 @@ export function AssistantPanel({ startOpen = false }: { startOpen?: boolean }) {
                       <ShoppingBasket className="size-4" aria-hidden />
                       {t('assistant.checkBasket')}
                     </Button>
+                  )}
+                  {m.forms?.map((form) => (
+                    <Button
+                      key={form.supplierId ?? 'none'}
+                      type="button"
+                      variant="outline"
+                      className="mt-2 h-auto min-h-11 w-full py-2 whitespace-normal"
+                      onClick={() => openForm(form)}
+                      data-testid="assistant-form"
+                    >
+                      <ClipboardList className="size-4" aria-hidden />
+                      {form.supplierName
+                        ? t('assistant.openForm', {
+                            supplier: form.supplierName,
+                            count: form.items.length,
+                          })
+                        : t('assistant.openFormNoSupplier', { count: form.items.length })}
+                    </Button>
+                  ))}
+                  {!!m.sources?.length && (
+                    <span
+                      className="text-muted-foreground mt-2 flex items-start gap-1.5 border-t pt-2 text-xs"
+                      data-testid="assistant-sources"
+                    >
+                      <BookOpen className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                      {t('assistant.fromGuide', { titles: m.sources.join(', ') })}
+                    </span>
                   )}
                 </div>
               </div>

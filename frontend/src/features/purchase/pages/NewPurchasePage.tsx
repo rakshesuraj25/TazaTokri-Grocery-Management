@@ -78,7 +78,7 @@ export default function NewPurchasePage() {
   const { name } = useVegetableName()
   const navigate = useNavigate()
   const location = useLocation()
-  // Filled in when the owner taps "Start purchase" on the buy list.
+  // Filled in by "Start purchase" on the buy list, or by a form the assistant prepared.
   const prefill = (location.state as { buyListPrefill?: PurchasePrefill } | null)?.buyListPrefill
   const suppliers = useSuppliers(true)
   const vegetables = useVegetables()
@@ -115,11 +115,13 @@ export default function NewPurchasePage() {
 
   // The dropdown options arrive after the first render, so apply the buy-list prefill again once
   // suppliers and vegetables have loaded; otherwise the selects show the empty choice.
-  const prefillApplied = useRef(false)
+  // The page may already be open when the assistant fills in another form, so remember which one was applied.
+  const prefillApplied = useRef<PurchasePrefill | null>(null)
   useEffect(() => {
-    if (!prefill || prefillApplied.current || !suppliers.data || !vegetables.data) return
-    prefillApplied.current = true
-    if (prefill.supplierId) setValue('supplierId', prefill.supplierId)
+    if (!prefill || prefillApplied.current === prefill || !suppliers.data || !vegetables.data)
+      return
+    prefillApplied.current = prefill
+    setValue('supplierId', prefill.supplierId ?? 0)
     if (prefill.items.length) replace(prefill.items)
   }, [prefill, suppliers.data, vegetables.data, setValue, replace])
 

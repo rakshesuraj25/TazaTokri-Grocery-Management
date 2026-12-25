@@ -16,7 +16,6 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import tools.jackson.databind.JsonNode;
 import com.tazatokri.ai.AiDtos.AiStatusResponse;
 import com.tazatokri.ai.AiDtos.PurchaseInvoiceDraftDto;
 import com.tazatokri.ai.AiDtos.PurchaseInvoiceDraftLineDto;
@@ -45,7 +44,7 @@ public class AiAssistantService {
 	 */
 	private static final Map<String, String> ALIAS_TO_CANONICAL_EN = buildAliasMap();
 
-	private final GeminiProvider gemini;
+	private final BillPhotoReader billPhotos;
 	private final VegetableRepository vegetables;
 	private final SupplierRepository suppliers;
 	private final VegetablePriceRepository prices;
@@ -54,14 +53,14 @@ public class AiAssistantService {
 	private final UserRepository users;
 
 	public AiAssistantService(
-			GeminiProvider gemini,
+			BillPhotoReader billPhotos,
 			VegetableRepository vegetables,
 			SupplierRepository suppliers,
 			VegetablePriceRepository prices,
 			StockMovementRepository movements,
 			AiExtractionLogRepository logs,
 			UserRepository users) {
-		this.gemini = gemini;
+		this.billPhotos = billPhotos;
 		this.vegetables = vegetables;
 		this.suppliers = suppliers;
 		this.prices = prices;
@@ -71,60 +70,31 @@ public class AiAssistantService {
 	}
 
 	public AiStatusResponse getStatus() {
-		boolean enabled = gemini.isEnabled();
-		boolean configured = gemini.isConfigured();
-		String message = configured
-				? "Gemini AI vision and text assistant is active (" + gemini.getModel() + ")."
-				: "Gemini vision API is not configured (set GEMINI_ENABLED=true and GEMINI_API_KEY). Local multilingual text parsing and manual entry are ready.";
-		return new AiStatusResponse(
-				enabled,
-				configured,
-				gemini.getModel(),
-				gemini.getMaxUploadBytes(),
-				List.copyOf(GeminiProvider.SUPPORTED_MIME_TYPES),
-				message);
+		return new AiStatusResponse(billPhotos.isOn(), billPhotos.maxUploadBytes());
 	}
 
+	/** Bill lines typed or pasted by a person. Read by our own rules; nothing leaves the shop's server. */
 	@Transactional
-	public PurchaseInvoiceDraftDto extractPurchaseInvoice(
-			byte[] fileBytes,
-			String fileName,
-			String mimeType,
-			String rawText,
-			String actorPhone) {
-
-		boolean hasFile = fileBytes != null && fileBytes.length > 0;
-		boolean hasText = rawText != null && !rawText.isBlank();
-		if (!hasFile && !hasText) {
-			throw new BadRequestException("Provide an invoice image/PDF or paste invoice text to extract.");
+	public PurchaseInvoiceDraftDto readBillText(String rawText, String actorPhone) {
+		if (rawText == null || rawText.isBlank()) {
+			throw new BadRequestException("Paste the bill lines first.");
 		}
+		return billDraft(parseInvoiceTextLocally(rawText), "LOCAL_PARSER", null, null, actorPhone);
+	}
 
+	/** The item lines of a bill, cut out of a photo by the app. Only this goes to Google, and only when switched on. */
+	public PurchaseInvoiceDraftDto readBillPhoto(byte[] photo, String mimeType, String actorPhone) {
+		List<RawInvoiceLine> items = billPhotos.read(photo, mimeType, vegetables.findByActiveTrueOrderByNameEnAsc()).stream()
+				.map(l -> new RawInvoiceLine(l.name(), l.quantity(), l.unit(), l.rate(), l.total(), l.unclear()))
+				.toList();
+		return billDraft(new RawInvoiceExtracted(null, null, null, BigDecimal.ZERO, null, items), "GEMINI_VISION",
+				mimeType, (long) photo.length, actorPhone);
+	}
+
+	private PurchaseInvoiceDraftDto billDraft(RawInvoiceExtracted raw, String extractionSource, String mimeType,
+			Long photoBytes, String actorPhone) {
 		List<Vegetable> activeCatalog = vegetables.findByActiveTrueOrderByNameEnAsc();
 		List<Supplier> allSuppliers = suppliers.findAll();
-
-		RawInvoiceExtracted raw;
-		String extractionSource;
-		if (hasFile) {
-			gemini.validateUpload(mimeType, fileBytes.length);
-			String prompt = buildPurchaseInvoicePrompt(activeCatalog)
-					+ (hasText ? "\nAdditional notes: " + rawText : "");
-			JsonNode json = gemini.generateStructuredJson(prompt, fileBytes, mimeType);
-			raw = parseInvoiceJson(json);
-			extractionSource = "GEMINI_VISION";
-		} else if (gemini.isConfigured()) {
-			try {
-				String prompt = buildPurchaseInvoicePrompt(activeCatalog) + "\nInvoice Text:\n" + rawText;
-				JsonNode json = gemini.generateStructuredJson(prompt, null, null);
-				raw = parseInvoiceJson(json);
-				extractionSource = "GEMINI_TEXT";
-			} catch (Exception ex) {
-				raw = parseInvoiceTextLocally(rawText);
-				extractionSource = "LOCAL_PARSER";
-			}
-		} else {
-			raw = parseInvoiceTextLocally(rawText);
-			extractionSource = "LOCAL_PARSER";
-		}
 
 		Long matchedSupplierId = null;
 		if (raw.supplierName != null && !raw.supplierName.isBlank()) {
@@ -143,12 +113,14 @@ public class AiAssistantService {
 		List<String> warnings = new ArrayList<>();
 		BigDecimal calculatedItemsTotal = BigDecimal.ZERO;
 		int unmatchedCount = 0;
+		int unclearCount = 0;
 
 		for (RawInvoiceLine rl : raw.items) {
 			CatalogMatch match = matchCatalogVegetable(rl.rawName, activeCatalog);
+			// A missing amount or rate stays 0 and is marked, so a person fills it in; it is never guessed.
 			BigDecimal normalizedQty = rl.quantity != null && rl.quantity.signum() > 0
 					? rl.quantity
-					: BigDecimal.ONE;
+					: BigDecimal.ZERO;
 			BigDecimal normalizedRate = rl.ratePerUnit != null && rl.ratePerUnit.signum() >= 0
 					? rl.ratePerUnit
 					: BigDecimal.ZERO;
@@ -178,6 +150,10 @@ public class AiAssistantService {
 				}
 			}
 
+			boolean unclear = rl.unclear || lineMismatch || normalizedQty.signum() == 0 || normalizedRate.signum() == 0
+					|| !unitFits(rl.rawUnit, baseUnit);
+			if (unclear) unclearCount++;
+
 			if (!match.matched) {
 				unmatchedCount++;
 				lineNote = (lineNote == null ? "" : lineNote + " • ")
@@ -197,7 +173,8 @@ public class AiAssistantService {
 					lineMismatch,
 					match.matched,
 					match.confidence,
-					lineNote));
+					lineNote,
+					unclear));
 		}
 
 		BigDecimal transport = raw.transportCost != null && raw.transportCost.signum() >= 0
@@ -221,7 +198,7 @@ public class AiAssistantService {
 		}
 
 		if (unmatchedCount > 0) {
-			warnings.add(unmatchedCount + " extracted item(s) could not be automatically matched to the 36-vegetable catalog. Map or remove them before saving.");
+			warnings.add(unmatchedCount + " extracted item(s) could not be automatically matched to a vegetable. Map or remove them before saving.");
 		}
 		if (lines.isEmpty()) {
 			warnings.add("No vegetable line items were detected. Please review the input or add items manually.");
@@ -230,10 +207,9 @@ public class AiAssistantService {
 		recordAuditLog(
 				"PURCHASE_INVOICE",
 				actorPhone,
-				hasFile ? (mimeType != null && mimeType.contains("pdf") ? "PDF" : "IMAGE") : "TEXT",
-				fileName,
+				photoBytes != null ? "IMAGE" : "TEXT",
 				mimeType,
-				hasFile ? (long) fileBytes.length : null,
+				photoBytes,
 				extractionSource,
 				unmatchedCount == 0 && !lines.isEmpty() ? "SUCCESS" : "PARTIAL",
 				lines.size(),
@@ -252,23 +228,17 @@ public class AiAssistantService {
 				totalMismatch,
 				totalMismatchWarning,
 				unmatchedCount,
+				unclearCount,
 				extractionSource,
 				warnings,
 				lines);
 	}
 
+	/** A customer's list, read by our own word matcher only. It may hold a name or a phone number: never send it out. */
 	@Transactional
-	public QuickSaleDraftDto extractQuickSaleList(
-			byte[] fileBytes,
-			String fileName,
-			String mimeType,
-			String rawText,
-			String actorPhone) {
-
-		boolean hasFile = fileBytes != null && fileBytes.length > 0;
-		boolean hasText = rawText != null && !rawText.isBlank();
-		if (!hasFile && !hasText) {
-			throw new BadRequestException("Provide a customer list photo or type/paste grocery list items.");
+	public QuickSaleDraftDto extractQuickSaleList(String rawText, String actorPhone) {
+		if (rawText == null || rawText.isBlank()) {
+			throw new BadRequestException("Type or paste the customer's list first.");
 		}
 
 		List<Vegetable> activeCatalog = vegetables.findByActiveTrueOrderByNameEnAsc();
@@ -285,29 +255,8 @@ public class AiAssistantService {
 					.forEach(s -> stockByVegId.put(s.getVegetableId(), s.getQty()));
 		}
 
-		List<RawQuickSaleLine> rawLines;
-		String extractionSource;
-		if (hasFile) {
-			gemini.validateUpload(mimeType, fileBytes.length);
-			String prompt = buildQuickSalePrompt(activeCatalog)
-					+ (hasText ? "\nAdditional customer text: " + rawText : "");
-			JsonNode json = gemini.generateStructuredJson(prompt, fileBytes, mimeType);
-			rawLines = parseQuickSaleJson(json);
-			extractionSource = "GEMINI_VISION";
-		} else if (gemini.isConfigured()) {
-			try {
-				String prompt = buildQuickSalePrompt(activeCatalog) + "\nCustomer Grocery List:\n" + rawText;
-				JsonNode json = gemini.generateStructuredJson(prompt, null, null);
-				rawLines = parseQuickSaleJson(json);
-				extractionSource = "GEMINI_TEXT";
-			} catch (Exception ex) {
-				rawLines = parseQuickSaleTextLocally(rawText);
-				extractionSource = "LOCAL_PARSER";
-			}
-		} else {
-			rawLines = parseQuickSaleTextLocally(rawText);
-			extractionSource = "LOCAL_PARSER";
-		}
+		List<RawQuickSaleLine> rawLines = parseQuickSaleTextLocally(rawText);
+		String extractionSource = "LOCAL_PARSER";
 
 		List<QuickSaleDraftLineDto> items = new ArrayList<>();
 		List<String> warnings = new ArrayList<>();
@@ -397,10 +346,9 @@ public class AiAssistantService {
 		recordAuditLog(
 				"QUICK_SALE_LIST",
 				actorPhone,
-				hasFile ? "IMAGE" : "TEXT",
-				fileName,
-				mimeType,
-				hasFile ? (long) fileBytes.length : null,
+				"TEXT",
+				null,
+				null,
 				extractionSource,
 				unmatchedCount == 0 && !items.isEmpty() ? "SUCCESS" : "PARTIAL",
 				items.size(),
@@ -421,7 +369,6 @@ public class AiAssistantService {
 			String workflowType,
 			String actorPhone,
 			String sourceType,
-			String fileName,
 			String mimeType,
 			Long fileSizeBytes,
 			String modelUsed,
@@ -437,7 +384,6 @@ public class AiAssistantService {
 				users.findByPhone(actorPhone).map(User::getId).ifPresent(log::setActorUserId);
 			}
 			log.setSourceType(sourceType);
-			log.setFileName(fileName);
 			log.setMimeType(mimeType);
 			log.setFileSizeBytes(fileSizeBytes);
 			log.setModelUsed(modelUsed);
@@ -528,6 +474,14 @@ public class AiAssistantService {
 		return sb.toString();
 	}
 
+	/** False when the bill's unit cannot be turned into the vegetable's own unit, such as a sack or a crate. */
+	private static boolean unitFits(String unit, UnitType baseUnit) {
+		if (unit == null || unit.isBlank()) return true;
+		if (unit.trim().equalsIgnoreCase("OTHER")) return false;
+		if (isGramUnit(unit)) return baseUnit == UnitType.KG;
+		return normalizeUnitToken(unit).equals(baseUnit.name());
+	}
+
 	private static boolean isGramUnit(String unit) {
 		if (unit == null) return false;
 		String u = unit.trim().toLowerCase(Locale.ROOT);
@@ -550,7 +504,13 @@ public class AiAssistantService {
 			BigDecimal quantity,
 			String rawUnit,
 			BigDecimal ratePerUnit,
-			BigDecimal extractedLineTotal) {
+			BigDecimal extractedLineTotal,
+			boolean unclear) {
+
+		RawInvoiceLine(String rawName, BigDecimal quantity, String rawUnit, BigDecimal ratePerUnit,
+				BigDecimal extractedLineTotal) {
+			this(rawName, quantity, rawUnit, ratePerUnit, extractedLineTotal, false);
+		}
 	}
 
 	record RawQuickSaleLine(
@@ -633,7 +593,7 @@ public class AiAssistantService {
 			if (pm.matches()) {
 				String name = pm.group(1).trim();
 				BigDecimal qty = parseDecimal(pm.group(2), BigDecimal.ONE);
-				String unit = pm.group(3) != null ? pm.group(3).trim() : "KG";
+				String unit = pm.group(3) != null ? pm.group(3).trim() : null;
 				BigDecimal rate = parseDecimal(pm.group(4), BigDecimal.ZERO);
 				BigDecimal lineTotal = parseDecimal(pm.group(5), null);
 				if (rate.signum() == 0 && lineTotal != null && qty.signum() > 0) {
@@ -651,7 +611,7 @@ public class AiAssistantService {
 			if (sm.matches()) {
 				String name = sm.group(1).trim();
 				BigDecimal qty = parseDecimal(sm.group(2), BigDecimal.ONE);
-				String unit = sm.group(3) != null ? sm.group(3).trim() : "KG";
+				String unit = sm.group(3) != null ? sm.group(3).trim() : null;
 				BigDecimal rate = parseDecimal(sm.group(4), BigDecimal.ZERO);
 				BigDecimal lineTotal = parseDecimal(sm.group(5), null);
 				items.add(new RawInvoiceLine(name, qty, unit, rate, lineTotal));
@@ -745,113 +705,6 @@ public class AiAssistantService {
 		} catch (Exception e) {
 			return fallback;
 		}
-	}
-
-	private RawInvoiceExtracted parseInvoiceJson(JsonNode root) {
-		String supplierName = textOrNull(root, "supplierName");
-		LocalDate invoiceDate = null;
-		String dateStr = textOrNull(root, "invoiceDate");
-		if (dateStr != null) {
-			try {
-				invoiceDate = LocalDate.parse(dateStr);
-			} catch (Exception ignored) {
-			}
-		}
-		String invoiceNumber = textOrNull(root, "invoiceNumber");
-		BigDecimal transportCost = decimalOrNull(root, "transportCost");
-		BigDecimal grandTotal = decimalOrNull(root, "invoiceGrandTotal");
-
-		List<RawInvoiceLine> items = new ArrayList<>();
-		JsonNode arr = root.path("items");
-		if (arr.isArray()) {
-			for (JsonNode n : arr) {
-				String rawName = textOrNull(n, "rawItemName");
-				if (rawName == null) rawName = textOrNull(n, "name");
-				if (rawName == null || rawName.isBlank()) continue;
-				BigDecimal qty = decimalOrNull(n, "quantity");
-				String unit = textOrNull(n, "unit");
-				BigDecimal rate = decimalOrNull(n, "ratePerUnit");
-				BigDecimal lineTotal = decimalOrNull(n, "lineTotal");
-				items.add(new RawInvoiceLine(rawName, qty, unit, rate, lineTotal));
-			}
-		}
-		return new RawInvoiceExtracted(supplierName, invoiceDate, invoiceNumber, transportCost, grandTotal, items);
-	}
-
-	private List<RawQuickSaleLine> parseQuickSaleJson(JsonNode root) {
-		List<RawQuickSaleLine> list = new ArrayList<>();
-		JsonNode arr = root.isArray() ? root : root.path("items");
-		if (arr.isArray()) {
-			for (JsonNode n : arr) {
-				String rawName = textOrNull(n, "rawItemName");
-				if (rawName == null) rawName = textOrNull(n, "name");
-				if (rawName == null || rawName.isBlank()) continue;
-				String rawLine = textOrNull(n, "rawLineText");
-				BigDecimal qty = decimalOrNull(n, "quantity");
-				String unit = textOrNull(n, "unit");
-				list.add(new RawQuickSaleLine(
-						rawLine != null ? rawLine : rawName,
-						rawName,
-						qty != null ? qty : BigDecimal.ONE,
-						normalizeUnitToken(unit)));
-			}
-		}
-		return list;
-	}
-
-	private static String textOrNull(JsonNode node, String field) {
-		JsonNode v = node.path(field);
-		if (v.isMissingNode() || v.isNull()) return null;
-		String s = v.asText().trim();
-		return s.isEmpty() ? null : s;
-	}
-
-	private static BigDecimal decimalOrNull(JsonNode node, String field) {
-		JsonNode v = node.path(field);
-		if (v.isMissingNode() || v.isNull()) return null;
-		if (v.isNumber()) return v.decimalValue();
-		return parseDecimal(v.asText(), null);
-	}
-
-	private String buildPurchaseInvoicePrompt(List<Vegetable> catalog) {
-		StringBuilder sb = new StringBuilder();
-		sb.append("You are an Indian wholesale vegetable purchase invoice extraction assistant for TazaTokri.\n");
-		sb.append("Extract the supplier invoice details into strict JSON with this schema:\n");
-		sb.append("{\n");
-		sb.append("  \"supplierName\": \"string or null\",\n");
-		sb.append("  \"invoiceDate\": \"YYYY-MM-DD or null\",\n");
-		sb.append("  \"invoiceNumber\": \"string or null\",\n");
-		sb.append("  \"transportCost\": number or 0,\n");
-		sb.append("  \"invoiceGrandTotal\": number or null,\n");
-		sb.append("  \"items\": [\n");
-		sb.append("    { \"rawItemName\": \"string\", \"quantity\": number, \"unit\": \"KG|G|BUNCH|PIECE\", \"ratePerUnit\": number, \"lineTotal\": number or null }\n");
-		sb.append("  ]\n");
-		sb.append("}\n");
-		sb.append("Known catalog vegetables: ");
-		for (int i = 0; i < catalog.size(); i++) {
-			Vegetable v = catalog.get(i);
-			if (i > 0) sb.append(", ");
-			sb.append(v.getNameEn()).append(" (").append(v.getBaseUnit()).append(")");
-		}
-		return sb.toString();
-	}
-
-	private String buildQuickSalePrompt(List<Vegetable> catalog) {
-		StringBuilder sb = new StringBuilder();
-		sb.append("You are an Indian retail vegetable shop assistant for TazaTokri.\n");
-		sb.append("Extract every vegetable line from the customer's handwritten or typed grocery list (English, Marathi, or Hindi) into strict JSON:\n");
-		sb.append("{\n");
-		sb.append("  \"items\": [\n");
-		sb.append("    { \"rawLineText\": \"original line\", \"rawItemName\": \"vegetable name\", \"quantity\": number, \"unit\": \"KG|G|BUNCH|PIECE\" }\n");
-		sb.append("  ]\n");
-		sb.append("}\n");
-		sb.append("Known catalog vegetables: ");
-		for (int i = 0; i < catalog.size(); i++) {
-			Vegetable v = catalog.get(i);
-			if (i > 0) sb.append(", ");
-			sb.append(v.getNameEn());
-		}
-		return sb.toString();
 	}
 
 	private static Map<String, String> buildAliasMap() {

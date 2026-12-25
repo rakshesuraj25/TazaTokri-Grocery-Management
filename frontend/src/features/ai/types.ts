@@ -1,12 +1,9 @@
 import type { BaseUnit } from '@/features/catalog/types'
 
 export interface AiStatusResponse {
-  enabled: boolean
-  configured: boolean
-  model: string
+  /** true when bill photos may be sent to Google; off until the owner switches it on */
+  billPhotos: boolean
   maxUploadBytes: number
-  supportedMimeTypes: string[]
-  message: string
 }
 
 export interface PurchaseInvoiceDraftLineDto {
@@ -23,6 +20,8 @@ export interface PurchaseInvoiceDraftLineDto {
   matched: boolean
   confidence: 'HIGH' | 'MEDIUM' | 'LOW' | 'UNMATCHED' | string
   note?: string | null
+  /** a person must check this line against the bill */
+  unclear?: boolean
 }
 
 export interface PurchaseInvoiceDraftDto {
@@ -37,6 +36,7 @@ export interface PurchaseInvoiceDraftDto {
   totalMismatch: boolean
   totalMismatchWarning: string | null
   unmatchedItemsCount: number
+  unclearItemsCount?: number
   extractionSource: string
   warnings: string[]
   items: PurchaseInvoiceDraftLineDto[]

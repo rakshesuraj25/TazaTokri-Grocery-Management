@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FilePlus2, History, Receipt, RotateCcw, ShoppingBag } from 'lucide-react'
+import { ClipboardList, FilePlus2, History, Receipt, RotateCcw, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { AiSpark } from '@/components/AiMark'
 import { PageShell } from '@/components/layout/PageShell'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
@@ -68,7 +67,7 @@ export default function QuickSalePage() {
                 size="sm"
                 onClick={() => setAiDialogOpen(true)}
               >
-                <AiSpark className="text-primary" />
+                <ClipboardList className="text-primary" aria-hidden />
                 {t('ai.quickSaleListBtn')}
               </Button>
               {ctrl.lastBill && ctrl.lastBill.length > 0 && (
