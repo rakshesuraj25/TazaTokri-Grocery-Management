@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { Panel } from '@/components/Panel'
 import { Stat, StatGrid } from '@/components/Stat'
+import { usePasswordRequests } from '@/features/customer-help/hooks'
 import { dec, formatMoney } from '@/lib/money'
 import type { BusinessOverviewResponse } from '../overviewApi'
 
@@ -84,7 +85,16 @@ export function NeedsAttentionPanel({ data }: { data: BusinessOverviewResponse }
   const cashWithRiders = financials.codPendingSettlement
   const supplierDue = financials.supplierOutstandingPayable
 
+  const passwordRequests = usePasswordRequests(true).data?.length ?? 0
+
   const attention: AttentionItem[] = []
+  if (passwordRequests > 0)
+    attention.push({
+      key: 'password',
+      text: t('customerHelp.attention', { count: passwordRequests }),
+      to: '/staff/customer-help',
+      tone: 'danger',
+    })
   if (orderStatus.pendingConfirmation > 0)
     attention.push({
       key: 'confirm',

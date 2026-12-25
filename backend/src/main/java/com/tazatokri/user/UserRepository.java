@@ -52,4 +52,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query(value = "SELECT * FROM users WHERE id = :id FOR UPDATE", nativeQuery = true)
     Optional<User> findByIdForUpdate(@Param("id") Long id);
+
+    /** Which of these people have a number the shop has checked. */
+    @Query("select u.id from User u where u.id in :ids and u.phoneCheckedAt is not null")
+    List<Long> findIdsWithCheckedPhone(@Param("ids") java.util.Collection<Long> ids);
 }

@@ -12,6 +12,7 @@ import {
   AssistantNavItem,
 } from '@/features/assistant/components/AssistantButton'
 import { useAuthStore } from '@/features/auth/store'
+import { LegalFooter } from '@/features/legal/components/LegalFooter'
 import { useCartStore } from '@/features/cart/store'
 import { cn } from '@/lib/utils'
 
@@ -123,9 +124,11 @@ export function CustomerLayout() {
         </div>
       )}
 
-      <main className="w-full flex-1 pb-20 lg:pb-6">
+      <main className="w-full flex-1 pb-6">
         <Outlet />
       </main>
+      {/* The space below keeps the links above the menu at the bottom of a phone. */}
+      <LegalFooter className="pb-20 lg:pb-3" />
       <AssistantHost />
 
       {/* Phone and tablet menu at the bottom of the screen */}

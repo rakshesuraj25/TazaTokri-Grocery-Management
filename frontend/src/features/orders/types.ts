@@ -88,6 +88,8 @@ export interface OrderResponse {
   dailyToken?: string | null
   paymentStatus?: OrderPaymentStatus | null
   deliveryStatus?: OrderDeliveryStatus | null
+  /** Staff only: has the shop checked the customer's phone number? */
+  phoneChecked?: boolean | null
 }
 
 export interface PackOrderItemInput {

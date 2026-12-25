@@ -14,7 +14,31 @@ public record OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paym
         int loyaltyPointsRedeemed, BigDecimal loyaltyDiscountAmount,
         String promoCode, BigDecimal promoDiscountAmount,
         LocalDate tokenDate, Integer tokenNumber, String dailyToken,
-        OrderPaymentStatus paymentStatus, OrderDeliveryStatus deliveryStatus) {
+        OrderPaymentStatus paymentStatus, OrderDeliveryStatus deliveryStatus,
+        /** For staff: has the shop checked the customer's phone number? Null for customers. */
+        Boolean phoneChecked) {
+
+    public OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paymentMethod,
+            LocalDate deliveryDate, String deliveryAddress, String deliveryPincode,
+            String deliveryInstructions,
+            BigDecimal subtotal, BigDecimal deliveryFee, BigDecimal estimatedTotal,
+            BigDecimal finalTotal, LocalDateTime createdAt, List<Item> items,
+            int loyaltyPointsRedeemed, BigDecimal loyaltyDiscountAmount,
+            String promoCode, BigDecimal promoDiscountAmount,
+            LocalDate tokenDate, Integer tokenNumber, String dailyToken,
+            OrderPaymentStatus paymentStatus, OrderDeliveryStatus deliveryStatus) {
+        this(id, status, paymentMethod, deliveryDate, deliveryAddress, deliveryPincode,
+                deliveryInstructions, subtotal, deliveryFee, estimatedTotal, finalTotal,
+                createdAt, items, loyaltyPointsRedeemed, loyaltyDiscountAmount, promoCode, promoDiscountAmount,
+                tokenDate, tokenNumber, dailyToken, paymentStatus, deliveryStatus, null);
+    }
+
+    public OrderResponse withPhoneChecked(boolean checked) {
+        return new OrderResponse(id, status, paymentMethod, deliveryDate, deliveryAddress, deliveryPincode,
+                deliveryInstructions, subtotal, deliveryFee, estimatedTotal, finalTotal,
+                createdAt, items, loyaltyPointsRedeemed, loyaltyDiscountAmount, promoCode, promoDiscountAmount,
+                tokenDate, tokenNumber, dailyToken, paymentStatus, deliveryStatus, checked);
+    }
 
     public OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paymentMethod,
             LocalDate deliveryDate, String deliveryAddress, String deliveryPincode,

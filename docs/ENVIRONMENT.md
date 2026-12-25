@@ -74,7 +74,7 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `DELIVERY_OTP_MAX_ATTEMPTS` | Max OTP verification attempts | `5` |
 | `DELIVERY_POD_MAX_UPLOAD_BYTES` | Max POD photo upload size | `5242880` |
 | `DELIVERY_POD_REQUIRE_PHOTO` | Require photo proof on delivery | `false` |
-| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE` | Optional Sentry error/perf tracking | Disabled if DSN empty |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE` | Crash alerts. The server sends its own errors and the website's errors to Sentry, without phone numbers, emails or codes (`SentrySender`) | Off if DSN empty |
 
 ## 6. Frontend Build-Time Variables
 
