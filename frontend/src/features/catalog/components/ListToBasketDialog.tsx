@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { AlertTriangle, X } from 'lucide-react'
+import { TEXTAREA_CLASS } from '@/components/formStyles'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -71,8 +72,7 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
   }
 
   const toAdd = useMemo(
-    () =>
-      (planned ?? []).flatMap((p, i) => (p.kind === 'ok' && !removed.has(i) ? [p] : [])),
+    () => (planned ?? []).flatMap((p, i) => (p.kind === 'ok' && !removed.has(i) ? [p] : [])),
     [planned, removed],
   )
   const notAdded = (planned ?? []).filter((p) => p.kind !== 'ok')
@@ -104,7 +104,7 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg" data-testid="list-dialog">
+      <DialogContent className="sm:max-w-lg" data-testid="list-dialog">
         <DialogHeader>
           <DialogTitle>{t('shopList.title')}</DialogTitle>
           <DialogDescription>
@@ -120,7 +120,7 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
             <textarea
               id="shop-list-text"
               data-testid="list-text"
-              className="border-input bg-card w-full rounded-lg border p-3 text-base leading-relaxed"
+              className={TEXTAREA_CLASS}
               rows={7}
               maxLength={LIST_MAX_CHARS}
               placeholder={t('shopList.placeholder')}
@@ -143,14 +143,18 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
               <ul className="divide-border divide-y" data-testid="list-matched">
                 {planned.map((p, i) =>
                   p.kind !== 'ok' || removed.has(i) ? null : (
-                    <li key={i} className="flex items-start gap-2 py-2.5" data-testid={`list-line-${p.veg.id}`}>
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 py-2.5"
+                      data-testid={`list-line-${p.veg.id}`}
+                    >
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold">{name(p.veg)}</p>
+                        <p className="font-semibold break-words">{name(p.veg)}</p>
                         <p className="text-sm">
                           {translatePackLabel(p.option.label, t)} × {p.count} ·{' '}
                           <span className="font-semibold">{formatPrice(p.total)}</span>
                         </p>
-                        <p className="text-muted-foreground truncate text-xs">
+                        <p className="text-muted-foreground text-xs break-words">
                           {t('shopList.youWrote', { text: p.line.text })}
                         </p>
                         {(p.check || p.limited) && (
@@ -196,12 +200,12 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
           </div>
         )}
 
-        <DialogFooter className="gap-2 sm:gap-2">
+        <DialogFooter sticky>
           {!planned ? (
             <Button
               type="button"
-              className="min-h-11 w-full sm:w-auto"
-              disabled={!text.trim() || read.isPending}
+              disabled={!text.trim() || catalog.length === 0}
+              loading={read.isPending}
               onClick={handleRead}
               data-testid="list-read"
             >

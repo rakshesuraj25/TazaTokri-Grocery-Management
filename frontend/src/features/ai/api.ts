@@ -1,38 +1,19 @@
 import { api } from '@/lib/api'
-import type {
-  AiStatusResponse,
-  PurchaseInvoiceDraftDto,
-  QuickSaleDraftDto,
-} from './types'
+import type { AiStatusResponse, PurchaseInvoiceDraftDto, QuickSaleDraftDto } from './types'
 
 export const aiApi = {
   getStatus: () => api.get<AiStatusResponse>('/api/ai/status'),
 
-  extractPurchaseInvoice: (input: { file?: File | null; rawText?: string }) => {
-    if (input.file) {
-      const form = new FormData()
-      form.append('file', input.file)
-      if (input.rawText && input.rawText.trim()) {
-        form.append('rawText', input.rawText.trim())
-      }
-      return api.post<PurchaseInvoiceDraftDto>('/api/ai/purchase-invoice/extract', form)
-    }
-    return api.post<PurchaseInvoiceDraftDto>('/api/ai/purchase-invoice/extract-text', {
-      rawText: input.rawText ?? '',
-    })
+  /** The only call that sends a picture to Google, and only the part the person left inside the box. */
+  readBillPhoto: (photo: Blob) => {
+    const form = new FormData()
+    form.append('photo', photo, 'bill.jpg')
+    return api.post<PurchaseInvoiceDraftDto>('/api/ai/bill-photo/read', form)
   },
 
-  extractQuickSaleList: (input: { file?: File | null; rawText?: string }) => {
-    if (input.file) {
-      const form = new FormData()
-      form.append('file', input.file)
-      if (input.rawText && input.rawText.trim()) {
-        form.append('rawText', input.rawText.trim())
-      }
-      return api.post<QuickSaleDraftDto>('/api/ai/quick-sale/extract', form)
-    }
-    return api.post<QuickSaleDraftDto>('/api/ai/quick-sale/extract-text', {
-      rawText: input.rawText ?? '',
-    })
-  },
+  readBillText: (rawText: string) =>
+    api.post<PurchaseInvoiceDraftDto>('/api/ai/purchase-invoice/extract-text', { rawText }),
+
+  extractQuickSaleList: (rawText: string) =>
+    api.post<QuickSaleDraftDto>('/api/ai/quick-sale/extract-text', { rawText }),
 }

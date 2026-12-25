@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,12 +11,19 @@ import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { PageShell } from '@/components/layout/PageShell'
+import { PageHeader } from '@/components/PageHeader'
+import { Panel } from '@/components/Panel'
+import { ListSkeleton } from '@/components/Skeletons'
 import { useAuthStore } from '@/features/auth/store'
 import { toApiError } from '@/lib/api'
+import { getCategoryTheme } from '@/lib/categoryTheme'
+import { translateCategory } from '@/lib/i18nFormatters'
+import { cn } from '@/lib/utils'
 import { useCategories, useCreateCategory } from '../hooks'
 
 const schema = z.object({
-  name: z.string().trim().min(2, 'Required').max(60),
+  name: z.string().trim().min(2).max(60),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -55,65 +61,90 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon">
-          <Link to="/staff/catalog" aria-label={t('common.back')}>
-            <ArrowLeft className="size-5" />
-          </Link>
-        </Button>
-        <h1 className="font-display text-2xl font-extrabold">{t('staff.catalog.categories')}</h1>
-      </div>
+    <PageShell>
+      <PageHeader
+        title={t('staff.catalog.categories')}
+        count={categories.data?.length}
+        breadcrumbs={[
+          { label: t('staff.catalog.title'), to: '/staff/catalog' },
+          { label: t('staff.catalog.categories') },
+        ]}
+      />
 
-      {isOwner && (
-        <Card className="p-4">
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-1.5">
-              <Label htmlFor="cat-name">{t('staff.catalog.categoryName')}</Label>
-              <Input
-                id="cat-name"
-                aria-invalid={!!errors.name}
-                placeholder={t('categories.leafyGreens')}
-                {...register('name')}
-              />
-            </div>
-            <Button type="submit" loading={createCategory.isPending}>
-              <Plus className="size-4" />
-              {t('staff.catalog.addCategory')}
-            </Button>
-          </form>
-          {serverError && (
-            <p role="alert" className="text-destructive mt-2 text-xs font-medium">
-              {serverError}
-            </p>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        {isOwner && (
+          <Panel
+            title={t('staff.catalog.addCategory')}
+            icon={<Plus className="text-primary" aria-hidden />}
+          >
+            <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="cat-name">{t('staff.catalog.categoryName')}</Label>
+                <Input
+                  id="cat-name"
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? 'cat-name-error' : undefined}
+                  placeholder={t('categories.leafyGreens')}
+                  {...register('name')}
+                />
+                {errors.name && (
+                  <p
+                    id="cat-name-error"
+                    role="alert"
+                    className="text-destructive text-xs font-medium"
+                  >
+                    {t('common.required')}
+                  </p>
+                )}
+              </div>
+              {serverError && (
+                <p role="alert" className="text-destructive text-xs font-medium">
+                  {serverError}
+                </p>
+              )}
+              <Button type="submit" className="w-full" loading={createCategory.isPending}>
+                {t('staff.catalog.addCategory')}
+              </Button>
+            </form>
+          </Panel>
+        )}
+
+        <div className={isOwner ? undefined : 'lg:col-span-2'}>
+          {categories.isPending ? (
+            <ListSkeleton rows={4} />
+          ) : categories.isError ? (
+            <ErrorState onRetry={() => void categories.refetch()} />
+          ) : categories.data.length === 0 ? (
+            <EmptyState title={t('common.noData')} />
+          ) : (
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+              {categories.data.map((cat) => (
+                <Card key={cat.id} asChild>
+                  <li className="flex items-center justify-between gap-3 p-4">
+                    <span className="flex min-w-0 items-center gap-2.5 font-semibold">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          'size-2.5 shrink-0 rounded-full',
+                          getCategoryTheme(cat.name).barClass,
+                        )}
+                      />
+                      <span className="min-w-0 break-words">{translateCategory(cat.name, t)}</span>
+                    </span>
+                    <Badge variant={cat.active ? 'success' : 'outline'}>
+                      {t(
+                        cat.active
+                          ? 'staff.catalog.categoryInUse'
+                          : 'staff.catalog.categoryNotInUse',
+                      )}
+                    </Badge>
+                  </li>
+                </Card>
+              ))}
+            </ul>
           )}
-        </Card>
-      )}
-
-      {categories.isPending || categories.isLoading ? (
-        <div className="space-y-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="skeleton h-14" />
-          ))}
         </div>
-      ) : categories.isError ? (
-        <ErrorState onRetry={() => void categories.refetch()} />
-      ) : (categories.data ?? []).length === 0 ? (
-        <EmptyState title={t('common.noData')} />
-      ) : (
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {(categories.data ?? []).map((cat) => (
-            <Card key={cat.id} asChild>
-              <li className="flex items-center justify-between p-4">
-                <span className="font-display font-bold">{cat.name}</span>
-                <Badge variant={cat.active ? 'secondary' : 'outline'}>
-                  {cat.active ? t('staff.catalog.activeToggle') : 'Inactive'}
-                </Badge>
-              </li>
-            </Card>
-          ))}
-        </ul>
-      )}
-    </div>
+      </div>
+    </PageShell>
   )
 }

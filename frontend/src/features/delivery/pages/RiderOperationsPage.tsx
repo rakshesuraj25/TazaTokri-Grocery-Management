@@ -1,297 +1,301 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import {
-  CheckCircle2,
-  History,
-  Phone,
-  Search,
-  Truck,
-  Users,
-  Wallet,
-} from 'lucide-react'
+import { CheckCircle2, History, Phone, Truck, Users, Wallet } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
-import { MoneyDisplay } from '@/components/MoneyDisplay'
+import { FilterChips, SearchBox } from '@/components/Filters'
+import { CardGrid, PageShell, StickyBar } from '@/components/layout/PageShell'
+import { MoneyRow } from '@/components/MoneyRow'
 import { PageHeader } from '@/components/PageHeader'
-import { translateDeliveryStatus } from '@/lib/i18nFormatters'
-import { Stat } from '@/components/Stat'
+import { Tile } from '@/components/Panel'
+import { StatGridSkeleton } from '@/components/Skeletons'
+import { Stat, StatGrid } from '@/components/Stat'
 import { useAuthStore } from '@/features/auth/store'
-import { fmtDate, fmtTime } from '@/lib/dates'
-import { formatMoney } from '@/lib/money'
-import {
-  useRiderHistory,
-  useRiderSummary,
-  type RiderSummary,
-} from '../riderOpsApi'
+import { fmtDateTime } from '@/lib/dates'
+import { translateDeliveryStatus } from '@/lib/i18nFormatters'
+import { formatMoney, formatQty } from '@/lib/money'
+import { cn } from '@/lib/utils'
+import { useRiderHistory, useRiderSummary, type RiderSummary } from '../riderOpsApi'
+
+type RiderFilter = 'ALL' | 'ACTIVE' | 'PENDING_COD'
 
 export default function RiderOperationsPage() {
   const { t } = useTranslation()
-  const user = useAuthStore((s) => s.user)
-  const isOwner = Boolean(user?.roles.includes('OWNER'))
+  const isOwner = Boolean(useAuthStore((s) => s.user?.roles.includes('OWNER')))
 
   const summaryQuery = useRiderSummary()
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'PENDING_COD'>('ALL')
+  const [filter, setFilter] = useState<RiderFilter>('ALL')
   const [historyTarget, setHistoryTarget] = useState<RiderSummary | null>(null)
 
-  const historyQuery = useRiderHistory(historyTarget ? historyTarget.userId : null)
-
-  const list = useMemo(() => summaryQuery.data ?? [], [summaryQuery.data])
+  const riders = useMemo(() => summaryQuery.data ?? [], [summaryQuery.data])
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return list.filter((r) => {
-      if (statusFilter === 'ACTIVE' && !r.active) return false
-      if (statusFilter === 'PENDING_COD' && r.codPendingSettlement <= 0) return false
-      if (!q) return true
-      return r.fullName.toLowerCase().includes(q) || r.phone.toLowerCase().includes(q)
+    return riders.filter((r) => {
+      if (filter === 'ACTIVE' && !r.active) return false
+      if (filter === 'PENDING_COD' && r.codPendingSettlement <= 0) return false
+      return !q || r.fullName.toLowerCase().includes(q) || r.phone.includes(q)
     })
-  }, [list, search, statusFilter])
+  }, [riders, search, filter])
 
-  const metrics = useMemo(() => {
-    const activeRiders = list.filter((r) => r.active).length
-    const activeDeliveries = list.reduce(
-      (sum, r) => sum + r.assignedCount + r.outForDeliveryCount,
-      0,
-    )
-    const completedDeliveries = list.reduce((sum, r) => sum + r.deliveredCount, 0)
-    const pendingCod = list.reduce((sum, r) => sum + r.codPendingSettlement, 0)
-    return { activeRiders, activeDeliveries, completedDeliveries, pendingCod }
-  }, [list])
+  const totals = useMemo(
+    () => ({
+      active: riders.filter((r) => r.active).length,
+      onTheWay: riders.reduce((sum, r) => sum + r.assignedCount + r.outForDeliveryCount, 0),
+      delivered: riders.reduce((sum, r) => sum + r.deliveredCount, 0),
+      pendingCash: riders.reduce((sum, r) => sum + r.codPendingSettlement, 0),
+    }),
+    [riders],
+  )
+  const toggleFilter = (value: RiderFilter) => setFilter((now) => (now === value ? 'ALL' : value))
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-3.5 py-4 sm:px-6 sm:py-6">
+    <PageShell>
       <PageHeader
-        serif
         title={t('riders.title')}
-        count={list.length}
-        breadcrumbs={[
-          { label: t('riders.ordersBreadcrumb') },
-          { label: t('nav.ridersCod') },
-        ]}
+        count={summaryQuery.data?.length}
+        breadcrumbs={[{ label: t('riders.ordersBreadcrumb') }, { label: t('nav.ridersCod') }]}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="">
+          <>
+            <Button asChild variant="outline" size="sm">
               <Link to="/staff/orders">
-                <Truck className="size-4" aria-hidden />
+                <Truck aria-hidden />
                 {t('riders.orderDispatchBtn')}
               </Link>
             </Button>
             {isOwner && (
-              <Button asChild size="sm" className="">
+              <Button asChild size="sm">
                 <Link to="/staff/payments">
-                  <Wallet className="size-4" aria-hidden />
+                  <Wallet aria-hidden />
                   {t('riders.settleCodBtn')}
                 </Link>
               </Button>
             )}
-          </div>
+          </>
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat
-          label={t('riders.activeRiders')}
-          value={String(metrics.activeRiders)}
-          hint={t('riders.totalHint', { count: list.length })}
-          icon={<Users className="size-5" />}
-        />
-        <Stat
-          label={t('riders.activeDeliveries')}
-          value={String(metrics.activeDeliveries)}
-          icon={<Truck className="size-5" />}
-        />
-        <Stat
-          label={t('overview.delivered')}
-          value={String(metrics.completedDeliveries)}
-          icon={<CheckCircle2 className="size-5" />}
-          tone="positive"
-        />
-        <Stat
-          label={t('riders.pendingCodCash')}
-          value={formatMoney(metrics.pendingCod)}
-          icon={<Wallet className="size-5" />}
-          tone={metrics.pendingCod > 0 ? 'warning' : 'neutral'}
-        />
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 sm:max-w-xs">
-          <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-          <Input
-            aria-label={t('riders.searchAria')}
-            placeholder={t('riders.searchPlaceholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
+      {summaryQuery.isLoading ? (
+        <StatGridSkeleton count={4} />
+      ) : (
+        <StatGrid>
+          <Stat
+            label={t('riders.activeRiders')}
+            value={totals.active}
+            hint={t('riders.totalHint', { count: riders.length })}
+            icon={<Users />}
+            active={filter === 'ACTIVE'}
+            onClick={() => toggleFilter('ACTIVE')}
           />
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {(
-            [
-              ['ALL', t('riders.filterAll')],
-              ['ACTIVE', t('riders.filterActive')],
-              ['PENDING_COD', t('riders.filterPendingCod')],
-            ] as const
-          ).map(([key, label]) => (
-            <Button
-              key={key}
-              type="button"
-              size="sm"
-              variant={statusFilter === key ? 'default' : 'outline'}
-              className="rounded-full text-xs"
-              onClick={() => setStatusFilter(key)}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-      </div>
+          <Stat label={t('riders.activeDeliveries')} value={totals.onTheWay} icon={<Truck />} />
+          <Stat
+            label={t('overview.delivered')}
+            value={totals.delivered}
+            icon={<CheckCircle2 />}
+            tone="positive"
+          />
+          <Stat
+            label={t('riders.pendingCodCash')}
+            value={formatMoney(totals.pendingCash)}
+            icon={<Wallet />}
+            tone={totals.pendingCash > 0 ? 'warning' : 'neutral'}
+            active={filter === 'PENDING_COD'}
+            onClick={() => toggleFilter('PENDING_COD')}
+          />
+        </StatGrid>
+      )}
+
+      <StickyBar
+        search={
+          <SearchBox
+            value={search}
+            onChange={setSearch}
+            placeholder={t('riders.searchPlaceholder')}
+          />
+        }
+      >
+        <FilterChips
+          label={t('common.status')}
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: 'ALL', label: t('riders.filterAll') },
+            { value: 'ACTIVE', label: t('riders.filterActive') },
+            { value: 'PENDING_COD', label: t('riders.filterPendingCod') },
+          ]}
+        />
+      </StickyBar>
 
       {summaryQuery.isLoading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="skeleton h-40 rounded-2xl" />
+        <CardGrid min="19rem">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="skeleton h-56 rounded-xl" />
           ))}
-        </div>
+        </CardGrid>
       ) : summaryQuery.isError ? (
         <ErrorState onRetry={() => void summaryQuery.refetch()} />
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Users className="size-7" aria-hidden />}
           title={t('riders.emptyTitle')}
-          description={t('riders.emptyDesc')}
+          description={riders.length === 0 ? t('riders.emptyDesc') : undefined}
+          actionLabel={riders.length > 0 ? t('common.resetFilters') : undefined}
+          onAction={() => {
+            setSearch('')
+            setFilter('ALL')
+          }}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <CardGrid min="19rem">
           {filtered.map((rider) => (
-            <Card key={rider.userId} className="flex flex-col justify-between space-y-3 p-4">
-              <div className="space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h2 className="font-display truncate text-base font-bold">{rider.fullName}</h2>
-                    <p className="text-muted-foreground flex items-center gap-1 text-xs">
-                      <Phone className="size-3.5" aria-hidden />
-                      {rider.phone}
-                    </p>
-                  </div>
-                  <Badge variant={rider.active ? 'success' : 'secondary'}>
-                    {rider.active ? t('riders.filterActive') : t('riders.inactiveBadge')}
-                  </Badge>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 rounded-xl border p-2.5 text-center text-xs">
-                  <div>
-                    <p className="text-muted-foreground">{t('riders.filterActive')}</p>
-                    <p className="font-display text-sm font-bold">
-                      {rider.assignedCount + rider.outForDeliveryCount}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">{t('overview.delivered')}</p>
-                    <p className="font-display text-sm font-bold text-primary">
-                      {rider.deliveredCount}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">{t('riders.successLabel')}</p>
-                    <p className="font-display text-sm font-bold">{rider.completionRate}%</p>
-                  </div>
-                </div>
-
-                <div className="space-y-1 text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">{t('overview.codCollected')}</span>
-                    <MoneyDisplay value={rider.codCollectedTotal} />
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">{t('riders.settledToShop')}</span>
-                    <MoneyDisplay value={rider.codSettledTotal} />
-                  </div>
-                  <div className="flex justify-between font-bold">
-                    <span>{t('riders.pendingSettlement')}</span>
-                    <MoneyDisplay
-                      value={rider.codPendingSettlement}
-                      className={rider.codPendingSettlement > 0 ? 'text-turmeric-foreground' : ''}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2 border-t pt-3">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => setHistoryTarget(rider)}
-                >
-                  <History className="size-3.5" aria-hidden />
-                  {t('riders.historyBtn')}
-                </Button>
-                {isOwner && rider.codPendingSettlement > 0 && (
-                  <Button asChild size="sm" className="flex-1">
-                    <Link to="/staff/payments">{t('riders.settleCodBtn')}</Link>
-                  </Button>
-                )}
-              </div>
-            </Card>
+            <RiderCard
+              key={rider.userId}
+              rider={rider}
+              isOwner={isOwner}
+              onHistory={() => setHistoryTarget(rider)}
+            />
           ))}
-        </div>
+        </CardGrid>
       )}
 
-      <Dialog open={Boolean(historyTarget)} onOpenChange={(o) => !o && setHistoryTarget(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {t('riders.historyTitle', { name: historyTarget?.fullName ?? '' })}
-            </DialogTitle>
-          </DialogHeader>
-          {historyQuery.isLoading ? (
-            <div className="skeleton h-32 rounded-xl" />
-          ) : historyQuery.isError ? (
-            <ErrorState onRetry={() => void historyQuery.refetch()} />
-          ) : (historyQuery.data ?? []).length === 0 ? (
-            <p className="text-muted-foreground py-4 text-sm">{t('riders.noAttempts')}</p>
-          ) : (
-            <ul className="max-h-80 divide-y overflow-y-auto text-sm">
-              {(historyQuery.data ?? []).map((att) => (
-                <li key={att.id} className="flex items-center justify-between gap-2 py-2.5">
-                  <div className="min-w-0">
-                    <p className="font-semibold">{t('loyalty.orderRef', { id: att.orderId })}</p>
-                    <p className="text-muted-foreground text-xs">
-                      {fmtDate(att.assignedAt)} · {fmtTime(att.assignedAt)}
-                      {att.failureReason ? ` · ${att.failureReason}` : ''}
-                    </p>
-                  </div>
-                  <Badge
-                    variant={
-                      att.status === 'DELIVERED'
-                        ? 'success'
-                        : att.status === 'FAILED'
-                          ? 'destructive'
-                          : 'secondary'
-                    }
-                  >
-                    {translateDeliveryStatus(att.status, t)}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </DialogContent>
-      </Dialog>
-    </div>
+      <RiderHistorySheet rider={historyTarget} onClose={() => setHistoryTarget(null)} />
+    </PageShell>
+  )
+}
+
+function RiderCard({
+  rider,
+  isOwner,
+  onHistory,
+}: {
+  rider: RiderSummary
+  isOwner: boolean
+  onHistory: () => void
+}) {
+  const { t } = useTranslation()
+  const hasPendingCash = rider.codPendingSettlement > 0
+  return (
+    <Card className="flex flex-col gap-3 p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="line-clamp-2 text-base font-semibold break-words">{rider.fullName}</h2>
+          <a
+            href={`tel:${rider.phone}`}
+            className="text-primary inline-flex items-center gap-1 text-sm hover:underline pointer-coarse:min-h-11"
+          >
+            <Phone className="size-3.5" aria-hidden />
+            {rider.phone}
+          </a>
+        </div>
+        <Badge variant={rider.active ? 'success' : 'secondary'}>
+          {rider.active ? t('riders.filterActive') : t('riders.inactiveBadge')}
+        </Badge>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        <Tile
+          label={t('riders.activeDeliveries')}
+          value={rider.assignedCount + rider.outForDeliveryCount}
+        />
+        <Tile label={t('overview.delivered')} value={rider.deliveredCount} tone="positive" />
+        <Tile label={t('riders.successLabel')} value={`${formatQty(rider.completionRate, 1)}%`} />
+      </div>
+
+      <dl className="space-y-1.5 text-sm">
+        <MoneyRow label={t('overview.codCollected')} value={rider.codCollectedTotal} />
+        <MoneyRow label={t('riders.settledToShop')} value={rider.codSettledTotal} />
+        <MoneyRow
+          total
+          label={t('riders.pendingSettlement')}
+          value={rider.codPendingSettlement}
+          className={cn(hasPendingCash && 'text-turmeric-foreground')}
+        />
+      </dl>
+
+      <div className="mt-auto flex gap-2 pt-1">
+        <Button type="button" size="sm" variant="outline" className="flex-1" onClick={onHistory}>
+          <History aria-hidden />
+          {t('riders.historyBtn')}
+        </Button>
+        {isOwner && hasPendingCash && (
+          <Button asChild size="sm" className="flex-1">
+            <Link to="/staff/payments">{t('riders.settleCodBtn')}</Link>
+          </Button>
+        )}
+      </div>
+    </Card>
+  )
+}
+
+/** The rider's last 30 deliveries, as the server sends them. */
+function RiderHistorySheet({
+  rider,
+  onClose,
+}: {
+  rider: RiderSummary | null
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const history = useRiderHistory(rider ? rider.userId : null)
+  const attempts = history.data ?? []
+  return (
+    <Sheet open={Boolean(rider)} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent side="right">
+        {rider && (
+          <>
+            <SheetHeader>
+              <SheetTitle>{t('riders.historyTitle', { name: rider.fullName })}</SheetTitle>
+            </SheetHeader>
+            {history.isLoading ? (
+              <div className="space-y-2 pt-2">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="skeleton h-14" />
+                ))}
+              </div>
+            ) : history.isError ? (
+              <ErrorState onRetry={() => void history.refetch()} />
+            ) : attempts.length === 0 ? (
+              <EmptyState title={t('riders.noAttempts')} />
+            ) : (
+              <ul className="divide-border divide-y rounded-xl border text-sm">
+                {attempts.map((attempt) => (
+                  <li key={attempt.id} className="flex items-start justify-between gap-2 p-3">
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="font-semibold">
+                        {t('loyalty.orderRef', { id: attempt.orderId })}
+                      </p>
+                      <p className="text-muted-foreground text-xs">
+                        {fmtDateTime(attempt.assignedAt)}
+                      </p>
+                      {attempt.failureReason && (
+                        <p className="text-destructive text-xs break-words">
+                          {attempt.failureReason}
+                        </p>
+                      )}
+                    </div>
+                    <Badge
+                      variant={
+                        attempt.status === 'DELIVERED'
+                          ? 'success'
+                          : attempt.status === 'FAILED'
+                            ? 'destructive'
+                            : 'secondary'
+                      }
+                    >
+                      {translateDeliveryStatus(attempt.status, t)}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
   )
 }

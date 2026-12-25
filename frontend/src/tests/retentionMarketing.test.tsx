@@ -108,10 +108,10 @@ describe('Customer Retention & Promotional Offers', () => {
     await waitFor(() => expect(screen.getByText('Chitra')).toBeInTheDocument())
     expect(screen.getByText('3 (75%)')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'INACTIVE' }))
+    await user.click(screen.getByRole('button', { name: 'Not ordering' }))
     await waitFor(() => expect(insightsSpy).toHaveBeenCalledTimes(2))
 
-    await user.click(screen.getByRole('button', { name: /new promo offer/i }))
+    await user.click(screen.getByRole('button', { name: /new offer/i }))
     await user.type(screen.getByLabelText(/offer name/i), 'Fresh 20')
     await user.type(screen.getByLabelText(/promo code/i), 'FRESH20')
     await user.click(screen.getByRole('button', { name: /save offer/i }))

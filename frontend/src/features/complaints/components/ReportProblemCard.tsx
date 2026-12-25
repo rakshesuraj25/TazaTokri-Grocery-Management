@@ -3,16 +3,25 @@ import { useTranslation } from 'react-i18next'
 import { AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
+import { Field } from '@/components/Field'
+import { FormMessage } from '@/components/FormMessage'
+import { Panel } from '@/components/Panel'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { toApiError } from '@/lib/api'
 import type { OrderItemResponse } from '@/features/orders/types'
+import { useVegetableName } from '@/hooks/useVegetableName'
 import { useMyComplaint, useSubmitComplaint } from '../hooks'
 
 /** On a delivered order: report bad or missing items (within 24 hours, with a photo), or see the outcome. */
-export function ReportProblemCard({ orderId, items }: { orderId: number | string; items: OrderItemResponse[] }) {
+export function ReportProblemCard({
+  orderId,
+  items,
+}: {
+  orderId: number | string
+  items: OrderItemResponse[]
+}) {
   const { t } = useTranslation()
+  const { name } = useVegetableName()
   const complaint = useMyComplaint(orderId, true)
   const submit = useSubmitComplaint(orderId)
   const [open, setOpen] = useState(false)
@@ -26,17 +35,27 @@ export function ReportProblemCard({ orderId, items }: { orderId: number | string
   const existing = complaint.data
   if (existing) {
     return (
-      <Card className="space-y-1 p-4 text-sm" data-testid="complaint-status">
-        <p className="font-display font-bold">{t('complaints.yourReport')}</p>
+      <Panel
+        title={t('complaints.yourReport')}
+        icon={<AlertTriangle className="text-turmeric-foreground" aria-hidden />}
+        className="gap-1.5 text-sm"
+        data-testid="complaint-status"
+      >
         <p>{t(`complaints.status.${existing.status}`)}</p>
         {existing.status === 'APPROVED' && existing.approvedAmount != null && (
           <p>
-            {t(existing.refundMethod === 'RAZORPAY' ? 'complaints.refundOnline' : 'complaints.refundUpi')}{' '}
+            {t(
+              existing.refundMethod === 'RAZORPAY'
+                ? 'complaints.refundOnline'
+                : 'complaints.refundUpi',
+            )}{' '}
             <MoneyDisplay value={existing.approvedAmount} />
           </p>
         )}
-        {existing.resolutionNote && <p className="text-muted-foreground">{existing.resolutionNote}</p>}
-      </Card>
+        {existing.resolutionNote && (
+          <p className="text-muted-foreground">{existing.resolutionNote}</p>
+        )}
+      </Panel>
     )
   }
 
@@ -64,53 +83,56 @@ export function ReportProblemCard({ orderId, items }: { orderId: number | string
   }
 
   return (
-    <Card className="space-y-3 p-4 text-sm">
-      <div>
-        <h2 className="font-display font-bold">{t('complaints.reportButton')}</h2>
-        <p className="text-muted-foreground text-xs">{t('complaints.reportHint')}</p>
-      </div>
-      {error && (
-        <p role="alert" className="bg-tomato-light text-tomato rounded-lg p-2">
-          {error}
-        </p>
-      )}
-      <fieldset className="space-y-1.5">
+    <Panel
+      title={t('complaints.reportButton')}
+      icon={<AlertTriangle className="text-turmeric-foreground" aria-hidden />}
+      description={t('complaints.reportHint')}
+    >
+      <fieldset className="text-sm">
         <legend className="mb-1 font-semibold">{t('complaints.whichItems')}</legend>
-        {items.map((item) => {
-          const id = String(item.vegetableId)
-          return (
-            <label key={id} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={chosen.includes(id)}
-                onChange={(e) => setChosen((c) => (e.target.checked ? [...c, id] : c.filter((x) => x !== id)))}
-              />
-              {item.vegetableName}
-            </label>
-          )
-        })}
+        <div className="grid grid-cols-1 gap-x-4 sm:max-lg:grid-cols-2">
+          {items.map((item) => {
+            const id = String(item.vegetableId)
+            return (
+              <label
+                key={id}
+                className="flex min-h-9 cursor-pointer items-center gap-2.5 pointer-coarse:min-h-11"
+              >
+                <input
+                  type="checkbox"
+                  className="accent-primary size-4.5 shrink-0"
+                  checked={chosen.includes(id)}
+                  onChange={(e) =>
+                    setChosen((c) => (e.target.checked ? [...c, id] : c.filter((x) => x !== id)))
+                  }
+                />
+                <span className="min-w-0 break-words">{name({ nameEn: item.vegetableName })}</span>
+              </label>
+            )
+          })}
+        </div>
       </fieldset>
-      <div className="space-y-1">
-        <Label htmlFor="complaint-description">{t('complaints.whatWrong')}</Label>
+      <Field id="complaint-description" label={t('complaints.whatWrong')}>
         <textarea
           id="complaint-description"
-          className="border-input bg-card w-full rounded-lg border p-2"
+          className="border-input bg-card focus-visible:border-primary focus-visible:ring-ring/25 w-full rounded-lg border p-2.5 text-base focus-visible:ring-3 focus-visible:outline-none sm:text-sm"
           rows={3}
           maxLength={500}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="complaint-photo">{t('complaints.photo')}</Label>
+      </Field>
+      <Field id="complaint-photo" label={t('complaints.photo')}>
         <input
           id="complaint-photo"
           type="file"
           accept="image/jpeg,image/png,image/webp"
           capture="environment"
+          className="file:border-border file:bg-secondary file:text-secondary-foreground block w-full text-sm file:mr-3 file:min-h-10 file:rounded-lg file:border file:px-3 file:font-semibold"
           onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
         />
-      </div>
+      </Field>
+      {error && <FormMessage tone="error">{error}</FormMessage>}
       <div className="grid grid-cols-2 gap-2">
         <Button variant="outline" onClick={() => setOpen(false)}>
           {t('common.cancel')}
@@ -119,6 +141,6 @@ export function ReportProblemCard({ orderId, items }: { orderId: number | string
           {t('complaints.send')}
         </Button>
       </div>
-    </Card>
+    </Panel>
   )
 }

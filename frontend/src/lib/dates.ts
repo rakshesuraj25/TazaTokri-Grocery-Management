@@ -14,8 +14,9 @@ function activeLang(): 'en' | 'mr' | 'hi' {
   return 'en'
 }
 
+/** `nu-latn`: Marathi dates use the same digits (24, not २४) as every price and weight beside them. */
 function intlLocaleTag(lang: 'mr' | 'hi'): string {
-  return lang === 'mr' ? 'mr-IN' : 'hi-IN'
+  return lang === 'mr' ? 'mr-IN-u-nu-latn' : 'hi-IN'
 }
 
 /** Get today's date string in YYYY-MM-DD format (IST). */
@@ -41,6 +42,17 @@ export function fmtDate(date: string | Date): string {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
+  }).format(d)
+}
+
+/** Day and month only ("24 Dec"), for a chart or a list where the year is clear. */
+export function fmtDayMonth(date: string | Date): string {
+  const d = typeof date === 'string' ? parseISO(date) : date
+  const lang = activeLang()
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : intlLocaleTag(lang), {
+    timeZone: IST,
+    day: 'numeric',
+    month: 'short',
   }).format(d)
 }
 

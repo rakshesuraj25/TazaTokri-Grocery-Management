@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
 import i18n from '@/i18n'
 import { toApiError } from './api'
-import { formatQty, type Decimalish } from './money'
+import { dec, formatQty, type Decimalish } from './money'
 
 export function activeIntlLocale(): 'en-IN' | 'mr-IN' | 'hi-IN' {
   const lang = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0]
@@ -95,14 +95,33 @@ export function formatDays(days: Decimalish | null | undefined): string {
   return formatQty(days, 0)
 }
 
+/** How long stock lasts, in words. Beyond three months the exact number means nothing for vegetables. */
+export function formatDaysOfStock(days: Decimalish, t: TFunction): string {
+  const exact = dec(days).toNumber()
+  if (exact > 90) return t('insights.daysOfStockMany')
+  if (exact > 0 && exact < 1) return t('insights.daysOfStockUnderOne')
+  return t('insights.daysOfStock', { count: Math.round(exact) })
+}
+
 const PAYMENT_METHOD_KEY_MAP: Record<string, string> = {
   CASH: 'enums.paymentMethod.CASH',
   UPI: 'enums.paymentMethod.UPI',
+  UPI_QR: 'enums.paymentMethod.UPI_QR',
   ONLINE: 'enums.paymentMethod.ONLINE',
   COD: 'enums.paymentMethod.COD',
   RAZORPAY: 'enums.paymentMethod.RAZORPAY',
   BANK_TRANSFER: 'enums.paymentMethod.BANK_TRANSFER',
   OTHER: 'enums.paymentMethod.OTHER',
+}
+
+/** A clock time from the shop settings ("18:00") the way people say it: "6 PM", "संध्याकाळी ६", "शाम 6 बजे". */
+export function formatClock(hhmm: string, t: TFunction): string {
+  const [hour, minute] = hhmm.split(':').map(Number)
+  if (hour === undefined || Number.isNaN(hour)) return hhmm
+  const part = hour < 12 ? 'morning' : hour < 16 ? 'afternoon' : hour < 20 ? 'evening' : 'night'
+  const minutes = minute ? `:${formatLocaleNumber(minute, { minimumIntegerDigits: 2 })}` : ''
+  const time = `${formatLocaleNumber(hour % 12 || 12)}${minutes}`
+  return t(`common.clock.${part}`, { time })
 }
 
 export function translatePaymentMethod(method: string | null | undefined, t: TFunction): string {
@@ -160,7 +179,10 @@ const PAYMENT_CHANNEL_KEY_MAP: Record<string, string> = {
   'delivery upi qr': 'channels.deliveryUpiQr',
 }
 
-export function translatePaymentChannelLabel(label: string | null | undefined, t: TFunction): string {
+export function translatePaymentChannelLabel(
+  label: string | null | undefined,
+  t: TFunction,
+): string {
   if (!label) return ''
   const key = PAYMENT_CHANNEL_KEY_MAP[label.trim().toLowerCase()]
   return key ? t(key) : label

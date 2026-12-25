@@ -5,6 +5,9 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import StoreSettingsPage from '@/features/settings/pages/StoreSettingsPage'
 import { storeSettingsApi } from '@/features/settings/api'
+import { DEFAULT_LOYALTY_SETTINGS } from '@/features/loyalty/api'
+import { http, HttpResponse } from 'msw'
+import { server } from '@/mocks/server'
 
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class ResizeObserver {
@@ -30,6 +33,7 @@ function renderPage() {
 describe('StoreSettingsPage', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    server.use(http.get('*/loyalty/settings', () => HttpResponse.json(DEFAULT_LOYALTY_SETTINGS)))
     vi.spyOn(storeSettingsApi, 'get').mockResolvedValue({
       pincodes: ['411026', '411039'],
       minOrder: 150,

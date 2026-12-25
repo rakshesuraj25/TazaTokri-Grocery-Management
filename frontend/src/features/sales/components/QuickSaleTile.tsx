@@ -1,15 +1,16 @@
 import { memo, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Check, Plus } from 'lucide-react'
+import { AlertTriangle, Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { isLowStock } from '@/lib/businessRules'
-import { translatePackLabel } from '@/lib/i18nFormatters'
-import { dec, formatQty } from '@/lib/money'
+import { formatQtyWithUnit, translatePackLabel, translateUnit } from '@/lib/i18nFormatters'
+import { dec } from '@/lib/money'
+import { cn } from '@/lib/utils'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { canSellItem } from '../quickSaleHelpers'
 
@@ -33,12 +34,10 @@ export const QuickSaleTile = memo(function QuickSaleTile({
   const hasStock = dec(item.stock).gt(0)
   const canSell = canSellItem(item)
   const isInBill = Boolean(inBillQty && dec(inBillQty).gt(0))
-  const unitLabel = t(`units.${item.baseUnit}`, { defaultValue: item.baseUnit })
+  const lowStock = isLowStock(item.stock, item.baseUnit)
   const sortedOptions = useMemo(
     () =>
-      [...item.options].sort((a, b) =>
-        dec(a.quantityInBaseUnit).cmp(dec(b.quantityInBaseUnit)),
-      ),
+      [...item.options].sort((a, b) => dec(a.quantityInBaseUnit).cmp(dec(b.quantityInBaseUnit))),
     [item.options],
   )
 
@@ -53,104 +52,99 @@ export const QuickSaleTile = memo(function QuickSaleTile({
     onAddQty(item, qty)
   }
 
+  const addDefault = () => {
+    if (defaultOpt) triggerAdd(String(defaultOpt.quantityInBaseUnit), defaultOpt.unitId)
+  }
+
   return (
     <Card
       data-testid={`quick-sale-card-${item.id}`}
       aria-disabled={!canSell}
-      className={`flex h-full flex-col justify-between gap-2.5 overflow-hidden p-3 transition-shadow duration-200 ${
-        isInBill ? 'ring-primary bg-primary/[0.03] ring-2 shadow-sm' : 'shadow-xs'
-      } ${!hasStock ? 'bg-surface-subtle/60 opacity-60' : !canSell ? 'opacity-75' : ''}`}
+      className={cn(
+        '@container flex h-full flex-col gap-2.5 p-2.5 transition-[border-color,box-shadow] duration-200',
+        isInBill
+          ? 'border-primary bg-sage/40 ring-primary ring-1'
+          : canSell && 'hover:border-primary/50',
+        !hasStock ? 'bg-surface-subtle/60 opacity-60' : !canSell && 'opacity-75',
+      )}
     >
-      {/* Compact horizontal product header: 80px mobile / 90px desktop thumbnail + info */}
-      <div className="flex items-start gap-3">
-        <div
-          onClick={() =>
-            defaultOpt && triggerAdd(String(defaultOpt.quantityInBaseUnit), defaultOpt.unitId)
-          }
-          className={`shrink-0 ${canSell && defaultOpt ? 'cursor-pointer' : ''}`}
-        >
+      {/* Tapping the photo or the name adds the usual size. */}
+      <div
+        onClick={addDefault}
+        className={cn('flex flex-1 items-start gap-2.5', canSell && defaultOpt && 'cursor-pointer')}
+      >
+        <div className="relative shrink-0">
           <VegetableImage
             nameEn={item.nameEn}
             imageUrl={item.imageUrl}
             category={item.category}
             alt={name(item)}
             size="lg"
-            className={`!size-20 rounded-xl sm:!size-[90px] ${bump ? 'animate-bump' : ''}`}
+            className={cn('!size-16 rounded-xl @[17rem]:!size-20', bump && 'animate-bump')}
           />
+          {/* On the photo, so adding the first item never moves the cards below. */}
+          {isInBill && (
+            <span
+              data-testid="in-bill-badge"
+              className="money-num bg-primary text-primary-foreground absolute inset-x-0 bottom-0 rounded-b-xl px-1 py-0.5 text-center text-[11px] leading-tight font-bold"
+            >
+              +{formatQtyWithUnit(inBillQty!, item.baseUnit, t)}
+            </span>
+          )}
         </div>
 
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <div
-            onClick={() =>
-              defaultOpt && triggerAdd(String(defaultOpt.quantityInBaseUnit), defaultOpt.unitId)
-            }
-            className={canSell && defaultOpt ? 'cursor-pointer' : undefined}
-          >
-            <h3 className="font-display text-foreground line-clamp-2 text-[15px] leading-snug font-bold">
-              {name(item)}
-            </h3>
-            {subtitle(item) && (
-              <p className="text-muted-foreground mt-0.5 truncate text-xs leading-tight">
-                {subtitle(item)}
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            {hasPrice ? (
-              <span className="font-display text-primary text-base leading-none font-extrabold">
-                <MoneyDisplay value={item.pricePerUnit!} />{' '}
-                <span className="text-muted-foreground text-xs font-medium">/ {unitLabel}</span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-foreground line-clamp-2 text-[15px] leading-snug font-bold break-words">
+            {name(item)}
+          </h3>
+          {subtitle(item) && (
+            <p className="text-muted-foreground truncate text-xs leading-tight">{subtitle(item)}</p>
+          )}
+          {hasPrice ? (
+            <p className="font-display text-primary mt-1 text-base leading-tight font-extrabold">
+              <MoneyDisplay value={item.pricePerUnit!} />{' '}
+              <span className="text-muted-foreground text-xs font-medium">
+                / {translateUnit(item.baseUnit, t)}
+              </span>
+            </p>
+          ) : (
+            <p className="mt-1 flex flex-wrap items-center gap-1.5">
+              <Badge variant="warning">{t('staff.sale.noPriceBadge')}</Badge>
+              <Link
+                to="/staff/pricing"
+                onClick={(event) => event.stopPropagation()}
+                className="text-primary text-xs font-semibold hover:underline"
+              >
+                {t('staff.sale.setPriceLink')}
+              </Link>
+            </p>
+          )}
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs">
+            {hasStock ? (
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1',
+                  lowStock ? 'text-warning font-semibold' : 'text-muted-foreground',
+                )}
+              >
+                {lowStock && (
+                  <AlertTriangle className="size-3" aria-label={t('staff.sale.lowStock')} />
+                )}
+                {formatQtyWithUnit(item.stock, item.baseUnit, t)}
               </span>
             ) : (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="warning">{t('staff.sale.noPriceBadge')}</Badge>
-                <Link
-                  to="/staff/pricing"
-                  className="text-primary text-xs font-semibold hover:underline"
-                >
-                  {t('staff.sale.setPriceLink')}
-                </Link>
-              </div>
+              <span className="text-tomato font-semibold">{t('staff.sale.outOfStockBadge')}</span>
             )}
-
-            <div className="flex flex-wrap items-center gap-1">
-              {hasStock ? (
-                <Badge
-                  variant={isLowStock(item.stock, item.baseUnit) ? 'warning' : 'secondary'}
-                  className="gap-0.5 text-[11px]"
-                  title={isLowStock(item.stock, item.baseUnit) ? t('staff.sale.lowStock') : undefined}
-                >
-                  {isLowStock(item.stock, item.baseUnit) && (
-                    <AlertTriangle className="size-3" aria-label={t('staff.sale.lowStock')} />
-                  )}
-                  {formatQty(item.stock)} {unitLabel}
-                </Badge>
-              ) : (
-                <Badge variant="destructive" className="text-[11px]">
-                  {t('staff.sale.outOfStockBadge')}
-                </Badge>
-              )}
-              {!item.available && hasStock && (
-                <Badge variant="outline" className="text-[11px]">
-                  {t('staff.sale.unavailable')}
-                </Badge>
-              )}
-            </div>
-          </div>
-
-          {/* The row keeps its height when empty, so adding the first item never pushes the cards below. */}
-          <div className="flex min-h-7 items-center" data-testid="in-bill-row">
-            {isInBill && (
-              <Badge variant="default" className="text-[11px] font-bold">
-                +{formatQty(inBillQty!)} {unitLabel}
-              </Badge>
+            {!item.available && hasStock && (
+              <span className="text-muted-foreground font-semibold">
+                {t('staff.sale.unavailable')}
+              </span>
             )}
-          </div>
+          </p>
         </div>
       </div>
 
-      {/* Touch-friendly (>=44px) unit shortcut buttons */}
+      {/* One tap per size; every button is at least 44 px high. */}
       <div className="flex flex-wrap gap-1.5">
         {sortedOptions.map((opt) => {
           const isSelected = activeUnitId !== null && String(activeUnitId) === String(opt.unitId)
@@ -161,15 +155,15 @@ export const QuickSaleTile = memo(function QuickSaleTile({
               disabled={!canSell}
               onClick={() => triggerAdd(String(opt.quantityInBaseUnit), opt.unitId)}
               aria-pressed={isSelected}
-              className={`touch-target inline-flex min-h-11 min-w-[4.5rem] flex-1 items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40 sm:text-sm ${
+              className={cn(
+                'inline-flex min-h-11 min-w-14 flex-1 items-center justify-center gap-1 rounded-lg border px-1.5 text-xs font-bold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40 @[15rem]:text-[13px] @[17rem]:px-2.5 @[17rem]:text-sm',
                 isSelected
-                  ? 'border-primary bg-primary text-primary-foreground ring-primary/25 ring-2 shadow-sm'
-                  : 'border-border bg-secondary text-secondary-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary'
-              }`}
+                  ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                  : 'border-border bg-secondary text-secondary-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary',
+              )}
             >
-              <Plus className="size-3.5 shrink-0" aria-hidden />
-              <span>{translatePackLabel(opt.label, t)}</span>
-              {opt.defaultOption && <Check className="size-3 shrink-0 opacity-75" aria-hidden />}
+              <Plus className="hidden size-3.5 shrink-0 @[18rem]:block" aria-hidden />
+              {translatePackLabel(opt.label, t)}
             </button>
           )
         })}

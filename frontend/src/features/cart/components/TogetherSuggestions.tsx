@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { useVegetableName } from '@/hooks/useVegetableName'
+import { translatePackLabel } from '@/lib/i18nFormatters'
 import { useCartStore } from '@/features/cart/store'
 import { useBoughtTogether, usePublicVegetables } from '@/features/catalog/hooks'
 import type { PublicUnitOption, PublicVegetable } from '@/features/catalog/types'
@@ -46,7 +47,9 @@ export function TogetherSuggestions() {
       pricePerUnit: String(option.price),
       quantityInBaseUnit: String(option.quantityInBaseUnit),
       availableStock:
-        veg.availableStock !== undefined && veg.availableStock !== null ? String(veg.availableStock) : undefined,
+        veg.availableStock !== undefined && veg.availableStock !== null
+          ? String(veg.availableStock)
+          : undefined,
     })
 
   return (
@@ -61,15 +64,18 @@ export function TogetherSuggestions() {
             className="border-border bg-card flex min-w-0 items-center justify-between gap-2 rounded-xl border p-2"
           >
             <span className="min-w-0">
-              <span className="block truncate text-sm font-medium">{name(s.veg)}</span>
+              <span className="line-clamp-2 text-sm leading-snug font-medium break-words">
+                {name(s.veg)}
+              </span>
               <span className="text-muted-foreground text-xs">
-                {s.option.label} · <MoneyDisplay trimZeroPaise value={String(s.option.price)} />
+                {translatePackLabel(s.option.label, t)} ·{' '}
+                <MoneyDisplay trimZeroPaise value={String(s.option.price)} />
               </span>
             </span>
             <button
               type="button"
               onClick={() => add(s)}
-              className="bg-primary text-primary-foreground inline-flex size-11 shrink-0 items-center justify-center rounded-full"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors"
               aria-label={t('together.add', { name: name(s.veg) })}
               data-testid={`together-add-${s.veg.id}`}
             >

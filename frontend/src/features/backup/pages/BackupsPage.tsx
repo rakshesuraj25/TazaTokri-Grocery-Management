@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
   CheckCircle2,
@@ -9,17 +8,25 @@ import {
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { DataTable } from '@/components/DataTable'
+import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { FilterSelect } from '@/components/Filters'
+import { FormMessage } from '@/components/FormMessage'
+import { PageShell } from '@/components/layout/PageShell'
+import { LoadMore } from '@/components/LoadMore'
+import { PageHeader } from '@/components/PageHeader'
+import { Panel } from '@/components/Panel'
+import { StatGridSkeleton, TableSkeleton } from '@/components/Skeletons'
+import { Stat, StatGrid } from '@/components/Stat'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { EmptyState, ErrorState } from '@/components/EmptyState'
-import { PageHeader } from '@/components/PageHeader'
-import { Stat } from '@/components/Stat'
-import { StatGridSkeleton } from '@/components/Skeletons'
+import { useShowMore } from '@/hooks/useShowMore'
 import { toApiError } from '@/lib/api'
-import { fmtDateTime } from '@/lib/dates'
+import { fmtDateTime, fmtDayMonth, fmtTime } from '@/lib/dates'
 import {
   backupApi,
   useBackupDashboard,
@@ -30,6 +37,19 @@ import {
   type BackupVerificationStatus,
   type RestoreReadinessResponse,
 } from '../api'
+
+type SortBy = 'NEWEST' | 'OLDEST' | 'LARGEST'
+
+const STATUS_KEYS: Record<BackupStatus, string> = {
+  COMPLETED: 'backups.completed',
+  FAILED: 'backups.failed',
+  PENDING: 'backups.pending',
+}
+const CHECK_KEYS: Record<BackupVerificationStatus, string> = {
+  VERIFIED: 'backups.verified',
+  FAILED: 'backups.failed',
+  PENDING: 'backups.pending',
+}
 
 function formatBytes(bytes: number): string {
   if (!bytes || bytes <= 0) return '0 B'
@@ -47,25 +67,26 @@ export default function BackupsPage() {
   const [notes, setNotes] = useState('')
   const [statusFilter, setStatusFilter] = useState<'ALL' | BackupStatus>('ALL')
   const [verifyFilter, setVerifyFilter] = useState<'ALL' | BackupVerificationStatus>('ALL')
-  const [sortBy, setSortBy] = useState<'NEWEST' | 'OLDEST' | 'LARGEST'>('NEWEST')
+  const [sortBy, setSortBy] = useState<SortBy>('NEWEST')
   const [readiness, setReadiness] = useState<RestoreReadinessResponse | null>(null)
-  const [readinessError, setReadinessError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const filteredHistory = useMemo(() => {
-    const items = dashboard.data?.history ?? []
-    return items
-      .filter((b) => {
-        if (statusFilter !== 'ALL' && b.status !== statusFilter) return false
-        if (verifyFilter !== 'ALL' && b.verificationStatus !== verifyFilter) return false
-        return true
-      })
-      .sort((a, b) => {
-        if (sortBy === 'LARGEST') return b.fileSizeBytes - a.fileSizeBytes
-        if (sortBy === 'OLDEST') return a.createdAt.localeCompare(b.createdAt)
-        return b.createdAt.localeCompare(a.createdAt)
-      })
-  }, [dashboard.data, statusFilter, verifyFilter, sortBy])
+  const history = useMemo(
+    () =>
+      (dashboard.data?.history ?? [])
+        .filter(
+          (b) =>
+            (statusFilter === 'ALL' || b.status === statusFilter) &&
+            (verifyFilter === 'ALL' || b.verificationStatus === verifyFilter),
+        )
+        .sort((a, b) => {
+          if (sortBy === 'LARGEST') return b.fileSizeBytes - a.fileSizeBytes
+          if (sortBy === 'OLDEST') return a.createdAt.localeCompare(b.createdAt)
+          return b.createdAt.localeCompare(a.createdAt)
+        }),
+    [dashboard.data, statusFilter, verifyFilter, sortBy],
+  )
+  const list = useShowMore(history, 20, `${statusFilter}-${verifyFilter}-${sortBy}`)
 
   async function handleCreate() {
     setActionError(null)
@@ -79,35 +100,28 @@ export default function BackupsPage() {
   }
 
   async function handleVerify(b: BackupRecord) {
-    setActionError(null)
     try {
       const res = await verifyBackup.mutateAsync(b.backupId)
-      if (res.verificationStatus === 'VERIFIED') {
-        toast.success(t('backups.verifiedToast'))
-      } else {
-        toast.error(res.verificationMessage || t('backups.verifyFailedToast'))
-      }
+      if (res.verificationStatus === 'VERIFIED') toast.success(t('backups.verifiedToast'))
+      else toast.error(res.verificationMessage || t('backups.verifyFailedToast'))
     } catch (err) {
-      setActionError(toApiError(err).message)
+      toast.error(toApiError(err).message)
     }
   }
 
   async function handleCheckReadiness(backupId: string) {
-    setReadinessError(null)
     try {
-      const res = await backupApi.getReadiness(backupId)
-      setReadiness(res)
+      setReadiness(await backupApi.getReadiness(backupId))
     } catch (err) {
-      setReadinessError(toApiError(err).message)
+      toast.error(toApiError(err).message)
     }
   }
 
   async function handleDownload(backupId: string) {
-    setActionError(null)
     try {
       await backupApi.downloadBackup(backupId)
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : t('backups.downloadFailed'))
+      toast.error(err instanceof Error ? err.message : t('backups.downloadFailed'))
     }
   }
 
@@ -115,28 +129,29 @@ export default function BackupsPage() {
   const latest = d?.latestBackup ?? null
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5">
+    <PageShell>
       <PageHeader
-        title={t('backups.title')}
-        breadcrumbs={[
-          { label: t('overview.ownerBreadcrumb') },
-          { label: t('nav.backups') },
-        ]}
+        title={t('nav.backups')}
+        breadcrumbs={[{ label: t('staff.groups.team') }, { label: t('nav.backups') }]}
         actions={
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className=""
+            loading={dashboard.isRefetching}
             onClick={() => void dashboard.refetch()}
           >
-            <RefreshCw className="size-4" /> {t('common.refresh')}
+            <RefreshCw aria-hidden />
+            {t('common.refresh')}
           </Button>
         }
       />
 
       {dashboard.isLoading ? (
-        <StatGridSkeleton count={4} />
+        <>
+          <StatGridSkeleton count={4} />
+          <TableSkeleton rows={6} cols={5} />
+        </>
       ) : dashboard.isError || !d ? (
         <ErrorState
           message={dashboard.error ? toApiError(dashboard.error).message : t('backups.loadFailed')}
@@ -144,208 +159,247 @@ export default function BackupsPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label={t('backups.totalBackups')} value={d.totalBackups} />
-            <Stat label={t('backups.verifiedBackups')} value={d.verifiedBackups} tone="positive" />
+          <StatGrid>
+            <Stat
+              label={t('backups.totalBackups')}
+              value={d.totalBackups}
+              icon={<DatabaseBackup />}
+            />
+            <Stat
+              label={t('backups.verifiedBackups')}
+              value={d.verifiedBackups}
+              icon={<ShieldCheck />}
+              tone="positive"
+            />
             <Stat
               label={t('backups.latestBackup')}
-              value={latest ? fmtDateTime(latest.createdAt) : t('backups.none')}
+              value={latest ? fmtDayMonth(latest.createdAt) : t('backups.none')}
               hint={
                 latest
-                  ? t('backups.statusHint', { status: latest.status })
+                  ? `${fmtTime(latest.createdAt)} · ${t(STATUS_KEYS[latest.status])}`
                   : t('backups.createFirstHint')
               }
+              icon={<CheckCircle2 />}
+              tone={latest?.status === 'FAILED' ? 'danger' : 'neutral'}
             />
             <Stat
               label={t('backups.latestSizeCheck')}
               value={latest ? formatBytes(latest.fileSizeBytes) : '—'}
-              hint={
-                latest ? t('backups.integrityHint', { status: latest.verificationStatus }) : undefined
-              }
+              hint={latest ? t(CHECK_KEYS[latest.verificationStatus]) : undefined}
+              icon={<HardDrive />}
             />
-          </div>
+          </StatGrid>
 
-          <Card className="rounded-3xl border p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-1">
-                <h2 className="flex items-center gap-2 text-base font-bold">
-                  <DatabaseBackup className="size-4" /> {t('backups.createTitle')}
-                </h2>
-                <p className="text-muted-foreground text-xs">{t('backups.createDesc')}</p>
-              </div>
+          <Panel
+            title={t('backups.createTitle')}
+            description={t('backups.createDesc')}
+            icon={<DatabaseBackup className="text-primary" aria-hidden />}
+          >
+            <form
+              className="flex flex-col gap-2 sm:flex-row"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void handleCreate()
+              }}
+            >
+              <Input
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                aria-label={t('backups.notePlaceholder')}
+                placeholder={t('backups.notePlaceholder')}
+                className="sm:max-w-md"
+              />
+              <Button type="submit" loading={createBackup.isPending}>
+                <HardDrive aria-hidden />
+                {t('backups.createBtn')}
+              </Button>
+            </form>
+            <FormMessage tone="error">{actionError}</FormMessage>
+          </Panel>
+
+          <section className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold">{t('backups.historyTitle')}</h2>
               <div className="flex flex-wrap items-center gap-2">
-                <Input
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  aria-label={t('backups.notePlaceholder')}
-                  placeholder={t('backups.notePlaceholder')}
-                  className="w-60"
+                <FilterSelect
+                  label={t('backups.filterStatusAria')}
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  options={[
+                    { value: 'ALL', label: t('backups.allStatus') },
+                    ...(['COMPLETED', 'FAILED', 'PENDING'] as const).map((value) => ({
+                      value,
+                      label: t(STATUS_KEYS[value]),
+                    })),
+                  ]}
                 />
-                <Button
-                  type="button"
-                  className=""
-                  disabled={createBackup.isPending}
-                  onClick={handleCreate}
-                >
-                  <HardDrive className="size-4" />
-                  {createBackup.isPending ? t('backups.creatingBtn') : t('backups.createBtn')}
-                </Button>
+                <FilterSelect
+                  label={t('backups.filterVerifyAria')}
+                  value={verifyFilter}
+                  onChange={setVerifyFilter}
+                  options={[
+                    { value: 'ALL', label: t('backups.allVerify') },
+                    ...(['VERIFIED', 'FAILED', 'PENDING'] as const).map((value) => ({
+                      value,
+                      label: t(CHECK_KEYS[value]),
+                    })),
+                  ]}
+                />
+                <FilterSelect
+                  label={t('backups.sortAria')}
+                  value={sortBy}
+                  onChange={setSortBy}
+                  options={[
+                    { value: 'NEWEST', label: t('backups.newestFirst') },
+                    { value: 'OLDEST', label: t('backups.oldestFirst') },
+                    { value: 'LARGEST', label: t('backups.largestSize') },
+                  ]}
+                />
               </div>
             </div>
-            {actionError && (
-              <p role="alert" className="text-destructive mt-3 text-sm font-medium">
-                {actionError}
-              </p>
-            )}
-          </Card>
 
-          {readinessError && (
-            <p role="alert" className="text-destructive text-sm font-medium">
-              {readinessError}
-            </p>
-          )}
-
-          {readiness && (
-            <Card className="border-amber-500/40 rounded-3xl border p-5">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h3 className="flex items-center gap-2 text-base font-bold">
-                    <AlertTriangle className="size-4 text-amber-600" />
-                    {t('backups.readinessTitle', { id: readiness.backupId.slice(0, 8) })}
-                  </h3>
-                  <p className="text-muted-foreground text-xs">{readiness.compatibility}</p>
-                </div>
-                <Badge variant={readiness.valid ? 'default' : 'destructive'}>
-                  {readiness.valid ? t('backups.readyBadge') : t('backups.notReadyBadge')}
-                </Badge>
-              </div>
-              <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs font-medium text-amber-900">
-                {readiness.warningMessage}
-              </p>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
-                {readiness.prerequisites.map((req, idx) => (
-                  <li key={idx}>{req}</li>
-                ))}
-              </ul>
-            </Card>
-          )}
-
-          <Card className="rounded-3xl border">
-            <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2 pb-3">
-              <CardTitle className="text-base">{t('backups.historyTitle')}</CardTitle>
-              <div className="flex flex-wrap items-center gap-2">
-                <select
-                  aria-label={t('backups.filterStatusAria')}
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value as 'ALL' | BackupStatus)}
-                  className="border-input bg-background h-9 rounded-full border px-3 text-xs"
-                >
-                  <option value="ALL">{t('backups.allStatus')}</option>
-                  <option value="COMPLETED">{t('backups.completed')}</option>
-                  <option value="FAILED">{t('backups.failed')}</option>
-                  <option value="PENDING">{t('reports.pending')}</option>
-                </select>
-                <select
-                  aria-label={t('backups.filterVerifyAria')}
-                  value={verifyFilter}
-                  onChange={(e) =>
-                    setVerifyFilter(e.target.value as 'ALL' | BackupVerificationStatus)
-                  }
-                  className="border-input bg-background h-9 rounded-full border px-3 text-xs"
-                >
-                  <option value="ALL">{t('backups.allVerify')}</option>
-                  <option value="VERIFIED">{t('backups.verified')}</option>
-                  <option value="FAILED">{t('backups.failed')}</option>
-                  <option value="PENDING">{t('reports.pending')}</option>
-                </select>
-                <select
-                  aria-label={t('backups.sortAria')}
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as 'NEWEST' | 'OLDEST' | 'LARGEST')}
-                  className="border-input bg-background h-9 rounded-full border px-3 text-xs"
-                >
-                  <option value="NEWEST">{t('backups.newestFirst')}</option>
-                  <option value="OLDEST">{t('backups.oldestFirst')}</option>
-                  <option value="LARGEST">{t('backups.largestSize')}</option>
-                </select>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {filteredHistory.length === 0 ? (
-                <EmptyState
-                  title={t('backups.emptyTitle')}
-                  description={t('backups.emptyDesc')}
-                />
-              ) : (
-                <div className="space-y-2.5">
-                  {filteredHistory.map((b) => (
-                    <div
-                      key={b.backupId}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-xs"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono font-bold">{b.backupId.slice(0, 8)}</span>
-                          <Badge variant={b.status === 'COMPLETED' ? 'default' : 'destructive'}>
-                            {b.status}
-                          </Badge>
+            {history.length === 0 ? (
+              <EmptyState
+                compact
+                title={t('backups.emptyTitle')}
+                description={t('backups.emptyDesc')}
+              />
+            ) : (
+              <>
+                <DataTable compact stacked aria-label={t('backups.historyTitle')}>
+                  <thead>
+                    <tr>
+                      <th className="text-left">{t('backups.colWhen')}</th>
+                      <th className="text-right">{t('backups.colSize')}</th>
+                      <th className="text-left">{t('common.status')}</th>
+                      <th className="text-left">{t('backups.colCheck')}</th>
+                      <th className="text-left">{t('backups.colNote')}</th>
+                      <th className="text-right">
+                        <span className="sr-only">{t('common.actions')}</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {list.visible.map((b) => (
+                      <tr key={b.backupId}>
+                        <td>
+                          <span className="block font-semibold">{fmtDateTime(b.createdAt)}</span>
+                          <span className="text-muted-foreground block font-mono text-xs font-normal">
+                            {b.backupId.slice(0, 8)}
+                          </span>
+                        </td>
+                        <td data-main="" className="text-right font-semibold">
+                          {formatBytes(b.fileSizeBytes)}
+                        </td>
+                        <td>
                           <Badge
                             variant={
-                              b.verificationStatus === 'VERIFIED' ? 'secondary' : 'destructive'
+                              b.status === 'COMPLETED'
+                                ? 'success'
+                                : b.status === 'FAILED'
+                                  ? 'destructive'
+                                  : 'secondary'
                             }
                           >
-                            {b.verificationStatus === 'VERIFIED' && (
-                              <CheckCircle2 className="mr-1 size-3" />
-                            )}
-                            {b.verificationStatus}
+                            {t(STATUS_KEYS[b.status])}
                           </Badge>
-                          <Badge variant="outline">{b.backupType.replace('_', ' ')}</Badge>
-                        </div>
-                        <p className="text-muted-foreground">
-                          {fmtDateTime(b.createdAt)} ·{' '}
-                          {t('backups.sizeLabel', { size: formatBytes(b.fileSizeBytes) })}
-                          {b.notes ? ` · ${b.notes}` : ''}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="h-8 text-xs"
-                          onClick={() => handleVerify(b)}
-                          disabled={verifyBackup.isPending}
-                        >
-                          <ShieldCheck className="size-3.5" /> {t('backups.verifyBtn')}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="h-8 text-xs"
-                          onClick={() => handleCheckReadiness(b.backupId)}
-                        >
-                          {t('backups.readinessBtn')}
-                        </Button>
-                        {b.status === 'COMPLETED' && b.verificationStatus === 'VERIFIED' && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            className="h-8 text-xs"
-                            onClick={() => handleDownload(b.backupId)}
+                        </td>
+                        <td>
+                          <Badge
+                            variant={
+                              b.verificationStatus === 'VERIFIED'
+                                ? 'success'
+                                : b.verificationStatus === 'FAILED'
+                                  ? 'destructive'
+                                  : 'secondary'
+                            }
                           >
-                            <Download className="size-3.5" /> {t('backups.downloadBtn')}
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                            {t(CHECK_KEYS[b.verificationStatus])}
+                          </Badge>
+                        </td>
+                        <td data-wide="" className="text-muted-foreground max-w-80 break-words">
+                          {b.notes}
+                        </td>
+                        <td data-wide="">
+                          <span className="flex flex-wrap gap-2 md:justify-end">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              loading={
+                                verifyBackup.isPending && verifyBackup.variables === b.backupId
+                              }
+                              onClick={() => void handleVerify(b)}
+                            >
+                              <ShieldCheck aria-hidden />
+                              {t('backups.verifyBtn')}
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void handleCheckReadiness(b.backupId)}
+                            >
+                              {t('backups.readinessBtn')}
+                            </Button>
+                            {b.status === 'COMPLETED' && b.verificationStatus === 'VERIFIED' && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => void handleDownload(b.backupId)}
+                              >
+                                <Download aria-hidden />
+                                {t('backups.downloadBtn')}
+                              </Button>
+                            )}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </DataTable>
+                <LoadMore
+                  shown={list.shown}
+                  total={list.total}
+                  hasMore={list.hasMore}
+                  onMore={list.showMore}
+                />
+              </>
+            )}
+          </section>
         </>
       )}
-    </div>
+
+      <Dialog open={Boolean(readiness)} onOpenChange={(open) => !open && setReadiness(null)}>
+        <DialogContent>
+          {readiness && (
+            <>
+              <DialogHeader>
+                <DialogTitle>
+                  {t('backups.readinessTitle', { id: readiness.backupId.slice(0, 8) })}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-3 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={readiness.valid ? 'success' : 'destructive'}>
+                    {readiness.valid ? t('backups.readyBadge') : t('backups.notReadyBadge')}
+                  </Badge>
+                  <span className="text-muted-foreground">{readiness.compatibility}</span>
+                </div>
+                <p className="bg-turmeric-light text-turmeric-foreground flex items-start gap-2 rounded-lg p-3 font-medium">
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  <span>{readiness.warningMessage}</span>
+                </p>
+                <ul className="text-muted-foreground list-disc space-y-1 pl-5">
+                  {readiness.prerequisites.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </PageShell>
   )
 }

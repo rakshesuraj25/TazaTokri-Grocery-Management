@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import {
@@ -198,7 +198,11 @@ export function WastageDialog({ vegetable, onClose }: WastageDialogProps) {
                 <span className="text-sm font-medium">
                   {t('staff.stock.reason', { defaultValue: 'Reason' })}
                 </span>
-                <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('staff.stock.reason', { defaultValue: 'Reason' })}>
+                <div
+                  className="flex flex-wrap gap-1.5"
+                  role="radiogroup"
+                  aria-label={t('staff.stock.reason', { defaultValue: 'Reason' })}
+                >
                   {reasonChips.map((chip) => {
                     const active = selectedReason === chip.key
                     return (

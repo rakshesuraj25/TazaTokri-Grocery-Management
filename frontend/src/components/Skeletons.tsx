@@ -1,4 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton'
+import { STAT_GRID_COLS } from '@/components/statGridCols'
 import { cn } from '@/lib/utils'
 
 export function CardSkeleton({ className }: { className?: string }) {
@@ -6,10 +7,7 @@ export function CardSkeleton({ className }: { className?: string }) {
     <div
       data-testid="card-skeleton"
       aria-hidden
-      className={cn(
-        'bg-card border-border space-y-3 rounded-xl border p-3.5 shadow-xs',
-        className
-      )}
+      className={cn('bg-card border-border space-y-3 rounded-xl border p-3.5 shadow-xs', className)}
     >
       <Skeleton className="h-36 w-full rounded-xl" />
       <Skeleton className="h-4 w-3/4 rounded-md" />
@@ -33,7 +31,7 @@ export function ProductGridSkeleton({
     <div
       data-testid="product-grid-skeleton"
       aria-busy="true"
-      className={cn('grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', className)}
+      className={cn('grid grid-cols-2 gap-3', className)}
     >
       {Array.from({ length: count }).map((_, i) => (
         <CardSkeleton key={i} />
@@ -42,19 +40,9 @@ export function ProductGridSkeleton({
   )
 }
 
-export function ListSkeleton({
-  rows = 4,
-  className,
-}: {
-  rows?: number
-  className?: string
-}) {
+export function ListSkeleton({ rows = 4, className }: { rows?: number; className?: string }) {
   return (
-    <div
-      data-testid="list-skeleton"
-      aria-busy="true"
-      className={cn('space-y-2.5', className)}
-    >
+    <div data-testid="list-skeleton" aria-busy="true" className={cn('space-y-2.5', className)}>
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
@@ -72,18 +60,12 @@ export function ListSkeleton({
   )
 }
 
-export function StatGridSkeleton({
-  count = 3,
-  className,
-}: {
-  count?: number
-  className?: string
-}) {
+export function StatGridSkeleton({ count = 3, className }: { count?: number; className?: string }) {
   return (
     <div
       data-testid="stat-grid-skeleton"
       aria-busy="true"
-      className={cn('grid gap-3 sm:grid-cols-3', className)}
+      className={cn('grid gap-3', STAT_GRID_COLS[count] ?? 'grid-cols-2 md:grid-cols-3', className)}
     >
       {Array.from({ length: count }).map((_, i) => (
         <div
@@ -124,7 +106,10 @@ export function TableSkeleton({
           style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
         >
           {Array.from({ length: cols }).map((_, c) => (
-            <Skeleton key={c} className={c === 0 ? 'h-4 w-5/6 rounded-md' : 'h-4 w-2/3 rounded-md'} />
+            <Skeleton
+              key={c}
+              className={c === 0 ? 'h-4 w-5/6 rounded-md' : 'h-4 w-2/3 rounded-md'}
+            />
           ))}
         </div>
       ))}
