@@ -199,9 +199,28 @@
         "mr": "अॅप उघडत नाही, हळू आहे किंवा इंटरनेट नाही",
         "hi": "ऐप नहीं खुल रहा, धीमा है या इंटरनेट नहीं"
       },
-      "text": "Write a paper bill and keep serving. When the app is back, enter the paper bills in it. Tell the owner.",
-      "words": "down offline internet network slow not working paper नेट बंद चालत हळू कागदी नेटवर्क बंद धीमा कागज़ कागज",
-      "buttons": []
+      "text": "No internet: keep billing on 'Quick Sale' on the same phone or computer. The bills are saved there and sent by themselves when the internet is back. Do not clear the browser's data before that. Tap 'See bills' to check them. If the app has less stock than you sold, correct the stock and tap 'Try again'. If the app does not open at all, write a paper bill and enter it later. Tell the owner.",
+      "words": "down offline internet network slow not working paper नेट बंद चालत हळू कागदी नेटवर्क बंद धीमा कागज़ कागज offline bill waiting phone ऑफलाइन बिल थांबले रुके बिल",
+      "buttons": [
+        {
+          "key": "staff.sale.title",
+          "en": "Quick Sale",
+          "mr": "त्वरित विक्री",
+          "hi": "त्वरित बिक्री"
+        },
+        {
+          "key": "staff.offline.see",
+          "en": "See bills",
+          "mr": "बिले पाहा",
+          "hi": "बिल देखें"
+        },
+        {
+          "key": "staff.offline.tryAgain",
+          "en": "Try again",
+          "mr": "पुन्हा प्रयत्न करा",
+          "hi": "फिर कोशिश करें"
+        }
+      ]
     },
     {
       "id": "confirm-order",

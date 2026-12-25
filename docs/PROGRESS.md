@@ -22,6 +22,8 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 6 | Upkeep: security, health, tidy-up | 🔁 Ongoing; first round done |
 | 7 | Safety: password help, phone check, crash alerts, policy pages | ✅ Built; not live yet |
 | 8 | Correct stock: daily count, counter reserve, replacements, real wastage | ✅ Built; not live yet |
+| 9 | More customers: phone alerts, price poster, arrived today, cash limit | ✅ Built; not live yet |
+| 10 | Fast and offline: list kept in memory, counter billing without internet | ✅ Built; not live yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -218,6 +220,22 @@ Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
 - **Report a problem with one tap**: four reasons; typing is optional. Photo, 24 hours and the owner's decision stay.
 - **Cash limit for new customers** (Store Settings, 0 = off): counts all open cash orders until the first delivery.
 - Migration `V27` (new tables `push_keys`, `push_subscriptions`; one new column, 0 for everybody).
+
+## Phase 10 — Fast and offline ✅ built, not live yet
+
+- **Vegetable list from memory** (`catalog/CatalogCache`): customers get the same list for up to 30 seconds without
+  asking the database again. A new price, sale, purchase, stock change or shop limit throws it away at once, after the
+  change is saved. An order never uses this copy.
+- **Counter billing without internet** (Quick Sale): when there is no internet, or no answer within 15 seconds, the bill
+  is saved on the phone and the customer still gets a receipt. Bills go to the server by themselves later, with their own
+  time and price. The bill's key makes sure that nothing is billed twice.
+- **What stays strict**: stock never goes below zero, a day whose cash is closed does not change, and the price must have
+  been a price of the shop at that time. A bill that breaks one of these waits in "See bills" with the reason. Only the
+  owner can count a bill of a closed day today, or remove one.
+- Cash closing warns when bills still wait on that phone. A bill waits on the phone where it was made: clearing that
+  browser's data loses it.
+- Checked with the built app and the internet switched off: open, bill, refresh, internet back, bill sent.
+- Migration `V28` (one new empty column, `sales.sold_offline_at`).
 
 ## Release history (recent)
 
