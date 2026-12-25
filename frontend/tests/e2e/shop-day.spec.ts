@@ -1,0 +1,186 @@
+import { expect, test, type Page, type Route } from '@playwright/test'
+
+/** A day in the shop, in a real browser. The server is played by these answers; all names are made up. */
+
+const json = (route: Route, body: unknown, status = 200) =>
+  route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+
+const TOMATO = {
+  id: 1,
+  nameEn: 'Tomato',
+  nameMr: 'टोमॅटो',
+  nameHi: 'टमाटर',
+  imageUrl: null,
+  category: 'Everyday Vegetables',
+  baseUnit: 'KG',
+  pricePerUnit: '40.00',
+  stock: '25.000',
+  availableStock: '25.000',
+  inStock: true,
+  available: true,
+  options: [
+    { unitId: 10, label: '1 kg', quantityInBaseUnit: '1.000', price: '40.00', defaultOption: true },
+  ],
+}
+
+async function signIn(page: Page, role: 'OWNER' | 'STAFF', answers: Record<string, unknown> = {}) {
+  // Anything a test does not care about gets an empty answer instead of a real server.
+  await page.route(/\/api\//, (route) => json(route, []))
+  await page.route('**/api/assistant/status*', (route) =>
+    json(route, { enabled: false, role, remainingToday: 0 }),
+  )
+  await page.route('**/api/auth/login', (route) =>
+    json(route, {
+      token: 'test-token',
+      tokenType: 'Bearer',
+      expiresInMinutes: 60,
+      userId: 2,
+      fullName: 'Sample Person',
+      roles: [role],
+    }),
+  )
+  await page.route('**/api/me', (route) => json(route, { phone: '9000000001', roles: [role] }))
+  await page.route('**/api/staff/catalog', (route) => json(route, [TOMATO]))
+  for (const [path, body] of Object.entries(answers)) {
+    await page.route(`**${path}`, (route) => json(route, body))
+  }
+  await page.goto('/login')
+  await page.getByRole('textbox', { name: /phone/i }).fill('9000000001')
+  await page.getByLabel(/^password$/i).fill('sample-password')
+  await page.getByRole('button', { name: /log in/i }).click()
+  await expect(page).toHaveURL(/\/staff\//)
+}
+
+const saved = (id: number) => ({
+  id,
+  createdAt: new Date().toISOString(),
+  paymentMethod: 'CASH',
+  totalAmount: '40.00',
+  soldBy: 2,
+  items: [
+    {
+      vegetableId: 1,
+      vegetableName: 'Tomato',
+      baseUnit: 'KG',
+      quantity: '1.000',
+      unitPrice: '40.00',
+      lineTotal: '40.00',
+    },
+  ],
+})
+
+test('staff bill one kilo of tomatoes for cash, and it is sent exactly once', async ({ page }) => {
+  const bills: { clientRef: string; paymentMethod: string; items: unknown[] }[] = []
+  await signIn(page, 'STAFF')
+  await page.route(/\/api\/sales(\?.*)?$/, (route) => {
+    if (route.request().method() !== 'POST') return json(route, [])
+    bills.push(route.request().postDataJSON())
+    return json(route, saved(501), 201)
+  })
+  await page.goto('/staff/sale')
+  await page.getByTestId('quick-sale-card-1').getByRole('button', { name: /1 kg/i }).click()
+  await page.getByTestId('quick-sale-submit').dblclick()
+
+  await expect(page.getByText(/501/).first()).toBeVisible()
+  expect(bills).toHaveLength(1)
+  expect(bills[0]!.clientRef).not.toBe('')
+  expect(bills[0]!.paymentMethod).toBe('CASH')
+  expect(bills[0]!.items).toHaveLength(1)
+})
+
+test('a bill made without internet is sent once when the internet is back', async ({
+  page,
+  context,
+}) => {
+  const sent: { clientRef: string }[] = []
+  await signIn(page, 'STAFF')
+  await page.route('**/api/sales/offline', (route) => {
+    sent.push(route.request().postDataJSON())
+    return json(route, saved(502), 201)
+  })
+  await page.goto('/staff/sale')
+  await page.getByTestId('quick-sale-card-1').getByRole('button', { name: /1 kg/i }).click()
+
+  await context.setOffline(true)
+  await page.getByTestId('quick-sale-submit').click()
+  await expect(page.getByRole('dialog', { name: 'Bill saved on this phone' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'See bills' })).toBeVisible()
+  expect(sent).toHaveLength(0)
+
+  await context.setOffline(false)
+  await expect.poll(() => sent.length).toBe(1)
+  await expect(page.getByRole('button', { name: 'See bills' })).toBeHidden()
+  expect(sent).toHaveLength(1)
+})
+
+test('the owner turns the buy list into a filled purchase form', async ({ page }) => {
+  await signIn(page, 'OWNER', {
+    '/api/inventory/buy-list*': {
+      forDate: '2027-01-18',
+      coverDays: 1,
+      itemCount: 1,
+      estimatedTotal: '120.00',
+      noHistoryCount: 0,
+      groups: [
+        {
+          supplierId: 7,
+          supplierName: 'Sample Market',
+          estimatedTotal: '120.00',
+          lines: [
+            {
+              vegetableId: 1,
+              nameEn: 'Tomato',
+              nameMr: null,
+              nameHi: null,
+              unit: 'KG',
+              currentStock: '2.000',
+              avgDailyDemand: '8.0',
+              suggestedQty: '6.0',
+              rate: '20.00',
+              rateDate: '2027-01-17',
+              estimatedCost: '120.00',
+              urgent: true,
+            },
+          ],
+        },
+      ],
+    },
+    '/api/suppliers*': [{ id: 7, name: 'Sample Market', type: 'WHOLESALE_MARKET', active: true }],
+    '/api/vegetables*': [{ id: 1, nameEn: 'Tomato', baseUnit: 'KG', active: true }],
+  })
+  await page.goto('/staff/buy-list')
+  await page.getByTestId('buy-start-7').click()
+
+  await expect(page).toHaveURL(/\/staff\/purchases\/new/)
+  await expect(page.getByLabel(/quantity/i).first()).toHaveValue('6')
+  await expect(page.getByLabel(/rate/i).first()).toHaveValue('20.00')
+})
+
+test('staff cannot open the pages with the shop’s profit', async ({ page }) => {
+  await signIn(page, 'STAFF')
+  for (const path of ['/staff/vegetable-profit', '/staff/price-effect', '/staff/settings']) {
+    await page.goto(path)
+    await expect(page).toHaveURL(/\/403/)
+  }
+})
+
+test('customer pages fit a small phone in all three languages', async ({ page }) => {
+  test.slow() // 18 pages, one after another
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.route(/\/api\//, (route) => json(route, []))
+  await page.route('**/api/public/vegetables', (route) => json(route, [TOMATO]))
+  for (const lang of ['en', 'mr', 'hi']) {
+    await page.goto('/')
+    await page.evaluate((l) => localStorage.setItem('tazatokri-lang', l), lang)
+    for (const path of ['/', '/shop', '/login', '/signup', '/privacy', '/contact']) {
+      await page.goto(path)
+      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      await expect(page.getByRole('heading').first()).toBeVisible()
+      const tooWide = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(tooWide, `${path} in ${lang} slides sideways`).toBeLessThanOrEqual(0)
+    }
+  }
+})

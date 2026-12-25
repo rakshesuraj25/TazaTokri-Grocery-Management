@@ -16,7 +16,19 @@ public record PlaceOrderRequest(
         @Valid List<OrderItemRequest> items,
         @Valid List<OrderComboRequest> combos,
         @Min(0) Integer redeemPoints,
-        @Size(max = 32) String promoCode) {
+        @Size(max = 32) String promoCode,
+        IfUnavailable ifUnavailable) {
+
+    public PlaceOrderRequest(
+            String clientRef,
+            Long addressId,
+            OrderPaymentMethod paymentMethod,
+            List<OrderItemRequest> items,
+            List<OrderComboRequest> combos,
+            Integer redeemPoints,
+            String promoCode) {
+        this(clientRef, addressId, paymentMethod, items, combos, redeemPoints, promoCode, null);
+    }
 
     public PlaceOrderRequest(
             String clientRef,

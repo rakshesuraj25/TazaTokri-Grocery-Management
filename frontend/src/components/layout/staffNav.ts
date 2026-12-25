@@ -6,6 +6,7 @@ import {
   Bike,
   BookOpen,
   Calculator,
+  ClipboardCheck,
   ClipboardList,
   CreditCard,
   DatabaseBackup,
@@ -13,6 +14,7 @@ import {
   ImageIcon,
   IndianRupee,
   LayoutDashboard,
+  LifeBuoy,
   Megaphone,
   MessageSquareWarning,
   Monitor,
@@ -22,6 +24,7 @@ import {
   Plus,
   Scale,
   Settings,
+  Share2,
   ShoppingBag,
   ShoppingBasket,
   ShoppingCart,
@@ -99,8 +102,16 @@ const GROUPS: GroupDef[] = [
         to: '/staff/price-suggestions',
         icon: IndianRupee,
         labelKey: 'nav.dailyPrices',
-        words: 'suggest suggestion daily today ai city market price rate bhav सुचवा सुझाव आजचे भाव शहर',
+        words:
+          'suggest suggestion daily today ai city market price rate bhav सुचवा सुझाव आजचे भाव शहर',
         ownerOnly: true,
+      },
+      {
+        to: '/staff/price-poster',
+        icon: Share2,
+        labelKey: 'nav.pricePoster',
+        words:
+          'poster whatsapp status share picture photo rates today bhav पोस्टर स्टेटस फोटो भाव शेअर दाम फ़ोटो',
       },
       {
         to: '/staff/stock',
@@ -108,6 +119,13 @@ const GROUPS: GroupDef[] = [
         labelKey: 'nav.stock',
         words:
           'stock inventory quantity wastage freshness low godown maal स्टॉक माल साठा नासाडी खराब गोदाम',
+      },
+      {
+        to: '/staff/stock-count',
+        icon: ClipboardCheck,
+        labelKey: 'nav.stockCount',
+        words:
+          'count stock daily check shelf difference mojani ginti ginati मोजणी मोजा साठा गिनती गिनें स्टॉक',
       },
       {
         to: '/staff/inventory-insights',
@@ -166,6 +184,13 @@ const GROUPS: GroupDef[] = [
         icon: MessageSquareWarning,
         labelKey: 'nav.complaints',
         words: 'complaints refund problem takrar shikayat तक्रार शिकायत परतावा रिफंड',
+      },
+      {
+        to: '/staff/customer-help',
+        icon: LifeBuoy,
+        labelKey: 'nav.customerHelp',
+        words:
+          'customer help forgot password code phone number check verify whatsapp पासवर्ड विसरले नंबर तपासा भूल गए मदत मदद',
       },
     ],
   },
@@ -303,6 +328,16 @@ const EXTRA_PAGES: (PageDef & { groupId?: string; under?: string })[] = [
     words: 'record new purchase add invoice navin kharedi नवीन खरेदी नई खरीद',
     groupId: 'buy',
     under: '/staff/purchases',
+  },
+  {
+    to: '/staff/price-effect',
+    icon: TrendingUp,
+    labelKey: 'nav.priceEffect',
+    words:
+      'price effect cheaper dearer raise lower sales bhav parinam भाव परिणाम विक्री दाम असर बिक्री',
+    groupId: 'money',
+    under: '/staff/vegetable-profit',
+    ownerOnly: true,
   },
   {
     to: '/shop',

@@ -11,12 +11,7 @@ export type OrderStatus =
 export type OrderPaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED' | 'REFUNDED'
 
 export type OrderDeliveryStatus =
-  | 'PENDING'
-  | 'ASSIGNED'
-  | 'OUT_FOR_DELIVERY'
-  | 'DELIVERED'
-  | 'FAILED'
-  | 'RETURNED_TO_SHOP'
+  'PENDING' | 'ASSIGNED' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'FAILED' | 'RETURNED_TO_SHOP'
 
 export interface OrderHistoryEntry {
   id: number | string
@@ -47,6 +42,9 @@ export interface PlaceOrderComboInput {
   count: number
 }
 
+/** What the customer wants when a vegetable is not there. */
+export type IfUnavailable = 'REMOVE' | 'CALL' | 'REPLACE'
+
 export interface PlaceOrderRequest {
   clientRef: string
   addressId: number | string
@@ -55,6 +53,7 @@ export interface PlaceOrderRequest {
   combos?: PlaceOrderComboInput[]
   redeemPoints?: number
   promoCode?: string
+  ifUnavailable?: IfUnavailable
 }
 
 export interface OrderItemResponse {
@@ -67,6 +66,8 @@ export interface OrderItemResponse {
   finalLineTotal: string | number | null
   /** Unit that quantity and actualQuantity are measured in. Missing on responses from older servers. */
   baseUnit?: BaseUnit | null
+  /** Set when this item is packed in place of another vegetable of the order. */
+  replacesVegetableId?: number | string | null
 }
 
 export interface OrderResponse {
@@ -88,6 +89,9 @@ export interface OrderResponse {
   dailyToken?: string | null
   paymentStatus?: OrderPaymentStatus | null
   deliveryStatus?: OrderDeliveryStatus | null
+  /** Staff only: has the shop checked the customer's phone number? */
+  phoneChecked?: boolean | null
+  ifUnavailable?: IfUnavailable | null
 }
 
 export interface PackOrderItemInput {
@@ -97,6 +101,15 @@ export interface PackOrderItemInput {
 
 export interface PackOrderRequest {
   items: PackOrderItemInput[]
+}
+
+export interface ReplaceItemInput {
+  id: number | string
+  /** The vegetable that is not there. */
+  missingId: number | string
+  /** The one packed instead. */
+  vegetableId: number | string
+  quantity: string
 }
 
 export interface PaymentInitResponse {

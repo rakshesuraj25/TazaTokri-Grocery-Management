@@ -145,7 +145,11 @@
     "hideConfirmPassword": "Hide confirm password",
     "showConfirmPassword": "Show confirm password",
     "updatePasswordBtn": "Update password",
-    "invalidEmail": "Enter a valid email address"
+    "invalidEmail": "Enter a valid email address",
+    "shopSendsCode": "If {{phone}} has an account, the shop will send a 6-digit code to it on WhatsApp. It can take a while, so please send us a message too.",
+    "askShopButton": "Tell the shop on WhatsApp",
+    "askShopMessage": "Hello TazaTokri, I forgot my password. I asked for a new code in the app. Please send it to me.",
+    "signupPolicies": "By creating an account you accept our <terms>terms</terms> and <privacy>privacy policy</privacy>."
   },
   "nav": {
     "shop": "Shop",
@@ -176,7 +180,11 @@
     "vegetableProfit": "Profit by vegetable",
     "missedSales": "Missed sales",
     "mandiPrices": "Mandi prices",
-    "dailyPrices": "Price suggestions"
+    "dailyPrices": "Price suggestions",
+    "customerHelp": "Customer help",
+    "stockCount": "Daily stock count",
+    "pricePoster": "Price poster",
+    "priceEffect": "Price and sales"
   },
   "roles": {
     "OWNER": "Owner",
@@ -240,7 +248,8 @@
     "viewList": "List",
     "slideBack": "Go back",
     "slideOn": "See more",
-    "resultsFor": "Results for \"{{text}}\""
+    "resultsFor": "Results for \"{{text}}\"",
+    "arrivedToday": "Arrived today"
   },
   "cart": {
     "title": "Your Cart",
@@ -303,7 +312,8 @@
       "applied": "Code {{code}} applied (−{{amount}})",
       "line": "Promo ({{code}})"
     },
-    "noAddress": "No address saved yet. Add one so we know where to deliver."
+    "noAddress": "No address saved yet. Add one so we know where to deliver.",
+    "cashLimit": "Until your first delivery, cash orders can be up to {{amount}}. Pay online or order less."
   },
   "orders": {
     "title": "My Orders",
@@ -790,6 +800,39 @@
       "noMatch": "No page found. Try another word.",
       "found_one": "{{count}} page found",
       "found_other": "{{count}} pages found"
+    },
+    "offline": {
+      "noInternet": "No internet. Keep billing: bills are saved on this phone.",
+      "waiting_one": "{{count}} bill waits on this phone:",
+      "waiting_other": "{{count}} bills wait on this phone:",
+      "needHelp_one": "{{count}} needs you",
+      "needHelp_other": "{{count}} need you",
+      "see": "See bills",
+      "title": "Bills on this phone",
+      "explain": "They are sent by themselves when the internet is back. Do not clear this browser's data before that.",
+      "sendAll": "Send now",
+      "tryAgain": "Try again",
+      "countToday": "Count it today",
+      "remove": "Remove",
+      "removeSure": "Remove this bill? The sale will not be counted anywhere.",
+      "removeYes": "Yes, remove it",
+      "stockShort": "The app has less stock than you sold. Correct the stock, then try again.",
+      "shortLine": "{{name}}: sold {{sold}} {{unit}}, app has {{has}} {{unit}}",
+      "dayClosed": "The cash of that day is already closed. The owner can count this bill today.",
+      "priceUnknown": "The price on this bill was not a price of the shop at that time.",
+      "kept": "Bill saved on this phone",
+      "cannotKeep": "This phone could not save the bill. Write it on paper and keep this page open.",
+      "sent_one": "{{count}} waiting bill saved in the app",
+      "sent_other": "{{count}} waiting bills saved in the app",
+      "refused_one": "{{count}} bill needs you. Open 'See bills'.",
+      "refused_other": "{{count}} bills need you. Open 'See bills'.",
+      "receiptTitle": "Bill saved on this phone",
+      "receiptNote": "It gets its bill number when the internet is back.",
+      "stillHere_one": "{{count}} bill still waits on this phone. Sign in here again to send it.",
+      "stillHere_other": "{{count}} bills still wait on this phone. Sign in here again to send them.",
+      "beforeClosing_one": "{{count}} bill still waits on this phone. Send it before you close the cash, or the cash will not match.",
+      "beforeClosing_other": "{{count}} bills still wait on this phone. Send them before you close the cash, or the cash will not match.",
+      "goToCounter": "Open Quick Sale"
     }
   },
   "delivery": {
@@ -1240,7 +1283,8 @@
       "bottomLeft": "Bottom left corner of the box",
       "bottomRight": "Bottom right corner of the box"
     },
-    "boxChecked": "I checked: only vegetable lines are inside the box"
+    "boxChecked": "I checked: only vegetable lines are inside the box",
+    "photoScore": "Last {{bills}} bill photos: {{right}} of {{lines}} lines read right."
   },
   "ops": {
     "healthTitle": "System & Production Operational Health",
@@ -2000,7 +2044,14 @@
       "APPROVED": "Refund approved",
       "REJECTED": "Not approved"
     },
-    "search": "Order number, name or phone"
+    "search": "Order number, name or phone",
+    "moreDetails": "More details (optional)",
+    "reasons": {
+      "SPOILED": "Spoiled or not fresh",
+      "MISSING": "Item is missing",
+      "LESS_WEIGHT": "Weight is less",
+      "WRONG_ITEM": "Wrong item came"
+    }
   },
   "buyList": {
     "title": "Tomorrow's buy list",
@@ -2014,14 +2065,29 @@
     "noHistory": "Items with too little sales history to suggest: {{count}}. Check these yourself.",
     "items": "Items to buy",
     "estimatedTotal": "Estimated cost",
-    "howItWorks": "Quantities = average daily sales × days chosen − stock in hand. Each item is placed with the supplier who charged the least last time. Change anything on the purchase form before saving.",
+    "howItWorks": "Quantities = expected sales for the days chosen − stock in hand. Each item is placed with the supplier who charged the least last time. Change anything on the purchase form before saving.",
     "noSupplier": "No recent supplier",
     "noSupplierHint": "Nobody sold these in the last 90 days. Choose the supplier and rate on the purchase form.",
     "urgent": "Urgent",
     "stockAndSales": "In stock {{stock}} · sells {{perDay}} a day",
     "atRate": "at {{rate}}",
     "startPurchase": "Start purchase",
-    "startPurchaseNoSupplier": "Start purchase, choose supplier"
+    "startPurchaseNoSupplier": "Start purchase, choose supplier",
+    "expected": "{{qty}} expected",
+    "festival": "Festival",
+    "festivalsTitle": "Festivals and fasting days",
+    "festivalInList": "Counted in this list",
+    "festivalBuys": "People usually buy: {{items}}",
+    "festivalNoItems": "None of the usual vegetables are in your catalog.",
+    "festivalExtra": "Buy extra for the festival",
+    "extra0": "No extra",
+    "extraPercent": "+{{percent}}%",
+    "festivalLearned_one": "For {{count}} of these vegetables your own earlier sales decide.",
+    "festivalLearned_other": "For {{count}} of these vegetables your own earlier sales decide.",
+    "festivalDatesEnd": "Festival dates are only filled in until {{date}}.",
+    "weekdayWaiting": "Busy weekdays are not used yet. The app needs {{needed}} days with sales and has {{days}}.",
+    "weekdayOn": "Busy weekdays are used. Tested on the last 4 weeks: about {{weekday}}% off, against {{average}}% for the plain average.",
+    "weekdayOff": "Busy weekdays are not used: on the last 4 weeks the plain average was just as close."
   },
   "vegProfit": {
     "title": "Profit by vegetable",
@@ -2332,6 +2398,191 @@
     "confirm": "Yes, change prices",
     "applied_one": "{{count}} price changed",
     "applied_other": "{{count}} prices changed",
-    "applied": "{{count}} prices changed"
+    "applied": "{{count}} prices changed",
+    "wastage": "Wastage in this price {{used}}% · really wasted {{real}}%"
+  },
+  "customerHelp": {
+    "passwordTitle": "Forgotten passwords",
+    "passwordHint": "Make a code and send it only to the number shown here. Never read it out on a call.",
+    "noRequests": "Nobody is waiting for a code.",
+    "askedAt": "Asked {{time}}",
+    "refuse": "Remove",
+    "makeCode": "Make code",
+    "newCode": "Make a new code",
+    "codeLabel": "Code:",
+    "sendCode": "Send to {{phone}} on WhatsApp",
+    "sendOnlyHere": "The code works once, for 30 minutes. It disappears when you leave this page.",
+    "codeMessage": "TazaTokri password code: {{code}}. It works for {{minutes}} minutes. Type it on the Reset Password page. Do not share it. If you did not ask for it, ignore this message.",
+    "phoneTitle": "Check a phone number",
+    "phoneHint": "A customer sent a code on WhatsApp? Copy the sender's number from WhatsApp and type the code from the message.",
+    "senderNumber": "Number the message came from",
+    "codeInMessage": "Code in the message",
+    "checkBtn": "Check number",
+    "phoneDone": "{{name}}: number checked.",
+    "phoneMismatch": "This number and code do not belong to the same account. Do not accept it.",
+    "myTitle": "Confirm your number",
+    "myHint": "Send us this ready message from {{phone}}, so we know the number is yours.",
+    "myButton": "Send on WhatsApp",
+    "myMessage": "Hello TazaTokri, this is my number. My code: {{code}}",
+    "notChecked": "Number not checked",
+    "attention_one": "{{count}} person forgot the password",
+    "attention_other": "{{count}} people forgot the password"
+  },
+  "shopContact": {
+    "title": "Shop details for customers",
+    "description": "Shown on the contact page. Leave a line empty to hide it.",
+    "legalName": "Shop's full name",
+    "complaintsName": "Person for complaints",
+    "complaintsHint": "Customers contact this person with a complaint.",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "address": "Address",
+    "preview": "See contact page",
+    "saveBtn": "Save shop details",
+    "saved": "Shop details saved"
+  },
+  "legal": {
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "refunds": "Refunds",
+    "contact": "Contact",
+    "footerAria": "Shop information",
+    "updated": "Last changed: {{date}}",
+    "questions": "Questions?",
+    "contactEmpty": "The shop has not added its contact details yet.",
+    "contactOrderProblem": "Problem with an order? Open it in the app and report it within 24 hours of delivery."
+  },
+  "stockCount": {
+    "todayTitle": "Count these today",
+    "todayHint": "Weigh or count what is really there. The app's number is shown after you save.",
+    "progress": "{{done}} of {{total}} done",
+    "nothing": "There is nothing to count today",
+    "last": "last counted {{date}}",
+    "countFor": "Counted amount of {{name}}",
+    "counted": "Counted {{qty}}",
+    "appHad": "app had {{qty}}",
+    "again": "Count again",
+    "reason": {
+      "OFTEN_WRONG": "Was wrong at the last count",
+      "WASTED": "A lot was wasted",
+      "SELLS_A_LOT": "Sells a lot",
+      "NOT_COUNTED": "Not counted for a long time"
+    },
+    "status": {
+      "MATCHED": "Correct",
+      "WAITING": "Waiting for owner",
+      "ACCEPTED": "Stock corrected",
+      "REJECTED": "Not accepted",
+      "REPLACED": "Counted again"
+    },
+    "waitingTitle": "Differences to accept",
+    "waitingHint": "Stock changes only when you accept.",
+    "noneWaiting": "No differences are waiting",
+    "accept": "Correct stock",
+    "reject": "Leave as is",
+    "accepted": "Stock corrected",
+    "attention_one": "{{count}} stock difference to accept",
+    "attention_other": "{{count}} stock differences to accept"
+  },
+  "shopRules": {
+    "title": "Stock and price rules",
+    "description": "Everything here is off until you switch it on.",
+    "keepTitle": "Keep for the counter",
+    "keepHint": "Online customers cannot order this last part of each vegetable. 0 means nothing is kept.",
+    "keepInvalid": "Enter a number from 0 to 999",
+    "wastageTitle": "Use real wastage in prices",
+    "wastageHint": "Suggested prices then use each vegetable's own wastage of the last 30 days, not the same percent for all.",
+    "saveBtn": "Save rules",
+    "saved": "Rules saved",
+    "cashTitle": "Cash limit for new customers (₹)",
+    "cashHint": "The most a customer can order with cash before their first delivery. Above it they pay online. 0 means no limit.",
+    "cashInvalid": "Enter a cash limit from 0 to 99999"
+  },
+  "ifUnavailable": {
+    "title": "If something is not available",
+    "choice": {
+      "REMOVE": "Leave it out",
+      "CALL": "Call me",
+      "REPLACE": "Send something similar"
+    },
+    "hint": {
+      "REMOVE": "You do not pay for it",
+      "CALL": "We call you before packing",
+      "REPLACE": "You never pay more than you ordered for"
+    },
+    "staff": {
+      "REMOVE": "If something is missing: leave it out",
+      "CALL": "If something is missing: call the customer first",
+      "REPLACE": "If something is missing: something similar is fine"
+    },
+    "replaceBtn": "Replace",
+    "chooseVegetable": "Choose a vegetable",
+    "quantity": "Amount of the new vegetable",
+    "priceNote": "The customer pays at most the price of the item they ordered.",
+    "replacedBy": "Replaced by {{name}}, {{qty}}",
+    "undo": "Undo",
+    "inPlaceOf": "In place of {{name}}"
+  },
+  "alerts": {
+    "myTitle": "Order alerts on this phone",
+    "myHint": "We tell you when your order is packed, on the way and delivered. Free, no WhatsApp needed.",
+    "shopOn": "Alerts on",
+    "shopOff": "Turn on alerts",
+    "failed": "Alerts could not be changed. Try again.",
+    "blocked": "Notifications are blocked for this site. Allow them in the browser's site settings, then open this page again.",
+    "install": "On an iPhone, first add this app to your home screen: tap Share, then “Add to Home Screen”. Open it from there and turn alerts on.",
+    "unsupported": "This browser cannot show alerts. Use Chrome on an Android phone."
+  },
+  "pricePoster": {
+    "heading": "Today's fresh prices",
+    "orderAt": "Order at {{site}}",
+    "preview": "Poster",
+    "language": "Poster language",
+    "choose": "Vegetables on the poster",
+    "chooseHint": "{{count}} chosen, at most {{max}}. Only vegetables in stock are listed.",
+    "chooseOne": "Choose at least one vegetable",
+    "full": "At most {{max}} fit on one poster",
+    "nothing": "No vegetable with a price is in stock now",
+    "share": "Share poster",
+    "download": "Save poster",
+    "saved": "Poster saved. Add it to your WhatsApp Status.",
+    "failed": "The poster could not be made. Try again.",
+    "shareHint": "Choose WhatsApp, then “My status”. The picture is made on this phone."
+  },
+  "priceEffect": {
+    "title": "Price and sales",
+    "subtitle": "What was sold on cheaper and on dearer days, last 90 days",
+    "emptyTitle": "Not enough days yet",
+    "emptyDesc": "A vegetable shows here after at least {{needed}} cheaper and {{needed}} dearer days with sales. The app has {{days}} days with sales so far.",
+    "colPrice": "Price",
+    "colSold": "Sold a day",
+    "colLeft": "Left after buying cost, a day",
+    "colBetter": "Left more money",
+    "cheaper": "Cheaper days",
+    "dearer": "Dearer days",
+    "noDifference": "No clear difference",
+    "costUnknown": "Buying cost not known",
+    "notEnough": "Vegetables without enough days to compare: {{count}}.",
+    "howItWorks": "The first number is for cheaper days, the second for dearer days. Busy days of the whole shop are evened out. This shows what went together, not a proven cause: weather or quality may have changed on the same days. The app never changes a price by itself."
+  },
+  "assistantCheck": {
+    "title": "Test the assistant",
+    "desc": "Asks the same {{count}} questions in three languages and marks each answer. Run it after a change of AI model or when answers look wrong.",
+    "cost": "Takes about {{minutes}} minutes and uses {{count}} of today's questions. Keep this page open.",
+    "start": "Start test",
+    "stop": "Stop",
+    "progress": "Question {{now}} of {{count}}",
+    "score": "{{right}} of {{count}} answers right",
+    "right": "Right",
+    "wrong": "Wrong",
+    "notAsked": "No answer from Google",
+    "problem": {
+      "NO_ANSWER": "It gave no answer.",
+      "WRONG_SOURCE": "It did not use the right shop data or guide part.",
+      "SHOULD_NOT_KNOW": "It should have said it does not know.",
+      "WRONG_LANGUAGE": "It answered in the wrong language.",
+      "SHOWS_NUMBER": "The answer shows a phone number."
+    }
   }
 }

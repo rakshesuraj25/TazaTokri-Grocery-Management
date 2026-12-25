@@ -8,9 +8,13 @@ import { FormMessage } from '@/components/FormMessage'
 import { Panel } from '@/components/Panel'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { toApiError } from '@/lib/api'
+import { cn } from '@/lib/utils'
 import type { OrderItemResponse } from '@/features/orders/types'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { useMyComplaint, useSubmitComplaint } from '../hooks'
+
+const REASONS = ['SPOILED', 'MISSING', 'LESS_WEIGHT', 'WRONG_ITEM'] as const
+type Reason = (typeof REASONS)[number]
 
 /** On a delivered order: report bad or missing items (within 24 hours, with a photo), or see the outcome. */
 export function ReportProblemCard({
@@ -26,6 +30,7 @@ export function ReportProblemCard({
   const submit = useSubmitComplaint(orderId)
   const [open, setOpen] = useState(false)
   const [chosen, setChosen] = useState<string[]>([])
+  const [reason, setReason] = useState<Reason | null>(null)
   const [description, setDescription] = useState('')
   const [photo, setPhoto] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -71,10 +76,14 @@ export function ReportProblemCard({
   const send = () => {
     setError(null)
     if (chosen.length === 0) return setError(t('complaints.chooseItems'))
-    if (description.trim().length < 10) return setError(t('complaints.describe'))
+    // One tap is enough; the shop reads the reason in the customer's own words.
+    const text = [reason && t(`complaints.reasons.${reason}`), description.trim()]
+      .filter(Boolean)
+      .join('. ')
+    if (text.length < 10) return setError(t('complaints.describe'))
     if (!photo) return setError(t('complaints.photoRequired'))
     submit.mutate(
-      { vegetableIds: chosen, description, photo },
+      { vegetableIds: chosen, description: text.slice(0, 500), photo },
       {
         onSuccess: () => toast.success(t('complaints.sent')),
         onError: (err) => setError(toApiError(err).message),
@@ -112,12 +121,33 @@ export function ReportProblemCard({
           })}
         </div>
       </fieldset>
-      <Field id="complaint-description" label={t('complaints.whatWrong')}>
+      <fieldset className="text-sm">
+        <legend className="mb-1.5 font-semibold">{t('complaints.whatWrong')}</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {REASONS.map((r) => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={reason === r}
+              onClick={() => setReason(reason === r ? null : r)}
+              className={cn(
+                'min-h-11 rounded-lg border px-2.5 py-1.5 text-left leading-snug font-medium transition-colors',
+                reason === r
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border bg-card hover:border-primary/40',
+              )}
+            >
+              {t(`complaints.reasons.${r}`)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <Field id="complaint-description" label={t('complaints.moreDetails')}>
         <textarea
           id="complaint-description"
           className="border-input bg-card focus-visible:border-primary focus-visible:ring-ring/25 w-full rounded-lg border p-2.5 text-base focus-visible:ring-3 focus-visible:outline-none sm:text-sm"
-          rows={3}
-          maxLength={500}
+          rows={2}
+          maxLength={450}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />

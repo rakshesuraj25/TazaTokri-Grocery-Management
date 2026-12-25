@@ -179,10 +179,10 @@ class AssistantTests {
 	void preparingAPurchaseOnlyFillsFormsPerSupplier() {
 		BuyListService buyList = mock(BuyListService.class);
 		var line = new BuyListService.BuyListLine(1L, "Onion", null, null, "KG", BigDecimal.ONE, BigDecimal.TEN, new BigDecimal("9"),
-				new BigDecimal("20"), LocalDate.of(2026, 12, 22), new BigDecimal("180"), true);
+				new BigDecimal("20"), LocalDate.of(2026, 12, 22), new BigDecimal("180"), true, null, false);
 		when(buyList.tomorrow(3)).thenReturn(new BuyListService.BuyList(LocalDate.of(2026, 12, 24), 3, 2, new BigDecimal("360"), 0,
 				List.of(new BuyListService.SupplierGroup(5L, "Mandi One", List.of(line), new BigDecimal("180")),
-						new BuyListService.SupplierGroup(6L, "Farm Two", List.of(line), new BigDecimal("180")))));
+						new BuyListService.SupplierGroup(6L, "Farm Two", List.of(line), new BigDecimal("180"))), 0, null, List.of(), null));
 		AssistantTools tools = mock(AssistantTools.class, org.mockito.Mockito.CALLS_REAL_METHODS);
 		org.springframework.test.util.ReflectionTestUtils.setField(tools, "buyList", buyList);
 

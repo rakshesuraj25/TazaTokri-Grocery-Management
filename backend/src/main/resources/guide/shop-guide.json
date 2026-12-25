@@ -199,9 +199,28 @@
         "mr": "अॅप उघडत नाही, हळू आहे किंवा इंटरनेट नाही",
         "hi": "ऐप नहीं खुल रहा, धीमा है या इंटरनेट नहीं"
       },
-      "text": "Write a paper bill and keep serving. When the app is back, enter the paper bills in it. Tell the owner.",
-      "words": "down offline internet network slow not working paper नेट बंद चालत हळू कागदी नेटवर्क बंद धीमा कागज़ कागज",
-      "buttons": []
+      "text": "No internet: keep billing on 'Quick Sale' on the same phone or computer. The bills are saved there and sent by themselves when the internet is back. Do not clear the browser's data before that. Tap 'See bills' to check them. If the app has less stock than you sold, correct the stock and tap 'Try again'. If the app does not open at all, write a paper bill and enter it later. Tell the owner.",
+      "words": "down offline internet network slow not working paper नेट बंद चालत हळू कागदी नेटवर्क बंद धीमा कागज़ कागज offline bill waiting phone ऑफलाइन बिल थांबले रुके बिल",
+      "buttons": [
+        {
+          "key": "staff.sale.title",
+          "en": "Quick Sale",
+          "mr": "त्वरित विक्री",
+          "hi": "त्वरित बिक्री"
+        },
+        {
+          "key": "staff.offline.see",
+          "en": "See bills",
+          "mr": "बिले पाहा",
+          "hi": "बिल देखें"
+        },
+        {
+          "key": "staff.offline.tryAgain",
+          "en": "Try again",
+          "mr": "पुन्हा प्रयत्न करा",
+          "hi": "फिर कोशिश करें"
+        }
+      ]
     },
     {
       "id": "confirm-order",
@@ -237,6 +256,31 @@
           "en": "Assign delivery",
           "mr": "डिलिव्हरी नेमा",
           "hi": "डिलीवरी सौंपें"
+        }
+      ]
+    },
+    {
+      "id": "order-alerts",
+      "owner": false,
+      "title": {
+        "en": "Get an alert for every new order",
+        "mr": "नवीन ऑर्डरची फोनवर सूचना",
+        "hi": "नए ऑर्डर की फ़ोन पर सूचना"
+      },
+      "text": "Open 'Orders' on the phone that should ring and tap 'Turn on alerts'. The browser asks for permission: tap Allow. A test alert comes at once. After that the phone shows an alert for every new order and every reported problem, also when the app is closed. Do this once on each phone. On an iPhone first add the app to the home screen and open it from there. Tap 'Alerts on' to switch it off. Logging out also switches it off.",
+      "words": "alert notification ring sound new order phone push bell सूचना नोटिफिकेशन घंटी नवीन ऑर्डर कळवा सूचनाएँ नोटिफ़िकेशन बजे नया",
+      "buttons": [
+        {
+          "key": "alerts.shopOff",
+          "en": "Turn on alerts",
+          "mr": "सूचना चालू करा",
+          "hi": "सूचनाएँ चालू करें"
+        },
+        {
+          "key": "alerts.shopOn",
+          "en": "Alerts on",
+          "mr": "सूचना चालू",
+          "hi": "सूचनाएँ चालू"
         }
       ]
     },
@@ -291,14 +335,26 @@
         "mr": "ऑर्डरमधील भाजी नाही किंवा खराब आहे",
         "hi": "ऑर्डर की सब्ज़ी नहीं है या खराब है"
       },
-      "text": "Tell the owner before you tap 'Pack'. If less is packed than was ordered, enter the amount really packed: the customer pays only for that. Never enter more than was weighed.",
-      "words": "missing short bad rotten not available less item order कमी नाही खराब संपली कम नहीं खराब खत्म",
+      "text": "The order shows what the customer wants when something is missing. 'Leave it out': pack 0, the customer does not pay for it. 'Call the customer first': phone before packing. 'Something similar is fine': tap 'Replace' under the item, choose a vegetable that is in stock and type its amount. The customer never pays more than for the ordered item. 'Undo' takes a wrong replacement out again. If only less is there, enter the amount really packed: the customer pays only for that. Never enter more than was weighed.",
+      "words": "missing short bad rotten not available less item order कमी नाही खराब संपली कम नहीं खराब खत्म replace replacement similar instead call customer बदली दुसरी ऐवजी बदले दूसरी जगह",
       "buttons": [
         {
           "key": "staff.orders.pack",
           "en": "Pack",
           "mr": "पॅक करा",
           "hi": "पैक करें"
+        },
+        {
+          "key": "ifUnavailable.replaceBtn",
+          "en": "Replace",
+          "mr": "दुसरी द्या",
+          "hi": "दूसरी दें"
+        },
+        {
+          "key": "ifUnavailable.undo",
+          "en": "Undo",
+          "mr": "मागे घ्या",
+          "hi": "वापस लें"
         }
       ]
     },
@@ -433,6 +489,111 @@
       ]
     },
     {
+      "id": "stock-count",
+      "owner": false,
+      "title": {
+        "en": "Count ten vegetables every day",
+        "mr": "रोज दहा भाज्या मोजणे",
+        "hi": "रोज़ दस सब्ज़ियाँ गिनना"
+      },
+      "text": "Open 'Daily stock count'. The app chooses ten vegetables: those that were wrong last time, are wasted a lot, sell a lot or were not counted for long. Weigh what is really on the shelf, type it and tap 'Save'. The app's own number is shown only afterwards, so nobody copies it. If the numbers differ, the owner sees the difference and taps 'Correct stock' or 'Leave as is'. Stock changes only after the owner accepts.",
+      "words": "count daily ten shelf weigh difference stock wrong mojani ginti मोजणी मोजा फरक स्टॉक गिनती गिनें फ़र्क",
+      "buttons": [
+        {
+          "key": "nav.stockCount",
+          "en": "Daily stock count",
+          "mr": "रोजची मोजणी",
+          "hi": "रोज़ की गिनती"
+        },
+        {
+          "key": "common.save",
+          "en": "Save",
+          "mr": "सेव्ह करा",
+          "hi": "सेव करें"
+        },
+        {
+          "key": "stockCount.accept",
+          "en": "Correct stock",
+          "mr": "स्टॉक दुरुस्त करा",
+          "hi": "स्टॉक ठीक करें"
+        },
+        {
+          "key": "stockCount.reject",
+          "en": "Leave as is",
+          "mr": "आहे तसे ठेवा",
+          "hi": "वैसा ही रहने दें"
+        }
+      ]
+    },
+    {
+      "id": "keep-for-counter",
+      "owner": true,
+      "title": {
+        "en": "Keep stock for the counter",
+        "mr": "काउंटरसाठी माल राखून ठेवणे",
+        "hi": "काउंटर के लिए माल बचाकर रखना"
+      },
+      "text": "On 'Store settings', find 'Stock and price rules'. Under 'Keep for the counter', type how many kg, bunches and pieces online customers cannot order, for example 2 kg. Tap 'Save rules'. The counter can still sell everything. 0 switches it off. 'Use real wastage in prices' makes suggested prices use each vegetable's own wastage of the last 30 days.",
+      "words": "keep reserve counter online last kg wastage percent राखून काउंटर ऑनलाइन नासाडी बचाकर रखें नुकसान",
+      "buttons": [
+        {
+          "key": "shopRules.title",
+          "en": "Stock and price rules",
+          "mr": "स्टॉक आणि भावाचे नियम",
+          "hi": "स्टॉक और भाव के नियम"
+        },
+        {
+          "key": "shopRules.keepTitle",
+          "en": "Keep for the counter",
+          "mr": "काउंटरसाठी राखून ठेवा",
+          "hi": "काउंटर के लिए बचाकर रखें"
+        },
+        {
+          "key": "shopRules.wastageTitle",
+          "en": "Use real wastage in prices",
+          "mr": "भावात खरी नासाडी धरा",
+          "hi": "भाव में असली नुकसान जोड़ें"
+        },
+        {
+          "key": "shopRules.saveBtn",
+          "en": "Save rules",
+          "mr": "नियम सेव्ह करा",
+          "hi": "नियम सेव करें"
+        }
+      ]
+    },
+    {
+      "id": "cash-limit",
+      "owner": true,
+      "title": {
+        "en": "Limit cash orders from new customers",
+        "mr": "नवीन ग्राहकांच्या रोख ऑर्डरवर मर्यादा",
+        "hi": "नए ग्राहकों के कैश ऑर्डर की सीमा"
+      },
+      "text": "On 'Store settings', find 'Stock and price rules' and type an amount under 'Cash limit for new customers (₹)'. Until a customer's first order is delivered, their open cash orders together cannot be more than this. Above it they pay online or order less. Customers who already received an order have no limit. 0 switches it off. Tap 'Save rules'.",
+      "words": "cash cod limit new customer fake order fraud रोख मर्यादा नवीन ग्राहक खोटी ऑर्डर कैश सीमा नया ग्राहक नकली",
+      "buttons": [
+        {
+          "key": "shopRules.title",
+          "en": "Stock and price rules",
+          "mr": "स्टॉक आणि भावाचे नियम",
+          "hi": "स्टॉक और भाव के नियम"
+        },
+        {
+          "key": "shopRules.cashTitle",
+          "en": "Cash limit for new customers (₹)",
+          "mr": "नवीन ग्राहकासाठी रोख मर्यादा (₹)",
+          "hi": "नए ग्राहक के लिए कैश की सीमा (₹)"
+        },
+        {
+          "key": "shopRules.saveBtn",
+          "en": "Save rules",
+          "mr": "नियम सेव्ह करा",
+          "hi": "नियम सेव करें"
+        }
+      ]
+    },
+    {
       "id": "available-today",
       "owner": false,
       "title": {
@@ -527,8 +688,8 @@
         "mr": "उद्या काय खरेदी करायचे",
         "hi": "कल क्या खरीदना है"
       },
-      "text": "Open 'Buy list'. Choose 1, 2 or 3 days. Amounts are average daily sales for those days minus the stock in hand, and each item is placed with the supplier who charged the least last time. Tap 'Start purchase' to open a filled purchase form. Nothing is saved until you check it and save.",
-      "words": "tomorrow buy plan order supplier how much उद्या खरेदी किती मागवू कल खरीदना कितना मंगाऊँ",
+      "text": "Open 'Buy list'. Choose 1, 2 or 3 days. Amounts are the expected sales for those days minus the stock in hand, and each item is placed with the supplier who charged the least last time. Expected sales start from the average day. After 60 days with sales the app also learns which weekdays are busier, and uses that only if it would have been closer than the average in the last 4 weeks. Coming festivals and fasting days are shown with the vegetables people usually buy. Choose how much extra to buy for them (none, 25%, 50% or 100%); after three such days the shop's own sales decide instead. Tap 'Start purchase' to open a filled purchase form. Nothing is saved until you check it and save.",
+      "words": "tomorrow buy plan order supplier how much उद्या खरेदी किती मागवू कल खरीदना कितना मंगाऊँ festival fasting ekadashi ganpati diwali navratri extra weekday sunday forecast सण उपवास एकादशी गणपती दिवाळी नवरात्र त्योहार व्रत दिवाली",
       "buttons": [
         {
           "key": "nav.buyList",
@@ -762,6 +923,37 @@
       ]
     },
     {
+      "id": "price-poster",
+      "owner": false,
+      "title": {
+        "en": "Share today's prices on WhatsApp Status",
+        "mr": "आजचे भाव WhatsApp Status वर लावणे",
+        "hi": "आज के दाम WhatsApp Status पर लगाना"
+      },
+      "text": "Open 'Price poster'. The app makes one picture with today's prices of the vegetables in stock. Choose the poster language and untick what you do not want; at most 24 vegetables fit. Tap 'Share poster', choose WhatsApp and then My status. If the phone cannot share, 'Save poster' keeps the picture so you can add it yourself.",
+      "words": "poster whatsapp status share picture advertise marketing prices today पोस्टर स्टेटस भाव शेअर जाहिरात दाम शेयर विज्ञापन",
+      "buttons": [
+        {
+          "key": "nav.pricePoster",
+          "en": "Price poster",
+          "mr": "भाव पोस्टर",
+          "hi": "दाम का पोस्टर"
+        },
+        {
+          "key": "pricePoster.share",
+          "en": "Share poster",
+          "mr": "पोस्टर शेअर करा",
+          "hi": "पोस्टर शेयर करें"
+        },
+        {
+          "key": "pricePoster.download",
+          "en": "Save poster",
+          "mr": "पोस्टर सेव्ह करा",
+          "hi": "पोस्टर सेव करें"
+        }
+      ]
+    },
+    {
       "id": "mandi-prices",
       "owner": true,
       "title": {
@@ -808,6 +1000,25 @@
           "en": "Missed sales",
           "mr": "हुकलेली विक्री",
           "hi": "छूटी हुई बिक्री"
+        }
+      ]
+    },
+    {
+      "id": "price-effect",
+      "owner": true,
+      "title": {
+        "en": "See what a higher or lower price does to sales",
+        "mr": "भाव कमी-जास्त केल्यावर विक्रीचे काय होते",
+        "hi": "दाम घटाने-बढ़ाने पर बिक्री का क्या होता है"
+      },
+      "text": "Open 'Price and sales'. For each vegetable the last 90 days are split into cheaper days and dearer days. You see the price, how much was sold on a day and how much money was left after the buying cost. At least 10 days of each kind are needed, so vegetables whose price hardly changed are not listed. It shows what went together, not a proven cause: weather or quality may also have changed. The app never changes a price by itself.",
+      "words": "price effect cheaper dearer raise lower increase reduce sales demand भाव वाढवला कमी केला विक्री परिणाम दाम बढ़ाया घटाया असर",
+      "buttons": [
+        {
+          "key": "nav.priceEffect",
+          "en": "Price and sales",
+          "mr": "भाव आणि विक्री",
+          "hi": "दाम और बिक्री"
         }
       ]
     },
@@ -895,6 +1106,93 @@
           "en": "Check",
           "mr": "तपासा",
           "hi": "जाँचें"
+        }
+      ]
+    },
+    {
+      "id": "forgot-password",
+      "owner": true,
+      "title": {
+        "en": "A customer forgot the password",
+        "mr": "ग्राहक पासवर्ड विसरला",
+        "hi": "ग्राहक पासवर्ड भूल गया"
+      },
+      "text": "The customer first asks for a code in the app, on 'Forgot password'. Then: 1. Open 'Customer help'. The request is under 'Forgotten passwords'. 2. Tap 'Make code'. 3. Tap the WhatsApp button. It opens a ready message to the number on the account; press send there. Send the code only to that number and never read it out on a call. The code works once, for 30 minutes. If you do not know who asked, tap 'Remove'.",
+      "words": "forgot password reset code login otp cannot log in पासवर्ड विसरला कोड लॉगिन पासवर्ड भूल कोड लॉगिन",
+      "buttons": [
+        {
+          "key": "nav.customerHelp",
+          "en": "Customer help",
+          "mr": "ग्राहक मदत",
+          "hi": "ग्राहक मदद"
+        },
+        {
+          "key": "customerHelp.makeCode",
+          "en": "Make code",
+          "mr": "कोड बनवा",
+          "hi": "कोड बनाएँ"
+        },
+        {
+          "key": "customerHelp.refuse",
+          "en": "Remove",
+          "mr": "काढा",
+          "hi": "हटाएँ"
+        }
+      ]
+    },
+    {
+      "id": "phone-check",
+      "owner": false,
+      "title": {
+        "en": "Check a customer's phone number",
+        "mr": "ग्राहकाचा फोन नंबर तपासणे",
+        "hi": "ग्राहक का फ़ोन नंबर जाँचना"
+      },
+      "text": "An order with 'Number not checked' is from a customer who has not confirmed the number yet. The customer sends a ready WhatsApp message with a code from the account page. 1. Open 'Customer help'. 2. Copy the number the message came from, and type the 6-digit code from the message. 3. Tap 'Check number'. If the app says they do not match, do not accept it.",
+      "words": "verify phone number fake customer whatsapp code नंबर तपासा खोटा ग्राहक नंबर जाँच नकली ग्राहक",
+      "buttons": [
+        {
+          "key": "nav.customerHelp",
+          "en": "Customer help",
+          "mr": "ग्राहक मदत",
+          "hi": "ग्राहक मदद"
+        },
+        {
+          "key": "customerHelp.notChecked",
+          "en": "Number not checked",
+          "mr": "नंबर तपासला नाही",
+          "hi": "नंबर जाँचा नहीं"
+        },
+        {
+          "key": "customerHelp.checkBtn",
+          "en": "Check number",
+          "mr": "नंबर तपासा",
+          "hi": "नंबर जाँचें"
+        }
+      ]
+    },
+    {
+      "id": "check-assistant",
+      "owner": true,
+      "title": {
+        "en": "Test the app's assistant",
+        "mr": "अ‍ॅपच्या सहाय्यकाची चाचणी",
+        "hi": "ऐप के सहायक की जाँच"
+      },
+      "text": "Open 'Store Settings' and find 'Test the assistant'. Tap 'Start test'. The app asks the same 20 questions in three languages and marks each answer right or wrong. It takes about 4 minutes because Google's free plan allows only a few questions a minute, and it uses 20 of your questions for the day. Run it after a change of AI model or when answers look wrong.",
+      "words": "assistant ai test check questions answers wrong सहाय्यक चाचणी प्रश्न सहायक जाँच सवाल",
+      "buttons": [
+        {
+          "key": "nav.storeSettings",
+          "en": "Store Settings",
+          "mr": "दुकान सेटिंग्ज",
+          "hi": "स्टोर सेटिंग्स"
+        },
+        {
+          "key": "assistantCheck.start",
+          "en": "Start test",
+          "mr": "चाचणी सुरू करा",
+          "hi": "जाँच शुरू करें"
         }
       ]
     }

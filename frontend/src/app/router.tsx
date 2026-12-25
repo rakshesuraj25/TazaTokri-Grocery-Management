@@ -23,6 +23,8 @@ const LandingPage = lazy(() => {
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
 const SignupPage = lazy(() => import('@/features/auth/pages/SignupPage'))
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'))
+const PolicyPage = lazy(() => import('@/features/legal/pages/PolicyPage'))
+const ContactPage = lazy(() => import('@/features/legal/pages/ContactPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 const ForbiddenPage = lazy(() => import('@/pages/ForbiddenPage'))
 
@@ -46,10 +48,14 @@ const StockPage = lazy(staffPages['/staff/stock'])
 const InventoryInsightsPage = lazy(staffPages['/staff/inventory-insights'])
 const BuyListPage = lazy(staffPages['/staff/buy-list'])
 const VegetableProfitPage = lazy(staffPages['/staff/vegetable-profit'])
+const PriceEffectPage = lazy(staffPages['/staff/price-effect'])
 const MissedSalesPage = lazy(staffPages['/staff/missed-sales'])
 const MandiPricesPage = lazy(staffPages['/staff/mandi-prices'])
 const StaffOrdersPage = lazy(staffPages['/staff/orders'])
 const StaffComplaintsPage = lazy(staffPages['/staff/complaints'])
+const StockCountPage = lazy(staffPages['/staff/stock-count'])
+const PricePosterPage = lazy(staffPages['/staff/price-poster'])
+const CustomerHelpPage = lazy(staffPages['/staff/customer-help'])
 const RiderOperationsPage = lazy(staffPages['/staff/riders'])
 const CatalogPage = lazy(staffPages['/staff/catalog'])
 const StaffCombosPage = lazy(staffPages['/staff/combos'])
@@ -102,6 +108,10 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: wrap(<LandingPage />) },
       { path: '/shop', element: wrap(<ShopPage />) },
+      { path: '/privacy', element: wrap(<PolicyPage id="privacy" />) },
+      { path: '/terms', element: wrap(<PolicyPage id="terms" />) },
+      { path: '/refunds', element: wrap(<PolicyPage id="refunds" />) },
+      { path: '/contact', element: wrap(<ContactPage />) },
       {
         element: <RouteGuard requiredRoles={['CUSTOMER', 'OWNER', 'STAFF', 'DELIVERY']} />,
         children: [
@@ -126,8 +136,11 @@ export const router = createBrowserRouter([
           { path: '/staff/sale', element: wrap(<QuickSalePage />) },
           { path: '/staff/orders', element: wrap(<StaffOrdersPage />) },
           { path: '/staff/complaints', element: wrap(<StaffComplaintsPage />) },
+          { path: '/staff/customer-help', element: wrap(<CustomerHelpPage />) },
           { path: '/staff/riders', element: wrap(<RiderOperationsPage />) },
           { path: '/staff/stock', element: wrap(<StockPage />) },
+          { path: '/staff/stock-count', element: wrap(<StockCountPage />) },
+          { path: '/staff/price-poster', element: wrap(<PricePosterPage />) },
           { path: '/staff/combos', element: wrap(<StaffCombosPage />) },
           { path: '/staff/catalog', element: wrap(<CatalogPage />) },
           { path: '/staff/catalog/new', element: wrap(<VegetableFormPage />) },
@@ -152,6 +165,7 @@ export const router = createBrowserRouter([
               { path: '/staff/cash-closing', element: wrap(<CashClosingPage />) },
               { path: '/staff/reports', element: wrap(<BusinessReportsPage />) },
               { path: '/staff/vegetable-profit', element: wrap(<VegetableProfitPage />) },
+              { path: '/staff/price-effect', element: wrap(<PriceEffectPage />) },
               { path: '/staff/missed-sales', element: wrap(<MissedSalesPage />) },
               { path: '/staff/mandi-prices', element: wrap(<MandiPricesPage />) },
               { path: '/staff/users', element: wrap(<UsersPage />) },

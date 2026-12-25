@@ -14,23 +14,31 @@ import { Stat, StatGrid } from '@/components/Stat'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
-import { fmtDate } from '@/lib/dates'
-import { formatPrice, formatQty } from '@/lib/money'
+import { addDaysIST, fmtDate, todayIST } from '@/lib/dates'
+import { dec, formatPrice, formatQty } from '@/lib/money'
 import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 import {
   useBuyList,
   type BuyListSupplierGroup,
   type CoverDays,
+  type FestivalExtra,
   type PurchasePrefill,
+  type WeekdayCheck,
 } from '../buyListApi'
+import { FestivalPanel } from '../components/FestivalPanel'
+
+/** Warn this many days before the festival dates run out. */
+const FESTIVAL_DATES_WARN_DAYS = 45
 
 /** Owner screen: what to buy tomorrow, grouped by the cheapest recent supplier. */
 export default function BuyListPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [coverDays, setCoverDays] = useState<CoverDays>(1)
-  const query = useBuyList(coverDays)
+  const [festivalExtra, setFestivalExtra] = useState<FestivalExtra>(0)
+  const query = useBuyList(coverDays, festivalExtra)
   const data = query.data
+  const festivals = data?.festivals ?? []
 
   const startPurchase = (group: BuyListSupplierGroup) => {
     const prefill: PurchasePrefill = {
@@ -72,6 +80,14 @@ export default function BuyListPage() {
           </>
         }
       />
+
+      {festivals.length > 0 && (
+        <FestivalPanel
+          festivals={festivals}
+          extra={festivalExtra}
+          onExtraChange={setFestivalExtra}
+        />
+      )}
 
       {query.isLoading ? (
         <>
@@ -121,6 +137,7 @@ export default function BuyListPage() {
               <SupplierCard
                 key={group.supplierId ?? 'none'}
                 group={group}
+                coverDays={data.coverDays}
                 onStart={() => startPurchase(group)}
               />
             ))}
@@ -133,6 +150,13 @@ export default function BuyListPage() {
               </p>
             )}
             <p>{t('buyList.howItWorks')}</p>
+            {data.forecast && <WeekdayNote check={data.forecast} />}
+            {data.festivalDatesUntil &&
+              data.festivalDatesUntil < addDaysIST(todayIST(), FESTIVAL_DATES_WARN_DAYS) && (
+                <p className="text-turmeric-foreground font-medium">
+                  {t('buyList.festivalDatesEnd', { date: fmtDate(data.festivalDatesUntil) })}
+                </p>
+              )}
           </div>
         </>
       )}
@@ -140,7 +164,36 @@ export default function BuyListPage() {
   )
 }
 
-function SupplierCard({ group, onStart }: { group: BuyListSupplierGroup; onStart: () => void }) {
+/** Says honestly whether busy weekdays are used yet, and how close the guesses were. */
+function WeekdayNote({ check }: { check: WeekdayCheck }) {
+  const { t } = useTranslation()
+  return (
+    <p data-testid="weekday-note">
+      {!check.ready
+        ? t('buyList.weekdayWaiting', { days: check.openDays, needed: check.neededDays })
+        : check.inUse
+          ? t('buyList.weekdayOn', { weekday: check.weekdayMiss, average: check.averageMiss })
+          : t('buyList.weekdayOff')}
+    </p>
+  )
+}
+
+/** The expected amount is only worth reading when it is not simply the usual day times the days chosen. */
+function differsFromUsual(line: BuyListSupplierGroup['lines'][number], coverDays: number): boolean {
+  if (line.expectedDemand == null) return false
+  const usual = dec(line.avgDailyDemand).mul(coverDays)
+  return dec(line.expectedDemand).minus(usual).abs().gt(usual.mul(0.02))
+}
+
+function SupplierCard({
+  group,
+  coverDays,
+  onStart,
+}: {
+  group: BuyListSupplierGroup
+  coverDays: number
+  onStart: () => void
+}) {
   const { t } = useTranslation()
   const { name } = useVegetableName()
   const noSupplier = group.supplierId == null
@@ -176,12 +229,17 @@ function SupplierCard({ group, onStart }: { group: BuyListSupplierGroup; onStart
                       {t('buyList.urgent')}
                     </Badge>
                   )}
+                  {line.festival && <Badge variant="success">{t('buyList.festival')}</Badge>}
                 </div>
                 <p className="text-muted-foreground text-xs">
                   {t('buyList.stockAndSales', {
                     stock: formatQtyWithUnit(line.currentStock, line.unit, t),
                     perDay: formatQtyWithUnit(line.avgDailyDemand, line.unit, t),
                   })}
+                  {differsFromUsual(line, coverDays) &&
+                    ` · ${t('buyList.expected', {
+                      qty: formatQtyWithUnit(line.expectedDemand ?? 0, line.unit, t, 1),
+                    })}`}
                 </p>
               </div>
             </div>

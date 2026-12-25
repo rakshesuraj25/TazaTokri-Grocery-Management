@@ -22,6 +22,7 @@ import {
   translatePaymentMethod,
   translatePaymentStatus,
 } from '@/lib/i18nFormatters'
+import { InPlaceOf } from './ReplaceItem'
 import type { OrderResponse } from '../types'
 
 interface StaffOrderCardProps {
@@ -121,6 +122,9 @@ export function StaffOrderCard({
             {t('orders.deliveryPrefix')} {translateDeliveryStatus(order.deliveryStatus, t)}
           </Badge>
         )}
+        {order.phoneChecked === false && !['DELIVERED', 'CANCELLED'].includes(order.status) && (
+          <Badge variant="warning">{t('customerHelp.notChecked')}</Badge>
+        )}
       </div>
 
       <div className="space-y-1 text-sm">
@@ -130,6 +134,10 @@ export function StaffOrderCard({
             {formatAddressWithPincode(order.deliveryAddress, order.deliveryPincode)}
           </span>
         </p>
+        {(order.ifUnavailable === 'CALL' || order.ifUnavailable === 'REPLACE') &&
+          (order.status === 'PLACED' || order.status === 'CONFIRMED') && (
+            <p className="pl-5.5">{t(`ifUnavailable.staff.${order.ifUnavailable}`)}</p>
+          )}
         {order.deliveryInstructions && (
           <p className="pl-5.5 font-medium break-words">
             {t('delivery.board.note', { text: order.deliveryInstructions })}
@@ -167,6 +175,7 @@ export function StaffOrderCard({
                           })
                         : formatQtyWithUnit(item.quantity, item.baseUnit, t)}
                     </p>
+                    <InPlaceOf order={order} item={item} />
                   </div>
                 </li>
               )

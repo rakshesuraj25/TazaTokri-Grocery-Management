@@ -46,11 +46,17 @@ async function parseErrorBody(res: Response): Promise<ApiError> {
   return { status: res.status, message, code, fieldErrors }
 }
 
+interface RequestOptions {
+  public?: boolean
+  /** Give up after this time and report "no connection". */
+  timeoutMs?: number
+}
+
 async function request<T>(
   method: string,
   path: string,
   body?: unknown,
-  options: { public?: boolean } = {},
+  options: RequestOptions = {},
 ): Promise<T> {
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
   const headers: Record<string, string> = {
@@ -65,16 +71,27 @@ async function request<T>(
     if (token) headers['Authorization'] = `Bearer ${token}`
   }
 
+  let timer: number | undefined
   let res: Response
   try {
-    res = await fetch(`${BASE_URL}${path}`, {
+    const answer = fetch(`${BASE_URL}${path}`, {
       method,
       headers,
       body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
     })
+    res = options.timeoutMs
+      ? await Promise.race([
+          answer,
+          new Promise<never>((_, giveUp) => {
+            timer = window.setTimeout(() => giveUp(new Error('timeout')), options.timeoutMs)
+          }),
+        ])
+      : await answer
   } catch {
     // Network failure / server down / CORS: status 0 lets the UI show "no connection"
     throw new ApiRequestError({ status: 0, message: 'Network error' })
+  } finally {
+    window.clearTimeout(timer)
   }
 
   if (res.status === 401) {
@@ -103,7 +120,7 @@ export function toApiError(err: unknown): ApiError {
 
 export const api = {
   get: <T>(path: string, opts?: { public?: boolean }) => request<T>('GET', path, undefined, opts),
-  post: <T>(path: string, body?: unknown, opts?: { public?: boolean }) =>
+  post: <T>(path: string, body?: unknown, opts?: RequestOptions) =>
     request<T>('POST', path, body, opts),
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),

@@ -45,9 +45,11 @@ import {
   CustomerOrderReceiptDialog,
   resolveOrderDocumentKind,
 } from '../components/CustomerOrderReceiptDialog'
+import { InPlaceOf } from '../components/ReplaceItem'
 import { OrderStatusStepper } from '../components/OrderStatusStepper'
 import { PendingPaymentCard } from '../components/PendingPaymentCard'
 import { DeliveryCodeCard } from '../components/DeliveryCodeCard'
+import { AlertsCard } from '@/features/push/components/AlertsCard'
 import { ReportProblemCard } from '@/features/complaints/components/ReportProblemCard'
 
 interface RazorpaySuccessPayload {
@@ -392,6 +394,7 @@ export default function CustomerOrderDetailPage() {
                         : formatQtyWithUnit(item.quantity, item.baseUnit, t)}{' '}
                       × <MoneyDisplay trimZeroPaise value={item.unitPrice} />
                     </p>
+                    <InPlaceOf order={order} item={item} />
                   </div>
                   <MoneyDisplay
                     trimZeroPaise
@@ -464,6 +467,7 @@ export default function CustomerOrderDetailPage() {
             </div>
           </Panel>
 
+          {['PLACED', 'CONFIRMED', 'PACKED'].includes(order.status) && <AlertsCard onlyWhenOff />}
           {order.status === 'DELIVERED' && (
             <ReportProblemCard orderId={order.id} items={order.items} />
           )}

@@ -28,6 +28,8 @@ import {
 import { todayIST } from '@/lib/dates'
 import { toApiError } from '@/lib/api'
 import { translateUnit } from '@/lib/i18nFormatters'
+import { aiApi } from '@/features/ai/api'
+import { photoScore } from '@/features/ai/photoScore'
 import { useCreatePurchase, useSuppliers } from '../hooks'
 import type { PurchasePrefill } from '@/features/inventory/buyListApi'
 import {
@@ -125,7 +127,10 @@ export default function NewPurchasePage() {
     if (prefill.items.length) replace(prefill.items)
   }, [prefill, suppliers.data, vegetables.data, setValue, replace])
 
+  const photoRead = useRef<VerifiedPurchaseDraftPayload['photoRead']>(undefined)
+
   const handleApplyAiDraft = (payload: VerifiedPurchaseDraftPayload) => {
+    photoRead.current = payload.photoRead
     if (payload.matchedSupplierId) {
       setValue('supplierId', payload.matchedSupplierId, { shouldDirty: true })
     }
@@ -184,6 +189,10 @@ export default function NewPurchasePage() {
       },
       {
         onSuccess: () => {
+          const read = photoRead.current
+          // Only the two counts go to our server. The purchase is saved already, so a failure here does not matter.
+          if (read)
+            aiApi.billPhotoChecked(read.id, photoScore(read.lines, values.items)).catch(() => {})
           toast.success(t('staff.purchase.purchaseSaved'))
           navigate('/staff/purchases')
         },

@@ -3,6 +3,8 @@ import { quietRegularsHandler } from './quietRegulars'
 import { staffCatalogHandler } from './staffCatalog'
 import { trendingHandler } from './trending'
 import { assistantHandlers } from './assistant'
+import { shopRulesHandler, stockCountHandlers } from './stockCount'
+import { passwordHelpHandler, shopContactHandler } from './shopContact'
 
 /**
  * Optional MSW handlers enabled ONLY when `VITE_USE_MOCKS=true` (or in unit tests).
@@ -13,5 +15,9 @@ export const devHandlers = [
   boughtTogetherHandler,
   quietRegularsHandler,
   trendingHandler,
+  shopContactHandler,
+  passwordHelpHandler,
+  shopRulesHandler,
+  ...stockCountHandlers,
   ...assistantHandlers,
 ]

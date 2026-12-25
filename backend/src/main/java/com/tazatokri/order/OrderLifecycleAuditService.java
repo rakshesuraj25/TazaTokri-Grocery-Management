@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.tazatokri.common.InvalidOrderStateException;
 import com.tazatokri.delivery.DeliveryRules;
+import com.tazatokri.push.PushService;
 
 /**
  * Validates controlled order lifecycle transitions and records an immutable audit trail
@@ -78,6 +79,14 @@ public class OrderLifecycleAuditService {
         this(historyRepo, Clock.system(DeliveryRules.IST));
     }
 
+    /** Phone alerts. Optional, so tests without them keep working. */
+    private PushService push;
+
+    @Autowired(required = false)
+    public void setPush(PushService push) {
+        this.push = push;
+    }
+
     public static void validateOrderTransition(OrderStatus from, OrderStatus to) {
         if (from == null) {
             return;
@@ -118,6 +127,9 @@ public class OrderLifecycleAuditService {
                 actorRole,
                 trimmedReason,
                 LocalDateTime.now(clock.withZone(DeliveryRules.IST))));
+        if (push != null && "ORDER".equals(dimension)) {
+            push.orderMoved(order, previousStatus, newStatus);
+        }
     }
 
     @Transactional(readOnly = true)

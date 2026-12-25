@@ -17,12 +17,15 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
 import com.tazatokri.ai.AiAssistantController;
 import com.tazatokri.ai.AiAssistantService;
+import com.tazatokri.ai.AiDtos.PhotoScore;
 import com.tazatokri.ai.AiDtos.PurchaseInvoiceDraftDto;
+import com.tazatokri.ai.AiExtractionLog;
 import com.tazatokri.ai.AiExtractionLogRepository;
 import com.tazatokri.ai.AiModelException;
 import com.tazatokri.ai.AiModelException.Reason;
@@ -122,5 +125,44 @@ class BillPhotoTests {
 		when(gemini.generateRaw(eq("backup"), any())).thenReturn(
 				reply("{\"name\":\"Onion\",\"quantity\":1,\"unit\":\"KG\",\"rate\":20,\"total\":20,\"unclear\":false}"));
 		assertEquals(1, s.readBillPhoto(PHOTO, "image/jpeg", null).items().size());
+	}
+
+	private static AiExtractionLog photo(String phone) {
+		AiExtractionLog l = new AiExtractionLog();
+		l.setId(5L);
+		l.setSourceType("IMAGE");
+		l.setActorPhone(phone);
+		return l;
+	}
+
+	private AiAssistantService withLogs(AiExtractionLogRepository logs) {
+		return new AiAssistantService(new BillPhotoReader(gemini, JSON, true, "main"), vegetables,
+				mock(SupplierRepository.class), mock(VegetablePriceRepository.class), mock(StockMovementRepository.class),
+				logs, mock(UserRepository.class));
+	}
+
+	@Test
+	void aSavedBillCountsOnceTowardsThePhotoScore() {
+		AiExtractionLogRepository logs = mock(AiExtractionLogRepository.class);
+		AiExtractionLog log = photo("9000000009");
+		when(logs.findById(5L)).thenReturn(Optional.of(log));
+		AiAssistantService s = withLogs(logs);
+		s.photoChecked(5L, 10, 9, "9000000009");
+		s.photoChecked(5L, 10, 0, "9000000009"); // a second try changes nothing
+		assertEquals(10, log.getLinesChecked());
+		assertEquals(9, log.getLinesRight());
+		when(logs.findTop20BySourceTypeAndLinesCheckedNotNullOrderByIdDesc("IMAGE")).thenReturn(List.of(log));
+		assertEquals(new PhotoScore(1, 10, 9), s.getStatus().photoScore());
+	}
+
+	@Test
+	void theScoreRefusesOtherPeoplesPhotosAndImpossibleCounts() {
+		AiExtractionLogRepository logs = mock(AiExtractionLogRepository.class);
+		when(logs.findById(5L)).thenReturn(Optional.of(photo("9000000009")));
+		AiAssistantService s = withLogs(logs);
+		assertThrows(BadRequestException.class, () -> s.photoChecked(5L, 10, 9, "9000000001"));
+		assertThrows(BadRequestException.class, () -> s.photoChecked(5L, 10, 11, "9000000009"));
+		assertThrows(BadRequestException.class, () -> s.photoChecked(5L, 0, 0, "9000000009"));
+		assertThrows(BadRequestException.class, () -> s.photoChecked(6L, 10, 9, "9000000009"));
 	}
 }

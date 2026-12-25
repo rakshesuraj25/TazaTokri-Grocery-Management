@@ -8,10 +8,7 @@ export function buildRestockItems(items: StaffCatalogItem[]): StaffCatalogItem[]
     .sort((a, b) => dec(a.stock).cmp(dec(b.stock)))
 }
 
-export function buildWhatsAppRestockText(
-  items: StaffCatalogItem[],
-  dateLabel: string,
-): string {
+export function buildWhatsAppRestockText(items: StaffCatalogItem[], dateLabel: string): string {
   const restock = buildRestockItems(items)
   if (restock.length === 0) {
     return `TazaTokri Restock (${dateLabel}): All items stocked above threshold.`
@@ -19,7 +16,9 @@ export function buildWhatsAppRestockText(
   return [
     `TazaTokri Restock List (${dateLabel})`,
     ...restock.map((i) => {
-      const status = dec(i.stock).lte(0) ? 'OUT OF STOCK' : `Low (${formatQty(i.stock)} ${i.baseUnit})`
+      const status = dec(i.stock).lte(0)
+        ? 'OUT OF STOCK'
+        : `Low (${formatQty(i.stock)} ${i.baseUnit})`
       return `- ${i.nameEn}: ${status}`
     }),
   ].join('\n')

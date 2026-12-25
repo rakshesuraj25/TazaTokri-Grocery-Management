@@ -25,6 +25,7 @@ import com.tazatokri.inventory.MovementType;
 import com.tazatokri.loyalty.LoyaltyService;
 import com.tazatokri.payment.PaymentService;
 import com.tazatokri.retention.PromoOfferService;
+import com.tazatokri.user.PhoneCheckLookup;
 import com.tazatokri.user.UserRepository;
 
 @Service
@@ -118,8 +119,24 @@ public class OrderFlowService {
                     : orders.findByDeliveryDateAndStatusOrderByIdDesc(d, status);
         }
 
+        return forStaff(list);
+    }
+
+    private PhoneCheckLookup phoneChecks;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPhoneChecks(PhoneCheckLookup phoneChecks) {
+        this.phoneChecks = phoneChecks;
+    }
+
+    /** What staff see: the order, and whether the shop has checked the customer's number. */
+    private List<OrderResponse> forStaff(List<CustomerOrder> list) {
+        if (phoneChecks == null) {
+            return list.stream().map(o -> OrderResponse.from(o, true)).toList();
+        }
+        Set<Long> checked = phoneChecks.checkedAmong(list.stream().map(CustomerOrder::getCustomerId).toList());
         return list.stream()
-                .map(o -> OrderResponse.from(o, true))
+                .map(o -> OrderResponse.from(o, true).withPhoneChecked(checked.contains(o.getCustomerId())))
                 .toList();
     }
 
@@ -131,10 +148,8 @@ public class OrderFlowService {
         if (start.isAfter(end)) {
             throw new BadRequestException("'from' date must not be after 'to' date");
         }
-        return orders.findByTokenDateBetweenAndTokenNumberIsNotNullOrderByTokenDateDescTokenNumberDesc(start, end)
-                .stream()
-                .map(o -> OrderResponse.from(o, true))
-                .toList();
+        return forStaff(orders
+                .findByTokenDateBetweenAndTokenNumberIsNotNullOrderByTokenDateDescTokenNumberDesc(start, end));
     }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -150,12 +165,9 @@ public class OrderFlowService {
     @Transactional(readOnly = true)
     public OrderResponse getForStaff(Long id) {
 
-        return OrderResponse.from(
-                orders.findWithDetailsById(id)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException("Order not found: " + id)),
-                true
-        );
+        CustomerOrder order = orders.findWithDetailsById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
+        return forStaff(List.of(order)).get(0);
     }
 
     @Transactional(readOnly = true)
@@ -245,6 +257,11 @@ public class OrderFlowService {
             );
         }
 
+        Set<Long> replaced = o.getItems().stream()
+                .map(OrderItem::getReplacesVegetableId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+
         // Sort by vegetable ID so inventory locks are acquired consistently.
         List<OrderItem> items = o.getItems().stream()
                 .sorted(Comparator.comparing(i -> i.getVegetable().getId()))
@@ -260,6 +277,11 @@ public class OrderFlowService {
                 throw new BadRequestException(
                         "Missing weight for " + item.getVegetable().getNameEn()
                 );
+            }
+
+            if (a.signum() > 0 && replaced.contains(item.getVegetable().getId())) {
+                throw new BadRequestException(item.getVegetable().getNameEn()
+                        + " was replaced by another vegetable. Pack 0 or take the replacement out");
             }
 
             BigDecimal max = item.getQuantity()
@@ -303,10 +325,11 @@ public class OrderFlowService {
 
             item.setActualQuantity(a);
 
-            item.setFinalLineTotal(
-                    a.multiply(item.getUnitPrice())
-                            .setScale(2, RoundingMode.HALF_UP)
-            );
+            BigDecimal line = a.multiply(item.getUnitPrice()).setScale(2, RoundingMode.HALF_UP);
+            // A replacement never costs more than the item it stands for, also when it weighs a little more.
+            item.setFinalLineTotal(item.getReplacesVegetableId() == null
+                    ? line
+                    : line.min(item.getEstimatedLineTotal()));
 
             itemsTotal = itemsTotal.add(item.getFinalLineTotal());
         }

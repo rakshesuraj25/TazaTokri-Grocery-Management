@@ -1,0 +1,433 @@
+{
+  "source": "Dates: Drik Panchang, set to Pune, read on 25 Dec 2026. Vegetables: common customs in Maharashtra, a starting list. Add the next year every December.",
+  "vegetables": {
+    "FAST": [
+      "potato",
+      "sweet potato",
+      "yam",
+      "colocasia",
+      "raw banana",
+      "cucumber",
+      "pumpkin",
+      "lemon",
+      "green chilli",
+      "ginger"
+    ],
+    "BHOGI": [
+      "brinjal",
+      "carrot",
+      "green peas",
+      "french beans",
+      "field beans",
+      "potato",
+      "radish",
+      "fenugreek",
+      "drumstick",
+      "spring onion"
+    ],
+    "GANPATI": [
+      "pumpkin",
+      "ridge gourd",
+      "amaranth",
+      "colocasia",
+      "colocasia leaves",
+      "sweet potato",
+      "sweet corn",
+      "cucumber",
+      "okra",
+      "snake gourd",
+      "potato",
+      "coriander",
+      "lemon",
+      "green chilli"
+    ],
+    "FEAST": [
+      "potato",
+      "tomato",
+      "cucumber",
+      "coriander",
+      "green chilli",
+      "lemon",
+      "curry leaves",
+      "ginger",
+      "green peas",
+      "cauliflower"
+    ]
+  },
+  "days": [
+    {
+      "key": "ekadashi-2027-01-03",
+      "kind": "FAST",
+      "from": "2027-01-03",
+      "to": "2027-01-03",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "bhogi-2027",
+      "kind": "BHOGI",
+      "from": "2027-01-14",
+      "to": "2027-01-15",
+      "name": {
+        "en": "Bhogi and Makar Sankranti",
+        "mr": "भोगी आणि मकर संक्रांत",
+        "hi": "भोगी और मकर संक्रांति"
+      }
+    },
+    {
+      "key": "ekadashi-2027-01-18",
+      "kind": "FAST",
+      "from": "2027-01-18",
+      "to": "2027-01-18",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-02-02",
+      "kind": "FAST",
+      "from": "2027-02-02",
+      "to": "2027-02-02",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-02-17",
+      "kind": "FAST",
+      "from": "2027-02-17",
+      "to": "2027-02-17",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-03-04",
+      "kind": "FAST",
+      "from": "2027-03-04",
+      "to": "2027-03-04",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "mahashivratri-2027",
+      "kind": "FAST",
+      "from": "2027-03-06",
+      "to": "2027-03-06",
+      "name": {
+        "en": "Mahashivratri",
+        "mr": "महाशिवरात्री",
+        "hi": "महाशिवरात्रि"
+      }
+    },
+    {
+      "key": "ekadashi-2027-03-18",
+      "kind": "FAST",
+      "from": "2027-03-18",
+      "to": "2027-03-18",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-04-02",
+      "kind": "FAST",
+      "from": "2027-04-02",
+      "to": "2027-04-02",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "gudi-padwa-2027",
+      "kind": "FEAST",
+      "from": "2027-04-07",
+      "to": "2027-04-07",
+      "name": {
+        "en": "Gudi Padwa",
+        "mr": "गुढी पाडवा",
+        "hi": "गुड़ी पड़वा"
+      }
+    },
+    {
+      "key": "ram-navami-2027",
+      "kind": "FAST",
+      "from": "2027-04-15",
+      "to": "2027-04-15",
+      "name": {
+        "en": "Ram Navami",
+        "mr": "रामनवमी",
+        "hi": "रामनवमी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-04-17",
+      "kind": "FAST",
+      "from": "2027-04-17",
+      "to": "2027-04-17",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-05-02",
+      "kind": "FAST",
+      "from": "2027-05-02",
+      "to": "2027-05-02",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-05-16",
+      "kind": "FAST",
+      "from": "2027-05-16",
+      "to": "2027-05-16",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-06-01",
+      "kind": "FAST",
+      "from": "2027-06-01",
+      "to": "2027-06-01",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-06-14",
+      "kind": "FAST",
+      "from": "2027-06-14",
+      "to": "2027-06-14",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-06-30",
+      "kind": "FAST",
+      "from": "2027-06-30",
+      "to": "2027-06-30",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-07-14",
+      "kind": "FAST",
+      "from": "2027-07-14",
+      "to": "2027-07-14",
+      "name": {
+        "en": "Ashadhi Ekadashi",
+        "mr": "आषाढी एकादशी",
+        "hi": "आषाढ़ी एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-07-29",
+      "kind": "FAST",
+      "from": "2027-07-29",
+      "to": "2027-07-29",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-08-12",
+      "kind": "FAST",
+      "from": "2027-08-12",
+      "to": "2027-08-12",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "janmashtami-2027",
+      "kind": "FAST",
+      "from": "2027-08-25",
+      "to": "2027-08-25",
+      "name": {
+        "en": "Janmashtami",
+        "mr": "जन्माष्टमी",
+        "hi": "जन्माष्टमी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-08-28",
+      "kind": "FAST",
+      "from": "2027-08-28",
+      "to": "2027-08-28",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ganesh-chaturthi-2027",
+      "kind": "GANPATI",
+      "from": "2027-09-04",
+      "to": "2027-09-04",
+      "name": {
+        "en": "Ganesh Chaturthi and Rishi Panchami",
+        "mr": "गणेश चतुर्थी आणि ऋषिपंचमी",
+        "hi": "गणेश चतुर्थी और ऋषि पंचमी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-09-11",
+      "kind": "FAST",
+      "from": "2027-09-11",
+      "to": "2027-09-11",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-09-26",
+      "kind": "FAST",
+      "from": "2027-09-26",
+      "to": "2027-09-26",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "navratri-2027",
+      "kind": "FAST",
+      "from": "2027-09-30",
+      "to": "2027-10-08",
+      "name": {
+        "en": "Navratri",
+        "mr": "नवरात्र",
+        "hi": "नवरात्रि"
+      }
+    },
+    {
+      "key": "dasara-2027",
+      "kind": "FEAST",
+      "from": "2027-10-09",
+      "to": "2027-10-09",
+      "name": {
+        "en": "Dasara",
+        "mr": "दसरा",
+        "hi": "दशहरा"
+      }
+    },
+    {
+      "key": "ekadashi-2027-10-11",
+      "kind": "FAST",
+      "from": "2027-10-11",
+      "to": "2027-10-11",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-10-25",
+      "kind": "FAST",
+      "from": "2027-10-25",
+      "to": "2027-10-25",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "diwali-2027",
+      "kind": "FEAST",
+      "from": "2027-10-29",
+      "to": "2027-10-31",
+      "name": {
+        "en": "Diwali",
+        "mr": "दिवाळी",
+        "hi": "दिवाली"
+      }
+    },
+    {
+      "key": "ekadashi-2027-11-10",
+      "kind": "FAST",
+      "from": "2027-11-10",
+      "to": "2027-11-10",
+      "name": {
+        "en": "Kartiki Ekadashi",
+        "mr": "कार्तिकी एकादशी",
+        "hi": "कार्तिकी एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-11-24",
+      "kind": "FAST",
+      "from": "2027-11-24",
+      "to": "2027-11-24",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-12-09",
+      "kind": "FAST",
+      "from": "2027-12-09",
+      "to": "2027-12-09",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    },
+    {
+      "key": "ekadashi-2027-12-23",
+      "kind": "FAST",
+      "from": "2027-12-23",
+      "to": "2027-12-23",
+      "name": {
+        "en": "Ekadashi",
+        "mr": "एकादशी",
+        "hi": "एकादशी"
+      }
+    }
+  ]
+}

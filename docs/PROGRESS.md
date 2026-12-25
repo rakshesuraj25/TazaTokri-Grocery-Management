@@ -4,8 +4,8 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 25 December 2026
-**Live:** `qa-tidb` at `1e599c1` (release PR #58). Not released yet: daily price suggestions (5.17) and the assistant's market fix.
-**Database:** Flyway at `V23` live (`V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
+**Live:** `qa-tidb` at `9a4cbfc` (release PR #60). Everything on `main` is live.
+**Database:** Flyway at `V24` live (`V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -20,6 +20,12 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 4 | Reports and smart help (no outside AI) | ✅ Done, live |
 | 5 | Smart shop: insights, mandi prices, AI assistant | ✅ Done, live; assistant on for owner and staff (Gemini free tier) |
 | 6 | Upkeep: security, health, tidy-up | 🔁 Ongoing; first round done |
+| 7 | Safety: password help, phone check, crash alerts, policy pages | ✅ Built; not live yet |
+| 8 | Correct stock: daily count, counter reserve, replacements, real wastage | ✅ Built; not live yet |
+| 9 | More customers: phone alerts, price poster, arrived today, cash limit | ✅ Built; not live yet |
+| 10 | Fast and offline: list kept in memory, counter billing without internet | ✅ Built; not live yet |
+| 11 | Smarter buying: weekday and festival forecast, price effect, bill photo score, AI test | ✅ Built; not live yet |
+| 12 | Code quality: smaller delivery files, API documents, MySQL tests on the PC, updated libraries | ✅ Built; not live yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -131,7 +137,7 @@ languages, and failed questions no longer count towards the person's daily limit
 | 5.14 | Morning message at 7 am on the dashboard: buy, may spoil, below cost, rider cash. Numbers from our reports, sentences by AI | A few real mornings |
 | 5.15 | Shop guide helper (RAG): answers from `guide/shop-guide.json` (28 parts) and names the part. The search finds the right part for 30 of 30 test questions | 27 of 30 full answers right with the real AI, with questions from staff |
 | 5.16 | "Make tomorrow's buy list" fills purchase forms, one per supplier. A person checks and saves | — |
-| 5.17 | Daily price suggestions (`/staff/price-suggestions`, not released, adds `V24`): the owner picks a city, margin and extra cost per kg; cost from our own purchases of the last 3 days, else the city's wholesale price; the AI adjusts within 15% and picks a true reason; the owner ticks and applies. Optional daily download with `DATA_GOV_API_KEY` | Real AI prices for a few days; the daily download with a real key |
+| 5.17 | Daily price suggestions (`/staff/price-suggestions`, released 25 Dec 2026, `V24`; page and real AI prices checked on live, nothing applied): the owner picks a city, margin and extra cost per kg; cost from our own purchases of the last 3 days, else the city's wholesale price; the AI adjusts within 15% and picks a true reason; the owner ticks and applies. Optional daily download with `DATA_GOV_API_KEY` | Real AI prices for a few days; the daily download with a real key |
 
 Live check, 25 December 2026: the guide answered a refund question with its source and said it did not know about
 GST invoices. Asked for APMC Pune, it answered from the average of all markets without saying so: fixed with 5.17.
@@ -165,17 +171,113 @@ offers by area.
 
 **Next upkeep items:**
 
-- [ ] The remaining 12 npm findings need major upgrades (Vitest, Vite, jsdom, i18next); plan them one at a time
-- [ ] Make the browser tests less sensitive to a slow first page load
+- [ ] Three moderate npm findings are left, in the tool that builds the offline part (never sent to customers). They go
+  away with Vite 8, which replaces the build engine: `vite.config.ts` is tuned by hand for the current one, so plan it
+  as its own task and measure the start time before and after
+- [ ] Other big versions that wait without hurry: Spring Boot 4.2, Recharts 3, ESLint 10, TypeScript 7
 - [ ] Check *Retention & Promos* and the supplier detail page at phone width with real-looking data
 - [ ] Old branch `add-db-backup` is unmerged; decide whether to keep it
 - [ ] By 31 Mar 2027: check for a fixed `jjwt` (advisory GHSA-j78m-9g88-c867). The scan accepts it until then;
   `JweDecompressionTests` proves our login tokens are not affected
 
+## Phase 7 — Safety ✅ built, not live yet
+
+Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
+
+- **Password reset that works.** The app said a code was sent, but nothing could send it. Now the request goes to
+  the owner's *Customer help* page; the owner makes a one-time code and sends it on WhatsApp to the account's
+  number. It works once, for 30 minutes, with 5 tries. Owner accounts are left out.
+- **Phone check.** The customer sends a ready WhatsApp message with a code; staff type the sender's number and the
+  code, and the app compares them. Order cards show *Number not checked*. No order is blocked.
+- **Crash alerts.** Server and website errors go to Sentry when `SENTRY_DSN` is set, without phone numbers, emails
+  or codes. Before this, nothing was ever sent.
+- **Privacy, terms, refunds and contact pages** in three languages, with links on every customer page. The owner
+  fills in the shop's details in *Store Settings* and should read the texts before the release.
+- Other websites cannot show ours inside theirs (`frontend/public/_headers`).
+- `V25` adds two columns and two tables; it has not run on the live database.
+
+## Phase 8 — Correct stock ✅ built, not live yet
+
+- **Daily count** (`/staff/stock-count`): ten vegetables a day, chosen by last difference, wastage, sales and days
+  since the last count. The app's number is hidden until the count is saved. Staff counts wait for the owner; the
+  stock changes only when the owner accepts, by the difference, so sales made in between are not lost.
+- **Kept for the counter**: the owner sets how many kg, bunches and pieces online customers cannot order (Store
+  Settings, 0 = off). Checked in the shop, baskets, combos and when an order is placed. The counter may sell it all.
+- **If something is not available**: the customer chooses at checkout (leave out, call me, something similar). While
+  packing, staff can replace an item only when the customer allowed it. A replacement never costs more than the
+  ordered item, also when it weighs a little more. Undo puts everything back.
+- **Real wastage in prices**: wasted ÷ bought per vegetable over 30 days, from 3 purchases on, at most 30%. The owner
+  switches it on; until then prices use the fixed percent and the real one is only shown.
+- Migration `V26` (new tables `shop_rules`, `stock_counts`; two new empty columns).
+
+## Phase 9 — More customers ✅ built, not live yet
+
+- **Phone alerts, free** (`push/`): a new order or a reported problem rings on phones where the owner or staff switched
+  alerts on (Orders page). Customers can switch on alerts for their own order (Account, and on an open order). No new
+  library and no account needed: the app makes its own key pair the first time and keeps it in `push_keys`. The text is
+  locked for each phone (RFC 8291, checked with the example of the standard). Sent after the order is saved, in the
+  background; a failed alert never stops an order. Only the real push services can be called. On an iPhone the app must
+  first be added to the home screen.
+- **Price poster** (`/staff/price-poster`): today's prices as one picture for WhatsApp Status, up to 24 vegetables in
+  stock, in Marathi, Hindi or English. Made on the phone, nothing is uploaded.
+- **"Arrived today"** on shop cards, from today's completed purchases.
+- **Report a problem with one tap**: four reasons; typing is optional. Photo, 24 hours and the owner's decision stay.
+- **Cash limit for new customers** (Store Settings, 0 = off): counts all open cash orders until the first delivery.
+- Migration `V27` (new tables `push_keys`, `push_subscriptions`; one new column, 0 for everybody).
+
+## Phase 10 — Fast and offline ✅ built, not live yet
+
+- **Vegetable list from memory** (`catalog/CatalogCache`): customers get the same list for up to 30 seconds without
+  asking the database again. A new price, sale, purchase, stock change or shop limit throws it away at once, after the
+  change is saved. An order never uses this copy.
+- **Counter billing without internet** (Quick Sale): when there is no internet, or no answer within 15 seconds, the bill
+  is saved on the phone and the customer still gets a receipt. Bills go to the server by themselves later, with their own
+  time and price. The bill's key makes sure that nothing is billed twice.
+- **What stays strict**: stock never goes below zero, a day whose cash is closed does not change, and the price must have
+  been a price of the shop at that time. A bill that breaks one of these waits in "See bills" with the reason. Only the
+  owner can count a bill of a closed day today, or remove one.
+- Cash closing warns when bills still wait on that phone. A bill waits on the phone where it was made: clearing that
+  browser's data loses it.
+- Checked with the built app and the internet switched off: open, bill, refresh, internet back, bill sent.
+- Migration `V28` (one new empty column, `sales.sold_offline_at`).
+
+## Phase 11 — Smarter buying ✅ built, not live yet
+
+- **Weekday pattern** (`forecast/WeekdayPattern`): needs 60 days with sales. Every time it is tested on the last 4 weeks
+  against the plain average, and it is used only when it was closer. The buy list says which way is used and by how much
+  both were off.
+- **Festivals and fasting days** (`resources/festivals/festivals.json`): Ekadashi, Sankranti, Ganesh Chaturthi, Navratri,
+  Diwali and more, with what people usually buy. The owner picks the extra (0, 25, 50 or 100%); 0 is the start. After three
+  earlier festivals of the same kind, the shop's own sales decide. **Dates are filled in for 2027 only: add the next year
+  every December.** The page warns 45 days before they run out. The vegetable lists are a starting list; the owner should
+  check them.
+- **Price and sales** (`/staff/price-effect`, owner): sales on cheaper and dearer days of the last 90 days. It shows what
+  went together, not a cause, and never changes a price.
+- **Bill photo score**: after a purchase from a photo is saved, the app counts how many lines the AI had right. Only two
+  counts are kept, no bill text. Photo reading itself is still off.
+- **Test the assistant** (Store Settings): 20 fixed questions in three languages, asked one by one. It checks whether the
+  right data was used and whether the assistant says "I don't know" when it should.
+- Migration `V29` (two empty columns, `ai_extraction_logs.lines_checked` and `lines_right`).
+
+## Phase 12 — Code quality ✅ built, not live yet
+
+- **Delivery code in five files**: `DeliveryService` (the steps), `DeliveryBoard` (lists), `DeliveryCodes` (customer's
+  code), `DeliveryPhotos` (photos at the door), `DeliveryAccess` (who may do what). The tests did not change.
+- **API document** ([docs/api](api/ENDPOINTS.md)): 216 addresses with the roles that may call them; 16 are open without
+  sign-in. It is made by a test, so the live app has no such page.
+- **All backend tests on a PC**: `MySqlForTests` starts an empty MySQL in Docker. GitHub uses the same way.
+- **Browser tests**: a cash bill sent exactly once, a bill without internet, buy list to purchase form, staff kept out of
+  owner pages, customer pages on a 360 px phone in three languages.
+- **Libraries**: Spring Boot 4.1.4, Razorpay, AWS, JJWT; i18next 27 (security fix), Vitest 5, jsdom 29. Frontend findings
+  went from 12 (3 critical) to 3 moderate.
+- **SQL Server practice** is on its own branch, `practice-sql-server`, and is never merged: all 55 tables, sample data
+  and the MySQL-only queries, started with one script. The app itself does not run on it.
+
 ## Release history (recent)
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #60 | `9a4cbfc` | Daily price suggestions (#59) and the assistant's market fix; `V24` |
 | #58 | `1e599c1` | Screen and speed round (#56) and AI helpers (#57); `V23` |
 | #55 | `bc4c28d` | Assistant's free-limit fix (#54) |
 | #53 | `d991819` | Mandi spellings matched to our vegetable names (#52) |

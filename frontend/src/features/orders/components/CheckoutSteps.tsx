@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  ArrowRightLeft,
   Banknote,
   Check,
   CreditCard,
@@ -33,7 +34,7 @@ import { formatClock } from '@/lib/i18nFormatters'
 import { mulMoney, subMoney, formatPrice } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import type Decimal from 'decimal.js'
-import type { OrderPaymentMethod } from '../types'
+import type { IfUnavailable, OrderPaymentMethod } from '../types'
 
 export type CheckoutStep = 1 | 2 | 3
 
@@ -183,11 +184,14 @@ export function CheckoutPaymentStep({
   activeStep,
   paymentMethod,
   onlineDisabled,
+  cashNote,
   onSelectMethod,
 }: {
   activeStep: boolean
   paymentMethod: OrderPaymentMethod
   onlineDisabled: boolean
+  /** Set when this order is more than a new customer may pay with cash. */
+  cashNote?: string | null
   onSelectMethod: (method: OrderPaymentMethod) => void
 }) {
   const { t } = useTranslation()
@@ -237,6 +241,57 @@ export function CheckoutPaymentStep({
           {t('checkout.onlineUnavailableNow')}
         </p>
       )}
+      {cashNote && (
+        <p
+          role="alert"
+          className="text-tomato bg-tomato-light rounded-lg px-3 py-2 text-sm font-medium"
+        >
+          {cashNote}
+        </p>
+      )}
+    </StepCard>
+  )
+}
+
+const MISSING_CHOICES: IfUnavailable[] = ['REMOVE', 'CALL', 'REPLACE']
+
+/** What to do when a vegetable is finished or not good enough. */
+export function CheckoutMissingStep({
+  value,
+  onChange,
+}: {
+  value: IfUnavailable
+  onChange: (value: IfUnavailable) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <StepCard icon={<ArrowRightLeft aria-hidden />} title={t('ifUnavailable.title')}>
+      <div
+        className="grid grid-cols-1 gap-2 sm:max-lg:grid-cols-3"
+        role="radiogroup"
+        aria-label={t('ifUnavailable.title')}
+      >
+        {MISSING_CHOICES.map((choice) => (
+          <button
+            key={choice}
+            type="button"
+            role="radio"
+            aria-checked={value === choice}
+            onClick={() => onChange(choice)}
+            className={choiceClass(value === choice)}
+          >
+            <ChoiceDot active={value === choice} />
+            <span className="min-w-0">
+              <span className="block leading-snug font-semibold break-words">
+                {t(`ifUnavailable.choice.${choice}`)}
+              </span>
+              <span className="text-muted-foreground block text-xs">
+                {t(`ifUnavailable.hint.${choice}`)}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
     </StepCard>
   )
 }

@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -29,6 +30,22 @@ public class ScheduledJobs {
 		this.gateway = gateway;
 	}
 
+	private SentryErrorReporter reporter;
+
+	@Autowired(required = false)
+	public void setReporter(SentryErrorReporter reporter) {
+		this.reporter = reporter;
+	}
+
+	/** Nobody is looking at the screen when a background job fails, so it must be reported. */
+	private void failed(String job, Exception e) {
+		if (reporter != null) {
+			reporter.captureException("BACKGROUND_JOB_FAILED", job, e);
+		} else {
+			log.error("{} failed", job, e);
+		}
+	}
+
 	@Scheduled(initialDelay = 30_000, fixedDelay = 60_000)
 	public void expireUnpaidOrders() {
 		String jobCorrId = "job-expiry-" + UUID.randomUUID().toString().substring(0, 8);
@@ -39,7 +56,7 @@ public class ScheduledJobs {
 				log.info("Expired {} unpaid order(s)", n);
 			}
 		} catch (Exception e) {
-			log.error("Expiry job failed", e);
+			failed("order expiry job", e);
 		} finally {
 			MDC.remove(CorrelationIdFilter.MDC_CORRELATION_ID);
 		}
@@ -58,7 +75,7 @@ public class ScheduledJobs {
 				log.info("Processed {} refund(s)", n);
 			}
 		} catch (Exception e) {
-			log.error("Refund job failed", e);
+			failed("refund job", e);
 		} finally {
 			MDC.remove(CorrelationIdFilter.MDC_CORRELATION_ID);
 		}

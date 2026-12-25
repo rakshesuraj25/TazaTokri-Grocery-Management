@@ -1,5 +1,7 @@
 package com.tazatokri.basket;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.tazatokri.shop.ShopRulesService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
@@ -292,6 +294,14 @@ public class BasketService {
         b.getItems().addAll(nextItems);
     }
 
+    /** Optional, so tests without the owner's limits keep working. */
+    private ShopRulesService shopRules;
+
+    @Autowired(required = false)
+    public void setShopRules(ShopRulesService shopRules) {
+        this.shopRules = shopRules;
+    }
+
     private List<SavedBasketDto> enrichBaskets(List<SavedBasket> list, Long customerId) {
         if (list.isEmpty()) return List.of();
 
@@ -327,6 +337,9 @@ public class BasketService {
         }
 
         LocalDate todayIst = LocalDate.now(IST);
+        ShopRulesService.CounterReserve reserve = shopRules == null
+                ? ShopRulesService.CounterReserve.NONE
+                : shopRules.counterReserve();
 
         return list.stream().map(b -> {
             BigDecimal estTotal = BigDecimal.ZERO;
@@ -346,7 +359,8 @@ public class BasketService {
                 BigDecimal reqBaseQty = qtyInBase.multiply(BigDecimal.valueOf(item.getCount()));
 
                 BigDecimal basePrice = priceByVegId.get(v.getId());
-                BigDecimal stock = stockByVegId.getOrDefault(v.getId(), BigDecimal.ZERO);
+                BigDecimal stock = reserve.online(v.getBaseUnit(),
+                        stockByVegId.getOrDefault(v.getId(), BigDecimal.ZERO));
 
                 boolean unitActive = u != null && u.isActive();
                 boolean availableToday = v.isActive()

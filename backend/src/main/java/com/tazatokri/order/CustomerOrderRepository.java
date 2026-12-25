@@ -57,6 +57,17 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
             """)
      List<Long> findExpiredPendingIds(@Param("before") LocalDateTime before);
 
+    boolean existsByCustomerIdAndStatus(Long customerId, OrderStatus status);
+
+    /** Cash orders of this customer that are still on their way. */
+    @Query("""
+            select sum(o.estimatedTotal) from CustomerOrder o
+            where o.customerId = :customerId
+              and o.paymentMethod = com.tazatokri.order.OrderPaymentMethod.COD
+              and o.status not in (com.tazatokri.order.OrderStatus.CANCELLED, com.tazatokri.order.OrderStatus.DELIVERED)
+            """)
+    BigDecimal openCashTotal(@Param("customerId") Long customerId);
+
     /** Every order placed in the period, whatever its status (missed-sales report). */
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     @Query("""
@@ -148,6 +159,24 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
             group by i.vegetable.id
             """)
     List<OrderItemDemand> summarizeValidOrderDemandBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    interface DaySold {
+        Long getVegetableId();
+        LocalDate getDay();
+        BigDecimal getQty();
+        BigDecimal getMoney();
+    }
+
+    @Query("""
+            select i.vegetable.id as vegetableId, cast(i.order.createdAt as LocalDate) as day,
+                   sum(coalesce(i.actualQuantity, i.quantity)) as qty,
+                   sum(coalesce(i.finalLineTotal, i.estimatedLineTotal)) as money
+            from OrderItem i
+            where i.order.createdAt >= :from and i.order.createdAt < :to
+              and i.order.status not in (com.tazatokri.order.OrderStatus.CANCELLED, com.tazatokri.order.OrderStatus.PENDING_PAYMENT)
+            group by i.vegetable.id, cast(i.order.createdAt as LocalDate)
+            """)
+    List<DaySold> soldPerDay(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
     interface CustomerOrderMetrics {
         Long getCustomerId();
