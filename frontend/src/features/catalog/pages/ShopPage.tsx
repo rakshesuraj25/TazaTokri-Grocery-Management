@@ -50,6 +50,9 @@ import { VegetableCard } from '../components/VegetableCard'
 const SHOP_VIEW_KEY = 'tazatokri-shop-view'
 type ShopView = 'card' | 'row'
 
+/** How long the parts above the list may keep the vegetables waiting. */
+const LONGEST_WAIT_MS = 1000
+
 /** True until a request has answered, or failed, for the first time. */
 const isFirstTry = (request: { isLoading: boolean; failureCount: number }) =>
   request.isLoading && request.failureCount === 0
@@ -143,10 +146,22 @@ export default function ShopPage() {
   const query = search.trim()
   /** Somebody who searches or filters wants the vegetables, not the welcome and the offers above them. */
   const onlyResults = query !== '' || category !== 'ALL' || inStockOnly
-  /** The parts above the list have their own requests. They appear together, so nothing jumps while reading. */
-  const isOpening =
-    catalog.isPending ||
-    (!onlyResults && [trending, publicCombos, pastOrders, savedBaskets].some(isFirstTry))
+  /**
+   * The parts above the list have their own requests. They appear together with it, so nothing jumps while
+   * reading, but they may hold the vegetables back for a moment only. Once shown, the list never goes away
+   * again: a part that failed asks again when it is drawn, which must not close the page.
+   */
+  const [opened, setOpened] = useState(false)
+  const listReady = !catalog.isPending
+  const partsReady =
+    onlyResults || ![trending, publicCombos, pastOrders, savedBaskets].some(isFirstTry)
+  if (!opened && listReady && partsReady) setOpened(true)
+  useEffect(() => {
+    if (opened || !listReady) return
+    const timer = setTimeout(() => setOpened(true), LONGEST_WAIT_MS)
+    return () => clearTimeout(timer)
+  }, [opened, listReady])
+  const isOpening = !opened
 
   const subtotal = useMemo(
     () =>
