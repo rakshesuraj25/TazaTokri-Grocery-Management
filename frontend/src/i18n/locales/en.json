@@ -475,7 +475,12 @@
       "lowStock": "Low",
       "viewLabel": "View",
       "viewGrid": "Cards",
-      "viewList": "List"
+      "viewList": "List",
+      "receiptStoreName": "Shop name",
+      "receiptPhone": "Shop phone number",
+      "receiptAddress": "Shop address",
+      "receiptFooter": "Message at the bottom",
+      "receiptTel": "Phone: {{phone}}"
     },
     "stock": {
       "title": "Stock",
@@ -961,7 +966,8 @@
       "noAddress": "Address not found",
       "refused": "Customer refused",
       "other": "Other"
-    }
+    },
+    "earlierTries": "Earlier tries"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -1141,7 +1147,8 @@
     "separately": "Separately {{amount}}",
     "rowVegetable": "Vegetable {{number}}",
     "rowSize": "Size name {{number}}",
-    "rowAmount": "Amount {{number}}"
+    "rowAmount": "Amount {{number}}",
+    "nameExample": "Daily cooking pack"
   },
   "baskets": {
     "sectionTitle": "Saved & Recurring Baskets",
@@ -1302,7 +1309,11 @@
     "dbDegraded": "Connection Issue",
     "lastBackupStatus": "Last Database Backup",
     "backupReady": "Script Ready (Not Run Yet)",
-    "storageAndProviders": "Storage & Optional Providers"
+    "storageAndProviders": "Storage & Optional Providers",
+    "photos": "Delivery photos: {{place}}",
+    "crashAlerts": "Crash alerts",
+    "on": "{{name}}: on",
+    "off": "{{name}}: off"
   },
   "sales": {
     "paperWidth": "Paper size",

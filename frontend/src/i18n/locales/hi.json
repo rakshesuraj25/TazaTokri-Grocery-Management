@@ -462,7 +462,12 @@
       "lowStock": "कम",
       "viewLabel": "दिखाएँ",
       "viewGrid": "कार्ड",
-      "viewList": "सूची"
+      "viewList": "सूची",
+      "receiptStoreName": "दुकान का नाम",
+      "receiptPhone": "दुकान का फ़ोन नंबर",
+      "receiptAddress": "दुकान का पता",
+      "receiptFooter": "रसीद के नीचे का संदेश",
+      "receiptTel": "फ़ोन: {{phone}}"
     },
     "stock": {
       "searchVeg": "स्टॉक खोजें...",
@@ -948,7 +953,8 @@
       "noAddress": "पता नहीं मिला",
       "refused": "ग्राहक ने मना किया",
       "other": "अन्य"
-    }
+    },
+    "earlierTries": "पहले की कोशिशें"
   },
   "pricing": {
     "priceSet": "दाम तय",
@@ -1141,7 +1147,8 @@
     "separately": "अलग-अलग लेने पर {{amount}}",
     "rowVegetable": "सब्ज़ी {{number}}",
     "rowSize": "माप का नाम {{number}}",
-    "rowAmount": "मात्रा {{number}}"
+    "rowAmount": "मात्रा {{number}}",
+    "nameExample": "रोज़ की सब्ज़ी का पैक"
   },
   "baskets": {
     "sectionTitle": "सेव की गई और नियमित बास्केट्स",
@@ -1302,7 +1309,11 @@
     "dbDegraded": "कनेक्शन समस्या",
     "lastBackupStatus": "अंतिम डेटाबेस बैकअप",
     "backupReady": "स्क्रिप्ट तैयार (अभी तक नहीं चला)",
-    "storageAndProviders": "स्टोरेज और वैकल्पिक प्रदाता"
+    "storageAndProviders": "स्टोरेज और वैकल्पिक प्रदाता",
+    "photos": "डिलीवरी की फ़ोटो: {{place}}",
+    "crashAlerts": "गड़बड़ी की सूचनाएँ",
+    "on": "{{name}}: चालू",
+    "off": "{{name}}: बंद"
   },
   "sales": {
     "paperWidth": "कागज़ का आकार",

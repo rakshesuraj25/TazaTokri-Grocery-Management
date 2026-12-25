@@ -462,7 +462,12 @@
       "lowStock": "कमी",
       "viewLabel": "दाखवा",
       "viewGrid": "कार्ड",
-      "viewList": "यादी"
+      "viewList": "यादी",
+      "receiptStoreName": "दुकानाचे नाव",
+      "receiptPhone": "दुकानाचा फोन नंबर",
+      "receiptAddress": "दुकानाचा पत्ता",
+      "receiptFooter": "पावतीच्या शेवटचा संदेश",
+      "receiptTel": "फोन: {{phone}}"
     },
     "stock": {
       "searchVeg": "स्टॉक शोधा...",
@@ -948,7 +953,8 @@
       "noAddress": "पत्ता सापडत नाही",
       "refused": "ग्राहकाने घेतले नाही",
       "other": "इतर"
-    }
+    },
+    "earlierTries": "आधीचे प्रयत्न"
   },
   "pricing": {
     "priceSet": "दर ठरलेला",
@@ -1141,7 +1147,8 @@
     "separately": "वेगळे घेतल्यास {{amount}}",
     "rowVegetable": "भाजी {{number}}",
     "rowSize": "मापाचे नाव {{number}}",
-    "rowAmount": "प्रमाण {{number}}"
+    "rowAmount": "प्रमाण {{number}}",
+    "nameExample": "रोजच्या भाजीचा पॅक"
   },
   "baskets": {
     "sectionTitle": "सेव्ह केलेल्या आणि नियमित बास्केट्स",
@@ -1302,7 +1309,11 @@
     "dbDegraded": "कनेक्शन समस्या",
     "lastBackupStatus": "शेवटचा डेटाबेस बॅकअप",
     "backupReady": "स्क्रिप्ट तयार (अद्याप चालवलेली नाही)",
-    "storageAndProviders": "स्टोरेज आणि पर्यायी सेवा"
+    "storageAndProviders": "स्टोरेज आणि पर्यायी सेवा",
+    "photos": "डिलिव्हरीचे फोटो: {{place}}",
+    "crashAlerts": "बिघाडाच्या सूचना",
+    "on": "{{name}}: चालू",
+    "off": "{{name}}: बंद"
   },
   "sales": {
     "paperWidth": "कागदाचा आकार",
