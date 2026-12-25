@@ -28,6 +28,7 @@ import { ListSkeleton } from '@/components/Skeletons'
 import { StatusBadge } from '@/components/StatusBadge'
 import { AccountSecuritySection } from '@/features/auth/components/AccountSecuritySection'
 import { ChangePasswordForm } from '@/features/auth/components/ChangePasswordForm'
+import { OwnerName } from '@/features/auth/components/OwnerName'
 import { WorkAccountActions } from '@/features/auth/components/WorkAccountActions'
 import { useLogout } from '@/features/auth/hooks'
 import { useAuthStore } from '@/features/auth/store'
@@ -117,7 +118,11 @@ export default function AccountPage() {
               {displayName.trim().charAt(0).toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="text-base leading-tight font-bold break-words">{displayName}</h2>
+              {user?.roles.includes('OWNER') ? (
+                <OwnerName name={displayName} />
+              ) : (
+                <h2 className="text-base leading-tight font-bold break-words">{displayName}</h2>
+              )}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {user?.phone && (
                   <span className="text-muted-foreground money-num text-sm">{user.phone}</span>

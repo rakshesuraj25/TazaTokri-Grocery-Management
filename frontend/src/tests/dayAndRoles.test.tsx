@@ -9,6 +9,8 @@ import { CustomerAccountOnly } from '@/features/auth/components/CustomerAccountO
 import { GreetingBand } from '@/features/auth/components/Greeting'
 import { WorkHomeLink } from '@/features/auth/components/WorkHomeLink'
 import { greetingFor } from '@/features/auth/greeting'
+import { accountApi } from '@/features/auth/api'
+import { OwnerName } from '@/features/auth/components/OwnerName'
 import { useAuthStore } from '@/features/auth/store'
 import type { Role } from '@/features/auth/types'
 import { flyToCart, useFlights } from '@/features/cart/flights'
@@ -126,6 +128,7 @@ describe('the account page', () => {
     expect(screen.getByTestId('work-home-link')).toHaveAttribute('href', '/staff/dashboard')
     expect(screen.queryByRole('heading', { name: i18n.t('addresses.title') })).toBeNull()
     expect(screen.getByRole('heading', { name: i18n.t('account.securityTitle') })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Change your name' })).toBeVisible()
   })
 
   it('shows customers their orders and addresses', () => {
@@ -134,6 +137,40 @@ describe('the account page', () => {
     expect(addresses).toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: i18n.t('addresses.title') })).toBeVisible()
     expect(screen.queryByTestId('work-home-link')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Change your name' })).toBeNull()
+  })
+})
+
+describe("the owner's own name", () => {
+  it('is saved from the account page and used in the greeting', async () => {
+    const user = userEvent.setup()
+    const saved = vi.spyOn(accountApi, 'updateOwnerName').mockResolvedValue({
+      id: 1,
+      fullName: 'New Name',
+      phone: '9000000000',
+      email: null,
+      roles: 'OWNER',
+    })
+    signIn('OWNER')
+    const show = () => (
+      <QueryClientProvider client={new QueryClient()}>
+        <GreetingBand title="Business Overview" />
+        <OwnerName name={useAuthStore.getState().user?.fullName ?? ''} />
+      </QueryClientProvider>
+    )
+    const { rerender } = render(show())
+    await user.click(screen.getByRole('button', { name: 'Change your name' }))
+    const field = screen.getByLabelText('Your name')
+    await user.clear(field)
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    await user.type(field, ' New Name ')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(saved).toHaveBeenCalledWith({ fullName: 'New Name' })
+    expect(await screen.findByText(/^Good .*, New$/)).toBeInTheDocument()
+    expect(useAuthStore.getState().user?.roles).toEqual(['OWNER'])
+    rerender(show())
+    expect(screen.getByRole('heading', { name: 'New Name' })).toBeVisible()
   })
 })
 

@@ -1330,7 +1330,11 @@
     "viewRewardsBtn": "View Rewards",
     "securityTitle": "Account security",
     "rewardsTitle": "Loyalty points",
-    "rewardsHint": "See your points and how you earned them."
+    "rewardsHint": "See your points and how you earned them.",
+    "changeName": "Change your name",
+    "yourName": "Your name",
+    "nameHint": "Used in the greeting, and as the seller's name on bills you print.",
+    "nameSaved": "Your name is saved"
   },
   "overview": {
     "title": "Business Overview",

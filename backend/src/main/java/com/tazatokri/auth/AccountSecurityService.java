@@ -171,6 +171,11 @@ public class AccountSecurityService {
             @NotBlank(message = "Verification token is required")
             String challengeToken) {}
 
+    public record ChangeNameRequest(
+            @NotBlank(message = "Name is required")
+            @Size(max = 100, message = "Name can have at most 100 letters") String fullName) {
+    }
+
     public record ChangeEmailRequest(
             @NotBlank(message = "New email is required")
             @Email(message = "Enter a valid email address")
@@ -404,6 +409,16 @@ public class AccountSecurityService {
                 toUserResponse(saved),
                 freshToken,
                 jwtService.getExpirationMinutes(saved));
+    }
+
+    @Transactional
+    public UserResponse updateOwnerName(String authenticatedPhone, ChangeNameRequest request) {
+        User user = loadActiveUser(authenticatedPhone);
+        if (!user.getRoles().contains(Role.OWNER)) {
+            throw new BadRequestException("Only shop owner accounts can change their name here");
+        }
+        user.setFullName(request.fullName().trim().replaceAll("\\s+", " "));
+        return toUserResponse(userRepository.save(user));
     }
 
     @Transactional(readOnly = true)

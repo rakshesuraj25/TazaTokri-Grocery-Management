@@ -30,6 +30,24 @@ import com.tazatokri.user.UserRepository;
 
 class OwnerPhoneUpdateTests {
 
+    @Test
+    void ownerPutsTheirOwnNameAndStaffCannot() throws Exception {
+        Harness h = harness();
+        var saved = h.service().updateOwnerName("9999999999",
+                new AccountSecurityService.ChangeNameRequest("  Test   Person "));
+        assertEquals("Test Person", saved.getFullName());
+        assertEquals("Test Person", h.store().get(1L).getFullName());
+
+        assertThrows(BadRequestException.class, () -> h.service().updateOwnerName("9888888888",
+                new AccountSecurityService.ChangeNameRequest("Someone Else")));
+        assertEquals("Shop Staff", h.store().get(2L).getFullName());
+
+        Method address = AccountController.class.getMethod("updateOwnerName",
+                AccountSecurityService.ChangeNameRequest.class,
+                org.springframework.security.core.Authentication.class);
+        assertEquals("hasRole('OWNER')", address.getAnnotation(PreAuthorize.class).value());
+    }
+
     private static final String JWT_SECRET = "test-isolated-jwt-secret-for-tests-only-must-be-32bytes-long";
 
     private record Harness(AccountSecurityService service, Map<Long, User> store, JwtService jwtService) {}
