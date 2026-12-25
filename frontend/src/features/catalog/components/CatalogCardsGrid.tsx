@@ -58,9 +58,11 @@ export function CatalogCardsGrid({
         })
 
         return (
+          // The five rows of a card share their height with the cards beside it, so prices, stock bars and
+          // switches stand on one line across the page however long a name is.
           <Card
             key={veg.id}
-            className="hover:border-primary/40 flex flex-col gap-3 p-3.5 transition-colors"
+            className="row-span-5 grid grid-rows-subgrid gap-y-2.5 p-3.5 transition-colors"
           >
             <div className="flex items-start gap-3">
               <VegetableImage
@@ -97,23 +99,7 @@ export function CatalogCardsGrid({
                     {subtitle(veg)}
                   </p>
                 )}
-                <PriceLine
-                  name={name(veg)}
-                  price={pricePerUnit}
-                  unitLabel={unitLabel}
-                  onEdit={
-                    isOwner && onQuickPrice
-                      ? () =>
-                          onQuickPrice({
-                            id: veg.id,
-                            name: name(veg),
-                            baseUnit: veg.baseUnit,
-                            currentPrice: pricePerUnit,
-                          })
-                      : undefined
-                  }
-                />
-                <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+                <p className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
                   <span
                     aria-hidden
                     className={cn(
@@ -123,19 +109,38 @@ export function CatalogCardsGrid({
                   />
                   {translateCategory(veg.categoryName, t)}
                 </p>
-                <p className="text-muted-foreground mt-0.5 text-xs">
-                  {packs.map((pack, i) => (
-                    <Fragment key={pack.id}>
-                      {i > 0 && ' · '}
-                      <span
-                        className={pack.defaultOption ? 'text-foreground font-semibold' : undefined}
-                      >
-                        {translatePackLabel(pack.label, t)}
-                      </span>
-                    </Fragment>
-                  ))}
-                </p>
               </div>
+            </div>
+
+            <div className="bg-surface-subtle flex flex-wrap items-center justify-between gap-x-3 rounded-lg px-2.5 py-1.5">
+              <PriceLine
+                name={name(veg)}
+                price={pricePerUnit}
+                unitLabel={unitLabel}
+                onEdit={
+                  isOwner && onQuickPrice
+                    ? () =>
+                        onQuickPrice({
+                          id: veg.id,
+                          name: name(veg),
+                          baseUnit: veg.baseUnit,
+                          currentPrice: pricePerUnit,
+                        })
+                    : undefined
+                }
+              />
+              <p className="text-muted-foreground text-xs">
+                {packs.map((pack, i) => (
+                  <Fragment key={pack.id}>
+                    {i > 0 && ' · '}
+                    <span
+                      className={pack.defaultOption ? 'text-foreground font-semibold' : undefined}
+                    >
+                      {translatePackLabel(pack.label, t)}
+                    </span>
+                  </Fragment>
+                ))}
+              </p>
             </div>
 
             <StockMeter
@@ -146,7 +151,7 @@ export function CatalogCardsGrid({
 
             <VisibilityStatusBlock visibility={visibility} />
 
-            <div className="border-border/70 mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3 text-xs">
+            <div className="border-border/70 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3 text-xs">
               <label className="flex items-center gap-2 font-medium pointer-coarse:min-h-11">
                 <Switch
                   checked={veg.available}

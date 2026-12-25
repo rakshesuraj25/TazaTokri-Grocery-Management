@@ -247,6 +247,12 @@ export default function ShopPage() {
         : t('shop.catalogHeading')
   const ListHeading = onlyResults ? 'h1' : 'h2'
 
+  /** Without a "usual" list the packs stand beside what is trending, so no half of the row stays empty. */
+  const combosBeside = usualVegetables.length === 0
+  const comboPacks = (
+    <ShopCombosSection combos={publicCombos.data ?? []} usualVegetables={usualVegetables} />
+  )
+
   return (
     // Room at the end on phones, so the cart bar never covers the last lines.
     <PageShell className={cn('space-y-6', totalCartLines > 0 && 'max-lg:pb-24')}>
@@ -282,7 +288,7 @@ export default function ShopPage() {
         <>
           {!onlyResults && (
             <>
-              {/* Side by side on a PC; when there is only one of the two it gets the full width. */}
+              {/* Side by side on a PC; when there is only one of them it gets the full width. */}
               <div className="grid gap-6 empty:hidden max-xl:grid-cols-1 xl:auto-cols-fr xl:grid-flow-col">
                 {usualVegetables.length > 0 && (
                   <ProductShelf
@@ -305,14 +311,12 @@ export default function ShopPage() {
                   />
                 )}
                 <TrendingSection catalog={vegetables} />
+                {combosBeside && comboPacks}
               </div>
 
               {user && <SavedBasketsSection compact />}
 
-              <ShopCombosSection
-                combos={publicCombos.data ?? []}
-                usualVegetables={usualVegetables}
-              />
+              {!combosBeside && comboPacks}
 
               <ShopFeaturedCategories
                 categories={categories}

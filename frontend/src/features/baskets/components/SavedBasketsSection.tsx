@@ -32,6 +32,7 @@ import { SectionHeader } from '@/components/SectionHeader'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { useCartStore } from '@/features/cart/store'
+import { translatePackLabel } from '@/lib/i18nFormatters'
 import { fmtDate } from '@/lib/dates'
 import { toApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -318,7 +319,7 @@ export function SavedBasketsSection({ compact = false, onBasketLoaded }: SavedBa
                         className="!size-6 !rounded-full"
                       />
                       <span>
-                        {name(item)} ({item.unitLabel}) × {item.count}
+                        {name(item)} ({translatePackLabel(item.unitLabel, t)}) × {item.count}
                       </span>
                     </li>
                   ))}
@@ -523,7 +524,7 @@ export function SavedBasketsSection({ compact = false, onBasketLoaded }: SavedBa
                     return (
                       <li key={key} className="flex items-center justify-between gap-2 p-2.5">
                         <span>
-                          {name(item)} ({item.unitLabel})
+                          {name(item)} ({translatePackLabel(item.unitLabel, t)})
                         </span>
                         <Input
                           type="number"
@@ -536,7 +537,7 @@ export function SavedBasketsSection({ compact = false, onBasketLoaded }: SavedBa
                               [key]: Math.max(0, Math.min(20, Number(e.target.value) || 0)),
                             }))
                           }
-                          aria-label={`${name(item)} (${item.unitLabel})`}
+                          aria-label={`${name(item)} (${translatePackLabel(item.unitLabel, t)})`}
                           className="h-9 w-20 text-center"
                         />
                       </li>

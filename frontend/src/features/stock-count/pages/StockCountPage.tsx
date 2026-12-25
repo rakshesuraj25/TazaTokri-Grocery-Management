@@ -37,7 +37,7 @@ export default function StockCountPage() {
     <PageShell>
       <PageHeader
         title={t('nav.stockCount')}
-        breadcrumbs={[{ label: t('staff.groups.products') }, { label: t('nav.stockCount') }]}
+        breadcrumbs={[{ label: t('staff.groups.stock') }, { label: t('nav.stockCount') }]}
       />
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Panel

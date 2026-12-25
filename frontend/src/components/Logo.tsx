@@ -159,7 +159,11 @@ export function Logo({
         {showDevanagari && (
           <span
             lang="mr"
-            className="text-muted-foreground mt-0.5 text-[11px] font-semibold tracking-normal"
+            className={cn(
+              'text-muted-foreground mt-0.5 text-[11px] font-semibold tracking-normal',
+              // On a dark board both lines need the light colour.
+              wordmarkClassName && [wordmarkClassName, 'opacity-80'],
+            )}
           >
             ताजा टोकरी
           </span>

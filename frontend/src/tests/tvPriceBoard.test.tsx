@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import i18n from '@/i18n'
 import { catalogApi } from '@/features/catalog/api'
 import { catalogKeys } from '@/features/catalog/hooks'
@@ -42,17 +42,17 @@ describe('buildBoardPages', () => {
     ])
   })
 
-  it('shows every sellable vegetable exactly once and leaves out sold-out or unpriced ones', () => {
-    const sellable = [...many(19, 'Leafy Greens'), ...many(3, 'Roots & Tubers')]
+  it('shows every vegetable with a price exactly once, sold-out ones at the end of their group', () => {
+    const leafy = many(19, 'Leafy Greens')
+    const roots = many(3, 'Roots & Tubers')
+    const soldOut = veg('Sold out', 'Leafy Greens', { inStock: false })
     const pages = buildBoardPages(
-      [
-        ...sellable,
-        veg('Sold out', 'Leafy Greens', { inStock: false }),
-        veg('No price', 'Other', { pricePerUnit: null }),
-      ],
+      [soldOut, ...leafy, ...roots, veg('No price', 'Other', { pricePerUnit: null })],
       18,
     )
-    expect(pages.flatMap((p) => p.items.map((v) => v.id))).toEqual(sellable.map((v) => v.id))
+    expect(pages.flatMap((p) => p.items.map((v) => v.id))).toEqual(
+      [...leafy, soldOut, ...roots].map((v) => v.id),
+    )
   })
 })
 
@@ -96,6 +96,7 @@ describe('price board screen', () => {
   const catalog = [veg('Spinach', 'Leafy Greens'), veg('Beetroot', 'Roots & Tubers')]
 
   beforeEach(async () => {
+    localStorage.clear()
     await i18n.changeLanguage('en')
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-12-19T10:00:00+05:30'))
@@ -125,6 +126,34 @@ describe('price board screen', () => {
     expect(screen.getByText('Beetroot')).toBeInTheDocument()
     await pass(PAGE_MS)
     expect(screen.getByText('Spinach')).toBeInTheDocument()
+  })
+
+  it('can be stopped, moved on by hand and sent to one kind of vegetable', async () => {
+    vi.spyOn(catalogApi, 'listPublicVegetables').mockResolvedValue(catalog)
+    await open()
+    fireEvent.click(screen.getByRole('button', { name: 'Stop here' }))
+    await pass(3 * PAGE_MS)
+    expect(screen.getByText('Spinach')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(screen.getByText('Beetroot')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Leafy Greens' }))
+    expect(screen.getByText('Spinach')).toBeInTheDocument()
+  })
+
+  it('has a list of everything with a search box, and remembers that choice', async () => {
+    vi.spyOn(catalogApi, 'listPublicVegetables').mockResolvedValue([
+      ...catalog,
+      veg('Pumpkin', 'Everyday Vegetables', { inStock: false }),
+    ])
+    await open()
+    fireEvent.click(screen.getByRole('button', { name: 'See all and search' }))
+    expect(screen.getByText('Spinach')).toBeInTheDocument()
+    expect(screen.getByText('Beetroot')).toBeInTheDocument()
+    expect(screen.getByText('Sold out')).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'beet' } })
+    expect(screen.queryByText('Spinach')).toBeNull()
+    expect(screen.getByText('Beetroot')).toBeInTheDocument()
+    expect(localStorage.getItem('tazatokri.board.view')).toBe('list')
   })
 
   it('keeps prices when the internet drops, says how old they are, and recovers', async () => {

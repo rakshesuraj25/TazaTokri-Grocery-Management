@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ShoppingBasket } from 'lucide-react'
-import { toast } from 'sonner'
 import { EmptyState } from '@/components/EmptyState'
 import { PageShell } from '@/components/layout/PageShell'
 import { PageHeader } from '@/components/PageHeader'
@@ -190,8 +189,7 @@ export default function CheckoutPage() {
         onSuccess: (order) => {
           submittingRef.current = false
           clearCart()
-          toast.success(t('orders.status.PLACED'))
-          navigate(`/shop/orders/${order.id}`, { replace: true })
+          navigate(`/shop/orders/${order.id}`, { replace: true, state: { justPlaced: true } })
         },
         onError: (err) => {
           submittingRef.current = false

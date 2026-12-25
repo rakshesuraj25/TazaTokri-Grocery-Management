@@ -114,8 +114,55 @@ public class CatalogSeedService {
             new SeedVegetable("Garlic (Lasun)", "लसूण", "लहसुन", CAT_ROOTS, UnitType.KG, UNITS_KG_100_250_500, new BigDecimal("160.00"), SAMPLE_PRICE_NOTE, null),
             new SeedVegetable("Sweet Corn", "स्वीट कॉर्न", "स्वीट कॉर्न", CAT_ROOTS, UnitType.PIECE, UNITS_PIECE_1, new BigDecimal("20.00"), SAMPLE_PRICE_NOTE, null),
             new SeedVegetable("Yam (Suran)", "सुरण", "जिमीकंद", CAT_ROOTS, UnitType.KG, UNITS_KG_500_1KG, new BigDecimal("50.00"), SAMPLE_PRICE_NOTE, null),
-            new SeedVegetable("Pumpkin (Bhopla)", "भोपळा", "कद्दू", CAT_ROOTS, UnitType.KG, UNITS_KG_500_1KG, new BigDecimal("30.00"), SAMPLE_PRICE_NOTE, null)
+            new SeedVegetable("Pumpkin (Bhopla)", "भोपळा", "कद्दू", CAT_ROOTS, UnitType.KG, UNITS_KG_500_1KG, new BigDecimal("30.00"), SAMPLE_PRICE_NOTE, null),
+
+            // D. More vegetables from the Pune market (40): no price, so customers see them only after the owner sets one
+            market("Colocasia Leaves (Aluchi Pane)", "अळूची पाने", "अरबी के पत्ते", CAT_LEAFY, UnitType.BUNCH, UNITS_BUNCH_1),
+            market("Sorrel Leaves (Chuka)", "चुका", "चूका साग", CAT_LEAFY, UnitType.BUNCH, UNITS_BUNCH_1),
+            market("Gongura (Ambadi)", "अंबाडी", "गोंगुरा", CAT_LEAFY, UnitType.BUNCH, UNITS_BUNCH_1),
+            market("Mustard Leaves (Sarson)", "मोहरीची पाने", "सरसों का साग", CAT_LEAFY, UnitType.BUNCH, UNITS_BUNCH_1),
+            market("Bathua (Chakvat)", "चाकवत", "बथुआ", CAT_LEAFY, UnitType.BUNCH, UNITS_BUNCH_1),
+            market("Purslane (Ghol)", "घोळ", "कुलफा", CAT_LEAFY, UnitType.BUNCH, UNITS_BUNCH_1),
+            market("Green Garlic", "लसणाची पात", "हरा लहसुन", CAT_LEAFY, UnitType.BUNCH, UNITS_BUNCH_1),
+            market("Lettuce", "लेट्यूस", "सलाद पत्ता", CAT_LEAFY, UnitType.PIECE, UNITS_PIECE_1),
+            market("Ivy Gourd (Tondli)", "तोंडली", "कुंदरू", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Pointed Gourd (Parval)", "परवल", "परवल", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Snake Gourd (Padwal)", "पडवळ", "चिचिंडा", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Sponge Gourd (Ghosale)", "घोसाळे", "गिलकी", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Round Gourd (Dhemse)", "ढेमसे", "टिंडा", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Ash Gourd (Kohala)", "कोहळा", "पेठा", CAT_EVERYDAY, UnitType.KG, UNITS_KG_500_1KG),
+            market("Spiny Gourd (Kartoli)", "करटोली", "ककोड़ा", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Long Beans (Chavli)", "चवळीच्या शेंगा", "लोबिया फली", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Flat Beans (Ghevda)", "घेवडा", "सेम फली", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Double Beans", "डबल बी", "डबल बीन्स", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Kohlrabi (Navalkol)", "नवलकोल", "गांठ गोभी", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Broccoli", "ब्रोकोली", "ब्रोकली", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Red Cabbage", "लाल कोबी", "लाल पत्ता गोभी", CAT_EVERYDAY, UnitType.KG, UNITS_KG_500_1KG),
+            market("Button Mushroom", "बटण मशरूम", "बटन मशरूम", CAT_EVERYDAY, UnitType.KG, UNITS_KG_100_250_500),
+            market("Baby Corn", "बेबी कॉर्न", "बेबी कॉर्न", CAT_EVERYDAY, UnitType.KG, UNITS_KG_100_250_500),
+            market("Zucchini", "झुकिनी", "ज़ुकिनी", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Red Capsicum", "लाल ढोबळी मिरची", "लाल शिमला मिर्च", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Yellow Capsicum", "पिवळी ढोबळी मिरची", "पीली शिमला मिर्च", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Bajji Chilli (Bhavnagri)", "भजीची मिरची", "भावनगरी मिर्च", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Cherry Tomato", "चेरी टोमॅटो", "चेरी टमाटर", CAT_EVERYDAY, UnitType.KG, UNITS_KG_100_250_500),
+            market("Raw Mango (Kairi)", "कैरी", "कच्चा आम", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Raw Papaya", "कच्ची पपई", "कच्चा पपीता", CAT_EVERYDAY, UnitType.KG, UNITS_KG_500_1KG),
+            market("Raw Jackfruit (Phanas)", "कच्चा फणस", "कच्चा कटहल", CAT_EVERYDAY, UnitType.KG, UNITS_KG_500_1KG),
+            market("Amla (Avla)", "आवळा", "आंवला", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Green Chickpeas (Harbhara)", "ओला हरभरा", "हरा चना", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Pigeon Pea Pods (Tur)", "तुरीच्या शेंगा", "अरहर फली", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Groundnut Pods", "भुईमुगाच्या शेंगा", "कच्ची मूंगफली", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Coconut (Naral)", "नारळ", "नारियल", CAT_EVERYDAY, UnitType.PIECE, UNITS_PIECE_1),
+            market("Banana Flower (Kelphul)", "केळफूल", "केले का फूल", CAT_EVERYDAY, UnitType.PIECE, UNITS_PIECE_1),
+            market("Colocasia Root (Arvi)", "अळकुडी", "अरबी", CAT_ROOTS, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Turnip (Shalgam)", "सलगम", "शलजम", CAT_ROOTS, UnitType.KG, UNITS_KG_250_500_1KG),
+            market("Fresh Turmeric", "ओली हळद", "कच्ची हल्दी", CAT_ROOTS, UnitType.KG, UNITS_KG_100_250_500)
     );
+
+    private static SeedVegetable market(String nameEn, String nameMr, String nameHi, String categoryName,
+                                        UnitType baseUnit, List<SeedUnit> units) {
+        return new SeedVegetable(nameEn, nameMr, nameHi, categoryName, baseUnit, units, null, null, null);
+    }
 
     private final CategoryRepository categoryRepository;
     private final VegetableRepository vegetableRepository;

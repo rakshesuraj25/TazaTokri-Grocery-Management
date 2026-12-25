@@ -71,7 +71,7 @@ export default function MandiPricesPage() {
       <PageHeader
         title={t('mandi.title')}
         subtitle={t('mandi.subtitle')}
-        breadcrumbs={[{ label: t('staff.groups.money') }, { label: t('mandi.title') }]}
+        breadcrumbs={[{ label: t('staff.groups.buy') }, { label: t('mandi.title') }]}
       />
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]">

@@ -159,21 +159,18 @@ class TazatokriBackendApplicationTests {
     }
 
     @Test
-    void catalogSeedSpecificationMatches36RequestedVegetablesWithNullImageUrlAndSampleNote() {
+    void catalogSeedSpecificationHasEveryMarketVegetableOnceWithNullImageUrl() {
         List<CatalogSeedService.SeedVegetable> specs = CatalogSeedService.DEFAULT_VEGETABLES;
-        assertEquals(36, specs.size(), "Default catalog must contain exactly 36 vegetables");
+        assertEquals(76, specs.size());
+        assertEquals(76, specs.stream().map(v -> v.nameEn().replaceAll("\\(.*", "").trim()).distinct().count(), "every vegetable once");
 
         long leafyCount = specs.stream().filter(v -> v.categoryName().equals("Leafy Greens")).count();
         long everydayCount = specs.stream().filter(v -> v.categoryName().equals("Everyday Vegetables")).count();
         long rootsCount = specs.stream().filter(v -> v.categoryName().equals("Roots & Tubers")).count();
 
-        assertEquals(8, leafyCount);
-        assertEquals(17, everydayCount);
-        assertEquals(11, rootsCount);
-
-        // Ensure Colocasia (Arbi) is not in the default seed specification
-        assertFalse(specs.stream().anyMatch(v ->
-                v.nameEn().toLowerCase().contains("colocasia") || v.nameEn().toLowerCase().contains("arbi")));
+        assertEquals(16, leafyCount);
+        assertEquals(46, everydayCount);
+        assertEquals(14, rootsCount);
 
         // Verify Sweet Corn
         var sweetCorn = specs.stream()
@@ -198,10 +195,10 @@ class TazatokriBackendApplicationTests {
         assertEquals(new BigDecimal("50.00"), byName.get("Carrot (Gajar)").samplePrice());
         assertEquals(new BigDecimal("40.00"), byName.get("Sweet Potato (Ratale)").samplePrice());
 
-        // Verify all 36 vegetables store null imageUrl (no Wikimedia URLs) and "Sample price - replace" note
+        // Every vegetable stores a null imageUrl. A sample price always says that it is one; the rest have none.
         for (CatalogSeedService.SeedVegetable spec : specs) {
             assertNull(spec.imageUrl(), "Seeder must store null imageUrl for " + spec.nameEn());
-            assertEquals("Sample price - replace", spec.priceNote());
+            assertEquals(spec.samplePrice() == null ? null : "Sample price - replace", spec.priceNote());
         }
     }
 
@@ -329,9 +326,9 @@ class TazatokriBackendApplicationTests {
         assertNotNull(firstRun);
         assertEquals(2, firstRun.categoriesCreated());
         assertEquals(1, firstRun.categoriesReused());
-        assertEquals(30, firstRun.vegetablesAdded());
+        assertEquals(70, firstRun.vegetablesAdded());
         assertEquals(6, firstRun.vegetablesReused());
-        assertEquals(36, firstRun.totalVegetables());
+        assertEquals(76, firstRun.totalVegetables());
         assertEquals(0, firstRun.pricesCreated(), "Default seed must NOT write any prices");
         assertEquals(1, pricesByVeg.size(), "Only the pre-existing Tomato price should exist");
         assertEquals("/vegetables/owner-custom-tomato.jpg", vegetables.get(6L).getImageUrl());
@@ -342,7 +339,7 @@ class TazatokriBackendApplicationTests {
         assertEquals(0, withPricesRun.categoriesCreated());
         assertEquals(3, withPricesRun.categoriesReused());
         assertEquals(0, withPricesRun.vegetablesAdded());
-        assertEquals(36, withPricesRun.vegetablesReused());
+        assertEquals(76, withPricesRun.vegetablesReused());
         assertEquals(0, withPricesRun.vegetablesUpdated());
         assertEquals(35, withPricesRun.pricesCreated(), "Tomato already had a manual price and must not be overwritten");
 
@@ -361,7 +358,7 @@ class TazatokriBackendApplicationTests {
         assertEquals(0, thirdRun.vegetablesAdded());
         assertEquals(0, thirdRun.vegetablesUpdated());
 
-        // Verify ReportService includes all 36 active vegetables (with 0 stock for newly seeded items)
+        // Verify ReportService includes all active vegetables (with 0 stock for newly seeded items)
         SaleRepository saleRepo = stub(SaleRepository.class, (p, m, a) -> List.of());
         SaleItemRepository saleItemRepo = stub(SaleItemRepository.class, (p, m, a) -> List.of());
         PurchaseRepository purchaseRepo = stub(PurchaseRepository.class, (p, m, a) -> BigDecimal.ZERO);
@@ -393,7 +390,7 @@ class TazatokriBackendApplicationTests {
 
         ReportService reportService = new ReportService(saleRepo, saleItemRepo, purchaseRepo, movementRepo, vegetableRepo);
         DailyReport report = reportService.daily(LocalDate.now());
-        assertEquals(36, report.stock().size(), "Daily report must include all 36 active vegetables");
+        assertEquals(76, report.stock().size(), "Daily report must include all active vegetables");
         assertEquals(new BigDecimal("50.000"),
                 report.stock().stream().filter(s -> s.vegetableId().equals(1L)).findFirst().orElseThrow().quantity());
         assertEquals(BigDecimal.ZERO,

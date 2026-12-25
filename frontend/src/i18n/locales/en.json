@@ -29,7 +29,6 @@
     "logout": "Log out",
     "switchRole": "Switch role",
     "language": "Language",
-    "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
     "more": "More",
@@ -57,11 +56,6 @@
     "total": "Total",
     "breadcrumbAria": "Breadcrumb",
     "inactive": "Inactive",
-    "themeOption": {
-      "system": "Same as device",
-      "light": "Light",
-      "dark": "Dark"
-    },
     "list": {
       "more": "Load more",
       "shownOf": "Showing {{shown}} of {{total}}",
@@ -79,7 +73,9 @@
       "afternoon": "{{time}} PM",
       "evening": "{{time}} PM",
       "night": "{{time}} PM"
-    }
+    },
+    "themeToDark": "Switch to dark colours",
+    "themeToLight": "Switch to light colours"
   },
   "auth": {
     "login": "Log in",
@@ -372,7 +368,11 @@
     "deliveryCodeShow": "Show delivery code",
     "deliveryCodeRefresh": "Get a new code",
     "deliveryCodeExpires": "Valid until {{time}}",
-    "moreItems": "+{{count}} more"
+    "moreItems": "+{{count}} more",
+    "thanksName": "Thank you, {{name}}! We have your order.",
+    "thanks": "Thank you! We have your order.",
+    "thanksHint": "We pack it fresh. You can follow it on this page.",
+    "thanksPay": "Please pay below, then we start packing."
   },
   "addresses": {
     "title": "My Addresses",
@@ -632,7 +632,15 @@
       "boardPricesAsOf": "Prices as of {{time}}",
       "boardAskForRates": "Please ask us for today's rates",
       "boardAllSoldOut": "All vegetables are sold out right now",
-      "rate": "Rate"
+      "rate": "Rate",
+      "boardSoldOut": "Sold out",
+      "boardBack": "Previous page",
+      "boardNext": "Next page",
+      "boardPause": "Stop here",
+      "boardPlay": "Go on",
+      "boardAsList": "See all and search",
+      "boardAsPages": "TV view",
+      "boardNotFound": "No vegetable with this name"
     },
     "catalog": {
       "title": "Catalog",
@@ -666,7 +674,7 @@
       "setPriceBtn": "Set price",
       "updatePriceBtn": "Update price",
       "enableAvailableToday": "Enable Available Today",
-      "importTitle": "Add 36 common vegetables",
+      "importTitle": "Add the missing market vegetables",
       "filterHidden": "In stock but hidden",
       "hiddenNotice_one": "{{count}} vegetable is in stock but customers cannot see it: it has no price, or \"Available today\" is off.",
       "hiddenNotice_other": "{{count}} vegetables are in stock but customers cannot see them: they have no price, or \"Available today\" is off.",
@@ -678,8 +686,8 @@
         "missingPrice": "Missing selling price",
         "notAvailable": "Not marked Available Today"
       },
-      "importBtn": "Add 36 common vegetables",
-      "importDesc": "This adds 3 categories and 36 vegetables with their English, Marathi and Hindi names, units and selling sizes. It never adds stock or prices. Set the real prices on the Pricing page afterwards.",
+      "importBtn": "Add missing vegetables",
+      "importDesc": "We know 76 vegetables from the Pune market. This adds the ones you do not have yet, with English, Marathi and Hindi names, photos and selling sizes. Your own vegetables, prices and stock stay as they are. Customers see a new vegetable only after you set its price and stock.",
       "importConfirm": "Add vegetables",
       "importDone": "{{added}} vegetables added, {{skipped}} were already there",
       "importNoPrices": "No prices or stock were added.",
@@ -754,9 +762,11 @@
       "sell": "Sell",
       "orders": "Orders",
       "money": "Money",
-      "team": "Team",
+      "team": "Customers & team",
       "products": "Products",
-      "buy": "Buy"
+      "buy": "Buy",
+      "stock": "Stock",
+      "admin": "Settings"
     },
     "products": {
       "tabDetails": "Details",
@@ -990,7 +1000,6 @@
     "subtitle": "Hand-picked every morning at our shop. Order online for home delivery or visit us in person.",
     "browseCta": "Browse today's vegetables",
     "loginCta": "Staff / Customer login",
-    "continueAs": "Continue to your dashboard",
     "features": {
       "freshTitle": "Picked this morning",
       "freshBody": "Sourced directly from farmers and the wholesale market at dawn.",
@@ -2139,25 +2148,34 @@
     "open": "Have a shopping list? Paste it here",
     "openHint": "We fill your cart from it, and you check everything first.",
     "title": "Your shopping list",
-    "hint": "Write or paste your list, one item per line, in English, Marathi or Hindi.",
+    "hint": "Write it the way you speak: one item on a line, in English, Marathi or Hindi.",
     "placeholder": "2 kg onion\npaav kilo ginger\n1 bunch coriander\nआधा किलो टमाटर",
     "privacy": "Your list is only used to fill the cart. It is not saved.",
     "read": "Read my list",
     "reading": "Reading…",
     "readFailed": "Could not read the list. Please try again.",
-    "reviewHint": "Check the items below. Remove anything that is wrong, then add them to your cart.",
+    "reviewHint": "This is what we understood. Change the amount with − and +, or remove an item.",
     "youWrote": "You wrote: {{text}}",
     "check": "Please check this amount or item",
     "limited": "Only this much is available today",
     "remove": "Remove {{name}}",
     "notAddedTitle": "Not added",
-    "unmatched": "not found in our shop. Try the search.",
     "outOfStock": "not available today",
     "notSold": "not sold online right now",
     "nothingFound": "We could not find any items in the list.",
     "edit": "Edit list",
     "add": "Add {{count}} items · {{total}}",
-    "added": "Added {{count}} items to your cart"
+    "added": "Added {{count}} items to your cart",
+    "tryIt": "Tap to add:",
+    "examples": {
+      "onion": "2 kg onion",
+      "chilli": "250 g green chilli",
+      "coriander": "1 bunch coriander"
+    },
+    "unclearTitle": "Which one did you mean?",
+    "pickOther": "Choose another vegetable",
+    "pickFor": "Choose a vegetable for “{{text}}”",
+    "skip": "Skip"
   },
   "missedSales": {
     "title": "Missed sales",
@@ -2451,7 +2469,11 @@
     "updated": "Last changed: {{date}}",
     "questions": "Questions?",
     "contactEmpty": "The shop has not added its contact details yet.",
-    "contactOrderProblem": "Problem with an order? Open it in the app and report it within 24 hours of delivery."
+    "contactOrderProblem": "Problem with an order? Open it in the app and report it within 24 hours of delivery.",
+    "photo-credits": "Photo credits",
+    "photoTitle": "Photo credits",
+    "photoText": "Some vegetable photos were taken by these people, who let everybody use them. Thank you! We cropped the photos, and some got a new background.",
+    "photoOriginal": "Original"
   },
   "stockCount": {
     "todayTitle": "Count these today",
@@ -2500,16 +2522,16 @@
     "cashInvalid": "Enter a cash limit from 0 to 99999"
   },
   "ifUnavailable": {
-    "title": "If something is not available",
+    "title": "If a vegetable runs out",
     "choice": {
       "REMOVE": "Leave it out",
       "CALL": "Call me",
-      "REPLACE": "Send something similar"
+      "REPLACE": "Send a similar vegetable"
     },
     "hint": {
-      "REMOVE": "You do not pay for it",
+      "REMOVE": "The rest comes, and you do not pay for this one",
       "CALL": "We call you before packing",
-      "REPLACE": "You never pay more than you ordered for"
+      "REPLACE": "For example cabbage for cauliflower. You never pay more than you ordered for."
     },
     "staff": {
       "REMOVE": "If something is missing: leave it out",
@@ -2522,7 +2544,8 @@
     "priceNote": "The customer pays at most the price of the item they ordered.",
     "replacedBy": "Replaced by {{name}}, {{qty}}",
     "undo": "Undo",
-    "inPlaceOf": "In place of {{name}}"
+    "inPlaceOf": "In place of {{name}}",
+    "intro": "Vegetables come fresh every day, so one can run out before we pack. What should we do then?"
   },
   "alerts": {
     "myTitle": "Order alerts on this phone",
@@ -2540,15 +2563,18 @@
     "preview": "Poster",
     "language": "Poster language",
     "choose": "Vegetables on the poster",
-    "chooseHint": "{{count}} chosen, at most {{max}}. Only vegetables in stock are listed.",
+    "chooseHint": "Chosen: {{count}} · Pictures: {{pictures}}. Up to {{max}} vegetables fit on one picture, the rest go on the next.",
     "chooseOne": "Choose at least one vegetable",
-    "full": "At most {{max}} fit on one poster",
     "nothing": "No vegetable with a price is in stock now",
-    "share": "Share poster",
-    "download": "Save poster",
+    "share": "Share",
+    "download": "Save",
     "saved": "Poster saved. Add it to your WhatsApp Status.",
     "failed": "The poster could not be made. Try again.",
-    "shareHint": "Choose WhatsApp, then “My status”. The picture is made on this phone."
+    "shareHint": "Choose WhatsApp, then “My status”. The picture is made on this phone.",
+    "selectAll": "All",
+    "selectNone": "None",
+    "fresh": "Arrived today",
+    "picture": "Picture {{n}} of {{total}}"
   },
   "priceEffect": {
     "title": "Price and sales",
@@ -2584,5 +2610,40 @@
       "WRONG_LANGUAGE": "It answered in the wrong language.",
       "SHOWS_NUMBER": "The answer shows a phone number."
     }
+  },
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}",
+    "guest": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "cook": {
+      "morning": "What shall we cook today?",
+      "afternoon": "Need something for dinner?",
+      "evening": "Get tomorrow's vegetables ready today."
+    },
+    "owner": {
+      "morning": "Check today's prices before you open",
+      "afternoon": "See what to buy for tomorrow",
+      "evening": "Count the cash and close the day"
+    },
+    "rider": "Drive safely."
+  },
+  "workHome": {
+    "OWNER": "Back to dashboard",
+    "STAFF": "Back to counter",
+    "DELIVERY": "Back to deliveries",
+    "short": {
+      "OWNER": "Dashboard",
+      "STAFF": "Counter",
+      "DELIVERY": "Deliveries"
+    },
+    "noticeTitle": "This page is for customers",
+    "noticeText": "You are signed in with a shop account, and online orders need a customer account. Customers' orders are on the Orders page.",
+    "noticeRider": "You are signed in with a rider account, and online orders need a customer account.",
+    "seeOrders": "See customers' orders"
   }
 }
