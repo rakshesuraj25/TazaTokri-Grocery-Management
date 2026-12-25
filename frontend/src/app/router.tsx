@@ -62,6 +62,7 @@ const PurchasesPage = lazy(staffPages['/staff/purchases'])
 const NewPurchasePage = lazy(staffPages['/staff/purchases/new'])
 const PurchaseDetailPage = lazy(() => import('@/features/purchase/pages/PurchaseDetailPage'))
 const PricingPage = lazy(staffPages['/staff/pricing'])
+const DailyPricesPage = lazy(staffPages['/staff/price-suggestions'])
 const PaymentsPage = lazy(staffPages['/staff/payments'])
 const CashClosingPage = lazy(staffPages['/staff/cash-closing'])
 const BusinessReportsPage = lazy(staffPages['/staff/reports'])
@@ -145,6 +146,7 @@ export const router = createBrowserRouter([
               { path: '/staff/suppliers/:id', element: wrap(<SupplierDetailPage />) },
               { path: '/staff/catalog/images', element: wrap(<CatalogImagesPage />) },
               { path: '/staff/pricing', element: wrap(<PricingPage />) },
+              { path: '/staff/price-suggestions', element: wrap(<DailyPricesPage />) },
               { path: '/staff/purchases/:id', element: wrap(<PurchaseDetailPage />) },
               { path: '/staff/payments', element: wrap(<PaymentsPage />) },
               { path: '/staff/cash-closing', element: wrap(<CashClosingPage />) },

@@ -23,6 +23,7 @@ export const staffPages = {
   '/staff/purchases': () => import('@/features/purchase/pages/PurchasesPage'),
   '/staff/purchases/new': () => import('@/features/purchase/pages/NewPurchasePage'),
   '/staff/pricing': () => import('@/features/pricing/pages/PricingPage'),
+  '/staff/price-suggestions': () => import('@/features/pricing/pages/DailyPricesPage'),
   '/staff/payments': () => import('@/features/payments/pages/PaymentsPage'),
   '/staff/cash-closing': () => import('@/features/report/pages/CashClosingPage'),
   '/staff/reports': () => import('@/features/report/pages/BusinessReportsPage'),

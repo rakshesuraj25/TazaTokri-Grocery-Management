@@ -63,6 +63,8 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `GEMINI_MAX_UPLOAD_BYTES` | Max upload size for AI draft extraction | `5242880` |
 | `BILL_PHOTOS_ENABLED` | Let staff send the item lines of a bill photo to Google to be read (also needs `GEMINI_ENABLED` and `GEMINI_API_KEY`). The owner decides | `false` |
 | `BILL_PHOTOS_MODEL` | Model that reads bill photos | `gemini-3.5-flash-lite` |
+| `DATA_GOV_API_KEY` | Free key from data.gov.in: the app then gets the mandi prices itself every morning. Empty = load the CSV file by hand | empty |
+| `MANDI_STATE` | Which state's markets to get | `Maharashtra` |
 | `ASSISTANT_ENABLED` | Show the AI assistant, morning sentences and monthly note (also needs `GEMINI_ENABLED` and `GEMINI_API_KEY`) | `false` |
 | `ASSISTANT_MODEL` | The assistant's main model. Each model has its own free limit; see it in [AI Studio](https://aistudio.google.com/rate-limit) | `gemini-3.5-flash-lite` |
 | `ASSISTANT_EMBEDDING_MODEL` | Finds the right part of the shop guide by meaning | `gemini-embedding-2` |

@@ -725,6 +725,43 @@
       ]
     },
     {
+      "id": "daily-prices",
+      "owner": true,
+      "title": {
+        "en": "Get a price suggestion for the day",
+        "mr": "दिवसाच्या भावाची सूचना",
+        "hi": "दिन के भाव का सुझाव"
+      },
+      "text": "Open 'Price suggestions'. Choose your city and margin once and tap 'Save and recalculate'. The app works out a price from what you paid lately, or else from the wholesale price in your city, plus usual wastage and your margin. 'Ask AI for prices' may move each price a little and gives a reason. Tick the prices you agree with, change any you like, and tap 'Apply prices'. Nothing changes until you confirm.",
+      "words": "suggest suggestion today daily ai city margin सुचवा सूचना आजचे शहर नफा सुझाव शहर मुनाफा",
+      "buttons": [
+        {
+          "key": "nav.dailyPrices",
+          "en": "Price suggestions",
+          "mr": "भाव सुचवा",
+          "hi": "भाव के सुझाव"
+        },
+        {
+          "key": "dailyPrices.saveSettings",
+          "en": "Save and recalculate",
+          "mr": "सेव्ह करा आणि पुन्हा मोजा",
+          "hi": "सेव करें और फिर से गिनें"
+        },
+        {
+          "key": "dailyPrices.askAi",
+          "en": "Ask AI for prices",
+          "mr": "AI ला विचारा",
+          "hi": "AI से भाव पूछें"
+        },
+        {
+          "key": "dailyPrices.apply",
+          "en": "Apply prices",
+          "mr": "भाव लागू करा",
+          "hi": "भाव लागू करें"
+        }
+      ]
+    },
+    {
       "id": "mandi-prices",
       "owner": true,
       "title": {
