@@ -277,7 +277,7 @@ describe('Phase 4 — Delivery Dispatch, OTP, Proof of Delivery, Health & Sentry
     const card = screen.getByTestId('operational-health-card')
     expect(card.textContent).toContain('Connected & Healthy')
     expect(card.textContent).toContain('tazatokri_backup_20261118_235429.sql')
-    expect(card.textContent).toContain('POD: LOCAL')
+    expect(card.textContent).toContain('Delivery photos: LOCAL')
 
     const scrubbed = scrubSensitiveFrontendText(
       'Failed with Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig and otp=123456 password=Secret123',
