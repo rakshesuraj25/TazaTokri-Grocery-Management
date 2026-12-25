@@ -30,7 +30,7 @@ import {
   isSameDayDeliveryIST,
   type StoreRules,
 } from '@/lib/businessRules'
-import { formatClock } from '@/lib/i18nFormatters'
+import { formatClock, translatePackLabel } from '@/lib/i18nFormatters'
 import { mulMoney, subMoney, formatPrice } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import type Decimal from 'decimal.js'
@@ -266,6 +266,7 @@ export function CheckoutMissingStep({
   const { t } = useTranslation()
   return (
     <StepCard icon={<ArrowRightLeft aria-hidden />} title={t('ifUnavailable.title')}>
+      <p className="text-muted-foreground text-sm">{t('ifUnavailable.intro')}</p>
       <div
         className="grid grid-cols-1 gap-2 sm:max-lg:grid-cols-3"
         role="radiogroup"
@@ -329,7 +330,7 @@ export function CheckoutItemsCard({
       key: `${i.vegetableId}-${i.unitId}`,
       picture: <VegetableImage nameEn={i.nameEn} alt="" size="xs" className="!rounded-lg" />,
       title: name(i),
-      details: i.unitLabel,
+      details: translatePackLabel(i.unitLabel, t),
       count: i.count,
       total: mulMoney(i.pricePerUnit, i.count).toFixed(2),
     })),

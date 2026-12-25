@@ -930,7 +930,7 @@
         "mr": "आजचे भाव WhatsApp Status वर लावणे",
         "hi": "आज के दाम WhatsApp Status पर लगाना"
       },
-      "text": "Open 'Price poster'. The app makes one picture with today's prices of the vegetables in stock. Choose the poster language and untick what you do not want; at most 24 vegetables fit. Tap 'Share poster', choose WhatsApp and then My status. If the phone cannot share, 'Save poster' keeps the picture so you can add it yourself.",
+      "text": "Open 'Price poster'. The app puts all vegetables in stock with a price on the poster. One picture holds 24 vegetables; with more, it makes two or three pictures and shares them together. Use 'All', 'Arrived today' or 'None' to choose quickly, or tick single vegetables, and choose the poster language. Tap 'Share', choose WhatsApp and then My status. If the phone cannot share, 'Save' keeps the pictures so you can add them yourself.",
       "words": "poster whatsapp status share picture advertise marketing prices today पोस्टर स्टेटस भाव शेअर जाहिरात दाम शेयर विज्ञापन",
       "buttons": [
         {
@@ -940,16 +940,108 @@
           "hi": "दाम का पोस्टर"
         },
         {
+          "key": "pricePoster.selectAll",
+          "en": "All",
+          "mr": "सगळ्या",
+          "hi": "सभी"
+        },
+        {
+          "key": "pricePoster.fresh",
+          "en": "Arrived today",
+          "mr": "आज आलेल्या",
+          "hi": "आज आई हुई"
+        },
+        {
+          "key": "pricePoster.selectNone",
+          "en": "None",
+          "mr": "एकही नाही",
+          "hi": "कोई नहीं"
+        },
+        {
           "key": "pricePoster.share",
-          "en": "Share poster",
-          "mr": "पोस्टर शेअर करा",
-          "hi": "पोस्टर शेयर करें"
+          "en": "Share",
+          "mr": "शेअर करा",
+          "hi": "शेयर करें"
         },
         {
           "key": "pricePoster.download",
-          "en": "Save poster",
-          "mr": "पोस्टर सेव्ह करा",
-          "hi": "पोस्टर सेव करें"
+          "en": "Save",
+          "mr": "सेव्ह करा",
+          "hi": "सेव करें"
+        }
+      ]
+    },
+    {
+      "id": "rate-board",
+      "owner": false,
+      "title": {
+        "en": "Show the rates on a TV or tablet",
+        "mr": "टीव्ही किंवा टॅबलेटवर दर फलक लावणे",
+        "hi": "टीवी या टैबलेट पर भाव बोर्ड दिखाना"
+      },
+      "text": "Open 'Rate board' on the TV or tablet and tap 'Full screen'. It shows every vegetable that has a price, with photo and rate, and turns the pages by itself. Sold-out vegetables stay on it, marked 'Sold out'. 'Stop here' holds a page. Tap 'See all and search' for one long list with a search box, and 'TV view' to go back. New prices appear by themselves.",
+      "words": "rate board tv display screen chalkboard price board show rates customers दर फलक टीव्ही स्क्रीन बोर्ड भाव बोर्ड टीवी",
+      "buttons": [
+        {
+          "key": "staff.pricing.chalkboardBoard",
+          "en": "Rate board",
+          "mr": "दर फलक",
+          "hi": "भाव बोर्ड"
+        },
+        {
+          "key": "staff.pricing.boardFullScreen",
+          "en": "Full screen",
+          "mr": "पूर्ण स्क्रीन",
+          "hi": "पूरी स्क्रीन"
+        },
+        {
+          "key": "staff.pricing.boardSoldOut",
+          "en": "Sold out",
+          "mr": "संपली",
+          "hi": "ख़त्म"
+        },
+        {
+          "key": "staff.pricing.boardPause",
+          "en": "Stop here",
+          "mr": "इथेच थांबवा",
+          "hi": "यहीं रोकें"
+        },
+        {
+          "key": "staff.pricing.boardAsList",
+          "en": "See all and search",
+          "mr": "सगळे दर पहा, शोधा",
+          "hi": "सभी दाम देखें, खोजें"
+        },
+        {
+          "key": "staff.pricing.boardAsPages",
+          "en": "TV view",
+          "mr": "टीव्हीसाठी",
+          "hi": "टीवी के लिए"
+        }
+      ]
+    },
+    {
+      "id": "missing-vegetables",
+      "owner": true,
+      "title": {
+        "en": "Add the market vegetables we do not have yet",
+        "mr": "राहिलेल्या भाज्या कॅटलॉगमध्ये जोडणे",
+        "hi": "बाकी सब्ज़ियाँ कैटलॉग में जोड़ना"
+      },
+      "text": "Open 'Catalog', tap the button with three dots and choose 'Add missing vegetables'. The app knows 76 vegetables of the Pune market and adds the ones you do not have, with names in three languages, a photo and selling sizes. Your own vegetables, prices and stock stay as they are. Customers see a new vegetable only after you set its price and stock.",
+      "words": "add missing new vegetables import market catalogue names photos नवीन भाज्या जोडा राहिलेल्या नई सब्ज़ियाँ जोड़ें बाकी",
+      "buttons": [
+        {
+          "key": "nav.catalog",
+          "en": "Catalog",
+          "mr": "कॅटलॉग",
+          "hi": "कैटलॉग"
+        },
+        {
+          "key": "staff.catalog.importBtn",
+          "en": "Add missing vegetables",
+          "mr": "राहिलेल्या भाज्या जोडा",
+          "hi": "बाकी सब्ज़ियाँ जोड़ें"
         }
       ]
     },

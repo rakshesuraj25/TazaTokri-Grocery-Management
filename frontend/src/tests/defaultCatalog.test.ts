@@ -23,46 +23,86 @@ const EXPECTED_CONVERSIONS: Record<string, string> = {
 
 const EXPECTED_SLUGS = [
   'amaranth',
+  'amla',
+  'ash-gourd',
+  'baby-corn',
+  'bajji-chilli',
+  'banana-flower',
+  'bathua',
   'beetroot',
   'bitter-gourd',
   'bottle-gourd',
   'brinjal',
+  'broccoli',
+  'button-mushroom',
   'cabbage',
   'capsicum',
   'carrot',
   'cauliflower',
+  'cherry-tomato',
   'cluster-beans',
+  'coconut',
+  'colocasia-leaves',
+  'colocasia-root',
   'cucumber',
   'curry-leaves',
   'dill-leaves',
+  'double-beans',
   'drumstick',
   'fenugreek',
+  'flat-beans',
   'french-beans',
   'fresh-coriander',
+  'fresh-turmeric',
   'garlic',
   'ginger',
+  'gongura',
+  'green-chickpeas',
   'green-chilli',
+  'green-garlic',
   'green-peas',
+  'groundnut-pods',
+  'ivy-gourd',
+  'kohlrabi',
   'lemon',
+  'lettuce',
+  'long-beans',
   'mint',
+  'mustard-leaves',
   'okra',
   'onion',
+  'pigeon-pea-pods',
+  'pointed-gourd',
   'potato',
   'pumpkin',
+  'purslane',
   'radish',
   'raw-banana',
+  'raw-jackfruit',
+  'raw-mango',
+  'raw-papaya',
+  'red-cabbage',
+  'red-capsicum',
   'ridge-gourd',
+  'round-gourd',
+  'snake-gourd',
+  'sorrel-leaves',
   'spinach',
+  'spiny-gourd',
+  'sponge-gourd',
   'spring-onion',
   'sweet-corn',
   'sweet-potato',
   'tomato',
+  'turnip',
   'yam',
+  'yellow-capsicum',
+  'zucchini',
 ]
 
-describe('default 36-vegetable catalog & self-hosted slug image system', () => {
-  it('vegetableSlug returns the exact 36 expected slugs for all 36 display names', () => {
-    expect(EXPECTED_VEGETABLE_DISPLAY_NAMES).toHaveLength(36)
+describe('default 76-vegetable catalog & self-hosted slug image system', () => {
+  it('vegetableSlug returns the exact 76 expected slugs for all 76 display names', () => {
+    expect(EXPECTED_VEGETABLE_DISPLAY_NAMES).toHaveLength(76)
     const computedSlugs = EXPECTED_VEGETABLE_DISPLAY_NAMES.map((name) => vegetableSlug(name))
     expect(computedSlugs).toEqual(EXPECTED_SLUGS)
 
@@ -87,13 +127,13 @@ describe('default 36-vegetable catalog & self-hosted slug image system', () => {
     ).toBe('https://cdn.tazatokri.in/photos/tomato.jpg')
   })
 
-  it('defines all 36 vegetables across the 3 categories with trilingual names, valid conversion values, single default unit, and zero bundled prices', () => {
+  it('defines all 76 vegetables across the 3 categories with trilingual names, valid conversion values, single default unit, and zero bundled prices', () => {
     expect(DEFAULT_CATALOG_CATEGORIES).toEqual([
       'Leafy Greens',
       'Everyday Vegetables',
       'Roots & Tubers',
     ])
-    expect(DEFAULT_CATALOG_VEGETABLES).toHaveLength(36)
+    expect(DEFAULT_CATALOG_VEGETABLES).toHaveLength(76)
 
     const leafy = DEFAULT_CATALOG_VEGETABLES.filter((v) => v.categoryName === 'Leafy Greens')
     const everyday = DEFAULT_CATALOG_VEGETABLES.filter(
@@ -101,9 +141,9 @@ describe('default 36-vegetable catalog & self-hosted slug image system', () => {
     )
     const roots = DEFAULT_CATALOG_VEGETABLES.filter((v) => v.categoryName === 'Roots & Tubers')
 
-    expect(leafy).toHaveLength(8)
-    expect(everyday).toHaveLength(17)
-    expect(roots).toHaveLength(11)
+    expect(leafy).toHaveLength(16)
+    expect(everyday).toHaveLength(46)
+    expect(roots).toHaveLength(14)
 
     const namesSeen = new Set<string>()
     const slugUrlsSeen = new Set<string>()
@@ -144,10 +184,12 @@ describe('default 36-vegetable catalog & self-hosted slug image system', () => {
       slugUrlsSeen.add(resolvedUrl)
     }
 
-    expect(slugUrlsSeen.size).toBe(36)
+    expect(slugUrlsSeen.size).toBe(76)
 
     const byName = new Map(DEFAULT_CATALOG_VEGETABLES.map((v) => [v.nameEn, v]))
-    expect(byName.has('Colocasia (Arbi)')).toBe(false)
+    // Names already used on the live shop, so the import finds them instead of adding them twice
+    for (const live of ['Ivy Gourd (Tondli)', 'Pointed Gourd (Parval)', 'Snake Gourd (Padwal)'])
+      expect(byName.has(live)).toBe(true)
 
     const sweetCorn = byName.get('Sweet Corn')
     expect(sweetCorn).toBeDefined()
@@ -172,13 +214,13 @@ describe('default 36-vegetable catalog & self-hosted slug image system', () => {
           vegetablesReused: 6,
           vegetablesUpdated: 0,
           pricesCreated: 0,
-          totalVegetables: 36,
+          totalVegetables: 76,
         })
       }),
     )
 
     const summary = await seedDefaultCatalog()
-    expect(summary.totalVegetables).toBe(36)
+    expect(summary.totalVegetables).toBe(76)
     expect(summary.vegetablesAdded).toBe(30)
     expect(summary.vegetablesReused).toBe(6)
     expect(summary.pricesCreated).toBe(0)

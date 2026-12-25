@@ -196,7 +196,7 @@ describe('phone alerts', () => {
 })
 
 describe('price poster', () => {
-  it('puts only vegetables in stock on it, fresh ones first, at most 24', async () => {
+  it('takes every vegetable in stock, fresh ones first, on as many pictures as it needs', async () => {
     const user = userEvent.setup()
     drawPoster.mockResolvedValue(new Blob(['x']))
     vi.stubGlobal(
@@ -209,19 +209,23 @@ describe('price poster', () => {
       veg(41, 'Tomato', { nameMr: 'टोमॅटो', arrivedToday: true, pricePerUnit: '35.50' }),
     ])
     show(<PricePosterPage />)
-    await screen.findByTestId('poster-image')
-    const [items, text] = drawPoster.mock.lastCall!
-    expect(items).toHaveLength(24)
+    // 26 vegetables: two pictures of 13, not 24 and 2
+    expect(await screen.findAllByTestId('poster-image')).toHaveLength(2)
+    expect(drawPoster.mock.calls.map(([list]) => list.length)).toEqual([13, 13])
+    expect(drawPoster.mock.calls[1][1].date).toMatch(/2\/2$/)
+    const [items, text] = drawPoster.mock.calls[0]
     expect(items[0]).toMatchObject({ name: 'Tomato', price: '₹35.50 / kg' })
     expect(text.title).toBe("Today's fresh prices")
     expect(screen.queryByText('Sold Out')).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'मराठी' }))
-    await waitFor(() => expect(drawPoster.mock.lastCall![0][0].name).toBe('टोमॅटो'))
+    await waitFor(() => expect(drawPoster.mock.calls.at(-2)![0][0].name).toBe('टोमॅटो'))
     expect(drawPoster.mock.lastCall![1].title).toBe('आजचे ताजे भाव')
 
+    await user.click(screen.getByRole('button', { name: /None/ }))
     await user.click(screen.getByRole('checkbox', { name: /Tomato/ }))
-    await waitFor(() => expect(drawPoster.mock.lastCall![0]).toHaveLength(23))
+    await waitFor(() => expect(screen.getAllByTestId('poster-image')).toHaveLength(1))
+    expect(drawPoster.mock.lastCall![0]).toHaveLength(1)
   })
 })
 

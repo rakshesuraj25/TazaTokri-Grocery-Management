@@ -1,25 +1,22 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Maximize, RefreshCw } from 'lucide-react'
+import { LayoutList, Maximize, MonitorPlay, ShoppingBasket } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { VegetableImage } from '@/components/VegetableImage'
-import { WeaveDivider } from '@/components/WeaveDivider'
-import { getCategoryTheme } from '@/lib/categoryTheme'
-import { translateCategory } from '@/lib/i18nFormatters'
+import { WorkHomeLink } from '@/features/auth/components/WorkHomeLink'
 import { catalogApi } from '@/features/catalog/api'
 import { catalogKeys, useTrendingIds } from '@/features/catalog/hooks'
-import { useVegetableName } from '@/hooks/useVegetableName'
-import { fmtTime } from '@/lib/dates'
+import { usePublicStoreSettings } from '@/features/settings/hooks'
+import { useShopWhatsApp } from '@/features/shop-contact/hooks'
+import { fmtDate, fmtTime, todayIST } from '@/lib/dates'
+import { formatPrice } from '@/lib/money'
+import { BoardList } from '../components/BoardList'
 import { TvPricePages } from '../components/TvPricePages'
-import {
-  formatBoardPrice,
-  groupForBoard,
-  priceAge,
-  useKeepScreenOn,
-  useTvLayout,
-} from '../priceBoard'
+import { priceAge, useBoardView, useKeepScreenOn, useTvLayout } from '../priceBoard'
+
+const HEADER_BUTTON =
+  'touch-target inline-flex items-center gap-2 rounded-full border border-white/30 px-3.5 text-sm font-semibold transition-colors hover:bg-white/15'
 
 /** The current time, updated twice a minute so old prices are noticed without a refresh. */
 function useNow(): number {
@@ -42,16 +39,19 @@ function useIsFullscreen(): boolean {
 }
 
 /**
- * Public read-only price board (/display/prices) for the shop TV.
+ * Public price board (/display/prices): pages that change by themselves for the shop TV, and one list with a
+ * search box for phones and for looking something up.
  * Prices refresh every 60 seconds. Nobody is at the TV to press "Try again", so when a refresh
  * fails it keeps today's last prices and keeps retrying by itself.
  */
 export default function ChalkboardPriceBoardPage() {
   const { t } = useTranslation()
-  const { name, subtitle } = useVegetableName()
   const trendingIds = useTrendingIds()
   const trending = useMemo(() => new Set(trendingIds.data ?? []), [trendingIds.data])
   const layout = useTvLayout()
+  const [view, setView] = useBoardView()
+  const { settings } = usePublicStoreSettings()
+  const whatsapp = useShopWhatsApp()
   const now = useNow()
   const isFullscreen = useIsFullscreen()
   useKeepScreenOn(layout !== null)
@@ -65,139 +65,110 @@ export default function ChalkboardPriceBoardPage() {
   })
 
   const items = catalog.data
-  const grouped = useMemo(() => groupForBoard(items ?? []), [items])
+  const anythingToSell = items?.some((v) => v.inStock && v.pricePerUnit != null) ?? false
   const age = items ? priceAge(catalog.dataUpdatedAt, now) : null
   const updatedAt = catalog.dataUpdatedAt ? fmtTime(new Date(catalog.dataUpdatedAt)) : null
 
   let message: string | null = null
   if (catalog.isPending) message = t('common.loading')
   else if (!items || age === 'expired') message = t('staff.pricing.boardAskForRates')
-  else if (grouped.length === 0) message = t('staff.pricing.boardAllSoldOut')
+  else if (!anythingToSell) message = t('staff.pricing.boardAllSoldOut')
+
+  const paged = layout !== null && view === 'pages'
+  const showTv = paged || message !== null ? layout : null
+  const contactLine = whatsapp ? `WhatsApp ${whatsapp}` : null
 
   return (
     <div
-      style={layout ? ({ '--u': `${layout.unit}px` } as CSSProperties) : undefined}
-      className={`bg-[#122017] text-[#faf9f6] ${
-        layout
-          ? 'flex h-dvh flex-col overflow-hidden p-[calc(var(--u)*32)]'
-          : 'min-h-screen p-5 sm:p-8'
+      style={showTv ? ({ '--u': `${showTv.unit}px` } as CSSProperties) : undefined}
+      className={`bg-[#122017] bg-[radial-gradient(circle_at_top_left,#1f3a29,transparent_55%)] text-[#faf9f6] ${
+        showTv
+          ? 'flex h-dvh flex-col gap-[calc(var(--u)*18)] overflow-hidden p-[calc(var(--u)*32)]'
+          : 'min-h-screen space-y-4 p-4 sm:p-8'
       }`}
     >
-      <div
-        className={
-          layout ? 'flex min-h-0 flex-1 flex-col gap-[calc(var(--u)*20)]' : 'mx-auto max-w-6xl space-y-6'
-        }
-      >
-        <header
-          className={`flex flex-wrap items-center justify-between gap-4 border-b border-white/15 ${
-            layout ? 'pb-[calc(var(--u)*16)]' : 'pb-4'
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Logo size="lg" showDevanagari wordmarkClassName="text-[#faf9f6]" />
+          <div>
+            <h1 className="font-display text-lg leading-tight font-extrabold text-amber-200 sm:text-xl">
+              {t('staff.pricing.todaysRates', { defaultValue: "Today's Fresh Rates" })}
+            </h1>
+            <p className="text-sm text-white/80">
+              {fmtDate(todayIST())} · {fmtTime(new Date(now))}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {age === 'old' && (
+            <span
+              role="status"
+              className="rounded-full bg-amber-300 px-3 py-1 text-sm font-bold text-[#122017]"
+            >
+              {t('staff.pricing.boardPricesAsOf', { time: updatedAt })}
+            </span>
+          )}
+          {layout && !message && (
+            <button
+              type="button"
+              onClick={() => setView(paged ? 'list' : 'pages')}
+              className={HEADER_BUTTON}
+            >
+              {paged ? (
+                <LayoutList className="size-4" aria-hidden />
+              ) : (
+                <MonitorPlay className="size-4" aria-hidden />
+              )}
+              {t(paged ? 'staff.pricing.boardAsList' : 'staff.pricing.boardAsPages')}
+            </button>
+          )}
+          {paged && document.fullscreenEnabled && !isFullscreen && (
+            <button
+              type="button"
+              onClick={() => void document.documentElement.requestFullscreen().catch(() => {})}
+              className={HEADER_BUTTON}
+            >
+              <Maximize className="size-4" aria-hidden />
+              {t('staff.pricing.boardFullScreen')}
+            </button>
+          )}
+          <LanguageSwitcher />
+          {!isFullscreen && <WorkHomeLink />}
+        </div>
+      </header>
+
+      {message ? (
+        <p
+          className={`font-display flex flex-1 items-center justify-center text-center font-bold ${
+            showTv ? 'text-[length:calc(var(--u)*64)]' : 'py-16 text-2xl'
           }`}
         >
-          <div className="flex flex-wrap items-center gap-3">
-            <Logo size="lg" showDevanagari wordmarkClassName="text-[#faf9f6]" />
-            <span className="rounded-full border border-amber-300/40 bg-amber-300/15 px-3 py-1 text-xs font-bold text-amber-200">
-              {t('staff.pricing.todaysRates', { defaultValue: "Today's Fresh Rates" })}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {age === 'old' && (
-              <span
-                role="status"
-                className="rounded-full bg-amber-300 px-3 py-1 text-sm font-bold text-[#122017]"
-              >
-                {t('staff.pricing.boardPricesAsOf', { time: updatedAt })}
-              </span>
-            )}
-            <LanguageSwitcher />
-            {layout && document.fullscreenEnabled && !isFullscreen && (
-              <button
-                type="button"
-                onClick={() => void document.documentElement.requestFullscreen().catch(() => {})}
-                className="touch-target inline-flex items-center gap-2 rounded-full border border-white/30 px-3 text-sm font-semibold"
-              >
-                <Maximize className="size-4" aria-hidden />
-                {t('staff.pricing.boardFullScreen')}
-              </button>
-            )}
-            <div className="flex items-center gap-2 text-xs text-white/75">
-              <RefreshCw className="size-3.5" aria-hidden />
-              <span>{updatedAt ?? t('common.loading')}</span>
-            </div>
-          </div>
-        </header>
-        {!layout && <WeaveDivider variant="chalkboard" />}
+          {message}
+        </p>
+      ) : paged ? (
+        <TvPricePages items={items ?? []} layout={layout} trending={trending} />
+      ) : (
+        <BoardList items={items ?? []} trending={trending} />
+      )}
 
-        {message ? (
-          <p
-            className={`font-display flex flex-1 items-center justify-center text-center font-bold ${
-              layout ? 'text-[length:calc(var(--u)*64)]' : 'py-16 text-2xl'
-            }`}
-          >
-            {message}
-          </p>
-        ) : layout ? (
-          <TvPricePages items={items ?? []} layout={layout} trending={trending} />
-        ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {grouped.map(([category, categoryItems]) => {
-              const theme = getCategoryTheme(category)
-              return (
-                <section
-                  key={category}
-                  className="rounded-2xl border border-white/15 bg-white/5 p-5 shadow-lg"
-                >
-                  <h2 className="font-display mb-3 flex items-center gap-2 border-b border-dashed border-amber-300/35 pb-2 text-lg font-extrabold tracking-wide text-amber-300 uppercase">
-                    <span aria-hidden className={`size-2.5 rounded-full ${theme.barClass}`} />
-                    <span>{translateCategory(category, t)}</span>
-                  </h2>
-                  <ul className="divide-y divide-dashed divide-white/15">
-                    {categoryItems.map((veg) => (
-                      <li
-                        key={veg.id}
-                        className="flex items-center justify-between gap-3 py-2.5"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <VegetableImage
-                            nameEn={veg.nameEn}
-                            imageUrl={veg.imageUrl}
-                            category={veg.category}
-                            alt={name(veg)}
-                            size="xs"
-                            className="border-white/20"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-base leading-snug font-semibold break-words">
-                              {name(veg)}
-                              {trending.has(veg.id) && (
-                                <span
-                                  className="ml-2 inline-block rounded-full bg-amber-300/20 px-2 align-middle text-xs font-bold text-amber-200"
-                                  data-testid={`trend-tag-${veg.id}`}
-                                >
-                                  {t('trending.tag')}
-                                </span>
-                              )}
-                            </p>
-                            {subtitle(veg) && (
-                              <p className="text-xs text-white/65 break-words">{subtitle(veg)}</p>
-                            )}
-                          </div>
-                        </div>
-                        <span className="money-num font-display shrink-0 text-xl font-extrabold text-emerald-300">
-                          {formatBoardPrice(veg.pricePerUnit!)}
-                          <span className="text-xs font-normal text-white/70">
-                            {' '}
-                            / {t(`units.${veg.baseUnit}`, { defaultValue: veg.baseUnit })}
-                          </span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )
-            })}
-          </div>
-        )}
-      </div>
+      <footer
+        className={`flex flex-wrap items-center justify-center gap-x-6 gap-y-1 rounded-xl bg-white/10 px-4 py-2.5 text-center font-semibold ${
+          showTv ? 'text-[length:calc(var(--u)*24)]' : 'text-sm'
+        }`}
+      >
+        <span className="inline-flex items-center gap-2">
+          <ShoppingBasket className="size-[1.1em] text-amber-300" aria-hidden />
+          {t('pricePoster.orderAt', { site: window.location.host })}
+        </span>
+        {contactLine && <span>{contactLine}</span>}
+        <span className="text-white/80">
+          {t('shop.deliveryStripSummary', {
+            min: formatPrice(settings.minOrder),
+            free: formatPrice(settings.freeDeliveryAbove),
+            fee: formatPrice(settings.deliveryFee),
+          })}
+        </span>
+      </footer>
     </div>
   )
 }

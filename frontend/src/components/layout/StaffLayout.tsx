@@ -27,7 +27,7 @@ import { ChangePasswordDialog } from '@/features/auth/components/ChangePasswordD
 import { cn } from '@/lib/utils'
 import { StaffChromeContext } from './staffChrome'
 import { StaffMenu } from './StaffMenu'
-import { findOpenPage, useStaffNav } from './staffNav'
+import { findGroup, findOpenPage, useStaffNav } from './staffNav'
 
 const SIDEBAR_STORAGE_KEY = 'tazatokri.sidebar.collapsed'
 
@@ -48,7 +48,7 @@ export function StaffLayout() {
   const location = useLocation()
   const user = useAuthStore((s) => s.user)
   const logout = useLogout()
-  const { pages } = useStaffNav()
+  const { groups, pages } = useStaffNav()
   useAutoSendOfflineBills()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [collapsed, setCollapsed] = useState<boolean>(getInitialCollapsed)
@@ -80,6 +80,8 @@ export function StaffLayout() {
   const primaryRole = user?.roles[0]
   const initials = (displayIdentity || 'TT').trim().slice(0, 2).toUpperCase()
   const openPage = findOpenPage(pages, location.pathname)
+  const section = findGroup(groups, openPage)
+  const SectionIcon = section?.icon
 
   const accountButtons = [
     {
@@ -239,13 +241,24 @@ export function StaffLayout() {
             </Link>
 
             <div className="hidden min-w-0 items-center gap-1.5 sm:flex">
-              <span className="text-muted-foreground truncate text-xs font-medium">
-                {openPage?.group || t('app.staffArea')}
+              <span
+                data-tone={section?.tone ?? 'leaf'}
+                className="bg-tone-light text-tone-ink inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold"
+              >
+                {SectionIcon && <SectionIcon className="size-3.5 shrink-0" aria-hidden />}
+                <span className="truncate">{section?.heading ?? t('app.staffArea')}</span>
               </span>
-              <ChevronRight className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden />
-              <span className="text-foreground font-display truncate text-sm font-bold">
-                {openPage?.label ?? t('app.name')}
-              </span>
+              {openPage?.label !== section?.heading && (
+                <>
+                  <ChevronRight
+                    className="text-muted-foreground/60 size-3.5 shrink-0"
+                    aria-hidden
+                  />
+                  <span className="text-foreground font-display truncate text-sm font-bold">
+                    {openPage?.label ?? t('app.name')}
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
@@ -272,8 +285,8 @@ export function StaffLayout() {
           </div>
         </header>
 
-        <main className="flex-1 pb-8">
-          <StaffChromeContext.Provider value={true}>
+        <main data-tone={section?.tone ?? 'leaf'} className="flex-1 pb-8">
+          <StaffChromeContext.Provider value={{ icon: SectionIcon }}>
             <Outlet />
             <AssistantHost />
           </StaffChromeContext.Provider>

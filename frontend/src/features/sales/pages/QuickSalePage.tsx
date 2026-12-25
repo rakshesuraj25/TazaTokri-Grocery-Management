@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageShell } from '@/components/layout/PageShell'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
+import { GreetingLine } from '@/features/auth/components/Greeting'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { dec } from '@/lib/money'
 import { useQuickSaleController } from '../useQuickSaleController'
@@ -47,6 +48,7 @@ export default function QuickSalePage() {
     <PageShell className="pb-36 lg:pb-4">
       <Tabs defaultValue="pos" className="space-y-2">
         <PageHeader
+          eyebrow={<GreetingLine />}
           title={t('staff.sale.title')}
           tabs={
             <TabsList>

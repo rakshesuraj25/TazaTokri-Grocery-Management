@@ -7,15 +7,19 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.tazatokri.ai.AiAssistantService;
 import com.tazatokri.ai.CustomerListController;
 import com.tazatokri.ai.CustomerListService;
 import com.tazatokri.ai.CustomerListService.Line;
+import com.tazatokri.catalog.CatalogSeedService;
 import com.tazatokri.catalog.UnitType;
 import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.common.BadRequestException;
@@ -90,6 +94,70 @@ class CustomerListTests {
 		assertNull(paneer.quantity());
 		assertEquals("UNMATCHED", paneer.confidence());
 		assertEquals("paneer 200 gm", paneer.text());
+	}
+
+	/** The shop's real list, with the names it really uses. */
+	private static final List<Vegetable> SHOP = shop();
+
+	private static List<Vegetable> shop() {
+		List<Vegetable> all = new ArrayList<>();
+		for (CatalogSeedService.SeedVegetable s : CatalogSeedService.DEFAULT_VEGETABLES) {
+			all.add(veg(all.size() + 1, s.nameEn(), s.nameMr(), s.nameHi(), s.baseUnit()));
+		}
+		return all;
+	}
+
+	private static Line inShop(String text) {
+		return CustomerListService.read(text, SHOP, RULES).lines().get(0);
+	}
+
+	private static String nameOf(Long id) {
+		return id == null ? null : SHOP.get(id.intValue() - 1).getNameEn();
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "vangi, Brinjal (Vangi)", "baingan, Brinjal (Vangi)", "kothimbir, Fresh Coriander", "bhindi, Okra (Bhendi)",
+			"methi, Fenugreek (Methi)", "hara pyaz, Spring Onion", "pyaz, Onion (Kanda)", "फ्लॉवर, Cauliflower",
+			"कढीपत्ता, Curry Leaves", "lal kobi, Red Cabbage", "kobi, Cabbage", "अळूची पाने, Colocasia Leaves (Aluchi Pane)",
+			"alu, Potato (Batata)", "kairi, Raw Mango (Kairi)", "shimla mirch, Capsicum", "ओली हळद, Fresh Turmeric" })
+	void everydayWordsFindTheShopsOwnNames(String word, String expected) {
+		Line line = inShop("1 kg " + word);
+		assertEquals(expected, nameOf(line.vegetableId()));
+		assertEquals("HIGH", line.confidence());
+	}
+
+	@Test
+	void everyVegetableOfTheShopIsFoundByEachOfItsNames() {
+		for (Vegetable v : SHOP) {
+			for (String name : List.of(v.getNameEn(), v.getNameMr(), v.getNameHi())) {
+				assertEquals(v.getNameEn(), nameOf(inShop("2 " + name).vegetableId()), name);
+			}
+		}
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "1 kg alo, Potato (Batata)", "3 kg bengan, Brinjal (Vangi)", "tamater 500 gm, Tomato", "लसुण 250 ग्राम, Garlic (Lasun)",
+			"1 kg brinjel, Brinjal (Vangi)" })
+	void aSmallSpellingMistakeIsReadButMustBeChecked(String text, String expected) {
+		Line line = inShop(text);
+		assertEquals(expected, nameOf(line.vegetableId()));
+	}
+
+	@Test
+	void anUnclearWordGetsSuggestionsAndKeepsTheWrittenAmount() {
+		Line line = inShop("3methikade 1kg");
+		assertNull(line.vegetableId());
+		assertEquals("UNMATCHED", line.confidence());
+		assertEquals("Fenugreek (Methi)", nameOf(line.suggestions().get(0)));
+		assertEquals(0, BigDecimal.ONE.compareTo(line.writtenQuantity()));
+		assertEquals("KG", line.writtenUnit());
+	}
+
+	@Test
+	void aKnownVegetableTheShopDoesNotSellIsNotReplacedByAnother() {
+		List<Vegetable> small = SHOP.stream().filter(v -> !v.getNameEn().equals("Spring Onion")).toList();
+		Line line = CustomerListService.read("2 hara pyaz", small, RULES).lines().get(0);
+		assertNull(line.vegetableId());
 	}
 
 	@Test

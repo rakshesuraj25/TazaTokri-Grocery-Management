@@ -17,6 +17,7 @@ import {
   type StoreRules,
 } from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
+import { translatePackLabel } from '@/lib/i18nFormatters'
 import { addMoney, dec, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
 
 export interface CartContentsProps {
@@ -167,7 +168,8 @@ export function CartContents({
                     title={name(item)}
                     details={
                       <>
-                        {item.unitLabel} · <MoneyDisplay trimZeroPaise value={item.pricePerUnit} />
+                        {translatePackLabel(item.unitLabel, t)} ·{' '}
+                        <MoneyDisplay trimZeroPaise value={item.pricePerUnit} />
                       </>
                     }
                     total={mulMoney(item.pricePerUnit, item.count).toFixed(2)}

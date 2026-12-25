@@ -1,39 +1,30 @@
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Monitor, Moon, Sun } from 'lucide-react'
-import {
-  getThemePreference,
-  setThemePreference,
-  subscribeTheme,
-  type ThemePreference,
-} from '@/lib/theme'
+import { Moon, Sun } from 'lucide-react'
+import { getThemePreference, resolveTheme, setThemePreference, subscribeTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
-const NEXT: Record<ThemePreference, ThemePreference> = {
-  system: 'light',
-  light: 'dark',
-  dark: 'system',
-}
+const themeNow = () => resolveTheme(getThemePreference())
 
-const ICON = { system: Monitor, light: Sun, dark: Moon } as const
-
-/** One small button that cycles: device setting → light → dark. */
+/**
+ * Light or dark, with one press. Until somebody presses it the app follows the phone or PC by itself, so
+ * that needs no choice of its own.
+ */
 export function ThemeSwitcher({ className }: { className?: string }) {
   const { t } = useTranslation()
-  const pref = useSyncExternalStore(subscribeTheme, getThemePreference, () => 'system' as const)
-  const Icon = ICON[pref]
-  const label = `${t('common.theme')}: ${t(`common.themeOption.${pref}`)}`
+  const theme = useSyncExternalStore(subscribeTheme, themeNow, () => 'light' as const)
+  const Icon = theme === 'dark' ? Sun : Moon
+  const label = t(theme === 'dark' ? 'common.themeToLight' : 'common.themeToDark')
 
   return (
     <button
       type="button"
       data-testid="theme-switcher"
-      // Read the stored choice at click time, so quick double taps step correctly.
-      onClick={() => setThemePreference(NEXT[getThemePreference()])}
+      onClick={() => setThemePreference(themeNow() === 'dark' ? 'light' : 'dark')}
       aria-label={label}
       title={label}
       className={cn(
-        'bg-muted border-border text-muted-foreground hover:text-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-md border transition-colors',
+        'bg-muted border-border text-muted-foreground hover:text-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-md border transition-colors pointer-coarse:size-11',
         className,
       )}
     >

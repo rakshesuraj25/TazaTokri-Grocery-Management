@@ -1,6 +1,6 @@
 # TazaTokri Vegetable Photography & Asset Guide
 
-This guide explains how to shoot (or source), resize, name, document, and verify real photographs for the 36 vegetables in TazaTokri without external build dependencies or unlicensed images.
+This guide explains how to shoot (or source), resize, name, document, and verify real photographs for the 76 vegetables in TazaTokri without external build dependencies or unlicensed images.
 
 ---
 

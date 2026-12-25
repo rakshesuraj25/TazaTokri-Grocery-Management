@@ -12,6 +12,7 @@ import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { useCartStore } from '@/features/cart/store'
 import type { PublicVegetable } from '@/features/catalog/types'
+import { translatePackLabel } from '@/lib/i18nFormatters'
 import { dec, formatPrice } from '@/lib/money'
 import type { ComboDto } from '../types'
 
@@ -48,7 +49,7 @@ export function ShopCombosSection({ combos, usualVegetables = [] }: ShopCombosSe
           const isRecommended = combo.items.some((item) => usualIdSet.has(String(item.vegetableId)))
           const hasSavings = dec(combo.savingsAmount).gt(0)
           const contentsSummary = combo.items
-            .map((item) => `${name(item)} (${item.unitLabel})`)
+            .map((item) => `${name(item)} (${translatePackLabel(item.unitLabel, t)})`)
             .join(', ')
           const maxCap = combo.maxAvailableCombos > 0 ? Math.min(combo.maxAvailableCombos, 10) : 0
           const canAddMore = combo.inStock && (inCart?.count ?? 0) < maxCap
@@ -92,7 +93,10 @@ export function ShopCombosSection({ combos, usualVegetables = [] }: ShopCombosSe
                       className="!size-6 !rounded-full"
                     />
                     <span>
-                      {name(item)} <strong className="font-semibold">{item.unitLabel}</strong>
+                      {name(item)}{' '}
+                      <strong className="font-semibold">
+                        {translatePackLabel(item.unitLabel, t)}
+                      </strong>
                     </span>
                   </li>
                 ))}

@@ -3,8 +3,8 @@
 What is done, what is live and what is next. Update this file when a task is finished
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
-**Last updated:** 25 December 2026
-**Live:** `qa-tidb` at `ecfa388` (release PRs #67 and #69). Everything on `main` is live.
+**Last updated:** 26 December 2026
+**Live:** `qa-tidb` at `ecfa388` (release PRs #67 and #69). Phase 13 waits on `main` for its release.
 **Database:** Flyway at `V29` live (`V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -26,6 +26,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 10 | Fast and offline: list kept in memory, counter billing without internet | ✅ Done, live |
 | 11 | Smarter buying: weekday and festival forecast, price effect, bill photo score, AI test | ✅ Done, live |
 | 12 | Code quality: smaller delivery files, API documents, MySQL tests on the PC, updated libraries | ✅ Done, live |
+| 13 | Colour, welcome and the whole market: section colours, greeting, rate board, 76 vegetables with photos | 🟡 Done, waits for release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -272,6 +273,34 @@ Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
   went from 12 (3 critical) to 3 moderate.
 - **SQL Server practice** is on its own branch, `practice-sql-server`, and is never merged: all 55 tables, sample data
   and the MySQL-only queries, started with one script. The app itself does not run on it.
+
+## Phase 13 — Colour, welcome and the whole market 🟡 waits for release
+
+From the owner's 20 points of 25 December 2026. No price, cash, refund or stock rule changed; no database change.
+
+- **Staff menu by the shop's day:** Today, Sell, Orders, Products, Stock, Buy, Money, Customers & team, Settings.
+  Every part has its own colour and sign, also in the page title, the path at the top and the number cards. Parts can
+  be folded.
+- **Bars that stay at the top** change colour and get a shadow once something moves under them.
+- **Greeting** by the time of day with the person's first name and the next useful job (three languages).
+- **Way back:** people who work here see *Back to dashboard / counter / deliveries* in the shop. *My Orders*, *Checkout*
+  and *Rewards* tell them that a customer account is needed; before, they saw "Something went wrong". The account page
+  no longer asks for customer data with a shop account.
+- **Shopping list:** understands spelling mistakes ("1 kg alo", "3 kg bengan", "3methikade 1kg"), offers likely
+  vegetables for a line it does not know, and shows one clear card per line.
+- **Rate board:** photos, price tags, clear colours, every priced vegetable, pages that turn by themselves, and one
+  long list with search for a phone or tablet.
+- **Price poster:** no limit of 24 any more; the rest goes on a second and third picture.
+- **76 vegetables of the Pune market** (40 new) with names in three languages, everyday words for the search, a drawing,
+  and 39 new photos. The photos are free ones from Wikimedia Commons, credited on `/photo-credits`; sorrel (chuka)
+  has only a drawing. The owner adds them with *Catalog → Add missing vegetables*, then sets price and stock.
+- **Small movements** for customers: the photo flies to the cart, the order steps fill up, a tick when an order is
+  placed. Nothing moves for people who asked their phone for less movement.
+- **Light and dark** is one button. Without a choice the app still follows the phone.
+- Pack sizes on the shop's cards are translated ("1 जुडी", "500 ग्रॅम").
+
+**After the release, for the owner:** press *Add missing vegetables*, set prices and stock, and replace the free photos
+with the shop's own whenever possible.
 
 ## Release history (recent)
 
