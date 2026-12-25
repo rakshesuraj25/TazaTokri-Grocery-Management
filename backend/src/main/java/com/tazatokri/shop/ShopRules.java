@@ -36,6 +36,10 @@ public class ShopRules {
 	@Column(nullable = false)
 	private boolean useRealWastage;
 
+	/** The most a customer may order with cash before the first delivered order. 0 = no limit. */
+	@Column(nullable = false, precision = 10, scale = 2)
+	private BigDecimal firstCashLimit = BigDecimal.ZERO;
+
 	@Column(nullable = false)
 	private LocalDateTime updatedAt;
 }

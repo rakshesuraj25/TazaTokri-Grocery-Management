@@ -7,5 +7,5 @@ export const stockCountHandlers = [
 
 /** All limits switched off, as in a new shop. */
 export const shopRulesHandler = http.get('*/api/owner/shop-rules', () =>
-  HttpResponse.json({ keepKg: 0, keepBunch: 0, keepPiece: 0, useRealWastage: false }),
+  HttpResponse.json({ keepKg: 0, keepBunch: 0, keepPiece: 0, useRealWastage: false, firstCashLimit: 0 }),
 )

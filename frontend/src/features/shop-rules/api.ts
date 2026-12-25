@@ -7,6 +7,8 @@ export interface ShopRules {
   keepBunch: string | number
   keepPiece: string | number
   useRealWastage: boolean
+  /** The most a new customer may order with cash before the first delivery. */
+  firstCashLimit: string | number
 }
 
 export const shopRulesApi = {

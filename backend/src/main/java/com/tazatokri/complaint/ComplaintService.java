@@ -15,6 +15,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +37,7 @@ import com.tazatokri.payment.PaymentKind;
 import com.tazatokri.payment.PaymentMethod;
 import com.tazatokri.payment.PaymentRepository;
 import com.tazatokri.payment.PaymentStatus;
+import com.tazatokri.push.PushService;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
 
@@ -68,6 +70,14 @@ public class ComplaintService {
 		this.users = users;
 		this.storage = storage;
 		this.clock = clock;
+	}
+
+	/** Phone alert to the shop. Optional, so tests without it keep working. */
+	private PushService push;
+
+	@Autowired(required = false)
+	public void setPush(PushService push) {
+		this.push = push;
 	}
 
 	// ---------- customer ----------
@@ -133,6 +143,7 @@ public class ComplaintService {
 			// two submissions at once: the unique key on order_id keeps only the first
 			throw new DuplicateResourceException("A problem has already been reported for this order");
 		}
+		if (push != null) push.problemReported(orderId, c.getRequestedAmount());
 		return toResponse(c, order, customer);
 	}
 

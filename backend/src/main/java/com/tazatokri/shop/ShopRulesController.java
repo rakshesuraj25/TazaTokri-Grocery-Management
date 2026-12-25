@@ -26,10 +26,12 @@ public class ShopRulesController {
 			@NotNull @DecimalMin("0") @DecimalMax("999") @Digits(integer = 3, fraction = 3) BigDecimal keepKg,
 			@NotNull @DecimalMin("0") @DecimalMax("999") @Digits(integer = 3, fraction = 3) BigDecimal keepBunch,
 			@NotNull @DecimalMin("0") @DecimalMax("999") @Digits(integer = 3, fraction = 3) BigDecimal keepPiece,
-			boolean useRealWastage) {
+			boolean useRealWastage,
+			@DecimalMin("0") @DecimalMax("99999") @Digits(integer = 5, fraction = 2) BigDecimal firstCashLimit) {
 
 		static ShopRulesDto from(ShopRules r) {
-			return new ShopRulesDto(r.getKeepKg(), r.getKeepBunch(), r.getKeepPiece(), r.isUseRealWastage());
+			return new ShopRulesDto(r.getKeepKg(), r.getKeepBunch(), r.getKeepPiece(), r.isUseRealWastage(),
+					r.getFirstCashLimit());
 		}
 	}
 
@@ -55,6 +57,7 @@ public class ShopRulesController {
 		r.setKeepBunch(body.keepBunch());
 		r.setKeepPiece(body.keepPiece());
 		r.setUseRealWastage(body.useRealWastage());
+		if (body.firstCashLimit() != null) r.setFirstCashLimit(body.firstCashLimit());
 		r.setUpdatedAt(LocalDateTime.now(clock));
 		return ShopRulesDto.from(rules.save(r));
 	}

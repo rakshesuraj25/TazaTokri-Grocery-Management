@@ -89,6 +89,14 @@ public class OrderService {
         this.shopRules = shopRules;
     }
 
+    /** Optional: the owner's limit on the first cash orders. */
+    private FirstCashLimit firstCashLimit;
+
+    @Autowired(required = false)
+    public void setFirstCashLimit(FirstCashLimit firstCashLimit) {
+        this.firstCashLimit = firstCashLimit;
+    }
+
     public void setAuditService(OrderLifecycleAuditService auditService) {
         this.auditService = auditService;
     }
@@ -370,6 +378,9 @@ public class OrderService {
         order.setPromoDiscountAmount(promoDiscount);
         BigDecimal netItems = subtotal.subtract(redemption.discountAmount()).subtract(promoDiscount).max(BigDecimal.ZERO);
         order.setEstimatedTotal(netItems.add(fee));
+        if (firstCashLimit != null && req.paymentMethod() == OrderPaymentMethod.COD) {
+            firstCashLimit.check(customerId, order.getEstimatedTotal());
+        }
         order.setDeliveryDate(
                 rules.deliveryDateFor(LocalDateTime.now(clock.withZone(DeliveryRules.IST)))
         );
@@ -452,6 +463,15 @@ public class OrderService {
     }
 
     // ---------- Customer order list ----------
+
+    /** What the customer may still order with cash; empty when the owner set no limit for them. */
+    @Transactional(readOnly = true)
+    public Optional<BigDecimal> cashLeft(String customerPhone) {
+        Long customerId = users.findByPhone(customerPhone)
+                .orElseThrow(() -> new BadRequestException("Unknown user"))
+                .getId();
+        return firstCashLimit == null ? Optional.empty() : firstCashLimit.left(customerId);
+    }
 
     @Transactional(readOnly = true)
     public List<OrderResponse> list(String customerPhone, int page) {

@@ -47,6 +47,14 @@ public interface PurchaseItemRepository extends JpaRepository<PurchaseItem, Long
            """)
     java.util.List<PurchaseItem> findAllActiveBatchesDesc();
 
+    /** Vegetables bought on one day. */
+    @Query("""
+           select distinct i.vegetable.id from PurchaseItem i
+           where i.purchase.status = com.tazatokri.purchase.PurchaseStatus.COMPLETED
+             and i.purchase.purchaseDate = :day
+           """)
+    java.util.Set<Long> findVegetableIdsBoughtOn(@Param("day") LocalDate day);
+
     /** Completed purchases since a date, for comparing what each supplier charged. */
     @EntityGraph(attributePaths = {"purchase", "purchase.supplier", "vegetable"})
     @Query("""

@@ -12,6 +12,7 @@ import { LoadMore } from '@/components/LoadMore'
 import { PageHeader } from '@/components/PageHeader'
 import { useStaffCatalog } from '@/features/catalog/hooks'
 import { StaffDeliveryBoardPanel } from '@/features/delivery/components/StaffDeliveryBoardPanel'
+import { ShopAlertsButton } from '@/features/push/components/ShopAlertsButton'
 import { useShowMore } from '@/hooks/useShowMore'
 import { toApiError } from '@/lib/api'
 import { todayIST } from '@/lib/dates'
@@ -111,6 +112,7 @@ export default function StaffOrdersPage() {
           }
           actions={
             <>
+              <ShopAlertsButton />
               <Button
                 type="button"
                 size="sm"
@@ -126,7 +128,7 @@ export default function StaffOrdersPage() {
                 value={date}
                 onChange={(e) => setDate(e.target.value || today)}
                 aria-label={t('checkout.deliveryDate')}
-                className="h-9 w-44 pointer-coarse:h-11"
+                className="h-9 w-44 max-sm:w-40 max-sm:px-2 pointer-coarse:h-11"
               />
               {date !== today && (
                 <Button variant="ghost" size="sm" onClick={() => setDate(today)}>

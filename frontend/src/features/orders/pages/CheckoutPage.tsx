@@ -14,9 +14,9 @@ import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { useMyLoyalty } from '@/features/loyalty/api'
 import { retentionApi, type PromoPreview } from '@/features/retention/api'
 import { useAuthStore } from '@/features/auth/store'
-import { addMoney, dec, mulMoney, sumMoney } from '@/lib/money'
+import { addMoney, dec, formatPrice, mulMoney, sumMoney } from '@/lib/money'
 import { toApiError } from '@/lib/api'
-import { usePlaceOrder } from '../hooks'
+import { useCashLimit, usePlaceOrder } from '../hooks'
 import type { IfUnavailable, OrderPaymentMethod } from '../types'
 import {
   CheckoutAddressStep,
@@ -41,6 +41,7 @@ export default function CheckoutPage() {
   const user = useAuthStore((s) => s.user)
   const loyaltyQuery = useMyLoyalty(Boolean(user))
   const placeOrder = usePlaceOrder()
+  const cashLimit = useCashLimit()
 
   const [step, setStep] = useState<CheckoutStep>(1)
   const [selectedAddressId, setSelectedAddressId] = useState<string>('')
@@ -152,6 +153,12 @@ export default function CheckoutPage() {
     )
   }
 
+  const cashLeft = cashLimit.data?.left
+  const cashNote =
+    paymentMethod === 'COD' && cashLeft != null && dec(estimatedTotal).gt(dec(cashLeft))
+      ? t('checkout.cashLimit', { amount: formatPrice(cashLeft) })
+      : null
+
   const handlePlaceOrder = () => {
     if (!selectedAddressId || placeOrder.isPending || submittingRef.current) return
     submittingRef.current = true
@@ -253,6 +260,7 @@ export default function CheckoutPage() {
             activeStep={step === 2}
             paymentMethod={paymentMethod}
             onlineDisabled={onlineDisabled || settings?.onlinePaymentAvailable !== true}
+            cashNote={cashNote}
             onSelectMethod={(method) => {
               setPaymentMethod(method)
               setStep(3)
@@ -289,6 +297,7 @@ export default function CheckoutPage() {
               settings.storeOpen &&
               selectedPinServiceable &&
               !redeemError &&
+              !cashNote &&
               isMinimumOrderMet(subtotal, settings)
             }
             isPending={placeOrder.isPending}
