@@ -11,6 +11,7 @@ export const staffPages = {
   '/staff/inventory-insights': () => import('@/features/inventory/pages/InventoryInsightsPage'),
   '/staff/buy-list': () => import('@/features/inventory/pages/BuyListPage'),
   '/staff/vegetable-profit': () => import('@/features/report/pages/VegetableProfitPage'),
+  '/staff/price-effect': () => import('@/features/pricing/pages/PriceEffectPage'),
   '/staff/missed-sales': () => import('@/features/report/pages/MissedSalesPage'),
   '/staff/mandi-prices': () => import('@/features/mandi/pages/MandiPricesPage'),
   '/staff/orders': () => import('@/features/orders/pages/StaffOrdersPage'),
