@@ -184,11 +184,14 @@ export function CheckoutPaymentStep({
   activeStep,
   paymentMethod,
   onlineDisabled,
+  cashNote,
   onSelectMethod,
 }: {
   activeStep: boolean
   paymentMethod: OrderPaymentMethod
   onlineDisabled: boolean
+  /** Set when this order is more than a new customer may pay with cash. */
+  cashNote?: string | null
   onSelectMethod: (method: OrderPaymentMethod) => void
 }) {
   const { t } = useTranslation()
@@ -236,6 +239,14 @@ export function CheckoutPaymentStep({
           className="text-turmeric-foreground bg-turmeric-light rounded-lg px-3 py-2 text-sm font-medium"
         >
           {t('checkout.onlineUnavailableNow')}
+        </p>
+      )}
+      {cashNote && (
+        <p
+          role="alert"
+          className="text-tomato bg-tomato-light rounded-lg px-3 py-2 text-sm font-medium"
+        >
+          {cashNote}
         </p>
       )}
     </StepCard>

@@ -53,6 +53,12 @@ public class CustomerOrderController {
         return service.list(auth.getName(), page);
     }
 
+    /** How much this customer may still order with cash. "left" is null when there is no limit. */
+    @GetMapping("/cash-limit")
+    public java.util.Map<String, java.math.BigDecimal> cashLimit(Authentication auth) {
+        return java.util.Collections.singletonMap("left", service.cashLeft(auth.getName()).orElse(null));
+    }
+
     // 3. Get order details by ID
     @GetMapping("/{id}")
     public OrderResponse get(

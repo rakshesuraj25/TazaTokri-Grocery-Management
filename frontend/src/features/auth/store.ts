@@ -5,6 +5,7 @@
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { forgetAlerts } from '@/features/push/device'
 import { defaultRole } from './roles'
 import type { AuthUser, Role } from './types'
 
@@ -74,6 +75,7 @@ export const useAuthStore = create<AuthState>()(
 
       logout: () => {
         localStorage.removeItem('token')
+        forgetAlerts()
         set({ user: null, activeRole: null })
       },
 

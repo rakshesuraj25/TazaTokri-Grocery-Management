@@ -81,9 +81,11 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
+        // Phone alerts: public/push-sw.js.
+        importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,ico,svg,woff2}', 'icons/*.png'],
         // Only the owner's Reports page draws charts, so customers' phones do not download them.
-        globIgnores: ['**/vendor-charts-*.js'],
+        globIgnores: ['**/vendor-charts-*.js', 'push-sw.js'],
         // Offline shell: SPA routes fall back to index.html, but never API calls or the MSW worker
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /mockServiceWorker\.js$/],

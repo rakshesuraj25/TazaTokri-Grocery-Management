@@ -57,6 +57,17 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
             """)
      List<Long> findExpiredPendingIds(@Param("before") LocalDateTime before);
 
+    boolean existsByCustomerIdAndStatus(Long customerId, OrderStatus status);
+
+    /** Cash orders of this customer that are still on their way. */
+    @Query("""
+            select sum(o.estimatedTotal) from CustomerOrder o
+            where o.customerId = :customerId
+              and o.paymentMethod = com.tazatokri.order.OrderPaymentMethod.COD
+              and o.status not in (com.tazatokri.order.OrderStatus.CANCELLED, com.tazatokri.order.OrderStatus.DELIVERED)
+            """)
+    BigDecimal openCashTotal(@Param("customerId") Long customerId);
+
     /** Every order placed in the period, whatever its status (missed-sales report). */
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     @Query("""

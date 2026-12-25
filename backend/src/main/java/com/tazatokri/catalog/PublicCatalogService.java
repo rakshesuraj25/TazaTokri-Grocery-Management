@@ -4,16 +4,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.tazatokri.shop.ShopRulesService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.tazatokri.delivery.DeliveryRules;
 import com.tazatokri.inventory.StockMovementRepository;
 import com.tazatokri.pricing.VegetablePrice;
 import com.tazatokri.pricing.VegetablePriceRepository;
+import com.tazatokri.purchase.PurchaseItemRepository;
 
 @Service
 public class PublicCatalogService {
@@ -35,6 +40,21 @@ public class PublicCatalogService {
     @Autowired(required = false)
     public void setShopRules(ShopRulesService shopRules) {
         this.shopRules = shopRules;
+    }
+
+    /** Optional: what was bought today, for the "arrived today" sign. */
+    private PurchaseItemRepository purchases;
+    private Clock clock = Clock.system(DeliveryRules.IST);
+
+    @Autowired(required = false)
+    public void setPurchases(PurchaseItemRepository purchases, Clock clock) {
+        this.purchases = purchases;
+        this.clock = clock;
+    }
+
+    private Set<Long> arrivedToday() {
+        return purchases == null ? Set.of()
+                : purchases.findVegetableIdsBoughtOn(LocalDate.now(clock.withZone(DeliveryRules.IST)));
     }
 
     private ShopRulesService.CounterReserve counterReserve() {
@@ -61,14 +81,16 @@ public class PublicCatalogService {
                 .forEach(s -> stockById.put(s.getVegetableId(), s.getQty()));
 
         ShopRulesService.CounterReserve reserve = counterReserve();
+        Set<Long> arrived = arrivedToday();
         return list.stream()
                 .filter(v -> priceById.containsKey(v.getId()))
                 .map(v -> toResponse(v, priceById.get(v.getId()),
-                        reserve.online(v.getBaseUnit(), stockById.getOrDefault(v.getId(), BigDecimal.ZERO))))
+                        reserve.online(v.getBaseUnit(), stockById.getOrDefault(v.getId(), BigDecimal.ZERO)),
+                        arrived.contains(v.getId())))
                 .toList();
     }
 
-    private PublicVegetableResponse toResponse(Vegetable v, BigDecimal price, BigDecimal stock) {
+    private PublicVegetableResponse toResponse(Vegetable v, BigDecimal price, BigDecimal stock, boolean arrived) {
         List<PublicVegetableResponse.Option> options = v.getUnits().stream()
                 .filter(VegetableUnit::isActive)
                 .map(u -> new PublicVegetableResponse.Option(u.getId(), u.getLabel(),
@@ -81,6 +103,6 @@ public class PublicCatalogService {
         BigDecimal availableStock = inStock ? stock : BigDecimal.ZERO;
         String category = v.getCategory().getName();
         return new PublicVegetableResponse(v.getId(), v.getNameEn(), v.getNameMr(), v.getNameHi(),
-                v.getImageUrl(), category, v.getBaseUnit(), price, inStock, availableStock, options);
+                v.getImageUrl(), category, v.getBaseUnit(), price, inStock, availableStock, inStock && arrived, options);
     }
 }

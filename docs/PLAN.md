@@ -66,12 +66,12 @@ Never send passwords or keys in chat. You type them into the website yourself.
 
 **Phase 9: More trust, more orders**
 
-- [ ] 9.1 New-order alert on the owner's phone
-- [ ] 9.2 Order updates for customers
-- [ ] 9.3 Daily price poster for WhatsApp Status
-- [ ] 9.4 "Arrived today" label from purchases
-- [ ] 9.5 Quick refund request with a photo
-- [ ] 9.6 Cash order limit for new customers
+- [x] 9.1 New-order alert on the owner's phone
+- [x] 9.2 Order updates for customers
+- [x] 9.3 Daily price poster for WhatsApp Status
+- [x] 9.4 "Arrived today" label from purchases
+- [x] 9.5 Quick refund request with a photo
+- [x] 9.6 Cash order limit for new customers (0 = off until the owner sets it)
 
 **Phase 10: Speed and weak internet**
 
