@@ -4,8 +4,8 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 25 December 2026
-**Live:** `qa-tidb` at `bc4c28d` (release PR #55). Not released yet: the screen and speed round (#56, see Phase 6) and the AI helpers (5D).
-**Database:** Flyway at `V22` live (`V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
+**Live:** `qa-tidb` at `1e599c1` (release PR #58). Not released yet: daily price suggestions (5.17) and the assistant's market fix.
+**Database:** Flyway at `V23` live (`V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -122,15 +122,19 @@ because Google allows only 20 free requests a day on `gemini-4-hydrogen` and one
 (503) is tried once more, the messages say whether to wait a minute or until about 1 pm, in all three
 languages, and failed questions no longer count towards the person's daily limit.
 
-**5D: AI helpers (25 December 2026, built, not released; adds migration `V23`)**
+**5D: AI helpers (released 25 December 2026, #58; migration `V23`)**
 
 | Step | What | Still to prove |
 | --- | --- | --- |
-| 5.12 | Privacy gap closed: customers' lists and pasted bills are read by our own code only; the list photo is gone | Until this is released, the live app still sends lists to Google |
+| 5.12 | Privacy gap closed: customers' lists and pasted bills are read by our own code only; the list photo is gone | — |
 | 5.13 | Bill photo: cut to the item lines, Google reads them, unclear lines are marked and missing numbers stay empty. Own switch, off | 9 of 10 lines right on 10–15 real bills |
 | 5.14 | Morning message at 7 am on the dashboard: buy, may spoil, below cost, rider cash. Numbers from our reports, sentences by AI | A few real mornings |
 | 5.15 | Shop guide helper (RAG): answers from `guide/shop-guide.json` (28 parts) and names the part. The search finds the right part for 30 of 30 test questions | 27 of 30 full answers right with the real AI, with questions from staff |
 | 5.16 | "Make tomorrow's buy list" fills purchase forms, one per supplier. A person checks and saves | — |
+| 5.17 | Daily price suggestions (`/staff/price-suggestions`, not released, adds `V24`): the owner picks a city, margin and extra cost per kg; cost from our own purchases of the last 3 days, else the city's wholesale price; the AI adjusts within 15% and picks a true reason; the owner ticks and applies. Optional daily download with `DATA_GOV_API_KEY` | Real AI prices for a few days; the daily download with a real key |
+
+Live check, 25 December 2026: the guide answered a refund question with its source and said it did not know about
+GST invoices. Asked for APMC Pune, it answered from the average of all markets without saying so: fixed with 5.17.
 
 Change a button name? Change it in `shop-guide.json` too; a test fails if they differ.
 
@@ -172,6 +176,7 @@ offers by area.
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #58 | `1e599c1` | Screen and speed round (#56) and AI helpers (#57); `V23` |
 | #55 | `bc4c28d` | Assistant's free-limit fix (#54) |
 | #53 | `d991819` | Mandi spellings matched to our vegetable names (#52) |
 | #50 | `e255f02` | Assistant: 60 s time limit, no cut-off answers (#49) |

@@ -91,12 +91,20 @@ export default function PricingPage() {
         ]}
         tabs={<ProductsTabs />}
         actions={
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/display/prices">
-              <Monitor aria-hidden />
-              {t('staff.pricing.chalkboardBoard')}
-            </Link>
-          </Button>
+          <>
+            <Button size="sm" asChild>
+              <Link to="/staff/price-suggestions">
+                <Lightbulb aria-hidden />
+                {t('dailyPrices.title')}
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/display/prices">
+                <Monitor aria-hidden />
+                {t('staff.pricing.chalkboardBoard')}
+              </Link>
+            </Button>
+          </>
         }
       />
 
