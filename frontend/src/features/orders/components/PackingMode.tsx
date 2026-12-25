@@ -8,7 +8,9 @@ import { formatQtyWithUnit, translateUnit } from '@/lib/i18nFormatters'
 import { dec, isValidDecimal, toApiQty } from '@/lib/money'
 import { toApiError } from '@/lib/api'
 import { usePackOrder } from '../hooks'
+import { replacementOf, startWeights, weightsAfterChange } from '../replacements'
 import type { OrderResponse } from '../types'
+import { IfUnavailableNote, ReplaceItem } from './ReplaceItem'
 
 interface PackingModeProps {
   /** Today's orders; packing mode works through the CONFIRMED ones, oldest first. */
@@ -35,19 +37,18 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
   const [ticked, setTicked] = useState<Set<string>>(new Set())
   const [weights, setWeights] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
+  // An order whose item was replaced here, until the refreshed list arrives.
+  const [changed, setChanged] = useState<OrderResponse | null>(null)
 
   const byId = useMemo(() => new Map(orders.map((o) => [String(o.id), o])), [orders])
   const remaining = queue.filter((id) => !finished.has(id) && byId.get(id)?.status === 'CONFIRMED')
-  const order = remaining.length > 0 ? byId.get(remaining[0]) : undefined
+  const listed = remaining.length > 0 ? byId.get(remaining[0]) : undefined
+  const order = listed && changed?.id === listed.id ? changed : listed
   const position = queue.length - remaining.length + 1
 
   useEffect(() => {
     if (!order) return
-    const initial: Record<string, string> = {}
-    for (const item of order.items) {
-      initial[String(item.vegetableId)] = String(item.actualQuantity ?? item.quantity)
-    }
-    setWeights(initial)
+    setWeights(startWeights(order))
     setTicked(new Set())
     setError(null)
   }, [order?.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -62,7 +63,9 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
     }
   }, [onClose])
 
-  const allTicked = order ? order.items.every((i) => ticked.has(String(i.vegetableId))) : false
+  const allTicked = order
+    ? order.items.every((i) => ticked.has(String(i.vegetableId)) || replacementOf(order, i))
+    : false
   const weightsValid = order
     ? order.items.every((i) => {
         const v = weights[String(i.vegetableId)] ?? ''
@@ -152,6 +155,8 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
                 )}
               </div>
 
+              <IfUnavailableNote order={order} />
+
               {error && (
                 <p role="alert" className="bg-tomato-light text-tomato rounded-md p-3 text-sm">
                   {error}
@@ -161,7 +166,8 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
               <ul className="space-y-2">
                 {order.items.map((item) => {
                   const key = String(item.vegetableId)
-                  const done = ticked.has(key)
+                  const replaced = Boolean(replacementOf(order, item))
+                  const done = replaced || ticked.has(key)
                   const val = weights[key] ?? String(item.quantity)
                   const over =
                     isValidDecimal(val, 3) && dec(val).gt(dec(item.quantity).mul(1.2))
@@ -177,6 +183,7 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
                         type="button"
                         role="checkbox"
                         aria-checked={done}
+                        disabled={replaced}
                         onClick={() => toggle(key)}
                         className="flex min-h-11 min-w-0 flex-1 basis-full items-center gap-3 text-left sm:basis-0"
                       >
@@ -205,6 +212,7 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
                           step="0.05"
                           min="0"
                           value={val}
+                          disabled={replaced}
                           onChange={(e) => setWeights((prev) => ({ ...prev, [key]: e.target.value }))}
                           className="h-11 w-28 font-mono"
                         />
@@ -220,6 +228,14 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
                           {t('staff.orders.overLimit')}
                         </p>
                       )}
+                      <ReplaceItem
+                        order={order}
+                        item={item}
+                        onChanged={(updated) => {
+                          setChanged(updated)
+                          setWeights((prev) => weightsAfterChange(prev, updated, item.vegetableId))
+                        }}
+                      />
                     </li>
                   )
                 })}

@@ -72,7 +72,7 @@ const en: Policies = {
       points: [
         'Vegetable prices can change every day. Your order keeps the price you saw when ordering.',
         'Vegetables are weighed while packing, so the weight can differ a little from what you ordered. The final bill uses the packed weight.',
-        'If something is not available, we pack less or leave it out, and you do not pay for it. If you paid online, the difference comes back.',
+        'If something is not available, we do what you chose at checkout: leave it out, call you, or send something similar that never costs more. You do not pay for what is left out. If you paid online, the difference comes back.',
       ],
     },
     {
@@ -179,7 +179,7 @@ const mr: Policies = {
       points: [
         'भाजीचे भाव रोज बदलू शकतात. ऑर्डर देताना दिसलेलाच भाव तुमच्या ऑर्डरला लागतो.',
         'भाजी पॅक करताना वजन केले जाते, म्हणून वजन थोडे कमी-जास्त होऊ शकते. अंतिम बिल पॅक केलेल्या वजनावर बनते.',
-        'एखादी वस्तू नसेल तर ती कमी देतो किंवा काढतो, आणि तिचे पैसे घेत नाही. ऑनलाइन पैसे भरले असतील तर फरक परत येतो.',
+        'एखादी वस्तू नसेल तर ऑर्डर करताना तुम्ही जे निवडले तेच करतो: ती काढतो, तुम्हाला फोन करतो किंवा तिच्यासारखी दुसरी वस्तू देतो, आणि तिची किंमत कधीच जास्त नसते. काढलेल्या वस्तूचे पैसे घेत नाही. ऑनलाइन पैसे भरले असतील तर फरक परत येतो.',
       ],
     },
     {
@@ -286,7 +286,7 @@ const hi: Policies = {
       points: [
         'सब्ज़ी के भाव रोज़ बदल सकते हैं। ऑर्डर देते समय दिखा भाव ही आपके ऑर्डर पर लगता है।',
         'पैक करते समय सब्ज़ी तौली जाती है, इसलिए वज़न थोड़ा कम-ज़्यादा हो सकता है। आख़िरी बिल पैक किए वज़न पर बनता है।',
-        'कोई चीज़ न हो तो उसे कम देते हैं या हटा देते हैं, और उसके पैसे नहीं लेते। ऑनलाइन पैसे दिए हों तो अंतर लौट आता है।',
+        'कोई चीज़ न हो तो ऑर्डर करते समय आपने जो चुना वही करते हैं: उसे हटा देते हैं, आपको फ़ोन करते हैं या उसके जैसी दूसरी चीज़ देते हैं, और उसकी क़ीमत कभी ज़्यादा नहीं होती। हटाई हुई चीज़ के पैसे नहीं लेते। ऑनलाइन पैसे दिए हों तो अंतर लौट आता है।',
       ],
     },
     {

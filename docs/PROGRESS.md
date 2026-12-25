@@ -21,6 +21,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 5 | Smart shop: insights, mandi prices, AI assistant | ✅ Done, live; assistant on for owner and staff (Gemini free tier) |
 | 6 | Upkeep: security, health, tidy-up | 🔁 Ongoing; first round done |
 | 7 | Safety: password help, phone check, crash alerts, policy pages | ✅ Built; not live yet |
+| 8 | Correct stock: daily count, counter reserve, replacements, real wastage | ✅ Built; not live yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -188,6 +189,20 @@ Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
   fills in the shop's details in *Store Settings* and should read the texts before the release.
 - Other websites cannot show ours inside theirs (`frontend/public/_headers`).
 - `V25` adds two columns and two tables; it has not run on the live database.
+
+## Phase 8 — Correct stock ✅ built, not live yet
+
+- **Daily count** (`/staff/stock-count`): ten vegetables a day, chosen by last difference, wastage, sales and days
+  since the last count. The app's number is hidden until the count is saved. Staff counts wait for the owner; the
+  stock changes only when the owner accepts, by the difference, so sales made in between are not lost.
+- **Kept for the counter**: the owner sets how many kg, bunches and pieces online customers cannot order (Store
+  Settings, 0 = off). Checked in the shop, baskets, combos and when an order is placed. The counter may sell it all.
+- **If something is not available**: the customer chooses at checkout (leave out, call me, something similar). While
+  packing, staff can replace an item only when the customer allowed it. A replacement never costs more than the
+  ordered item, also when it weighs a little more. Undo puts everything back.
+- **Real wastage in prices**: wasted ÷ bought per vegetable over 30 days, from 3 purchases on, at most 30%. The owner
+  switches it on; until then prices use the fixed percent and the real one is only shown.
+- Migration `V26` (new tables `shop_rules`, `stock_counts`; two new empty columns).
 
 ## Release history (recent)
 

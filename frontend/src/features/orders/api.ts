@@ -6,6 +6,7 @@ import type {
   PackOrderRequest,
   PaymentInitResponse,
   PlaceOrderRequest,
+  ReplaceItemInput,
   VerifyPaymentRequest,
 } from './types'
 
@@ -22,11 +23,9 @@ export const ordersApi = {
       })),
     }),
 
-  listCustomerOrders: (page = 0) =>
-    api.get<OrderResponse[]>(`/api/customer/orders?page=${page}`),
+  listCustomerOrders: (page = 0) => api.get<OrderResponse[]>(`/api/customer/orders?page=${page}`),
 
-  getCustomerOrder: (id: number | string) =>
-    api.get<OrderResponse>(`/api/customer/orders/${id}`),
+  getCustomerOrder: (id: number | string) => api.get<OrderResponse>(`/api/customer/orders/${id}`),
 
   getCustomerOrderHistory: (id: number | string) =>
     api.get<OrderHistoryEntry[]>(`/api/customer/orders/${id}/history`),
@@ -73,8 +72,7 @@ export const ordersApi = {
   getStaffOrderHistory: (id: number | string) =>
     api.get<OrderHistoryEntry[]>(`/api/orders/${id}/history`),
 
-  confirmOrder: (id: number | string) =>
-    api.post<OrderResponse>(`/api/orders/${id}/confirm`),
+  confirmOrder: (id: number | string) => api.post<OrderResponse>(`/api/orders/${id}/confirm`),
 
   packOrder: (id: number | string, body: PackOrderRequest) =>
     api.post<OrderResponse>(`/api/orders/${id}/pack`, {
@@ -83,6 +81,15 @@ export const ordersApi = {
         actualQuantity: i.actualQuantity,
       })),
     }),
+
+  replaceItem: ({ id, missingId, vegetableId, quantity }: ReplaceItemInput) =>
+    api.post<OrderResponse>(`/api/orders/${id}/items/${missingId}/replacement`, {
+      vegetableId: Number(vegetableId),
+      quantity,
+    }),
+
+  undoReplaceItem: ({ id, missingId }: Pick<ReplaceItemInput, 'id' | 'missingId'>) =>
+    api.delete<OrderResponse>(`/api/orders/${id}/items/${missingId}/replacement`),
 
   cancelStaffOrder: (id: number | string, reason: string) =>
     api.post<OrderResponse>(`/api/orders/${id}/cancel`, { reason }),

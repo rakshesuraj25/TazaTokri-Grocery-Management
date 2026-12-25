@@ -291,14 +291,26 @@
         "mr": "ऑर्डरमधील भाजी नाही किंवा खराब आहे",
         "hi": "ऑर्डर की सब्ज़ी नहीं है या खराब है"
       },
-      "text": "Tell the owner before you tap 'Pack'. If less is packed than was ordered, enter the amount really packed: the customer pays only for that. Never enter more than was weighed.",
-      "words": "missing short bad rotten not available less item order कमी नाही खराब संपली कम नहीं खराब खत्म",
+      "text": "The order shows what the customer wants when something is missing. 'Leave it out': pack 0, the customer does not pay for it. 'Call the customer first': phone before packing. 'Something similar is fine': tap 'Replace' under the item, choose a vegetable that is in stock and type its amount. The customer never pays more than for the ordered item. 'Undo' takes a wrong replacement out again. If only less is there, enter the amount really packed: the customer pays only for that. Never enter more than was weighed.",
+      "words": "missing short bad rotten not available less item order कमी नाही खराब संपली कम नहीं खराब खत्म replace replacement similar instead call customer बदली दुसरी ऐवजी बदले दूसरी जगह",
       "buttons": [
         {
           "key": "staff.orders.pack",
           "en": "Pack",
           "mr": "पॅक करा",
           "hi": "पैक करें"
+        },
+        {
+          "key": "ifUnavailable.replaceBtn",
+          "en": "Replace",
+          "mr": "दुसरी द्या",
+          "hi": "दूसरी दें"
+        },
+        {
+          "key": "ifUnavailable.undo",
+          "en": "Undo",
+          "mr": "मागे घ्या",
+          "hi": "वापस लें"
         }
       ]
     },
@@ -429,6 +441,80 @@
           "en": "Record wastage",
           "mr": "नासाडी नोंदवा",
           "hi": "बर्बादी दर्ज करें"
+        }
+      ]
+    },
+    {
+      "id": "stock-count",
+      "owner": false,
+      "title": {
+        "en": "Count ten vegetables every day",
+        "mr": "रोज दहा भाज्या मोजणे",
+        "hi": "रोज़ दस सब्ज़ियाँ गिनना"
+      },
+      "text": "Open 'Daily stock count'. The app chooses ten vegetables: those that were wrong last time, are wasted a lot, sell a lot or were not counted for long. Weigh what is really on the shelf, type it and tap 'Save'. The app's own number is shown only afterwards, so nobody copies it. If the numbers differ, the owner sees the difference and taps 'Correct stock' or 'Leave as is'. Stock changes only after the owner accepts.",
+      "words": "count daily ten shelf weigh difference stock wrong mojani ginti मोजणी मोजा फरक स्टॉक गिनती गिनें फ़र्क",
+      "buttons": [
+        {
+          "key": "nav.stockCount",
+          "en": "Daily stock count",
+          "mr": "रोजची मोजणी",
+          "hi": "रोज़ की गिनती"
+        },
+        {
+          "key": "common.save",
+          "en": "Save",
+          "mr": "सेव्ह करा",
+          "hi": "सेव करें"
+        },
+        {
+          "key": "stockCount.accept",
+          "en": "Correct stock",
+          "mr": "स्टॉक दुरुस्त करा",
+          "hi": "स्टॉक ठीक करें"
+        },
+        {
+          "key": "stockCount.reject",
+          "en": "Leave as is",
+          "mr": "आहे तसे ठेवा",
+          "hi": "वैसा ही रहने दें"
+        }
+      ]
+    },
+    {
+      "id": "keep-for-counter",
+      "owner": true,
+      "title": {
+        "en": "Keep stock for the counter",
+        "mr": "काउंटरसाठी माल राखून ठेवणे",
+        "hi": "काउंटर के लिए माल बचाकर रखना"
+      },
+      "text": "On 'Store settings', find 'Stock and price rules'. Under 'Keep for the counter', type how many kg, bunches and pieces online customers cannot order, for example 2 kg. Tap 'Save rules'. The counter can still sell everything. 0 switches it off. 'Use real wastage in prices' makes suggested prices use each vegetable's own wastage of the last 30 days.",
+      "words": "keep reserve counter online last kg wastage percent राखून काउंटर ऑनलाइन नासाडी बचाकर रखें नुकसान",
+      "buttons": [
+        {
+          "key": "shopRules.title",
+          "en": "Stock and price rules",
+          "mr": "स्टॉक आणि भावाचे नियम",
+          "hi": "स्टॉक और भाव के नियम"
+        },
+        {
+          "key": "shopRules.keepTitle",
+          "en": "Keep for the counter",
+          "mr": "काउंटरसाठी राखून ठेवा",
+          "hi": "काउंटर के लिए बचाकर रखें"
+        },
+        {
+          "key": "shopRules.wastageTitle",
+          "en": "Use real wastage in prices",
+          "mr": "भावात खरी नासाडी धरा",
+          "hi": "भाव में असली नुकसान जोड़ें"
+        },
+        {
+          "key": "shopRules.saveBtn",
+          "en": "Save rules",
+          "mr": "नियम सेव्ह करा",
+          "hi": "नियम सेव करें"
         }
       ]
     },

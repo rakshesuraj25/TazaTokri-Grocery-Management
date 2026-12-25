@@ -68,6 +68,22 @@ public class PricingService {
         this.roundingStep = roundingStep;
     }
 
+    /** Optional, so tests without it keep the fixed percent. */
+    private RealWastage realWastage;
+
+    @Autowired(required = false)
+    public void setRealWastage(RealWastage realWastage) {
+        this.realWastage = realWastage;
+    }
+
+    /** The vegetable's own wastage when the owner switched that on and there is enough to go by. */
+    private BigDecimal wastageFor(Long vegetableId) {
+        if (realWastage == null || !realWastage.usedForPrices()) {
+            return wastagePercent;
+        }
+        return realWastage.percentById().getOrDefault(vegetableId, wastagePercent);
+    }
+
     @Transactional(readOnly = true)
     public SuggestionResponse suggest(Long vegetableId) {
         Vegetable v = activeVegetable(vegetableId);
@@ -81,7 +97,8 @@ public class PricingService {
 
         BigDecimal avgCost = s.getTotalCost().divide(s.getTotalQty(), 4, RoundingMode.HALF_UP);
 
-        BigDecimal wasteFactor = BigDecimal.ONE.subtract(wastagePercent.divide(HUNDRED, 6, RoundingMode.HALF_UP));
+        BigDecimal wastage = wastageFor(vegetableId);
+        BigDecimal wasteFactor = BigDecimal.ONE.subtract(wastage.divide(HUNDRED, 6, RoundingMode.HALF_UP));
         BigDecimal marginFactor = BigDecimal.ONE.subtract(marginPercent.divide(HUNDRED, 6, RoundingMode.HALF_UP));
 
         BigDecimal costWithWastage = avgCost.divide(wasteFactor, 4, RoundingMode.HALF_UP);
@@ -93,7 +110,7 @@ public class PricingService {
                 .map(VegetablePrice::getPricePerUnit).orElse(null);
 
         return new SuggestionResponse(v.getId(), v.getNameEn(), v.getBaseUnit(), lookbackDays,
-                s.getTotalQty(), avgCost, wastagePercent, costWithWastage,
+                s.getTotalQty(), avgCost, wastage, costWithWastage,
                 marginPercent, suggested, current);
     }
 
