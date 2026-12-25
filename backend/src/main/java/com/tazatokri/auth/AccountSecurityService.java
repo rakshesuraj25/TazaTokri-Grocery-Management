@@ -21,6 +21,7 @@ import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.common.InvalidCredentialsException;
 import com.tazatokri.notification.WhatsAppCloudApiProvider;
+import com.tazatokri.push.PushSubscriptionRepository;
 import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
@@ -70,6 +71,14 @@ public class AccountSecurityService {
     @Autowired(required = false)
     public void setWhatsappProvider(WhatsAppCloudApiProvider whatsappProvider) {
         this.whatsappProvider = whatsappProvider;
+    }
+
+    private PushSubscriptionRepository phoneAlerts;
+
+    /** A deleted account gets no more alerts. */
+    @Autowired(required = false)
+    public void setPhoneAlerts(PushSubscriptionRepository phoneAlerts) {
+        this.phoneAlerts = phoneAlerts;
     }
 
     private PasswordHelpService passwordHelp;
@@ -489,6 +498,9 @@ public class AccountSecurityService {
         user.setEmail(null);
         user.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
         userRepository.save(user);
+        if (phoneAlerts != null) {
+            phoneAlerts.deleteAllOf(user.getId());
+        }
     }
 
     private User loadActiveUser(String authenticatedPhone) {

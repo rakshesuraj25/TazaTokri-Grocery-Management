@@ -44,7 +44,7 @@ describe('Report a problem with a delivered order', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/choose at least one item/i)
 
     await user.click(screen.getByRole('checkbox', { name: 'Tomato' }))
-    await user.type(screen.getByLabelText(/what was wrong/i), 'Tomatoes were crushed')
+    await user.type(screen.getByLabelText(/more details/i), 'Tomatoes were crushed')
     await user.click(screen.getByRole('button', { name: /send report/i }))
     expect(screen.getByRole('alert')).toHaveTextContent(/add a photo/i)
 

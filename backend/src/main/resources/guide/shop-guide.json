@@ -241,6 +241,31 @@
       ]
     },
     {
+      "id": "order-alerts",
+      "owner": false,
+      "title": {
+        "en": "Get an alert for every new order",
+        "mr": "नवीन ऑर्डरची फोनवर सूचना",
+        "hi": "नए ऑर्डर की फ़ोन पर सूचना"
+      },
+      "text": "Open 'Orders' on the phone that should ring and tap 'Turn on alerts'. The browser asks for permission: tap Allow. A test alert comes at once. After that the phone shows an alert for every new order and every reported problem, also when the app is closed. Do this once on each phone. On an iPhone first add the app to the home screen and open it from there. Tap 'Alerts on' to switch it off. Logging out also switches it off.",
+      "words": "alert notification ring sound new order phone push bell सूचना नोटिफिकेशन घंटी नवीन ऑर्डर कळवा सूचनाएँ नोटिफ़िकेशन बजे नया",
+      "buttons": [
+        {
+          "key": "alerts.shopOff",
+          "en": "Turn on alerts",
+          "mr": "सूचना चालू करा",
+          "hi": "सूचनाएँ चालू करें"
+        },
+        {
+          "key": "alerts.shopOn",
+          "en": "Alerts on",
+          "mr": "सूचना चालू",
+          "hi": "सूचनाएँ चालू"
+        }
+      ]
+    },
+    {
       "id": "packing-mode",
       "owner": false,
       "title": {
@@ -509,6 +534,37 @@
           "en": "Use real wastage in prices",
           "mr": "भावात खरी नासाडी धरा",
           "hi": "भाव में असली नुकसान जोड़ें"
+        },
+        {
+          "key": "shopRules.saveBtn",
+          "en": "Save rules",
+          "mr": "नियम सेव्ह करा",
+          "hi": "नियम सेव करें"
+        }
+      ]
+    },
+    {
+      "id": "cash-limit",
+      "owner": true,
+      "title": {
+        "en": "Limit cash orders from new customers",
+        "mr": "नवीन ग्राहकांच्या रोख ऑर्डरवर मर्यादा",
+        "hi": "नए ग्राहकों के कैश ऑर्डर की सीमा"
+      },
+      "text": "On 'Store settings', find 'Stock and price rules' and type an amount under 'Cash limit for new customers (₹)'. Until a customer's first order is delivered, their open cash orders together cannot be more than this. Above it they pay online or order less. Customers who already received an order have no limit. 0 switches it off. Tap 'Save rules'.",
+      "words": "cash cod limit new customer fake order fraud रोख मर्यादा नवीन ग्राहक खोटी ऑर्डर कैश सीमा नया ग्राहक नकली",
+      "buttons": [
+        {
+          "key": "shopRules.title",
+          "en": "Stock and price rules",
+          "mr": "स्टॉक आणि भावाचे नियम",
+          "hi": "स्टॉक और भाव के नियम"
+        },
+        {
+          "key": "shopRules.cashTitle",
+          "en": "Cash limit for new customers (₹)",
+          "mr": "नवीन ग्राहकासाठी रोख मर्यादा (₹)",
+          "hi": "नए ग्राहक के लिए कैश की सीमा (₹)"
         },
         {
           "key": "shopRules.saveBtn",
@@ -844,6 +900,37 @@
           "en": "Apply prices",
           "mr": "भाव लागू करा",
           "hi": "भाव लागू करें"
+        }
+      ]
+    },
+    {
+      "id": "price-poster",
+      "owner": false,
+      "title": {
+        "en": "Share today's prices on WhatsApp Status",
+        "mr": "आजचे भाव WhatsApp Status वर लावणे",
+        "hi": "आज के दाम WhatsApp Status पर लगाना"
+      },
+      "text": "Open 'Price poster'. The app makes one picture with today's prices of the vegetables in stock. Choose the poster language and untick what you do not want; at most 24 vegetables fit. Tap 'Share poster', choose WhatsApp and then My status. If the phone cannot share, 'Save poster' keeps the picture so you can add it yourself.",
+      "words": "poster whatsapp status share picture advertise marketing prices today पोस्टर स्टेटस भाव शेअर जाहिरात दाम शेयर विज्ञापन",
+      "buttons": [
+        {
+          "key": "nav.pricePoster",
+          "en": "Price poster",
+          "mr": "भाव पोस्टर",
+          "hi": "दाम का पोस्टर"
+        },
+        {
+          "key": "pricePoster.share",
+          "en": "Share poster",
+          "mr": "पोस्टर शेअर करा",
+          "hi": "पोस्टर शेयर करें"
+        },
+        {
+          "key": "pricePoster.download",
+          "en": "Save poster",
+          "mr": "पोस्टर सेव्ह करा",
+          "hi": "पोस्टर सेव करें"
         }
       ]
     },

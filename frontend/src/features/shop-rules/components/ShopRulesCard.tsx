@@ -31,6 +31,7 @@ export function ShopRulesCard() {
     keepPiece: '0',
   })
   const [realWastage, setRealWastage] = useState(false)
+  const [cashLimit, setCashLimit] = useState('0')
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -42,6 +43,7 @@ export function ShopRulesCard() {
       keepPiece: String(Number(saved.keepPiece)),
     })
     setRealWastage(saved.useRealWastage)
+    setCashLimit(String(Number(saved.firstCashLimit ?? 0)))
   }, [query.data])
 
   const handleSave = (e: FormEvent) => {
@@ -52,12 +54,18 @@ export function ShopRulesCard() {
       setError(t('shopRules.keepInvalid'))
       return
     }
+    const limit = cashLimit.trim() || '0'
+    if (!isValidDecimal(limit, 2) || dec(limit).lt(0) || dec(limit).gt(99999)) {
+      setError(t('shopRules.cashInvalid'))
+      return
+    }
     save.mutate(
       {
         keepKg: keep.keepKg || '0',
         keepBunch: keep.keepBunch || '0',
         keepPiece: keep.keepPiece || '0',
         useRealWastage: realWastage,
+        firstCashLimit: limit,
       },
       {
         onSuccess: () => toast.success(t('shopRules.saved')),
@@ -108,6 +116,22 @@ export function ShopRulesCard() {
             aria-labelledby="rule-wastage"
           />
         </div>
+        <Field
+          id="rule-cash-limit"
+          label={t('shopRules.cashTitle')}
+          hint={t('shopRules.cashHint')}
+        >
+          <Input
+            id="rule-cash-limit"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="50"
+            className="max-w-40"
+            value={cashLimit}
+            onChange={(e) => setCashLimit(e.target.value)}
+          />
+        </Field>
         <FormMessage tone="error">{error}</FormMessage>
         <div className="flex justify-end">
           <Button type="submit" className="max-sm:w-full" loading={save.isPending}>

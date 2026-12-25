@@ -27,6 +27,7 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `SPRING_FLYWAY_USER` | Flyway migration user | `root` |
 | `TZ` | Container timezone | `Asia/Kolkata` |
 | `APP_VERSION` | Application version tag | `0.4.0` |
+| `PUSH_CONTACT` | Address of the app, told to Google, Mozilla and Apple with each phone alert | The live site's address |
 
 ## 3. Storage & Backups
 
