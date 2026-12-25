@@ -4,10 +4,16 @@ WORKDIR /workspace
 
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
-RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
+# Render builds for many people from one address, so Maven Central sometimes answers "429 Too Many Requests".
+# Then everything is fetched from Google's official copy instead.
+RUN chmod +x mvnw && (./mvnw dependency:go-offline -B \
+    || MVNW_REPOURL=https://maven-central.storage-download.googleapis.com/maven2 \
+       ./mvnw dependency:go-offline -B -s .mvn/mirror-settings.xml)
 
 COPY src/ src/
-RUN ./mvnw package -DskipTests -B
+RUN ./mvnw package -DskipTests -B \
+    || MVNW_REPOURL=https://maven-central.storage-download.googleapis.com/maven2 \
+       ./mvnw package -DskipTests -B -s .mvn/mirror-settings.xml
 
 # Stage 2: Hardened Non-Root JRE Runtime
 FROM eclipse-temurin:21-jre-alpine
