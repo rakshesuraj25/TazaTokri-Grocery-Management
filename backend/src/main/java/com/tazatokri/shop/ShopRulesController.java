@@ -4,12 +4,15 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.tazatokri.catalog.CatalogCache;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -45,6 +48,14 @@ public class ShopRulesController {
 		this.clock = clock;
 	}
 
+	/** The kg kept for the counter change what customers see. Optional for tests. */
+	private CatalogCache catalogCache;
+
+	@Autowired(required = false)
+	public void setCatalogCache(CatalogCache catalogCache) {
+		this.catalogCache = catalogCache;
+	}
+
 	@GetMapping
 	public ShopRulesDto get() {
 		return ShopRulesDto.from(service.current());
@@ -59,6 +70,8 @@ public class ShopRulesController {
 		r.setUseRealWastage(body.useRealWastage());
 		if (body.firstCashLimit() != null) r.setFirstCashLimit(body.firstCashLimit());
 		r.setUpdatedAt(LocalDateTime.now(clock));
-		return ShopRulesDto.from(rules.save(r));
+		ShopRules saved = rules.save(r);
+		if (catalogCache != null) catalogCache.changed();
+		return ShopRulesDto.from(saved);
 	}
 }

@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,18 @@ public class VegetableService {
         this.vegetableRepository = vegetableRepository;
         this.categoryRepository = categoryRepository;
         this.availabilityChanges = availabilityChanges;
+    }
+
+    /** The customers' list is kept in memory; it must be read again after a change. Optional for tests. */
+    private CatalogCache catalogCache;
+
+    @Autowired(required = false)
+    public void setCatalogCache(CatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
+    private void catalogChanged() {
+        if (catalogCache != null) catalogCache.changed();
     }
 
     @Transactional
@@ -52,6 +65,7 @@ public class VegetableService {
             unit.setDefaultOption(u.defaultOption());
             v.getUnits().add(unit);
         }
+        catalogChanged();
         return VegetableResponse.from(vegetableRepository.save(v));
     }
 
@@ -67,6 +81,7 @@ public class VegetableService {
         v.setNameHi(optional(req.nameHi()));
         v.setImageUrl(optional(req.imageUrl()));
         v.setCategory(findActiveCategory(req.categoryId()));
+        catalogChanged();
         return VegetableResponse.from(v);
     }
 
@@ -74,6 +89,7 @@ public class VegetableService {
     public VegetableResponse setAvailable(Long id, boolean available) {
         Vegetable v = load(id);
         switchAvailable(v, available);
+        catalogChanged();
         return VegetableResponse.from(v);
     }
 
@@ -85,6 +101,7 @@ public class VegetableService {
         if (!active) {
             switchAvailable(v, false);
         }
+        catalogChanged();
         return VegetableResponse.from(v);
     }
 

@@ -11,10 +11,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class PublicCatalogController {
 
     private final PublicCatalogService service;
-    public PublicCatalogController(PublicCatalogService service) { this.service = service; }
+    private final CatalogCache cache;
+
+    public PublicCatalogController(PublicCatalogService service, CatalogCache cache) {
+        this.service = service;
+        this.cache = cache;
+    }
 
     @GetMapping
     public List<PublicVegetableResponse> list() {
-        return service.list();
+        return cache.get(service::list);
     }
 }
