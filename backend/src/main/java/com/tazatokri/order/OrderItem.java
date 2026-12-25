@@ -50,4 +50,7 @@ public class OrderItem {
 
 	@Column(precision = 12, scale = 2)
 	private BigDecimal finalLineTotal; // filled at packing
+
+	/** Set when this item is packed in place of another vegetable of the same order. */
+	private Long replacesVegetableId;
 }

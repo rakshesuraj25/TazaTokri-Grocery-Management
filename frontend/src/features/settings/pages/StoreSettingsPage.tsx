@@ -15,6 +15,7 @@ import { Panel } from '@/components/Panel'
 import { toApiError } from '@/lib/api'
 import { formatMoney } from '@/lib/money'
 import { useStoreSettings, useUpdateStoreSettings } from '../hooks'
+import { ShopRulesCard } from '@/features/shop-rules/components/ShopRulesCard'
 import { ShopContactCard } from '@/features/shop-contact/components/ShopContactCard'
 import { LoyaltySettingsCard } from '@/features/loyalty/components/LoyaltySettingsCard'
 
@@ -229,6 +230,7 @@ export default function StoreSettingsPage() {
         )}
 
         <div className="min-w-0 space-y-4">
+          <ShopRulesCard />
           <ShopContactCard />
           <LoyaltySettingsCard />
         </div>

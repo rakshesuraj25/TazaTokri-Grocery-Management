@@ -12,6 +12,7 @@ import {
 import { Panel } from '@/components/Panel'
 import { Stat, StatGrid } from '@/components/Stat'
 import { usePasswordRequests } from '@/features/customer-help/hooks'
+import { useWaitingCounts } from '@/features/stock-count/api'
 import { dec, formatMoney } from '@/lib/money'
 import type { BusinessOverviewResponse } from '../overviewApi'
 
@@ -86,6 +87,7 @@ export function NeedsAttentionPanel({ data }: { data: BusinessOverviewResponse }
   const supplierDue = financials.supplierOutstandingPayable
 
   const passwordRequests = usePasswordRequests(true).data?.length ?? 0
+  const waitingCounts = useWaitingCounts(true).data?.length ?? 0
 
   const attention: AttentionItem[] = []
   if (passwordRequests > 0)
@@ -121,6 +123,13 @@ export function NeedsAttentionPanel({ data }: { data: BusinessOverviewResponse }
       key: 'low',
       text: t('overview.attnRunningLow', { count: runningLow }),
       to: '/staff/buy-list',
+      tone: 'warning',
+    })
+  if (waitingCounts > 0)
+    attention.push({
+      key: 'count',
+      text: t('stockCount.attention', { count: waitingCounts }),
+      to: '/staff/stock-count',
       tone: 'warning',
     })
   if (dec(cashWithRiders).gt(0))

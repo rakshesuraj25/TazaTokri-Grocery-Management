@@ -399,6 +399,14 @@ function SuggestionRow({
               line.allMarketsPerKg != null &&
               ` · ${t('dailyPrices.allMarkets', { price: formatPrice(line.allMarketsPerKg) })}`}
           </span>
+          {line.realWastagePercent != null && line.wastagePercent != null && (
+            <span className="text-muted-foreground block text-xs">
+              {t('dailyPrices.wastage', {
+                used: Number(line.wastagePercent),
+                real: Number(line.realWastagePercent),
+              })}
+            </span>
+          )}
           <span className="mt-0.5 flex items-center gap-1 text-xs">
             {line.byAi && <AiSpark className="text-primary size-3.5" />}
             {t(`dailyPrices.reason.${line.reason}`)}

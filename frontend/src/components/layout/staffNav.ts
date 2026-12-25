@@ -6,6 +6,7 @@ import {
   Bike,
   BookOpen,
   Calculator,
+  ClipboardCheck,
   ClipboardList,
   CreditCard,
   DatabaseBackup,
@@ -109,6 +110,12 @@ const GROUPS: GroupDef[] = [
         labelKey: 'nav.stock',
         words:
           'stock inventory quantity wastage freshness low godown maal स्टॉक माल साठा नासाडी खराब गोदाम',
+      },
+      {
+        to: '/staff/stock-count',
+        icon: ClipboardCheck,
+        labelKey: 'nav.stockCount',
+        words: 'count stock daily check shelf difference mojani ginti ginati मोजणी मोजा साठा गिनती गिनें स्टॉक',
       },
       {
         to: '/staff/inventory-insights',

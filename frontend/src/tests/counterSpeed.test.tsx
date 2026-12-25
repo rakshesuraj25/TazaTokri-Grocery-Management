@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import type { OrderResponse } from '@/features/orders/types'
@@ -105,7 +106,11 @@ describe('Packing mode', () => {
   it('packs one order at a time only after every item is ticked, then moves on', () => {
     packMutate.mockImplementation((_vars, opts) => opts.onSuccess())
     const orders = [order(8, '2026-12-22T10:00'), order(5, '2026-12-22T09:00'), order(9, 'x', 'PLACED')]
-    render(<PackingMode orders={orders} onClose={vi.fn()} />)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PackingMode orders={orders} onClose={vi.fn()} />
+      </QueryClientProvider>,
+    )
 
     expect(screen.getByText('T-5')).toBeInTheDocument() // oldest confirmed first
     expect(screen.getByText(/Order 1 of 2/)).toBeInTheDocument()
