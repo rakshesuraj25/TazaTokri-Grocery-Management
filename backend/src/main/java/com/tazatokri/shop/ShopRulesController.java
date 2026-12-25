@@ -1,0 +1,61 @@
+package com.tazatokri.shop;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDateTime;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotNull;
+
+@RestController
+@RequestMapping("/api/owner/shop-rules")
+@PreAuthorize("hasRole('OWNER')")
+public class ShopRulesController {
+
+	public record ShopRulesDto(
+			@NotNull @DecimalMin("0") @DecimalMax("999") @Digits(integer = 3, fraction = 3) BigDecimal keepKg,
+			@NotNull @DecimalMin("0") @DecimalMax("999") @Digits(integer = 3, fraction = 3) BigDecimal keepBunch,
+			@NotNull @DecimalMin("0") @DecimalMax("999") @Digits(integer = 3, fraction = 3) BigDecimal keepPiece,
+			boolean useRealWastage) {
+
+		static ShopRulesDto from(ShopRules r) {
+			return new ShopRulesDto(r.getKeepKg(), r.getKeepBunch(), r.getKeepPiece(), r.isUseRealWastage());
+		}
+	}
+
+	private final ShopRulesService service;
+	private final ShopRulesRepository rules;
+	private final Clock clock;
+
+	public ShopRulesController(ShopRulesService service, ShopRulesRepository rules, Clock clock) {
+		this.service = service;
+		this.rules = rules;
+		this.clock = clock;
+	}
+
+	@GetMapping
+	public ShopRulesDto get() {
+		return ShopRulesDto.from(service.current());
+	}
+
+	@PutMapping
+	public ShopRulesDto save(@Valid @RequestBody ShopRulesDto body) {
+		ShopRules r = service.current();
+		r.setKeepKg(body.keepKg());
+		r.setKeepBunch(body.keepBunch());
+		r.setKeepPiece(body.keepPiece());
+		r.setUseRealWastage(body.useRealWastage());
+		r.setUpdatedAt(LocalDateTime.now(clock));
+		return ShopRulesDto.from(rules.save(r));
+	}
+}

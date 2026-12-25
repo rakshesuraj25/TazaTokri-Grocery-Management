@@ -1,5 +1,7 @@
 package com.tazatokri.catalog;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.tazatokri.shop.ShopRulesService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashMap;
@@ -27,6 +29,18 @@ public class PublicCatalogService {
         this.movements = movements;
     }
 
+    /** Optional, so tests without the owner's limits keep working. */
+    private ShopRulesService shopRules;
+
+    @Autowired(required = false)
+    public void setShopRules(ShopRulesService shopRules) {
+        this.shopRules = shopRules;
+    }
+
+    private ShopRulesService.CounterReserve counterReserve() {
+        return shopRules == null ? ShopRulesService.CounterReserve.NONE : shopRules.counterReserve();
+    }
+
     @Transactional(readOnly = true)
     public List<PublicVegetableResponse> list() {
         // 1 query: active vegetables with category and units
@@ -46,10 +60,11 @@ public class PublicCatalogService {
         movements.stockForVegetables(list.stream().map(Vegetable::getId).toList())
                 .forEach(s -> stockById.put(s.getVegetableId(), s.getQty()));
 
+        ShopRulesService.CounterReserve reserve = counterReserve();
         return list.stream()
                 .filter(v -> priceById.containsKey(v.getId()))
                 .map(v -> toResponse(v, priceById.get(v.getId()),
-                        stockById.getOrDefault(v.getId(), BigDecimal.ZERO)))
+                        reserve.online(v.getBaseUnit(), stockById.getOrDefault(v.getId(), BigDecimal.ZERO))))
                 .toList();
     }
 

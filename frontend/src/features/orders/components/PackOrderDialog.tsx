@@ -20,30 +20,32 @@ import { formatQtyWithUnit, translateUnit } from '@/lib/i18nFormatters'
 import { addMoney, dec, isValidDecimal, mulMoney, sumMoney, toApiQty } from '@/lib/money'
 import { toApiError } from '@/lib/api'
 import { usePackOrder } from '../hooks'
+import { replacementOf, startWeights, weightsAfterChange } from '../replacements'
 import type { OrderResponse } from '../types'
+import { IfUnavailableNote, ReplaceItem } from './ReplaceItem'
 
 interface PackOrderDialogProps {
   order: OrderResponse | null
   onClose: () => void
 }
 
-export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
+export function PackOrderDialog({ order: opened, onClose }: PackOrderDialogProps) {
   const { t } = useTranslation()
   const { name } = useVegetableName()
   const packOrder = usePackOrder()
   const [weights, setWeights] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState<string | null>(null)
+  // The same order after an item was replaced here.
+  const [changed, setChanged] = useState<OrderResponse | null>(null)
+  const order = opened && changed?.id === opened.id ? changed : opened
 
   useEffect(() => {
-    if (order) {
-      const initial: Record<string, string> = {}
-      for (const item of order.items) {
-        initial[String(item.vegetableId)] = String(item.actualQuantity ?? item.quantity)
-      }
-      setWeights(initial)
+    if (opened) {
+      setChanged(null)
+      setWeights(startWeights(opened))
       setServerError(null)
     }
-  }, [order])
+  }, [opened])
 
   const handleSave = () => {
     if (!order) return
@@ -75,7 +77,9 @@ export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
               </DialogTitle>
             </DialogHeader>
 
-            <ul className="space-y-2">
+            <IfUnavailableNote order={order} />
+
+            <ul className="min-w-0 space-y-2">
               {order.items.map((item) => {
                 const key = String(item.vegetableId)
                 const val = weights[key] ?? String(item.quantity)
@@ -109,6 +113,7 @@ export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
                         step="0.05"
                         min="0"
                         value={val}
+                        disabled={Boolean(replacementOf(order, item))}
                         onChange={(e) => setWeights((prev) => ({ ...prev, [key]: e.target.value }))}
                         className="money-num w-28 text-right"
                       />
@@ -122,6 +127,14 @@ export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
                         {t('staff.orders.overLimit')}
                       </p>
                     )}
+                    <ReplaceItem
+                      order={order}
+                      item={item}
+                      onChanged={(updated) => {
+                        setChanged(updated)
+                        setWeights((prev) => weightsAfterChange(prev, updated, item.vegetableId))
+                      }}
+                    />
                   </li>
                 )
               })}
@@ -134,7 +147,14 @@ export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
                   sumMoney(
                     order.items.map((item) => {
                       const raw = weights[String(item.vegetableId)] ?? String(item.quantity)
-                      return mulMoney(item.unitPrice, isValidDecimal(raw, 3) ? raw : item.quantity)
+                      const line = mulMoney(
+                        item.unitPrice,
+                        isValidDecimal(raw, 3) ? raw : item.quantity,
+                      )
+                      // A replacement never costs more than the item it stands for.
+                      return item.replacesVegetableId != null && line.gt(item.estimatedLineTotal)
+                        ? dec(item.estimatedLineTotal)
+                        : line
                     }),
                   ),
                   order.deliveryFee,

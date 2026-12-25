@@ -17,11 +17,12 @@ import { useAuthStore } from '@/features/auth/store'
 import { addMoney, dec, mulMoney, sumMoney } from '@/lib/money'
 import { toApiError } from '@/lib/api'
 import { usePlaceOrder } from '../hooks'
-import type { OrderPaymentMethod } from '../types'
+import type { IfUnavailable, OrderPaymentMethod } from '../types'
 import {
   CheckoutAddressStep,
   CheckoutBillCard,
   CheckoutItemsCard,
+  CheckoutMissingStep,
   CheckoutPaymentStep,
   type CheckoutStep,
 } from '../components/CheckoutSteps'
@@ -44,6 +45,7 @@ export default function CheckoutPage() {
   const [step, setStep] = useState<CheckoutStep>(1)
   const [selectedAddressId, setSelectedAddressId] = useState<string>('')
   const [paymentMethod, setPaymentMethod] = useState<OrderPaymentMethod>('COD')
+  const [ifUnavailable, setIfUnavailable] = useState<IfUnavailable>('REMOVE')
   const [onlineDisabled, setOnlineDisabled] = useState(false)
   const [addAddrOpen, setAddAddrOpen] = useState(false)
   const [redeemPointsInput, setRedeemPointsInput] = useState<string>('')
@@ -175,6 +177,7 @@ export default function CheckoutPage() {
           : {}),
         ...(redeemPoints > 0 && !redeemError ? { redeemPoints } : {}),
         ...(appliedPromo ? { promoCode: appliedPromo.code } : {}),
+        ifUnavailable,
       },
       {
         onSuccess: (order) => {
@@ -255,6 +258,8 @@ export default function CheckoutPage() {
               setStep(3)
             }}
           />
+
+          <CheckoutMissingStep value={ifUnavailable} onChange={setIfUnavailable} />
         </div>
 
         <CheckoutItemsCard activeStep={step === 3} items={items} combos={combos} rules={settings} />

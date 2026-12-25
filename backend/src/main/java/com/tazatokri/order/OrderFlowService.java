@@ -257,6 +257,11 @@ public class OrderFlowService {
             );
         }
 
+        Set<Long> replaced = o.getItems().stream()
+                .map(OrderItem::getReplacesVegetableId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+
         // Sort by vegetable ID so inventory locks are acquired consistently.
         List<OrderItem> items = o.getItems().stream()
                 .sorted(Comparator.comparing(i -> i.getVegetable().getId()))
@@ -272,6 +277,11 @@ public class OrderFlowService {
                 throw new BadRequestException(
                         "Missing weight for " + item.getVegetable().getNameEn()
                 );
+            }
+
+            if (a.signum() > 0 && replaced.contains(item.getVegetable().getId())) {
+                throw new BadRequestException(item.getVegetable().getNameEn()
+                        + " was replaced by another vegetable. Pack 0 or take the replacement out");
             }
 
             BigDecimal max = item.getQuantity()
@@ -315,10 +325,11 @@ public class OrderFlowService {
 
             item.setActualQuantity(a);
 
-            item.setFinalLineTotal(
-                    a.multiply(item.getUnitPrice())
-                            .setScale(2, RoundingMode.HALF_UP)
-            );
+            BigDecimal line = a.multiply(item.getUnitPrice()).setScale(2, RoundingMode.HALF_UP);
+            // A replacement never costs more than the item it stands for, also when it weighs a little more.
+            item.setFinalLineTotal(item.getReplacesVegetableId() == null
+                    ? line
+                    : line.min(item.getEstimatedLineTotal()));
 
             itemsTotal = itemsTotal.add(item.getFinalLineTotal());
         }

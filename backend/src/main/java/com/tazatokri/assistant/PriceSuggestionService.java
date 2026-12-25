@@ -1,5 +1,7 @@
 package com.tazatokri.assistant;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.tazatokri.pricing.RealWastage;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -75,7 +77,9 @@ public class PriceSuggestionService {
 			BigDecimal cost, BigDecimal cityPerKg, BigDecimal allMarketsPerKg, LocalDate marketDate,
 			BigDecimal currentPrice, BigDecimal lowest, BigDecimal highest, BigDecimal suggested,
 			Integer changePercent, boolean bigChange, Reason reason, boolean byAi, Set<Reason> facts,
-			BigDecimal stock, BigDecimal soldWeek) {}
+			BigDecimal stock, BigDecimal soldWeek,
+			/** The percent in this price, and what we really wasted (null: too few purchases to know). */
+			BigDecimal wastagePercent, BigDecimal realWastagePercent) {}
 
 	public record NoCost(Long vegetableId, String nameEn, String nameMr, String nameHi, UnitType unit) {}
 
@@ -231,6 +235,14 @@ public class PriceSuggestionService {
 		}
 	}
 
+	/** Optional, so tests without it keep the fixed percent. */
+	private RealWastage realWastage;
+
+	@Autowired(required = false)
+	public void setRealWastage(RealWastage realWastage) {
+		this.realWastage = realWastage;
+	}
+
 	private Settings settings() {
 		return settingsRepo.findById(PriceSuggestionSettings.ONLY_ID)
 				.map(s -> new Settings(s.getCity(), s.getMarginPercent(), s.getExtraPerKg()))
@@ -268,6 +280,7 @@ public class PriceSuggestionService {
 			if (SALES.contains(q.getType())) sold.merge(q.getVegetableId(), q.getQty().negate(), BigDecimal::add);
 		});
 
+		Wastage wastage = wastage();
 		List<Line> out = new ArrayList<>();
 		for (Vegetable v : shop) {
 			CityPrices.Price m = v.getBaseUnit() == UnitType.KG ? market.get(v.getId()) : null; // mandi prices are per kg
@@ -277,7 +290,7 @@ public class PriceSuggestionService {
 				continue;
 			}
 			out.add(line(v, s, m, own, current.get(v.getId()), stock.getOrDefault(v.getId(), BigDecimal.ZERO),
-					sold.getOrDefault(v.getId(), BigDecimal.ZERO), ai.get(v.getId())));
+					sold.getOrDefault(v.getId(), BigDecimal.ZERO), ai.get(v.getId()), wastage));
 		}
 		out.sort(Comparator.comparing((Line l) -> l.changePercent() == null ? Integer.MAX_VALUE : Math.abs(l.changePercent()))
 				.reversed().thenComparing(Line::nameEn));
@@ -304,10 +317,23 @@ public class PriceSuggestionService {
 		return out;
 	}
 
+	/** Each vegetable's own wastage, and whether the owner wants prices to use it. */
+	private record Wastage(BigDecimal usual, Map<Long, BigDecimal> real, boolean useReal) {
+		BigDecimal usedFor(Long id) {
+			return useReal ? real.getOrDefault(id, usual) : usual;
+		}
+	}
+
+	private Wastage wastage() {
+		return realWastage == null ? new Wastage(wastagePercent, Map.of(), false)
+				: new Wastage(wastagePercent, realWastage.percentById(), realWastage.usedForPrices());
+	}
+
 	private Line line(Vegetable v, Settings s, CityPrices.Price m, BigDecimal own, BigDecimal current, BigDecimal stock,
-			BigDecimal sold, Choice ai) {
+			BigDecimal sold, Choice ai, Wastage wastage) {
 		Basis basis = own != null ? Basis.PURCHASE : m.cityPrice() ? Basis.CITY : Basis.ALL_MARKETS;
 		BigDecimal cost = own != null ? own : m.perKg().add(s.extraPerKg());
+		BigDecimal wastagePercent = wastage.usedFor(v.getId());
 		BigDecimal withWastage = cost.divide(share(wastagePercent), 4, RoundingMode.HALF_UP);
 		BigDecimal worked = up(withWastage.divide(share(s.marginPercent()), 4, RoundingMode.HALF_UP));
 		BigDecimal lowest = up(withWastage).max(up(worked.multiply(BigDecimal.ONE.subtract(AI_ROOM))));
@@ -337,7 +363,8 @@ public class PriceSuggestionService {
 				cost.setScale(2, RoundingMode.HALF_UP), m != null && m.cityPrice() ? m.perKg() : null,
 				m == null ? null : m.allMarketsPerKg(), m == null ? null : m.date(), current, lowest, highest, suggested,
 				change, change != null && Math.abs(change) >= BIG_CHANGE_PERCENT,
-				aiFits ? ai.reason() : facts.iterator().next(), aiFits, facts, stock, sold);
+				aiFits ? ai.reason() : facts.iterator().next(), aiFits, facts, stock, sold,
+				wastagePercent, wastage.real().get(v.getId()));
 	}
 
 	private Map<Long, Choice> choose(Settings s, List<Line> lines) {

@@ -45,6 +45,7 @@ import {
   CustomerOrderReceiptDialog,
   resolveOrderDocumentKind,
 } from '../components/CustomerOrderReceiptDialog'
+import { InPlaceOf } from '../components/ReplaceItem'
 import { OrderStatusStepper } from '../components/OrderStatusStepper'
 import { PendingPaymentCard } from '../components/PendingPaymentCard'
 import { DeliveryCodeCard } from '../components/DeliveryCodeCard'
@@ -392,6 +393,7 @@ export default function CustomerOrderDetailPage() {
                         : formatQtyWithUnit(item.quantity, item.baseUnit, t)}{' '}
                       × <MoneyDisplay trimZeroPaise value={item.unitPrice} />
                     </p>
+                    <InPlaceOf order={order} item={item} />
                   </div>
                   <MoneyDisplay
                     trimZeroPaise

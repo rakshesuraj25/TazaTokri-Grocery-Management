@@ -3,6 +3,7 @@ import { quietRegularsHandler } from './quietRegulars'
 import { staffCatalogHandler } from './staffCatalog'
 import { trendingHandler } from './trending'
 import { assistantHandlers } from './assistant'
+import { shopRulesHandler, stockCountHandlers } from './stockCount'
 import { passwordHelpHandler, shopContactHandler } from './shopContact'
 
 /**
@@ -16,5 +17,7 @@ export const devHandlers = [
   trendingHandler,
   shopContactHandler,
   passwordHelpHandler,
+  shopRulesHandler,
+  ...stockCountHandlers,
   ...assistantHandlers,
 ]

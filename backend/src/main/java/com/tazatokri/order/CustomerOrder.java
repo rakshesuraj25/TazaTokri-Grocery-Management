@@ -100,6 +100,11 @@ public class CustomerOrder {
     @Column(length = 255)
     private String cancelReason;
 
+    /** Empty on orders from before the customer could choose. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private IfUnavailable ifUnavailable;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
