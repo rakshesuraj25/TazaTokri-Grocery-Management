@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { CustomerLayout } from '@/components/layout/CustomerLayout'
 import { RouteGuard } from '@/components/RouteGuard'
+import { CustomerAccountOnly } from '@/features/auth/components/CustomerAccountOnly'
 import { PageFrame } from '@/components/PageFrame'
 import { prefetchShop } from '@/features/catalog/prefetchShop'
 import { queryClient } from './providers'
@@ -25,6 +26,7 @@ const SignupPage = lazy(() => import('@/features/auth/pages/SignupPage'))
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'))
 const PolicyPage = lazy(() => import('@/features/legal/pages/PolicyPage'))
 const ContactPage = lazy(() => import('@/features/legal/pages/ContactPage'))
+const PhotoCreditsPage = lazy(() => import('@/features/legal/pages/PhotoCreditsPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 const ForbiddenPage = lazy(() => import('@/pages/ForbiddenPage'))
 
@@ -112,14 +114,20 @@ export const router = createBrowserRouter([
       { path: '/terms', element: wrap(<PolicyPage id="terms" />) },
       { path: '/refunds', element: wrap(<PolicyPage id="refunds" />) },
       { path: '/contact', element: wrap(<ContactPage />) },
+      { path: '/photo-credits', element: wrap(<PhotoCreditsPage />) },
       {
         element: <RouteGuard requiredRoles={['CUSTOMER', 'OWNER', 'STAFF', 'DELIVERY']} />,
         children: [
-          { path: '/shop/checkout', element: wrap(<CheckoutPage />) },
-          { path: '/shop/orders', element: wrap(<CustomerOrdersPage />) },
-          { path: '/shop/orders/:id', element: wrap(<CustomerOrderDetailPage />) },
+          {
+            element: <CustomerAccountOnly />,
+            children: [
+              { path: '/shop/checkout', element: wrap(<CheckoutPage />) },
+              { path: '/shop/orders', element: wrap(<CustomerOrdersPage />) },
+              { path: '/shop/orders/:id', element: wrap(<CustomerOrderDetailPage />) },
+              { path: '/shop/rewards', element: wrap(<LoyaltyPage />) },
+            ],
+          },
           { path: '/shop/account', element: wrap(<AccountPage />) },
-          { path: '/shop/rewards', element: wrap(<LoyaltyPage />) },
         ],
       },
     ],

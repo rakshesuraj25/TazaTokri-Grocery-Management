@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react'
+import { memo, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { Heart, Leaf, ShoppingBasket } from 'lucide-react'
@@ -9,7 +9,9 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { Stepper } from '@/components/Stepper'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
+import { flyToCart } from '@/features/cart/flights'
 import { useCartStore } from '@/features/cart/store'
+import { translatePackLabel } from '@/lib/i18nFormatters'
 import { MAX_ITEM_COUNT } from '@/lib/businessRules'
 import { dec } from '@/lib/money'
 import { cn } from '@/lib/utils'
@@ -35,6 +37,9 @@ export const VegetableCard = memo(function VegetableCard({
 }: VegetableCardProps) {
   const { t } = useTranslation()
   const { name, subtitle } = useVegetableName()
+  const card = useRef<HTMLDivElement>(null)
+  // The heart only jumps when it was pressed now, not when the page opens.
+  const [justLiked, setJustLiked] = useState(false)
   const sortedOptions = useMemo(() => sortPublicOptions(vegetable.options), [vegetable.options])
   const defaultOpt = sortedOptions.find((o) => o.defaultOption) ?? sortedOptions[0]
   const [selectedUnitId, setSelectedUnitId] = useState<string | number | undefined>(
@@ -94,6 +99,7 @@ export const VegetableCard = memo(function VegetableCard({
         ? String(vegetable.availableStock)
         : undefined,
     })
+    flyToCart(card.current)
   }
 
   const sizeChips = (
@@ -117,7 +123,7 @@ export const VegetableCard = memo(function VegetableCard({
                 : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground',
             )}
           >
-            {opt.label}
+            {translatePackLabel(opt.label, t)}
           </button>
         )
       })}
@@ -160,8 +166,9 @@ export const VegetableCard = memo(function VegetableCard({
   if (layout === 'row') {
     return (
       <Card
+        ref={card}
         data-testid={`shop-row-${vegetable.id}`}
-        className="hover:border-primary/40 flex items-center gap-3 p-2.5 transition-colors"
+        className="card-press rise-on-scroll flex items-center gap-3 p-2.5"
       >
         <VegetableImage
           {...photo}
@@ -180,7 +187,7 @@ export const VegetableCard = memo(function VegetableCard({
             </h3>
             <PriceTag
               price={selectedUnit?.price ?? vegetable.pricePerUnit}
-              unitLabel={unitLabel}
+              unitLabel={translatePackLabel(unitLabel, t)}
               className="shrink-0"
             />
           </div>
@@ -194,7 +201,10 @@ export const VegetableCard = memo(function VegetableCard({
   }
 
   return (
-    <Card className="group card-press @container flex h-full flex-col overflow-hidden">
+    <Card
+      ref={card}
+      className="group card-press rise-on-scroll @container flex h-full flex-col overflow-hidden"
+    >
       <div className="relative overflow-hidden">
         <VegetableImage
           {...photo}
@@ -206,13 +216,23 @@ export const VegetableCard = memo(function VegetableCard({
         />
         <button
           type="button"
-          onClick={() => toggleFavourite(vegetable.id)}
+          onClick={() => {
+            toggleFavourite(vegetable.id)
+            setJustLiked(!isFav)
+          }}
           aria-label={t('shop.favouriteToggle', { name: name(vegetable) })}
           aria-pressed={isFav}
           className="text-foreground hover:text-tomato absolute top-0 left-0 flex size-11 items-center justify-center transition-colors"
         >
           <span className="bg-card/90 flex size-8 items-center justify-center rounded-full shadow-xs">
-            <Heart className={cn('size-4', isFav && 'fill-tomato text-tomato')} aria-hidden />
+            <Heart
+              className={cn(
+                'size-4',
+                isFav && 'fill-tomato text-tomato',
+                justLiked && 'animate-pop',
+              )}
+              aria-hidden
+            />
           </span>
         </button>
         {vegetable.arrivedToday && (
@@ -239,7 +259,7 @@ export const VegetableCard = memo(function VegetableCard({
         <div className="mt-auto flex flex-col gap-2 @min-[13rem]:flex-row @min-[13rem]:items-center @min-[13rem]:justify-between">
           <PriceTag
             price={selectedUnit?.price ?? vegetable.pricePerUnit}
-            unitLabel={unitLabel}
+            unitLabel={translatePackLabel(unitLabel, t)}
             className="[&>span:first-child]:text-lg"
           />
           {action('@min-[13rem]:min-w-24')}

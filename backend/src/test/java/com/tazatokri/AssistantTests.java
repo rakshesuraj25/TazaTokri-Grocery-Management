@@ -157,7 +157,8 @@ class AssistantTests {
 	@Test
 	void aShoppingListComesBackAsABasketToConfirm() {
 		Setup s = setup(true, 0, call("read_shopping_list", "{\"text\":\"1 kg tomato\"}"), text("Check and tap Add to basket."));
-		CustomerListService.Line line = new CustomerListService.Line("1 kg tomato", 1L, BigDecimal.ONE, UnitType.KG, true, "HIGH");
+		CustomerListService.Line line = new CustomerListService.Line("1 kg tomato", 1L, BigDecimal.ONE, UnitType.KG, true, "HIGH",
+				BigDecimal.ONE, "KG", List.of());
 		when(s.tools().run(eq("read_shopping_list"), anyMap(), eq(CUSTOMER))).thenReturn(new CustomerListService.ListResult(List.of(line)));
 		AssistantService.Answer a = s.service().ask(CUSTOMER, "1 kg tomato", List.of(), "mr");
 		assertEquals(List.of(line), a.basket());

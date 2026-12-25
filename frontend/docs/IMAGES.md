@@ -2,13 +2,15 @@
 
 Every vegetable image must be self-hosted at `public/vegetables/<slug>.jpg` (**square `600x600` JPEG**, target size **<= 80 KB / < 100 KB**) with clean warm-cream `#FAF8F2` studio product presentation and accurate metadata before shipping.
 
-- **Current photo coverage:** `36 / 36` studio photos installed (100% complete — inline SVG fallback system preserved in `<VegetableImage />`; all off-brand/unrelated Wikimedia results were removed).
+- **Current photo coverage:** `75 / 76`. The first 36 are studio pictures. The 39 market vegetables added on 26 Dec 2026 are free photos from Wikimedia Commons, cropped to a square; the ones with a white background got the shop's cream background. Without a photo, `<VegetableImage />` shows the line drawing.
+- **Credit:** many of these licences ask for the photographer's name. The app shows it at `/photo-credits`; the list is `src/features/legal/photoCredits.ts`. A cropped photo under CC BY-SA stays under CC BY-SA.
+- **Better photos:** a photo taken in our own shop is always the best one (see `PHOTO_GUIDE.md`). Replace the file, run `npm run images:small`, and change its row here and in `photoCredits.ts`.
 - **Presentation:** `<VegetableImage />` enforces a uniform `1:1` square `aspect-square` container (`object-cover object-center`), localized alt text, and category-washed SVG fallback illustrations (`src/components/VegetablePlaceholder.tsx`).
 - **Verification:** Run `npm run check:images` after adding or updating any file.
 
 ---
 
-## Inventory (36 Vegetables)
+## Inventory (76 Vegetables)
 
 | # | Slug | Display Name | Status | Source | Author | Source URL | Licence | Date Added | Reviewed by Owner |
 |---:|---|---|---|---|---|---|---|---|---|
@@ -48,6 +50,46 @@ Every vegetable image must be self-hosted at `public/vegetables/<slug>.jpg` (**s
 | 34 | `sweet-potato` | Sweet Potato (Ratale) | photo | Studio Render (image-generator) | Antigravity Studio | local:sweet-potato.jpg | Project Studio Asset (Commercial Web Use) | 2026-11-17 | no |
 | 35 | `tomato` | Tomato | photo | Studio Render (image-generator) | Antigravity Studio | local:tomato.jpg | Project Studio Asset (Commercial Web Use) | 2026-11-17 | no |
 | 36 | `yam` | Yam (Suran) | photo | Studio Render (image-generator) | Antigravity Studio | local:yam.jpg | Project Studio Asset (Commercial Web Use) | 2026-11-17 | no |
+| 37 | `colocasia-leaves` | Colocasia Leaves (Aluchi Pane) | photo | Wikimedia Commons (cropped) | Wildfeuer | https://commons.wikimedia.org/wiki/File:2006-10-22Colocasia01.jpg | CC BY 2.5 | 2026-12-26 | no |
+| 38 | `sorrel-leaves` | Sorrel Leaves (Chuka) | illustration | - | - | - | - | - | - |
+| 39 | `gongura` | Gongura (Ambadi) | photo | Wikimedia Commons (cropped) | Gpics | https://commons.wikimedia.org/wiki/File:Guntur_Gongura1.jpg | CC BY-SA 3.0 | 2026-12-26 | no |
+| 40 | `mustard-leaves` | Mustard Leaves (Sarson) | photo | Wikimedia Commons (cropped) | thebittenword.com | https://commons.wikimedia.org/wiki/File:Mustardgreensraw.jpg | CC BY 2.0 | 2026-12-26 | no |
+| 41 | `bathua` | Bathua (Chakvat) | photo | Wikimedia Commons (cropped) | NY State IPM Program at Cornell University | https://commons.wikimedia.org/wiki/File:Chenopodium_album_-_leaves,_flower_bud_(18839195805).jpg | CC BY 2.0 | 2026-12-26 | no |
+| 42 | `purslane` | Purslane (Ghol) | photo | Wikimedia Commons (cropped) | Harry Rose | https://commons.wikimedia.org/wiki/File:Portulaca_oleracea_leaf1_(17348847701).jpg | CC BY 2.0 | 2026-12-26 | no |
+| 43 | `green-garlic` | Green Garlic | photo | Wikimedia Commons (cropped) | 경빈마마 | https://commons.wikimedia.org/wiki/File:Green_garlic_2.jpg | CC BY 4.0 | 2026-12-26 | no |
+| 44 | `lettuce` | Lettuce | photo | Wikimedia Commons (cropped) | Rainer Zenz | https://commons.wikimedia.org/wiki/File:Romaine_lettuce.jpg | CC BY-SA 3.0 | 2026-12-26 | no |
+| 45 | `ivy-gourd` | Ivy Gourd (Tondli) | photo | Wikimedia Commons (cropped) | Rumi Borah~aswiki | https://commons.wikimedia.org/wiki/File:Ivy_gourd_of_Dhakuakhana.jpg | CC BY 4.0 | 2026-12-26 | no |
+| 46 | `pointed-gourd` | Pointed Gourd (Parval) | photo | Wikimedia Commons (cropped) | Rocky Masum | https://commons.wikimedia.org/wiki/File:Trichosanthes_dioica_(fruit).jpg | CC BY-SA 4.0 | 2026-12-26 | no |
+| 47 | `snake-gourd` | Snake Gourd (Padwal) | photo | Wikimedia Commons (cropped) | Akasharc1995 | https://commons.wikimedia.org/wiki/File:Snake_gourd_freshly_harvested.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
+| 48 | `sponge-gourd` | Sponge Gourd (Ghosale) | photo | Wikimedia Commons (cropped) | Salim_Khandoker | https://commons.wikimedia.org/wiki/File:Sponge_gourd_of_Bangladesh.jpg | CC BY-SA 3.0 | 2026-12-26 | no |
+| 49 | `round-gourd` | Round Gourd (Dhemse) | photo | Wikimedia Commons (cropped) | Fructibus | https://commons.wikimedia.org/wiki/File:Tindas_2017_D6.jpg | CC0 | 2026-12-26 | no |
+| 50 | `ash-gourd` | Ash Gourd (Kohala) | photo | Wikimedia Commons (cropped) | GTSPACE | https://commons.wikimedia.org/wiki/File:%E1%80%80%E1%80%BB%E1%80%B1%E1%80%AC%E1%80%80%E1%80%BA%E1%80%96%E1%80%9B%E1%80%AF%E1%80%B6%E1%80%9E%E1%80%AE%E1%80%B8.jpg | CC0 | 2026-12-26 | no |
+| 51 | `spiny-gourd` | Spiny Gourd (Kartoli) | photo | Wikimedia Commons (cropped) | Bhaskaranaidu | https://commons.wikimedia.org/wiki/File:Aakaakara_kaayalu.JPG | CC BY-SA 3.0 | 2026-12-26 | no |
+| 52 | `long-beans` | Long Beans (Chavli) | photo | Wikimedia Commons (cropped) | Vis M | https://commons.wikimedia.org/wiki/File:Achinga_-_asparagus_bean.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
+| 53 | `flat-beans` | Flat Beans (Ghevda) | photo | Wikimedia Commons (cropped) | Caduser2003 | https://commons.wikimedia.org/wiki/File:Amarakka-001.jpg | CC BY-SA 2.5 | 2026-12-26 | no |
+| 54 | `double-beans` | Double Beans | photo | Wikimedia Commons (cropped) | Jud McCranie | https://commons.wikimedia.org/wiki/File:Speckled_butterbeans.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
+| 55 | `kohlrabi` | Kohlrabi (Navalkol) | photo | Wikimedia Commons (cropped) | IgorCalzone1 | https://commons.wikimedia.org/wiki/File:Kohlrabi_IMG_20220618_162716.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
+| 56 | `broccoli` | Broccoli | photo | Wikimedia Commons (cropped) | David | https://commons.wikimedia.org/wiki/File:Basket_of_broccoli_in_Singapore_market.jpg | Public domain | 2026-12-26 | no |
+| 57 | `red-cabbage` | Red Cabbage | photo | Wikimedia Commons (cropped) | Agência Brasília | https://commons.wikimedia.org/wiki/File:Agricultura_familiar_fornece_alimentos_a_669_escolas_da_rede_p%C3%BAblica_do_DF_(52419247374).jpg | CC BY 2.0 | 2026-12-26 | no |
+| 58 | `button-mushroom` | Button Mushroom | photo | Wikimedia Commons (cropped) | chris_73 | https://commons.wikimedia.org/wiki/File:ChampignonMushroom.jpg | CC BY-SA 3.0 | 2026-12-26 | no |
+| 59 | `baby-corn` | Baby Corn | photo | Wikimedia Commons (cropped) | Quinn Dombrowski | https://commons.wikimedia.org/wiki/File:Baby_corn_1.jpg | CC BY-SA 2.0 | 2026-12-26 | no |
+| 60 | `zucchini` | Zucchini | photo | Wikimedia Commons (cropped) | Evan-Amos | https://commons.wikimedia.org/wiki/File:Zucchini-Whole.jpg | Public domain | 2026-12-26 | no |
+| 61 | `red-capsicum` | Red Capsicum | photo | Wikimedia Commons (cropped) | Fructibus | https://commons.wikimedia.org/wiki/File:Two_red_bell_peppers_2017_A.jpg | CC0 | 2026-12-26 | no |
+| 62 | `yellow-capsicum` | Yellow Capsicum | photo | Wikimedia Commons (cropped) | Sharunas Jurevic | https://commons.wikimedia.org/wiki/File:Yellow_Bell_Pepper_(5572058294).jpg | CC BY 2.0 | 2026-12-26 | no |
+| 63 | `bajji-chilli` | Bajji Chilli (Bhavnagri) | photo | Wikimedia Commons (cropped) | Narek75 | https://commons.wikimedia.org/wiki/File:Banana_Peppers_(Armenia).jpg | CC BY-SA 4.0 | 2026-12-26 | no |
+| 64 | `cherry-tomato` | Cherry Tomato | photo | Wikimedia Commons (cropped) | Luc Viatour | https://commons.wikimedia.org/wiki/File:Tomates_cerises_Luc_Viatour.jpg | CC BY-SA 3.0 | 2026-12-26 | no |
+| 65 | `raw-mango` | Raw Mango (Kairi) | photo | Wikimedia Commons (cropped) | Lalsing Vanya Valavi | https://commons.wikimedia.org/wiki/File:Unripe_green_mangoes_(local_wild_variety_-_Gaauti_Aam)_of_Nandurbar_district.jpg | CC0 | 2026-12-26 | no |
+| 66 | `raw-papaya` | Raw Papaya | photo | Wikimedia Commons (cropped) | Forest & Kim Starr | https://commons.wikimedia.org/wiki/File:Starr_080608-7452_Carica_papaya.jpg | CC BY 3.0 | 2026-12-26 | no |
+| 67 | `raw-jackfruit` | Raw Jackfruit (Phanas) | photo | Wikimedia Commons (cropped) | Shahnoor Habib Munmun | https://commons.wikimedia.org/wiki/File:Jackfruit_Bangladesh_(3).JPG | CC BY 3.0 | 2026-12-26 | no |
+| 68 | `amla` | Amla (Avla) | photo | Wikimedia Commons (cropped) | Suyash.dwivedi | https://commons.wikimedia.org/wiki/File:Amala_in_Madhya_Pradesh_2.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
+| 69 | `green-chickpeas` | Green Chickpeas (Harbhara) | photo | Wikimedia Commons (cropped) | Eitan Ferman | https://commons.wikimedia.org/wiki/File:Chickpea_pods.jpg | Public domain | 2026-12-26 | no |
+| 70 | `pigeon-pea-pods` | Pigeon Pea Pods (Tur) | photo | Wikimedia Commons (cropped) | Filo gèn' | https://commons.wikimedia.org/wiki/File:Cajanus_cajan_Leaf,_flowers_and_fruits.png | CC BY-SA 4.0 | 2026-12-26 | no |
+| 71 | `groundnut-pods` | Groundnut Pods | photo | Wikimedia Commons (cropped) | TorbeyCharbel | https://commons.wikimedia.org/wiki/File:Peanuts_in_their_shells.jpg | CC BY 4.0 | 2026-12-26 | no |
+| 72 | `coconut` | Coconut (Naral) | photo | Wikimedia Commons (cropped) | P1898 | https://commons.wikimedia.org/wiki/File:Coconut_fruit_unhusked_2026-11-24_showing_2_faces_03.jpg | CC BY 4.0 | 2026-12-26 | no |
+| 73 | `banana-flower` | Banana Flower (Kelphul) | photo | Wikimedia Commons (cropped) | စာကလေး SarKaLay | https://commons.wikimedia.org/wiki/File:A_banana_flower,a_banana_blossom_or_banana_heart.jpg | CC0 | 2026-12-26 | no |
+| 74 | `colocasia-root` | Colocasia Root (Arvi) | photo | Wikimedia Commons (cropped) | စာကလေး | https://commons.wikimedia.org/wiki/File:%E1%80%95%E1%80%AD%E1%80%94%E1%80%BA%E1%80%B8%E1%80%A5.jpg | CC0 | 2026-12-26 | no |
+| 75 | `turnip` | Turnip (Shalgam) | photo | Wikimedia Commons (cropped) | thebittenword.com | https://commons.wikimedia.org/wiki/File:Turnip_2622027.jpg | CC BY 2.0 | 2026-12-26 | no |
+| 76 | `fresh-turmeric` | Fresh Turmeric | photo | Wikimedia Commons (cropped) | Simon A. Eugster | https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg | CC BY-SA 3.0 | 2026-12-26 | no |
 
 ---
 

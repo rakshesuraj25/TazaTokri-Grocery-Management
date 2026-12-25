@@ -5,24 +5,73 @@ import i18n from '@/i18n'
 import { api } from '@/lib/api'
 import { useCartStore } from '@/features/cart/store'
 import { ListToBasketDialog } from '@/features/catalog/components/ListToBasketDialog'
-import { planList, planPacks, type ListLineDto } from '@/features/catalog/listToBasket'
+import {
+  planList,
+  planPacks,
+  withVegetable,
+  type ListLineDto,
+} from '@/features/catalog/listToBasket'
 import type { PublicVegetable } from '@/features/catalog/types'
 
 const opt = (unitId: number, label: string, qty: string, price: string, def = false) => ({
-  unitId, label, quantityInBaseUnit: qty, price, defaultOption: def,
+  unitId,
+  label,
+  quantityInBaseUnit: qty,
+  price,
+  defaultOption: def,
 })
 
 const catalog: PublicVegetable[] = [
-  { id: 1, nameEn: 'Onion', nameMr: 'कांदा', nameHi: 'प्याज', category: 'Daily', baseUnit: 'KG', pricePerUnit: '40', inStock: true, availableStock: '50',
-    options: [opt(11, '250 g', '0.25', '10'), opt(12, '500 g', '0.5', '20', true), opt(13, '1 kg', '1', '40')] },
-  { id: 4, nameEn: 'Coriander Leaves', nameMr: 'कोथिंबीर', nameHi: 'हरा धनिया', category: 'Leafy', baseUnit: 'BUNCH', pricePerUnit: '10', inStock: true, availableStock: '3',
-    options: [opt(41, '1 bunch', '1', '10', true)] },
-  { id: 2, nameEn: 'Tomato', nameMr: 'टोमॅटो', nameHi: 'टमाटर', category: 'Daily', baseUnit: 'KG', pricePerUnit: '30', inStock: false, availableStock: '0',
-    options: [opt(21, '500 g', '0.5', '15', true)] },
+  {
+    id: 1,
+    nameEn: 'Onion',
+    nameMr: 'कांदा',
+    nameHi: 'प्याज',
+    category: 'Daily',
+    baseUnit: 'KG',
+    pricePerUnit: '40',
+    inStock: true,
+    availableStock: '50',
+    options: [
+      opt(11, '250 g', '0.25', '10'),
+      opt(12, '500 g', '0.5', '20', true),
+      opt(13, '1 kg', '1', '40'),
+    ],
+  },
+  {
+    id: 4,
+    nameEn: 'Coriander Leaves',
+    nameMr: 'कोथिंबीर',
+    nameHi: 'हरा धनिया',
+    category: 'Leafy',
+    baseUnit: 'BUNCH',
+    pricePerUnit: '10',
+    inStock: true,
+    availableStock: '3',
+    options: [opt(41, '1 bunch', '1', '10', true)],
+  },
+  {
+    id: 2,
+    nameEn: 'Tomato',
+    nameMr: 'टोमॅटो',
+    nameHi: 'टमाटर',
+    category: 'Daily',
+    baseUnit: 'KG',
+    pricePerUnit: '30',
+    inStock: false,
+    availableStock: '0',
+    options: [opt(21, '500 g', '0.5', '15', true)],
+  },
 ]
 
 const line = (p: Partial<ListLineDto>): ListLineDto => ({
-  text: 'x', vegetableId: null, quantity: null, unit: null, quantityGiven: true, confidence: 'HIGH', ...p,
+  text: 'x',
+  vegetableId: null,
+  quantity: null,
+  unit: null,
+  quantityGiven: true,
+  confidence: 'HIGH',
+  ...p,
 })
 
 describe('List to cart: pack planning (4.4)', () => {
@@ -49,6 +98,27 @@ describe('List to cart: pack planning (4.4)', () => {
     expect(planned[0]).toMatchObject({ count: 2, total: '80.00', check: false, limited: false })
     expect(planned[1]).toMatchObject({ count: 3, limited: true })
   })
+
+  it('uses the written amount for a vegetable the customer picked', () => {
+    const [onion, coriander] = catalog
+    const written = (writtenQuantity: string, writtenUnit: string) =>
+      line({ confidence: 'UNMATCHED', writtenQuantity, writtenUnit })
+    expect(withVegetable(written('500', 'G'), onion)).toMatchObject({
+      quantity: '0.5',
+      unit: 'KG',
+      quantityGiven: true,
+    })
+    expect(withVegetable(written('2', 'KG'), onion)).toMatchObject({
+      quantity: '2',
+      quantityGiven: true,
+    })
+    // 500 g of a bunch: one bunch, and ask the customer to check
+    expect(withVegetable(written('500', 'G'), coriander)).toMatchObject({
+      quantity: '1',
+      unit: 'BUNCH',
+      quantityGiven: false,
+    })
+  })
 })
 
 describe('List to cart dialog (4.4)', () => {
@@ -72,25 +142,95 @@ describe('List to cart dialog (4.4)', () => {
       lines: [
         line({ text: 'दीड किलो कांदा', vegetableId: 1, quantity: '1.5', unit: 'KG' }),
         line({ text: '2 जुडी कोथिंबीर', vegetableId: 4, quantity: '2', unit: 'BUNCH' }),
+        line({
+          text: '1 kg alu kanda',
+          confidence: 'UNMATCHED',
+          writtenQuantity: '1',
+          writtenUnit: 'KG',
+          suggestions: [1, 2],
+        }),
         line({ text: 'paneer 200 gm', confidence: 'UNMATCHED' }),
       ],
     })
     renderDialog()
-    fireEvent.change(screen.getByTestId('list-text'), { target: { value: 'दीड किलो कांदा\n2 जुडी कोथिंबीर\npaneer 200 gm' } })
+    fireEvent.change(screen.getByTestId('list-text'), {
+      target: { value: 'दीड किलो कांदा\n2 जुडी कोथिंबीर\npaneer 200 gm' },
+    })
     fireEvent.click(screen.getByTestId('list-read'))
 
     const onion = await screen.findByTestId('list-line-1')
-    expect(post).toHaveBeenCalledWith('/api/customer/list-to-basket', { rawText: expect.stringContaining('कांदा') })
+    expect(post).toHaveBeenCalledWith('/api/customer/list-to-basket', {
+      rawText: expect.stringContaining('कांदा'),
+    })
     expect(onion).toHaveTextContent('500 g × 3')
     expect(onion).toHaveTextContent('₹60')
-    expect(within(screen.getByTestId('list-not-added')).getByText(/paneer 200 gm/)).toBeInTheDocument()
+    expect(
+      within(screen.getByTestId('list-unclear')).getByText(/paneer 200 gm/),
+    ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Coriander Leaves' }))
     expect(screen.queryByTestId('list-line-4')).not.toBeInTheDocument()
     fireEvent.click(screen.getByTestId('list-add'))
 
     await waitFor(() => expect(useCartStore.getState().items).toHaveLength(1))
-    expect(useCartStore.getState().items[0]).toMatchObject({ vegetableId: '1', unitId: '12', count: 3 })
+    expect(useCartStore.getState().items[0]).toMatchObject({
+      vegetableId: '1',
+      unitId: '12',
+      count: 3,
+    })
+  })
+
+  it('offers near vegetables for an unclear word, and every line can be changed with + and −', async () => {
+    vi.spyOn(api, 'post').mockResolvedValue({
+      lines: [
+        line({
+          text: '1 kg kaanda',
+          confidence: 'UNMATCHED',
+          writtenQuantity: '1',
+          writtenUnit: 'KG',
+          suggestions: [1, 2],
+        }),
+        line({
+          text: 'shepu',
+          confidence: 'UNMATCHED',
+          writtenQuantity: '2',
+          writtenUnit: 'BUNCH',
+        }),
+        line({ text: 'paneer', confidence: 'UNMATCHED' }),
+      ],
+    })
+    renderDialog()
+    fireEvent.change(screen.getByTestId('list-text'), { target: { value: 'x' } })
+    fireEvent.click(screen.getByTestId('list-read'))
+
+    const [kanda, shepu, paneer] = await screen.findAllByTestId('list-unclear-line')
+    expect(screen.getByTestId('list-add')).toBeDisabled()
+    expect(within(kanda).getByRole('button', { name: /Tomato/ })).toBeDisabled() // sold out
+    // No near word: choose from the list instead. Only what can be bought is in it.
+    const choose = within(shepu).getByRole('combobox', { name: /shepu/ })
+    expect(within(choose).queryByRole('option', { name: 'Tomato' })).toBeNull()
+    fireEvent.click(within(paneer).getByRole('button', { name: 'Skip' }))
+    fireEvent.change(choose, { target: { value: '4' } })
+    fireEvent.click(within(kanda).getByRole('button', { name: /Onion/ }))
+    expect(screen.queryByTestId('list-unclear')).toBeNull()
+
+    const onion = screen.getByTestId('list-line-1')
+    expect(onion).toHaveTextContent('1 kg × 1')
+    fireEvent.click(within(onion).getByRole('button', { name: 'Increase' }))
+    expect(onion).toHaveTextContent('₹80')
+    const coriander = screen.getByTestId('list-line-4')
+    fireEvent.click(within(coriander).getByRole('button', { name: 'Decrease' }))
+    expect(coriander).toHaveTextContent('1 bunch × 1')
+    fireEvent.click(within(coriander).getByRole('button', { name: 'Decrease' }))
+    expect(screen.queryByTestId('list-line-4')).toBeNull()
+
+    fireEvent.click(screen.getByTestId('list-add'))
+    await waitFor(() => expect(useCartStore.getState().items).toHaveLength(1))
+    expect(useCartStore.getState().items[0]).toMatchObject({
+      vegetableId: '1',
+      unitId: '13',
+      count: 2,
+    })
   })
 
   it('shows a plain message if the list cannot be read', async () => {

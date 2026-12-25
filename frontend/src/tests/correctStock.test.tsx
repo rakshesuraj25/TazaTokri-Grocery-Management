@@ -227,7 +227,7 @@ describe('a vegetable that is not there', () => {
     const user = userEvent.setup()
     show(<CheckoutMissingStep value="REMOVE" onChange={onChange} />)
     expect(screen.getByRole('radio', { name: /Leave it out/ })).toBeChecked()
-    await user.click(screen.getByRole('radio', { name: /Send something similar/ }))
+    await user.click(screen.getByRole('radio', { name: /Send a similar vegetable/ }))
     expect(onChange).toHaveBeenCalledWith('REPLACE')
     await i18n.changeLanguage('mr')
     expect(await screen.findByText('मला फोन करा')).toBeInTheDocument()

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { CornerDownLeft, Search, X } from 'lucide-react'
+import { ChevronDown, CornerDownLeft, Search, X } from 'lucide-react'
 import { preloadStaffPage } from '@/app/staffPages'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
@@ -17,6 +17,17 @@ interface StaffMenuProps {
   /** Each new number puts the cursor in the search box (Ctrl+K). */
   focusRequest?: number
   className?: string
+}
+
+const FOLDED_KEY = 'tazatokri.menu.folded'
+
+function readFolded(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(FOLDED_KEY) ?? '[]')
+    return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : []
+  } catch {
+    return []
+  }
 }
 
 const ROW =
@@ -35,6 +46,8 @@ export function StaffMenu({
   const { pathname } = useLocation()
   const { groups, pages } = useStaffNav()
   const [query, setQuery] = useState('')
+  // Sections this person folded away; remembered on this device.
+  const [folded, setFolded] = useState<string[]>(readFolded)
   const inputRef = useRef<HTMLInputElement>(null)
   const hitRefs = useRef<(HTMLAnchorElement | null)[]>([])
   const openLineRef = useRef<HTMLAnchorElement>(null)
@@ -51,6 +64,16 @@ export function StaffMenu({
   useEffect(() => {
     openLineRef.current?.scrollIntoView?.({ block: 'nearest' })
   }, [openLine])
+
+  const toggleFold = (id: string) => {
+    const next = folded.includes(id) ? folded.filter((other) => other !== id) : [...folded, id]
+    setFolded(next)
+    try {
+      localStorage.setItem(FOLDED_KEY, JSON.stringify(next))
+    } catch {
+      /* private mode: folded for this visit only */
+    }
+  }
 
   const finish = () => {
     setQuery('')
@@ -100,8 +123,8 @@ export function StaffMenu({
           ROW,
           collapsed ? 'justify-center' : 'gap-3 px-3',
           isOpen
-            ? 'bg-turmeric-light text-turmeric-foreground ring-turmeric/40 font-bold ring-1 ring-inset'
-            : 'text-muted-foreground hover:bg-secondary hover:text-primary',
+            ? 'bg-tone-ink text-card font-bold'
+            : 'text-foreground/80 hover:bg-tone-light hover:text-tone-ink',
         )}
       >
         <Icon className="size-4.5 shrink-0" aria-hidden />
@@ -234,18 +257,47 @@ export function StaffMenu({
             </p>
           </div>
         ) : (
-          groups.map((group, index) => (
-            <div key={group.id} className={cn(index > 0 && (collapsed ? 'mt-1.5' : 'mt-3'))}>
-              {collapsed ? (
-                index > 0 && <div className="bg-border mx-2 mb-1.5 h-px" aria-hidden />
-              ) : (
-                <p className="text-muted-foreground px-3 pb-1 text-[11px] font-bold tracking-wider uppercase">
-                  {group.heading}
-                </p>
-              )}
-              <div className="space-y-0.5">{group.pages.map(renderLine)}</div>
-            </div>
-          ))
+          groups.map((group) => {
+            const Icon = group.icon
+            if (collapsed)
+              return (
+                <div
+                  key={group.id}
+                  data-tone={group.tone}
+                  className="bg-tone-light/60 mt-1.5 space-y-0.5 rounded-lg first:mt-0"
+                >
+                  {group.pages.map(renderLine)}
+                </div>
+              )
+            const isFolded = folded.includes(group.id)
+            // A folded section still shows the page you are on.
+            const lines = isFolded
+              ? group.pages.filter((page) => page.to === openLine)
+              : group.pages
+            return (
+              <div key={group.id} data-tone={group.tone} className="mt-2 first:mt-0">
+                <button
+                  type="button"
+                  onClick={() => toggleFold(group.id)}
+                  aria-expanded={!isFolded}
+                  // The heading stays at the top of the menu while its own pages scroll past.
+                  className="bg-tone-light text-tone-ink sticky top-0 z-10 flex min-h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-bold outline-offset-[-2px] pointer-coarse:min-h-11"
+                >
+                  <span className="bg-tone-ink text-card flex size-5 shrink-0 items-center justify-center rounded-md">
+                    <Icon className="size-3" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{group.heading}</span>
+                  <ChevronDown
+                    className={cn('size-4 shrink-0 transition-transform', isFolded && '-rotate-90')}
+                    aria-hidden
+                  />
+                </button>
+                {lines.length > 0 && (
+                  <div className="space-y-0.5 pt-0.5">{lines.map(renderLine)}</div>
+                )}
+              </div>
+            )
+          })
         )}
       </nav>
     </div>

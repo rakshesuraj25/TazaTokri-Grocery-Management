@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   BookmarkPlus,
@@ -46,6 +46,7 @@ import {
   resolveOrderDocumentKind,
 } from '../components/CustomerOrderReceiptDialog'
 import { InPlaceOf } from '../components/ReplaceItem'
+import { OrderPlacedNote } from '../components/OrderPlacedNote'
 import { OrderStatusStepper } from '../components/OrderStatusStepper'
 import { PendingPaymentCard } from '../components/PendingPaymentCard'
 import { DeliveryCodeCard } from '../components/DeliveryCodeCard'
@@ -110,6 +111,7 @@ export default function CustomerOrderDetailPage() {
   const { name } = useVegetableName()
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const justPlaced = Boolean((useLocation().state as { justPlaced?: boolean } | null)?.justPlaced)
   const [polling, setPolling] = useState(false)
   const [payError, setPayError] = useState<string | null>(null)
   const [onlineUnavailableFromError, setOnlineUnavailableFromError] = useState(false)
@@ -332,6 +334,9 @@ export default function CustomerOrderDetailPage() {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
         <div className="min-w-0 space-y-4">
+          {justPlaced && order.status !== 'CANCELLED' && order.status !== 'DELIVERED' && (
+            <OrderPlacedNote paid={order.status !== 'PENDING_PAYMENT'} />
+          )}
           <Card className="p-4">
             <OrderStatusStepper status={order.status} />
           </Card>

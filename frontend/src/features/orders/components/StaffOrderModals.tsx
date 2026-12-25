@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { useAssignDelivery, useDeliveryPeople, useOrderDeliveries } from '@/features/delivery/hooks'
 import { fmtDateTime } from '@/lib/dates'
+import { translateDeliveryStatus } from '@/lib/i18nFormatters'
 import { toApiError } from '@/lib/api'
 import { useCancelStaffOrder } from '../hooks'
 import type { OrderResponse } from '../types'
@@ -91,10 +92,10 @@ export function AssignDeliveryDialog({ order, onClose }: AssignDeliveryDialogPro
 
             {(attempts.data ?? []).length > 0 && (
               <div className="space-y-1.5 rounded-xl border p-3 text-xs">
-                <p className="font-semibold">Previous attempts</p>
+                <p className="font-semibold">{t('delivery.earlierTries')}</p>
                 {(attempts.data ?? []).map((a) => (
                   <div key={String(a.id)} className="flex items-center justify-between">
-                    <Badge variant="outline">{a.status}</Badge>
+                    <Badge variant="outline">{translateDeliveryStatus(a.status, t)}</Badge>
                     <span className="text-muted-foreground">
                       {a.failureReason ?? fmtDateTime(a.assignedAt)}
                     </span>
