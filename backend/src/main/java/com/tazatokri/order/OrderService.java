@@ -27,6 +27,8 @@ import com.tazatokri.combo.Combo;
 import com.tazatokri.combo.ComboItem;
 import com.tazatokri.combo.ComboRepository;
 import com.tazatokri.common.BadRequestException;
+import com.tazatokri.common.InsufficientStockException;
+import com.tazatokri.shop.ShopRulesService;
 import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.common.ResourceNotFoundException;
 import com.tazatokri.delivery.DeliveryRules;
@@ -78,6 +80,21 @@ public class OrderService {
 
     public void setTokenService(DailyOrderTokenService tokenService) {
         this.tokenService = tokenService;
+    }
+
+    @Autowired(required = false)
+    private ShopRulesService shopRules;
+
+    public void setShopRules(ShopRulesService shopRules) {
+        this.shopRules = shopRules;
+    }
+
+    /** Optional: the owner's limit on the first cash orders. */
+    private FirstCashLimit firstCashLimit;
+
+    @Autowired(required = false)
+    public void setFirstCashLimit(FirstCashLimit firstCashLimit) {
+        this.firstCashLimit = firstCashLimit;
     }
 
     public void setAuditService(OrderLifecycleAuditService auditService) {
@@ -285,6 +302,7 @@ public class OrderService {
         order.setClientRef(req.clientRef());
         order.setCustomerId(customerId);
         order.setPaymentMethod(req.paymentMethod());
+        order.setIfUnavailable(req.ifUnavailable());
 
         order.setStatus(
                 req.paymentMethod() == OrderPaymentMethod.ONLINE
@@ -360,6 +378,9 @@ public class OrderService {
         order.setPromoDiscountAmount(promoDiscount);
         BigDecimal netItems = subtotal.subtract(redemption.discountAmount()).subtract(promoDiscount).max(BigDecimal.ZERO);
         order.setEstimatedTotal(netItems.add(fee));
+        if (firstCashLimit != null && req.paymentMethod() == OrderPaymentMethod.COD) {
+            firstCashLimit.check(customerId, order.getEstimatedTotal());
+        }
         order.setDeliveryDate(
                 rules.deliveryDateFor(LocalDateTime.now(clock.withZone(DeliveryRules.IST)))
         );
@@ -384,6 +405,9 @@ public class OrderService {
         }
 
         // 10. Record inventory movements (in sorted vegetable ID order, validating stock with pessimistic locks).
+        ShopRulesService.CounterReserve reserve = shopRules != null
+                ? shopRules.counterReserve()
+                : ShopRulesService.CounterReserve.NONE;
         for (OrderItem item : saved.getItems()) {
             inventory.record(
                     item.getVegetable().getId(),
@@ -394,12 +418,28 @@ public class OrderService {
                     saved.getId(),
                     customerPhone
             );
+            requireCounterReserve(item, reserve);
         }
 
         if (orderEventsService != null) {
             orderEventsService.publishAfterCommit(saved, "ORDER_PLACED");
         }
         return OrderResponse.from(saved, true);
+    }
+
+    /** The vegetable is locked by its stock movement, so two orders cannot both take the last online kilo. */
+    private void requireCounterReserve(OrderItem item, ShopRulesService.CounterReserve reserve) {
+        Vegetable v = item.getVegetable();
+        BigDecimal keep = reserve.of(v.getBaseUnit());
+        if (keep.signum() == 0) {
+            return;
+        }
+        BigDecimal left = inventory.currentStock(v.getId());
+        if (left.compareTo(keep) < 0) {
+            BigDecimal online = reserve.online(v.getBaseUnit(), left.add(item.getQuantity()));
+            throw new InsufficientStockException("Only " + online.stripTrailingZeros().toPlainString()
+                    + " " + v.getBaseUnit() + " of " + v.getNameEn() + " in stock");
+        }
     }
 
     // ---------- Customer order details ----------
@@ -423,6 +463,15 @@ public class OrderService {
     }
 
     // ---------- Customer order list ----------
+
+    /** What the customer may still order with cash; empty when the owner set no limit for them. */
+    @Transactional(readOnly = true)
+    public Optional<BigDecimal> cashLeft(String customerPhone) {
+        Long customerId = users.findByPhone(customerPhone)
+                .orElseThrow(() -> new BadRequestException("Unknown user"))
+                .getId();
+        return firstCashLimit == null ? Optional.empty() : firstCashLimit.left(customerId);
+    }
 
     @Transactional(readOnly = true)
     public List<OrderResponse> list(String customerPhone, int page) {

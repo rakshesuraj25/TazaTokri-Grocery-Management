@@ -41,6 +41,9 @@ export interface DailyPriceLine extends Named {
   bigChange: boolean
   reason: PriceReason
   byAi: boolean
+  /** The wastage in this price, and what the shop really wasted (null: too few purchases to know). */
+  wastagePercent?: string | number | null
+  realWastagePercent?: string | number | null
 }
 
 export interface DailyPrices {

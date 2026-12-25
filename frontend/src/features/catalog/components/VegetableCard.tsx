@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { Heart, ShoppingBasket } from 'lucide-react'
+import { Heart, Leaf, ShoppingBasket } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PriceTag } from '@/components/PriceTag'
@@ -172,6 +172,11 @@ export const VegetableCard = memo(function VegetableCard({
           <div className="flex items-baseline justify-between gap-2">
             <h3 className="text-foreground line-clamp-2 min-w-0 text-sm leading-snug font-semibold break-words">
               {name(vegetable)}
+              {vegetable.arrivedToday && (
+                <span className="text-primary block text-xs font-semibold">
+                  {t('shop.arrivedToday')}
+                </span>
+              )}
             </h3>
             <PriceTag
               price={selectedUnit?.price ?? vegetable.pricePerUnit}
@@ -210,6 +215,12 @@ export const VegetableCard = memo(function VegetableCard({
             <Heart className={cn('size-4', isFav && 'fill-tomato text-tomato')} aria-hidden />
           </span>
         </button>
+        {vegetable.arrivedToday && (
+          <span className="bg-primary text-primary-foreground absolute right-2 bottom-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-xs">
+            <Leaf className="size-3" aria-hidden />
+            {t('shop.arrivedToday')}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-2.5 @min-[13rem]:p-3">

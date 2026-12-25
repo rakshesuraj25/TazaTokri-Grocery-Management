@@ -15,6 +15,7 @@ import { QuickSaleCatalogPanel } from '../components/QuickSaleCatalogPanel'
 import { QuickSaleBill } from '../components/QuickSaleBill'
 import { ExactWeightKeypad } from '../components/ExactWeightKeypad'
 import { SaleReceiptDialog } from '../components/SaleReceiptDialog'
+import { OfflineBills } from '../components/OfflineBills'
 import { RecentSalesTab } from '../components/RecentSalesTab'
 import { AiQuickSaleAssistantDialog } from '../components/AiQuickSaleAssistantDialog'
 
@@ -105,6 +106,8 @@ export default function QuickSalePage() {
           }
         />
 
+        <OfflineBills catalog={ctrl.serverList ?? []} />
+
         <TabsContent value="pos" className="mt-0">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
             <QuickSaleCatalogPanel
@@ -113,8 +116,8 @@ export default function QuickSalePage() {
               category={ctrl.category}
               onCategoryChange={ctrl.setCategory}
               categories={ctrl.categories}
-              isLoading={ctrl.catalog.isPending || ctrl.catalog.isLoading}
-              isError={ctrl.catalog.isError}
+              isLoading={ctrl.catalog.isPending && !ctrl.items}
+              isError={ctrl.catalog.isError && !ctrl.items}
               onRetry={() => void ctrl.catalog.refetch()}
               filtered={ctrl.filtered}
               syncedLines={ctrl.syncedLines}
@@ -228,7 +231,7 @@ export default function QuickSalePage() {
       <AiQuickSaleAssistantDialog
         open={aiDialogOpen}
         onOpenChange={setAiDialogOpen}
-        catalog={ctrl.catalog.data ?? []}
+        catalog={ctrl.items ?? []}
         onLoadIntoBill={(items) => {
           for (const entry of items) {
             ctrl.handleAddQty(entry.item, entry.quantity)

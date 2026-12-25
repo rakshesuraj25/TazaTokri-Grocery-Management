@@ -19,6 +19,8 @@ export interface PublicVegetable {
   pricePerUnit: string | number | null
   inStock: boolean
   availableStock?: string | number | null
+  /** Bought at the market today. */
+  arrivedToday?: boolean
   options: PublicUnitOption[]
 }
 

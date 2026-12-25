@@ -60,11 +60,11 @@ class MorningMessageTests {
 	private MorningMessageService service(boolean aiOn, String aiText) {
 		BuyListService buyList = mock(BuyListService.class);
 		var onion = new BuyListService.BuyListLine(1L, "Onion", "कांदा", "प्याज", "KG", d("2"), d("12"), d("10"), d("20"),
-				TODAY, d("200"), false);
+				TODAY, d("200"), false, null, false);
 		var tomato = new BuyListService.BuyListLine(2L, "Tomato", "टोमॅटो", "टमाटर", "KG", d("0"), d("8"), d("8"), d("25"),
-				TODAY, d("200"), true);
+				TODAY, d("200"), true, null, false);
 		when(buyList.tomorrow(1)).thenReturn(new BuyListService.BuyList(TODAY.plusDays(1), 1, 2, d("400"), 0,
-				List.of(new BuyListService.SupplierGroup(5L, "Mandi", List.of(onion, tomato), d("400")))));
+				List.of(new BuyListService.SupplierGroup(5L, "Mandi", List.of(onion, tomato), d("400"))), 0, null, List.of(), null));
 		DaySummaryService day = mock(DaySummaryService.class, RETURNS_DEEP_STUBS);
 		when(day.today().warnings()).thenReturn(List.of(new DaySummaryService.Warning(WarningCode.SLOW_MOVERS, d("80"), 1L, TODAY,
 				List.of(new DaySummaryService.Item(3L, "Methi", null, null, UnitType.BUNCH, d("8"), d("80"))))));

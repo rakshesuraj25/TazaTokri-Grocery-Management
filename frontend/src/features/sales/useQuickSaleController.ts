@@ -1,14 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/features/auth/store'
 import { useStaffCatalog } from '@/features/catalog/hooks'
 import { matchesVegetableSearch } from '@/features/catalog/shopHelpers'
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { useOnline } from '@/hooks/useOnline'
 import { toApiError } from '@/lib/api'
 import { createClientRef } from '@/lib/idempotency'
 import { addMoney, dec, isPositive, mulMoney, sumMoney, toApiQty } from '@/lib/money'
 import { currentBillOwner, loadBillDraft, saveBillDraft } from './billDraft'
 import { useCreateSale } from './hooks'
+import {
+  isNoConnection,
+  keepOfflineBill,
+  loadCounterList,
+  makeOfflineBill,
+  offlineReceipt,
+  saveCounterList,
+  useOfflineBills,
+  withoutWaiting,
+} from './offlineBills'
 import { canSellItem } from './quickSaleHelpers'
 import type { BillLine } from './components/QuickSaleBill'
 import type { SalePaymentMethod, SaleResponse } from './types'
@@ -18,6 +30,22 @@ export function useQuickSaleController() {
   const { t } = useTranslation()
   const catalog = useStaffCatalog()
   const createSale = useCreateSale()
+  const online = useOnline()
+  const soldBy = useAuthStore((s) => s.user?.fullName ?? '')
+
+  // The list of the server, or the one kept on this phone when the server cannot be reached.
+  const waitingBills = useOfflineBills()
+  const [keptList] = useState(loadCounterList)
+  const serverList =
+    catalog.data ?? (!online || catalog.isError ? (keptList ?? undefined) : undefined)
+  const items = useMemo(
+    () => (serverList ? withoutWaiting(serverList, waitingBills) : undefined),
+    [serverList, waitingBills],
+  )
+
+  useEffect(() => {
+    if (catalog.data) saveCounterList(catalog.data)
+  }, [catalog.data])
 
   // Fixed while the screen is open: an expired login clears the user before we leave the page
   const [billOwner] = useState(currentBillOwner)
@@ -47,25 +75,25 @@ export function useQuickSaleController() {
 
   const categories = useMemo(() => {
     const set = new Set<string>()
-    for (const item of catalog.data ?? []) set.add(item.category)
+    for (const item of items ?? []) set.add(item.category)
     return ['ALL', ...Array.from(set)]
-  }, [catalog.data])
+  }, [items])
 
   const filtered = useMemo(() => {
-    return (catalog.data ?? []).filter((v) => {
+    return (items ?? []).filter((v) => {
       if (category !== 'ALL' && v.category !== category) return false
       return matchesVegetableSearch(v, search)
     })
-  }, [catalog.data, category, search])
+  }, [items, category, search])
 
   const syncedLines = useMemo(() => {
-    if (!catalog.data) return lines
-    const byId = new Map(catalog.data.map((item) => [String(item.id), item]))
+    if (!items) return lines
+    const byId = new Map(items.map((item) => [String(item.id), item]))
     return lines.map((l) => {
       const fresh = byId.get(String(l.item.id))
       return fresh ? { ...l, item: fresh } : l
     })
-  }, [lines, catalog.data])
+  }, [lines, items])
 
   const estimatedTotal = useMemo(
     () => sumMoney(syncedLines.map((l) => mulMoney(l.item.pricePerUnit ?? 0, l.quantity))),
@@ -112,6 +140,36 @@ export function useQuickSaleController() {
     submittingRef.current = true
     setSubmitError(null)
 
+    const finish = (sale: SaleResponse) => {
+      submittingRef.current = false
+      setLastBill(validLines)
+      setLines([])
+      setClientRef(createClientRef())
+      setMobileSheetOpen(false)
+      setCompletedSale(sale)
+    }
+    // Same clientRef: if the server did save it and only its answer was lost, it is not billed twice.
+    const keepHere = () => {
+      const bill = makeOfflineBill({
+        clientRef,
+        paymentMethod,
+        lines: validLines,
+        userId: billOwner,
+        soldBy,
+      })
+      if (!keepOfflineBill(bill)) {
+        submittingRef.current = false
+        setSubmitError(t('staff.offline.cannotKeep'))
+        return
+      }
+      toast.success(t('staff.offline.kept'))
+      finish(offlineReceipt(bill))
+    }
+    if (!online) {
+      keepHere()
+      return
+    }
+
     createSale.mutate(
       {
         clientRef,
@@ -123,17 +181,17 @@ export function useQuickSaleController() {
       },
       {
         onSuccess: (sale) => {
-          submittingRef.current = false
           toast.success(t('staff.sale.saleSuccess'))
-          setLastBill(validLines)
-          setLines([])
-          setClientRef(createClientRef())
-          setMobileSheetOpen(false)
-          setCompletedSale(sale)
+          finish(sale)
         },
         onError: (err) => {
+          const { status, message } = toApiError(err)
+          if (isNoConnection(status)) {
+            keepHere()
+            return
+          }
           submittingRef.current = false
-          setSubmitError(toApiError(err).message)
+          setSubmitError(message)
         },
       },
     )
@@ -147,7 +205,7 @@ export function useQuickSaleController() {
   }
 
   const handleRepeatFromSale = (sale: SaleResponse) => {
-    const byId = new Map((catalog.data ?? []).map((item) => [String(item.id), item]))
+    const byId = new Map((items ?? []).map((item) => [String(item.id), item]))
     const nextLines: BillLine[] = []
     for (const sItem of sale.items) {
       const catItem = byId.get(String(sItem.vegetableId))
@@ -168,6 +226,10 @@ export function useQuickSaleController() {
 
   return {
     catalog,
+    /** What can be sold now: the server's stock without the bills that still wait here. */
+    items,
+    /** The server's own numbers, to explain why a waiting bill was refused. */
+    serverList,
     search,
     setSearch,
     category,

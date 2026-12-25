@@ -1,5 +1,10 @@
 package com.tazatokri.order;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
+import java.math.BigDecimal;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -21,8 +26,28 @@ import jakarta.validation.Valid;
 @PreAuthorize("hasAnyRole('OWNER','STAFF')")
 public class StaffOrderController {
 
+    public record ReplaceRequest(@NotNull Long vegetableId,
+            @NotNull @DecimalMin("0.001") @Digits(integer = 4, fraction = 3) BigDecimal quantity) {}
+
     private final OrderFlowService service;
-    public StaffOrderController(OrderFlowService service) { this.service = service; }
+    private final OrderReplacementService replacements;
+
+    public StaffOrderController(OrderFlowService service, OrderReplacementService replacements) {
+        this.service = service;
+        this.replacements = replacements;
+    }
+
+    /** Packs another vegetable in place of one that is not there. */
+    @PostMapping("/{id}/items/{missingId}/replacement")
+    public OrderResponse replace(@PathVariable Long id, @PathVariable Long missingId,
+                                 @Valid @RequestBody ReplaceRequest req, Authentication auth) {
+        return replacements.replace(id, missingId, req.vegetableId(), req.quantity(), auth.getName());
+    }
+
+    @DeleteMapping("/{id}/items/{missingId}/replacement")
+    public OrderResponse undoReplace(@PathVariable Long id, @PathVariable Long missingId, Authentication auth) {
+        return replacements.undo(id, missingId, auth.getName());
+    }
 
     @GetMapping
     public List<OrderResponse> list(

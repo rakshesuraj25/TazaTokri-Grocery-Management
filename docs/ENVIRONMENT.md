@@ -27,6 +27,7 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `SPRING_FLYWAY_USER` | Flyway migration user | `root` |
 | `TZ` | Container timezone | `Asia/Kolkata` |
 | `APP_VERSION` | Application version tag | `0.4.0` |
+| `PUSH_CONTACT` | Address of the app, told to Google, Mozilla and Apple with each phone alert | The live site's address |
 
 ## 3. Storage & Backups
 
@@ -74,7 +75,7 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `DELIVERY_OTP_MAX_ATTEMPTS` | Max OTP verification attempts | `5` |
 | `DELIVERY_POD_MAX_UPLOAD_BYTES` | Max POD photo upload size | `5242880` |
 | `DELIVERY_POD_REQUIRE_PHOTO` | Require photo proof on delivery | `false` |
-| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE` | Optional Sentry error/perf tracking | Disabled if DSN empty |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE` | Crash alerts. The server sends its own errors and the website's errors to Sentry, without phone numbers, emails or codes (`SentrySender`) | Off if DSN empty |
 
 ## 6. Frontend Build-Time Variables
 

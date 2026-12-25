@@ -1,6 +1,7 @@
 package com.tazatokri.sales;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -44,4 +45,21 @@ public interface SaleItemRepository extends JpaRepository<SaleItem, Long> {
            group by i.vegetable.id
            """)
     List<ShopSaleDemand> summarizeShopSalesBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    interface DaySold {
+        Long getVegetableId();
+        LocalDate getDay();
+        BigDecimal getQty();
+        BigDecimal getMoney();
+    }
+
+    @Query("""
+           select i.vegetable.id as vegetableId, cast(i.sale.createdAt as LocalDate) as day,
+                  sum(i.quantity) as qty, sum(i.lineTotal) as money
+           from SaleItem i
+           where i.sale.createdAt >= :from and i.sale.createdAt < :to
+             and i.sale.status = com.tazatokri.sales.SaleStatus.COMPLETED
+           group by i.vegetable.id, cast(i.sale.createdAt as LocalDate)
+           """)
+    List<DaySold> soldPerDay(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 }

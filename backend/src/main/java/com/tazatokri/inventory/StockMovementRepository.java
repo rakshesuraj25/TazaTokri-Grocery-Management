@@ -78,6 +78,28 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, Lo
 	List<VegetableQty> stockForVegetablesBefore(@Param("ids") java.util.Collection<Long> ids,
 			@Param("before") LocalDateTime before);
 
+	interface BoughtAndWasted {
+		Long getVegetableId();
+
+		BigDecimal getBought();
+
+		long getPurchases();
+
+		BigDecimal getWasted();
+	}
+
+	@Query("""
+			select m.vegetable.id as vegetableId,
+			       sum(case when m.type = com.tazatokri.inventory.MovementType.PURCHASE then m.quantity end) as bought,
+			       count(case when m.type = com.tazatokri.inventory.MovementType.PURCHASE then 1 end) as purchases,
+			       sum(case when m.type = com.tazatokri.inventory.MovementType.WASTAGE then m.quantity end) as wasted
+			from StockMovement m
+			where m.createdAt >= :from and m.type in (com.tazatokri.inventory.MovementType.PURCHASE,
+			      com.tazatokri.inventory.MovementType.WASTAGE)
+			group by m.vegetable.id
+			""")
+	List<BoughtAndWasted> boughtAndWastedSince(@Param("from") LocalDateTime from);
+
 	interface VegetableTypeQty {
 		Long getVegetableId();
 

@@ -1,7 +1,8 @@
+import { api, toApiError } from './api'
+
 /**
- * Optional Frontend Error Monitoring (Sentry-compatible envelope reporter).
- * - Enabled ONLY when VITE_SENTRY_DSN is configured via environment variables.
- * - Scrubs JWTs, passwords, 6-digit OTPs, and payment signatures before capturing.
+ * Tells our own server when the app crashes. The server removes personal data and passes it on to
+ * Sentry (only when SENTRY_DSN is set there), so the browser never talks to Sentry itself.
  */
 
 export interface FrontendCapturedError {
@@ -18,14 +19,7 @@ const recentFrontendErrors: FrontendCapturedError[] = []
 
 export function scrubSensitiveFrontendText(text: string): string {
   if (!text) return ''
-  return text
-    .replace(SECRET_REGEX, '[REDACTED]')
-    .replace(/\b\d{6}\b/g, '[REDACTED_CODE]')
-}
-
-export function isFrontendSentryEnabled(): boolean {
-  const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined
-  return Boolean(dsn && dsn.trim().length > 0)
+  return text.replace(SECRET_REGEX, '[REDACTED]').replace(/\b\d{6}\b/g, '[REDACTED_CODE]')
 }
 
 export function captureFrontendError(
@@ -39,10 +33,7 @@ export function captureFrontendError(
         ? error
         : 'Unknown frontend error'
   const scrubbed = scrubSensitiveFrontendText(rawMessage)
-  const environment =
-    (import.meta.env.VITE_SENTRY_ENVIRONMENT as string | undefined) ||
-    import.meta.env.MODE ||
-    'development'
+  const environment = import.meta.env.MODE || 'development'
 
   const entry: FrontendCapturedError = {
     message: scrubbed,
@@ -55,7 +46,33 @@ export function captureFrontendError(
     recentFrontendErrors.shift()
   }
   recentFrontendErrors.push(entry)
+  if (import.meta.env.PROD) sendToServer(entry, error)
   return entry
+}
+
+/** Things browsers and lost connections cause, which we cannot fix. */
+const NOT_OUR_FAULT = /ResizeObserver loop|^Script error|network error|failed to fetch|load failed/i
+const MAX_PER_VISIT = 5
+const sent = new Set<string>()
+
+function sendToServer(entry: FrontendCapturedError, error: unknown): void {
+  // A refused request (status > 0) already reached the server and was shown to the person.
+  if (toApiError(error).status >= 0 || NOT_OUR_FAULT.test(entry.message)) return
+  if (sent.has(entry.message) || sent.size >= MAX_PER_VISIT) return
+  sent.add(entry.message)
+  const stack = error instanceof Error ? (error.stack ?? '') : ''
+  void api
+    .post(
+      '/api/client-errors',
+      {
+        category: entry.category,
+        message: entry.message.slice(0, 500) || 'Unknown error',
+        page: window.location.pathname.slice(0, 200),
+        stack: scrubSensitiveFrontendText(stack).slice(0, 3000),
+      },
+      { public: true },
+    )
+    .catch(() => undefined)
 }
 
 export function getRecentFrontendErrors(): FrontendCapturedError[] {

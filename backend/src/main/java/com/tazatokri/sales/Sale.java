@@ -46,6 +46,10 @@ public class Sale {
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt = LocalDateTime.now();
 
+	/** Only for a bill made without internet: when it was really sold. */
+	@Column(updatable = false)
+	private LocalDateTime soldOfflineAt;
+
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 10)
 	private SaleStatus status = SaleStatus.COMPLETED;

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { getOfflineBills } from '@/features/sales/offlineBills'
 import { authApi } from './api'
 import { normalizeRoles, postLoginPath } from './roles'
 import { useAuthStore } from './store'
@@ -94,6 +95,7 @@ export function useMe() {
   return query
 }
 
+/** Logs out. Counter bills that still wait on this phone stay here and are not lost. */
 export function useLogout() {
   const logout = useAuthStore((s) => s.logout)
   const navigate = useNavigate()
@@ -104,7 +106,9 @@ export function useLogout() {
     logout()
     qc.clear()
     navigate('/login', { replace: true })
-    toast.info(t('auth.loggedOut'))
+    const waiting = getOfflineBills().length
+    if (waiting > 0) toast.warning(t('staff.offline.stillHere', { count: waiting }))
+    else toast.info(t('auth.loggedOut'))
   }
 }
 

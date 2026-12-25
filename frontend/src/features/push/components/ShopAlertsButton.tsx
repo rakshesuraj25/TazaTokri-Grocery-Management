@@ -1,0 +1,32 @@
+import { useTranslation } from 'react-i18next'
+import { Bell, BellRing } from 'lucide-react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { useAlerts } from '../useAlerts'
+
+/** On the orders page: a new order rings on this phone, also when the app is closed. */
+export function ShopAlertsButton() {
+  const { t } = useTranslation()
+  const { state, busy, toggle } = useAlerts(true)
+  if (state === 'checking') return null
+
+  const on = state === 'on'
+  const handleClick = () => {
+    if (on || state === 'off') void toggle()
+    else toast.info(t(`alerts.${state}`))
+  }
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      aria-pressed={on}
+      loading={busy}
+      onClick={handleClick}
+      data-testid="shop-alerts"
+    >
+      {!busy && (on ? <BellRing className="text-primary" aria-hidden /> : <Bell aria-hidden />)}
+      <span className="max-sm:sr-only">{t(on ? 'alerts.shopOn' : 'alerts.shopOff')}</span>
+    </Button>
+  )
+}

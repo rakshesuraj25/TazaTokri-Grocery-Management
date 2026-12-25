@@ -13,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.tazatokri.catalog.CatalogCache;
 import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.catalog.VegetableRepository;
 import com.tazatokri.common.BadRequestException;
@@ -68,6 +69,34 @@ public class PricingService {
         this.roundingStep = roundingStep;
     }
 
+    /** The customers' list is kept in memory; it must be read again after a change. Optional for tests. */
+    private CatalogCache catalogCache;
+
+    @Autowired(required = false)
+    public void setCatalogCache(CatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
+    private void catalogChanged() {
+        if (catalogCache != null) catalogCache.changed();
+    }
+
+    /** Optional, so tests without it keep the fixed percent. */
+    private RealWastage realWastage;
+
+    @Autowired(required = false)
+    public void setRealWastage(RealWastage realWastage) {
+        this.realWastage = realWastage;
+    }
+
+    /** The vegetable's own wastage when the owner switched that on and there is enough to go by. */
+    private BigDecimal wastageFor(Long vegetableId) {
+        if (realWastage == null || !realWastage.usedForPrices()) {
+            return wastagePercent;
+        }
+        return realWastage.percentById().getOrDefault(vegetableId, wastagePercent);
+    }
+
     @Transactional(readOnly = true)
     public SuggestionResponse suggest(Long vegetableId) {
         Vegetable v = activeVegetable(vegetableId);
@@ -81,7 +110,8 @@ public class PricingService {
 
         BigDecimal avgCost = s.getTotalCost().divide(s.getTotalQty(), 4, RoundingMode.HALF_UP);
 
-        BigDecimal wasteFactor = BigDecimal.ONE.subtract(wastagePercent.divide(HUNDRED, 6, RoundingMode.HALF_UP));
+        BigDecimal wastage = wastageFor(vegetableId);
+        BigDecimal wasteFactor = BigDecimal.ONE.subtract(wastage.divide(HUNDRED, 6, RoundingMode.HALF_UP));
         BigDecimal marginFactor = BigDecimal.ONE.subtract(marginPercent.divide(HUNDRED, 6, RoundingMode.HALF_UP));
 
         BigDecimal costWithWastage = avgCost.divide(wasteFactor, 4, RoundingMode.HALF_UP);
@@ -93,7 +123,7 @@ public class PricingService {
                 .map(VegetablePrice::getPricePerUnit).orElse(null);
 
         return new SuggestionResponse(v.getId(), v.getNameEn(), v.getBaseUnit(), lookbackDays,
-                s.getTotalQty(), avgCost, wastagePercent, costWithWastage,
+                s.getTotalQty(), avgCost, wastage, costWithWastage,
                 marginPercent, suggested, current);
     }
 
@@ -110,6 +140,7 @@ public class PricingService {
         Long userId = users.findByPhone(actorPhone)
                 .orElseThrow(() -> new BadRequestException("Unknown user")).getId();
         String cleanNote = (note == null || note.isBlank()) ? null : note.trim();
+        catalogChanged();
         VegetablePrice saved = prices.save(new VegetablePrice(v, price, source, cleanNote, userId));
         return PriceResponse.from(saved);
     }

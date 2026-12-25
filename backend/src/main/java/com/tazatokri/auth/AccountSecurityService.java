@@ -21,6 +21,7 @@ import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.common.InvalidCredentialsException;
 import com.tazatokri.notification.WhatsAppCloudApiProvider;
+import com.tazatokri.push.PushSubscriptionRepository;
 import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
@@ -72,6 +73,27 @@ public class AccountSecurityService {
         this.whatsappProvider = whatsappProvider;
     }
 
+    private PushSubscriptionRepository phoneAlerts;
+
+    /** A deleted account gets no more alerts. */
+    @Autowired(required = false)
+    public void setPhoneAlerts(PushSubscriptionRepository phoneAlerts) {
+        this.phoneAlerts = phoneAlerts;
+    }
+
+    private PasswordHelpService passwordHelp;
+
+    /** Used when the app cannot send codes itself: the owner makes the code and sends it. */
+    @Autowired(required = false)
+    public void setPasswordHelp(PasswordHelpService passwordHelp) {
+        this.passwordHelp = passwordHelp;
+    }
+
+    /** False on the free plan: there is no paid WhatsApp or SMS service, so a code would never arrive. */
+    private boolean canSendCodes() {
+        return exposeDevOtp || (whatsappProvider != null && whatsappProvider.isConfiguredAndEnabled());
+    }
+
     /** Sends a verification code over WhatsApp when the Cloud API is enabled. Never logs the code. */
     private void deliverCode(String phone, String message) {
         if (whatsappProvider == null || !whatsappProvider.isConfiguredAndEnabled()) {
@@ -93,8 +115,10 @@ public class AccountSecurityService {
             String message,
             String resetToken,
             int expiresInMinutes,
-            String devOtp) {}
+            String devOtp,
+            boolean shopSendsCode) {}
 
+    /** resetToken is empty when the shop sent the code. */
     public record ResetPasswordRequest(
             @NotBlank(message = "Mobile number is required")
             @Pattern(regexp = "^[6-9]\\d{9}$", message = "Enter a valid 10-digit Indian mobile number")
@@ -104,7 +128,6 @@ public class AccountSecurityService {
             @Pattern(regexp = "^\\d{6}$", message = "Verification code must be 6 digits")
             String otp,
 
-            @NotBlank(message = "Reset token is required")
             String resetToken,
 
             @NotBlank(message = "New password is required")
@@ -113,6 +136,20 @@ public class AccountSecurityService {
                     regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$",
                     message = "New password must include at least one letter and one number")
             String newPassword) {}
+
+    private void resetWithShopCode(ResetPasswordRequest request) {
+        User user = userRepository.findByPhone(request.phone().trim()).filter(User::isActive).orElse(null);
+        if (passwordHelp == null || user == null) {
+            throw new BadRequestException(PasswordHelpService.WRONG_CODE);
+        }
+        passwordHelp.useCode(user, request.otp().trim(), () -> {
+            if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+                throw new BadRequestException("New password must be different from your current password");
+            }
+        });
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+    }
 
     public record ChangePhoneRequest(
             @NotBlank(message = "New mobile number is required")
@@ -176,11 +213,18 @@ public class AccountSecurityService {
             @NotBlank(message = "Please type DELETE to confirm account deletion")
             String confirmation) {}
 
-    @Transactional(readOnly = true)
+    @Transactional
     public ForgotPasswordResponse forgotPassword(ForgotPasswordRequest request) {
         pruneExpired();
         String phone = request.phone().trim();
         User user = userRepository.findByPhone(phone).filter(User::isActive).orElse(null);
+
+        if (passwordHelp != null && !canSendCodes()) {
+            passwordHelp.ask(user);
+            return new ForgotPasswordResponse(
+                    "If an account exists for this mobile number, the shop will send a code to it on WhatsApp.",
+                    null, PasswordHelpService.CODE_MINUTES, null, true);
+        }
 
         String jti = UUID.randomUUID().toString();
         String otp = generateOtp();
@@ -203,11 +247,17 @@ public class AccountSecurityService {
                 "If an active account exists for this mobile number, a verification code has been issued.",
                 token,
                 (int) RESET_TTL_MINUTES,
-                (exposeDevOtp && user != null) ? otp : null);
+                (exposeDevOtp && user != null) ? otp : null,
+                false);
     }
 
-    @Transactional
+    // A wrong code must stay counted, so this error does not undo what was saved.
+    @Transactional(noRollbackFor = BadRequestException.class)
     public void resetPassword(ResetPasswordRequest request) {
+        if (request.resetToken() == null || request.resetToken().isBlank()) {
+            resetWithShopCode(request);
+            return;
+        }
         pruneExpired();
         Claims claims = parsePurposeToken(request.resetToken(), PURPOSE_PASSWORD_RESET, "Invalid or expired reset token");
         String phone = request.phone().trim();
@@ -262,6 +312,9 @@ public class AccountSecurityService {
         }
         if (userRepository.existsByPhone(newPhone)) {
             throw new DuplicateResourceException("Phone already registered");
+        }
+        if (!canSendCodes()) {
+            throw new BadRequestException("The app cannot send codes yet, so the number cannot be changed here.");
         }
 
         String jti = UUID.randomUUID().toString();
@@ -366,6 +419,10 @@ public class AccountSecurityService {
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new DuplicateResourceException("Email already registered");
         }
+        if (!exposeDevOtp) {
+            // No email service is connected, so a code would never arrive.
+            throw new BadRequestException("The app cannot send emails yet, so the email cannot be changed here.");
+        }
 
         String jti = UUID.randomUUID().toString();
         String otp = generateOtp();
@@ -441,6 +498,9 @@ public class AccountSecurityService {
         user.setEmail(null);
         user.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
         userRepository.save(user);
+        if (phoneAlerts != null) {
+            phoneAlerts.deleteAllOf(user.getId());
+        }
     }
 
     private User loadActiveUser(String authenticatedPhone) {
