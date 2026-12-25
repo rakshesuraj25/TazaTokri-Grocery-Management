@@ -270,7 +270,8 @@ Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
   owner pages, customer pages on a 360 px phone in three languages.
 - **Libraries**: Spring Boot 4.1.4, Razorpay, AWS, JJWT; i18next 27 (security fix), Vitest 5, jsdom 29. Frontend findings
   went from 12 (3 critical) to 3 moderate.
-- **SQL Server practice** is on its own branch, `practice-sql-server`, and is never merged.
+- **SQL Server practice** is on its own branch, `practice-sql-server`, and is never merged: all 55 tables, sample data
+  and the MySQL-only queries, started with one script. The app itself does not run on it.
 
 ## Release history (recent)
 
