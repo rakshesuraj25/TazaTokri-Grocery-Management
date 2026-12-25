@@ -2,9 +2,11 @@ package com.tazatokri.inventory;
 
 import java.math.BigDecimal;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.tazatokri.catalog.CatalogCache;
 import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.catalog.VegetableRepository;
 import com.tazatokri.common.BadRequestException;
@@ -24,6 +26,18 @@ public class InventoryService {
         this.movements = movements;
         this.vegetables = vegetables;
         this.users = users;
+    }
+
+    /** The customers' list is kept in memory; it must be read again after a change. Optional for tests. */
+    private CatalogCache catalogCache;
+
+    @Autowired(required = false)
+    public void setCatalogCache(CatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
+    private void catalogChanged() {
+        if (catalogCache != null) catalogCache.changed();
     }
 
     @Transactional
@@ -57,6 +71,7 @@ public class InventoryService {
                 .orElseThrow(() -> new BadRequestException("Unknown user")).getId();
 
         // 4. Append the row
+        catalogChanged();
         return movements.save(new StockMovement(v, type, delta, refType, refId, note, userId));
     }
 

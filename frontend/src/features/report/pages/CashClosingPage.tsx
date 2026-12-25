@@ -25,6 +25,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Panel } from '@/components/Panel'
 import { StatGridSkeleton } from '@/components/Skeletons'
 import { Stat, StatGrid } from '@/components/Stat'
+import { useOfflineBills } from '@/features/sales/offlineBills'
 import { useShowMore } from '@/hooks/useShowMore'
 import { toApiError } from '@/lib/api'
 import { fmtDate, fmtTime, todayIST } from '@/lib/dates'
@@ -38,6 +39,7 @@ export default function CashClosingPage() {
   const tallyQuery = useDailyCashTally(businessDate)
   const historyQuery = useCashClosingHistory()
   const closeMutation = useCloseCashDay()
+  const waitingBills = useOfflineBills().length
 
   const [openingCash, setOpeningCash] = useState('0')
   const [cashExpenses, setCashExpenses] = useState('0')
@@ -193,6 +195,18 @@ export default function CashClosingPage() {
           </>
         }
       />
+
+      {waitingBills > 0 && (
+        <div className="border-warning/40 bg-warning/10 flex flex-wrap items-center gap-3 rounded-xl border p-3 text-sm">
+          <AlertTriangle className="size-5 shrink-0" aria-hidden />
+          <p className="min-w-0 flex-1 basis-48 font-medium">
+            {t('staff.offline.beforeClosing', { count: waitingBills })}
+          </p>
+          <Button asChild size="sm" variant="outline">
+            <Link to="/staff/sale">{t('staff.offline.goToCounter')}</Link>
+          </Button>
+        </div>
+      )}
 
       {tallyQuery.isLoading ? (
         <>

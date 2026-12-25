@@ -45,6 +45,8 @@ export function useCancelSale() {
 export function useCreateSale() {
   const qc = useQueryClient()
   return useMutation({
+    // Without this, the app would silently wait for the internet instead of telling us it is gone.
+    networkMode: 'always',
     mutationFn: (body: CreateSaleRequest) => salesApi.createSale(body),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: salesKeys.all })

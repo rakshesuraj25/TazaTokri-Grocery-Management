@@ -13,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.tazatokri.catalog.CatalogCache;
 import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.catalog.VegetableRepository;
 import com.tazatokri.common.BadRequestException;
@@ -66,6 +67,18 @@ public class PricingService {
         this.wastagePercent = wastagePercent;
         this.marginPercent = marginPercent;
         this.roundingStep = roundingStep;
+    }
+
+    /** The customers' list is kept in memory; it must be read again after a change. Optional for tests. */
+    private CatalogCache catalogCache;
+
+    @Autowired(required = false)
+    public void setCatalogCache(CatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
+    private void catalogChanged() {
+        if (catalogCache != null) catalogCache.changed();
     }
 
     /** Optional, so tests without it keep the fixed percent. */
@@ -127,6 +140,7 @@ public class PricingService {
         Long userId = users.findByPhone(actorPhone)
                 .orElseThrow(() -> new BadRequestException("Unknown user")).getId();
         String cleanNote = (note == null || note.isBlank()) ? null : note.trim();
+        catalogChanged();
         VegetablePrice saved = prices.save(new VegetablePrice(v, price, source, cleanNote, userId));
         return PriceResponse.from(saved);
     }
