@@ -28,7 +28,7 @@ public class PushSender {
 	private final String contact;
 	private final Clock clock;
 
-	public PushSender(@Value("${app.push.contact}") String contact, Clock clock) {
+	public PushSender(@Value("${app.push.contact:https://tazatokri-grocery-management.pages.dev}") String contact, Clock clock) {
 		this.contact = contact;
 		this.clock = clock;
 	}
