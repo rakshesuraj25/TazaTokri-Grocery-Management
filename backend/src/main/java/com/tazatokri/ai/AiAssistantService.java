@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -26,6 +25,7 @@ import com.tazatokri.ai.AiDtos.QuickSaleDraftLineDto;
 import com.tazatokri.catalog.UnitType;
 import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.catalog.VegetableRepository;
+import com.tazatokri.catalog.VegetableWords;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.inventory.StockMovementRepository;
 import com.tazatokri.pricing.VegetablePrice;
@@ -44,7 +44,6 @@ public class AiAssistantService {
 	/**
 	 * Multilingual & phonetic aliases mapped to the 36 canonical English vegetable names.
 	 */
-	private static final Map<String, String> ALIAS_TO_CANONICAL_EN = buildAliasMap();
 
 	private final BillPhotoReader billPhotos;
 	private final VegetableRepository vegetables;
@@ -433,36 +432,17 @@ public class AiAssistantService {
 			return new CatalogMatch(null, false, "UNMATCHED");
 		}
 
-		// 1. Exact match on English, Marathi, or Hindi name
-		for (Vegetable v : catalog) {
-			if (cleaned.equals(normalizeText(v.getNameEn()))
-					|| cleaned.equals(normalizeText(v.getNameMr()))
-					|| cleaned.equals(normalizeText(v.getNameHi()))) {
-				return new CatalogMatch(v, true, "HIGH");
-			}
+		// 1. The shop's own names, then the everyday words for them.
+		Vegetable named = VegetableWords.find(rawName, catalog);
+		if (named != null) {
+			return new CatalogMatch(named, true, "HIGH");
+		}
+		// We know the word, but the shop does not sell it: "hara pyaz" must not become onion.
+		if (cleaned.length() < 3 || VegetableWords.known(rawName)) {
+			return new CatalogMatch(null, false, "UNMATCHED");
 		}
 
-		// 2. Alias dictionary lookup (exact or token match)
-		String canonicalTarget = ALIAS_TO_CANONICAL_EN.get(cleaned);
-		if (canonicalTarget == null) {
-			for (Map.Entry<String, String> entry : ALIAS_TO_CANONICAL_EN.entrySet()) {
-				if (cleaned.contains(entry.getKey()) && entry.getKey().length() >= 3) {
-					canonicalTarget = entry.getValue();
-					break;
-				}
-			}
-		}
-		if (canonicalTarget != null) {
-			String normCanonical = normalizeText(canonicalTarget);
-			for (Vegetable v : catalog) {
-				if (normalizeText(v.getNameEn()).equals(normCanonical)
-						|| normalizeText(v.getNameEn()).contains(normCanonical)) {
-					return new CatalogMatch(v, true, "HIGH");
-				}
-			}
-		}
-
-		// 3. Substring / prefix match against catalog EN / MR / HI names
+		// 2. A part of a name, to be checked by a person.
 		for (Vegetable v : catalog) {
 			String en = normalizeText(v.getNameEn());
 			String mr = normalizeText(v.getNameMr());
@@ -728,54 +708,6 @@ public class AiAssistantService {
 			return new BigDecimal(val.trim());
 		} catch (Exception e) {
 			return fallback;
-		}
-	}
-
-	private static Map<String, String> buildAliasMap() {
-		Map<String, String> m = new LinkedHashMap<>();
-		addAliases(m, "Onion", "onion", "onions", "kanda", "pyaz", "pyaaz", "कांदा", "प्याज");
-		addAliases(m, "Potato", "potato", "potatoes", "batata", "aloo", "alu", "बटाटा", "आलू");
-		addAliases(m, "Tomato", "tomato", "tomatoes", "tamatar", "tamata", "टोमॅटो", "टमाटर");
-		addAliases(m, "Coriander Leaves", "coriander", "coriander leaves", "kothimbir", "dhania", "dhaniya", "कोथिंबीर", "हरा धनिया", "धनिया");
-		addAliases(m, "Green Chilli", "green chilli", "chilli", "mirchi", "hari mirch", "हिरवी मिरची", "मिरची", "हरी मिर्च");
-		addAliases(m, "Ginger", "ginger", "aale", "ale", "adrak", "आले", "अदरक");
-		addAliases(m, "Garlic", "garlic", "lasun", "lehsun", "lahsun", "लसूण", "लहसुन");
-		addAliases(m, "Lemon", "lemon", "lime", "limbu", "nimbu", "लिंबू", "नींबू");
-		addAliases(m, "Spinach", "spinach", "palak", "पालक");
-		addAliases(m, "Fenugreek Leaves (Methi)", "methi", "fenugreek", "fenugreek leaves", "मेथी");
-		addAliases(m, "Mint Leaves", "mint", "mint leaves", "pudina", "पुदिना", "पुदीना");
-		addAliases(m, "Curry Leaves", "curry leaves", "kadipatta", "kadi patta", "karipatta", "कढीपत्ता", "कड़ी पत्ता");
-		addAliases(m, "Spring Onion", "spring onion", "kanda pat", "hara pyaz", "कांदा पात", "हरा प्याज");
-		addAliases(m, "Carrot", "carrot", "gajar", "गाजर");
-		addAliases(m, "Beetroot", "beetroot", "beet", "बीट", "चुकंदर");
-		addAliases(m, "Radish (White)", "radish", "mula", "mooli", "मुळा", "मूली");
-		addAliases(m, "Sweet Potato", "sweet potato", "ratala", "shakarkand", "रताळे", "शकरकंद");
-		addAliases(m, "Elephant Foot Yam (Suran)", "yam", "suran", "jimikand", "सुरण", "जिमीकंद");
-		addAliases(m, "Cucumber", "cucumber", "kakdi", "kheera", "काकडी", "खीरा");
-		addAliases(m, "Bottle Gourd", "bottle gourd", "dudhi", "dudhi bhopla", "lauki", "दुधी भोपळा", "दुधी", "लौकी");
-		addAliases(m, "Bitter Gourd", "bitter gourd", "karle", "karela", "कारले", "करेला");
-		addAliases(m, "Ridge Gourd", "ridge gourd", "dodka", "turai", "दोडका", "तोरई");
-		addAliases(m, "Ivy Gourd (Tondli)", "ivy gourd", "tondli", "kundru", "तोंडली", "कुंदरू");
-		addAliases(m, "Pumpkin", "pumpkin", "bhopla", "lal bhopla", "kaddu", "लाल भोपळा", "कद्दू");
-		addAliases(m, "Capsicum (Green)", "capsicum", "bell pepper", "simla mirch", "shimla mirchi", "ढोबळी मिरची", "शिमला मिर्च");
-		addAliases(m, "Cabbage", "cabbage", "kobi", "patta gobi", "कोबी", "पत्ता गोभी");
-		addAliases(m, "Cauliflower", "cauliflower", "flower", "phool gobi", "फ्लॉवर", "फूल गोभी");
-		addAliases(m, "Brinjal (Eggplant)", "brinjal", "eggplant", "vangi", "baingan", "वांगी", "बैंगन");
-		addAliases(m, "Okra (Lady Finger)", "okra", "lady finger", "bhendi", "bhindi", "भेंडी", "भिंडी");
-		addAliases(m, "Green Peas", "green peas", "peas", "matar", "watana", "हिरवे वाटाणे", "वाटाणा", "मटर");
-		addAliases(m, "French Beans", "french beans", "beans", "farsabi", "फरसबी", "फ्रेंच बीन्स");
-		addAliases(m, "Cluster Beans (Gavar)", "cluster beans", "gavar", "guar", "गवार", "ग्वार फली");
-		addAliases(m, "Flat Beans", "flat beans", "wal", "papdi", "sem", "वाल पापडी", "पापडी", "सेम फली");
-		addAliases(m, "Cowpea Beans", "cowpea", "chavali", "lobia", "चवळी शेंग", "चवळी", "लोबिया फली");
-		addAliases(m, "Drumstick", "drumstick", "shevga", "sahjan", "moringa", "शेवगा शेंग", "शेवगा", "सहजन");
-		addAliases(m, "Raw Banana", "raw banana", "kaccha kela", "kacchi keli", "कच्ची केळी", "कच्चा केला");
-		addAliases(m, "Sweet Corn", "sweet corn", "corn", "makka", "bhutta", "मका कणीस", "मका", "भुट्टा");
-		return m;
-	}
-
-	private static void addAliases(Map<String, String> map, String canonicalEn, String... aliases) {
-		for (String a : aliases) {
-			map.put(a.toLowerCase(Locale.ROOT).trim(), canonicalEn);
 		}
 	}
 }

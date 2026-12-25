@@ -169,7 +169,7 @@ describe('Phase 3 — Thermal Receipt Printing, Operations, Freshness & AI Draft
     const receipt = screen.getByRole('dialog')
     expect(receipt.textContent).toContain('#305')
     expect(receipt.textContent).toContain('UPI')
-    expect(receipt.textContent).toContain('PAID')
+    expect(receipt.textContent).toContain('Paid')
     expect(receipt.textContent).toContain('Onion')
     expect(receipt.textContent).toContain('Tomato')
 

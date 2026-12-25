@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Package, ShoppingBag, Store, User } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Store, User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
@@ -11,8 +11,11 @@ import {
   AssistantHost,
   AssistantNavItem,
 } from '@/features/assistant/components/AssistantButton'
+import { WorkHomeLink } from '@/features/auth/components/WorkHomeLink'
 import { useAuthStore } from '@/features/auth/store'
+import { canOrderOnline, workHomeOf } from '@/features/auth/workHome'
 import { LegalFooter } from '@/features/legal/components/LegalFooter'
+import { FlyToCart } from '@/features/cart/components/FlyToCart'
 import { useCartStore } from '@/features/cart/store'
 import { cn } from '@/lib/utils'
 
@@ -40,6 +43,9 @@ export function CustomerLayout() {
     label: t('nav.orders'),
     active: pathname.startsWith('/shop/orders'),
   }
+  // The owner's and staff's own accounts have no online orders: they get the way back to their work instead.
+  const workHome = workHomeOf(user)
+  const hasOrders = canOrderOnline(user)
   const cart = {
     to: needsLogin('/shop/checkout'),
     label: t('nav.cart'),
@@ -54,10 +60,13 @@ export function CustomerLayout() {
   const cartLabel = `${t('nav.cart')} (${cartCount})`
   const cartContents = (
     <>
-      <ShoppingBag className="size-4.5" aria-hidden />
+      <ShoppingBag className="size-4.5" aria-hidden data-cart-target />
       <span className="hidden sm:inline">{t('nav.cart')}</span>
       {cartCount > 0 && (
-        <span className="bg-primary text-primary-foreground money-num flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold">
+        <span
+          key={cartCount}
+          className="animate-bump bg-primary text-primary-foreground money-num flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
+        >
           {cartCount > 99 ? '99+' : cartCount}
         </span>
       )}
@@ -75,27 +84,30 @@ export function CustomerLayout() {
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label={t('nav.shop')}>
-            {[shop, orders, account].map(({ to, label, active }) => (
-              <Link
-                key={to}
-                to={to}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'touch-target inline-flex items-center rounded-[10px] px-4 text-sm font-semibold whitespace-nowrap transition-colors',
-                  active
-                    ? 'bg-secondary text-primary'
-                    : 'text-muted-foreground hover:bg-secondary/60 hover:text-primary',
-                )}
-              >
-                {label}
-              </Link>
-            ))}
+            {(hasOrders ? [shop, orders, account] : [shop, account]).map(
+              ({ to, label, active }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'touch-target inline-flex items-center rounded-[10px] px-4 text-sm font-semibold whitespace-nowrap transition-colors',
+                    active
+                      ? 'bg-secondary text-primary'
+                      : 'text-muted-foreground hover:bg-secondary/60 hover:text-primary',
+                  )}
+                >
+                  {label}
+                </Link>
+              ),
+            )}
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <div className="hidden lg:inline-flex">
               <RoleSwitcher />
             </div>
+            <WorkHomeLink className="hidden md:inline-flex" />
             <AssistantButton labelFrom="always" className="hidden lg:inline-flex" />
             <ThemeSwitcher />
             <LanguageSwitcher />
@@ -130,6 +142,7 @@ export function CustomerLayout() {
       {/* The space below keeps the links above the menu at the bottom of a phone. */}
       <LegalFooter className="pb-20 lg:pb-3" />
       <AssistantHost />
+      <FlyToCart />
 
       {/* Phone and tablet menu at the bottom of the screen */}
       <nav
@@ -139,14 +152,27 @@ export function CustomerLayout() {
       >
         <div className="mx-auto grid max-w-3xl auto-cols-fr grid-flow-col">
           <BottomLink {...shop} icon={<Store className="size-5" aria-hidden />} />
-          <BottomLink {...orders} icon={<Package className="size-5" aria-hidden />} />
+          {!hasOrders && workHome ? (
+            <BottomLink
+              to={workHome.to}
+              label={t(`workHome.short.${workHome.role}`)}
+              active={false}
+              className="text-primary font-bold"
+              icon={<LayoutDashboard className="size-5" aria-hidden />}
+            />
+          ) : (
+            <BottomLink {...orders} icon={<Package className="size-5" aria-hidden />} />
+          )}
           <BottomLink
             {...cart}
             icon={
-              <span className="relative">
+              <span className="relative" data-cart-target>
                 <ShoppingBag className="size-5" aria-hidden />
                 {cartCount > 0 && (
-                  <span className="bg-tomato text-primary-foreground money-num absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold">
+                  <span
+                    key={cartCount}
+                    className="animate-bump bg-tomato text-primary-foreground money-num absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold"
+                  >
                     {cartCount > 99 ? '99+' : cartCount}
                   </span>
                 )}
@@ -166,11 +192,13 @@ function BottomLink({
   label,
   active,
   icon,
+  className,
 }: {
   to: string
   label: string
   active: boolean
   icon: ReactNode
+  className?: string
 }) {
   return (
     <Link
@@ -179,6 +207,7 @@ function BottomLink({
       className={cn(
         'flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] transition-colors',
         active ? 'text-primary font-bold' : 'text-muted-foreground hover:text-primary font-medium',
+        className,
       )}
     >
       {icon}

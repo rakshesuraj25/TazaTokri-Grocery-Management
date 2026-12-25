@@ -1,5 +1,5 @@
 /**
- * Comprehensive multilingual & phonetic synonym dictionary for all 36 TazaTokri catalog vegetables.
+ * Comprehensive multilingual & phonetic synonym dictionary for the vegetables the shop knows.
  *
  * Covers:
  * - English names & culinary aliases
@@ -310,19 +310,69 @@ export const VEGETABLE_SYNONYM_ENTRIES: Readonly<Record<string, VegetableSynonym
 }
 
 /**
+ * Everyday words for the market vegetables that were added later. The server reads shopping lists with the same
+ * words (VegetableWords.java): change both.
+ */
+const MARKET_WORDS: Readonly<Record<string, readonly string[]>> = {
+  'colocasia-leaves': ['Colocasia Leaves (Aluchi Pane)', 'अळूची पाने', 'अरबी के पत्ते', 'colocasia leaves', 'aluchi pane', 'alu vadi pane', 'arbi ke patte', 'अळू'],
+  'sorrel-leaves': ['Sorrel Leaves (Chuka)', 'चुका', 'चूका साग', 'sorrel leaves', 'sorrel', 'chuka', 'चूका'],
+  gongura: ['Gongura (Ambadi)', 'अंबाडी', 'गोंगुरा', 'gongura', 'ambadi'],
+  'mustard-leaves': ['Mustard Leaves (Sarson)', 'मोहरीची पाने', 'सरसों का साग', 'mustard leaves', 'sarson', 'sarson ka saag', 'सरसों'],
+  bathua: ['Bathua (Chakvat)', 'चाकवत', 'बथुआ', 'bathua', 'chakvat'],
+  purslane: ['Purslane (Ghol)', 'घोळ', 'कुलफा', 'purslane', 'ghol', 'kulfa'],
+  'green-garlic': ['Green Garlic', 'लसणाची पात', 'हरा लहसुन', 'green garlic', 'lasnachi pat', 'hara lehsun', 'ओला लसूण'],
+  lettuce: ['Lettuce', 'लेट्यूस', 'सलाद पत्ता', 'lettuce', 'salad leaves', 'salad patta'],
+  'ivy-gourd': ['Ivy Gourd (Tondli)', 'तोंडली', 'कुंदरू', 'ivy gourd', 'tondli', 'tindora', 'kundru'],
+  'pointed-gourd': ['Pointed Gourd (Parval)', 'परवल', 'pointed gourd', 'parval', 'parwal'],
+  'snake-gourd': ['Snake Gourd (Padwal)', 'पडवळ', 'चिचिंडा', 'snake gourd', 'padwal', 'padval', 'chichinda'],
+  'sponge-gourd': ['Sponge Gourd (Ghosale)', 'घोसाळे', 'गिलकी', 'sponge gourd', 'ghosale', 'ghosali', 'gilki', 'nenua', 'घोसाळी'],
+  'round-gourd': ['Round Gourd (Dhemse)', 'ढेमसे', 'टिंडा', 'round gourd', 'dhemse', 'tinda'],
+  'ash-gourd': ['Ash Gourd (Kohala)', 'कोहळा', 'पेठा', 'ash gourd', 'kohala', 'kohla', 'petha'],
+  'spiny-gourd': ['Spiny Gourd (Kartoli)', 'करटोली', 'ककोड़ा', 'spiny gourd', 'kartoli', 'kantola', 'kakoda', 'kakrol', 'कर्टुले', 'कंटोला'],
+  'long-beans': ['Long Beans (Chavli)', 'चवळीच्या शेंगा', 'लोबिया फली', 'long beans', 'cowpea', 'cowpea beans', 'chavli', 'chavali', 'chawli', 'lobia', 'barbati', 'चवळी', 'चवळी शेंग', 'लोबिया', 'बरबटी'],
+  'flat-beans': ['Flat Beans (Ghevda)', 'घेवडा', 'सेम फली', 'flat beans', 'ghevda', 'wal', 'val papdi', 'papdi', 'sem', 'sem phali', 'वाल पापडी', 'पापडी', 'सेम'],
+  'double-beans': ['Double Beans', 'डबल बी', 'डबल बीन्स', 'double beans', 'double bee'],
+  kohlrabi: ['Kohlrabi (Navalkol)', 'नवलकोल', 'गांठ गोभी', 'kohlrabi', 'navalkol', 'knol khol', 'ganth gobi'],
+  broccoli: ['Broccoli', 'ब्रोकोली', 'ब्रोकली', 'broccoli', 'brokoli'],
+  'red-cabbage': ['Red Cabbage', 'लाल कोबी', 'लाल पत्ता गोभी', 'red cabbage', 'purple cabbage', 'lal kobi'],
+  'button-mushroom': ['Button Mushroom', 'बटण मशरूम', 'बटन मशरूम', 'button mushroom', 'mushroom', 'mushrooms', 'khumbi', 'alambi', 'मशरूम', 'अळंबी'],
+  'baby-corn': ['Baby Corn', 'बेबी कॉर्न', 'baby corn', 'babycorn'],
+  zucchini: ['Zucchini', 'झुकिनी', 'ज़ुकिनी', 'zucchini', 'zukini'],
+  'red-capsicum': ['Red Capsicum', 'लाल ढोबळी मिरची', 'लाल शिमला मिर्च', 'red capsicum', 'red bell pepper', 'lal shimla mirch'],
+  'yellow-capsicum': ['Yellow Capsicum', 'पिवळी ढोबळी मिरची', 'पीली शिमला मिर्च', 'yellow capsicum', 'yellow bell pepper', 'pili shimla mirch'],
+  'bajji-chilli': ['Bajji Chilli (Bhavnagri)', 'भजीची मिरची', 'भावनगरी मिर्च', 'bajji chilli', 'bhajji mirchi', 'bhavnagri mirchi'],
+  'cherry-tomato': ['Cherry Tomato', 'चेरी टोमॅटो', 'चेरी टमाटर', 'cherry tomato', 'cherry tomatoes'],
+  'raw-mango': ['Raw Mango (Kairi)', 'कैरी', 'कच्चा आम', 'raw mango', 'kairi', 'kaccha aam'],
+  'raw-papaya': ['Raw Papaya', 'कच्ची पपई', 'कच्चा पपीता', 'raw papaya', 'kacchi papai', 'kaccha papita'],
+  'raw-jackfruit': ['Raw Jackfruit (Phanas)', 'कच्चा फणस', 'कच्चा कटहल', 'raw jackfruit', 'jackfruit', 'phanas', 'fanas', 'kathal', 'फणस', 'कटहल'],
+  amla: ['Amla (Avla)', 'आवळा', 'आंवला', 'amla', 'avla', 'awla', 'gooseberry', 'आवळे'],
+  'green-chickpeas': ['Green Chickpeas (Harbhara)', 'ओला हरभरा', 'हरा चना', 'green chickpeas', 'harbhara', 'ola harbhara', 'hara chana', 'हरभरा'],
+  'pigeon-pea-pods': ['Pigeon Pea Pods (Tur)', 'तुरीच्या शेंगा', 'अरहर फली', 'pigeon pea pods', 'turichya shenga', 'tur shenga', 'arhar phali'],
+  'groundnut-pods': ['Groundnut Pods', 'भुईमुगाच्या शेंगा', 'कच्ची मूंगफली', 'groundnut pods', 'groundnut', 'peanuts', 'bhuimug', 'bhuimug shenga', 'mungfali', 'ओल्या शेंगा', 'भुईमूग', 'मूंगफली'],
+  coconut: ['Coconut (Naral)', 'नारळ', 'नारियल', 'coconut', 'naral', 'nariyal'],
+  'banana-flower': ['Banana Flower (Kelphul)', 'केळफूल', 'केले का फूल', 'banana flower', 'kelphul', 'kele ka phool'],
+  'colocasia-root': ['Colocasia Root (Arvi)', 'अळकुडी', 'अरबी', 'colocasia root', 'taro', 'arvi', 'arbi', 'alkudi', 'अरवी'],
+  turnip: ['Turnip (Shalgam)', 'सलगम', 'शलजम', 'turnip', 'shalgam', 'salgam', 'shaljam', 'शलगम'],
+  'fresh-turmeric': ['Fresh Turmeric', 'ओली हळद', 'कच्ची हल्दी', 'fresh turmeric', 'turmeric', 'oli halad', 'kacchi haldi', 'हळद'],
+}
+
+/**
  * Flattened lookup of all search terms per vegetable slug.
  */
-export const VEGETABLE_SYNONYMS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  Object.entries(VEGETABLE_SYNONYM_ENTRIES).map(([slug, entry]) => [
-    slug,
-    Array.from(
-      new Set([
-        entry.nameEn,
-        ...entry.marathi,
-        ...entry.hindi,
-        ...entry.transliterations,
-        ...entry.phoneticVariants,
-      ]),
-    ),
-  ]),
-)
+export const VEGETABLE_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
+  ...MARKET_WORDS,
+  ...Object.fromEntries(
+    Object.entries(VEGETABLE_SYNONYM_ENTRIES).map(([slug, entry]) => [
+      slug,
+      Array.from(
+        new Set([
+          entry.nameEn,
+          ...entry.marathi,
+          ...entry.hindi,
+          ...entry.transliterations,
+          ...entry.phoneticVariants,
+        ]),
+      ),
+    ]),
+  ),
+}

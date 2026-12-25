@@ -97,7 +97,7 @@ export default function StoreSettingsPage() {
     <PageShell>
       <PageHeader
         title={t('settings.title')}
-        breadcrumbs={[{ label: t('staff.groups.team') }, { label: t('nav.storeSettings') }]}
+        breadcrumbs={[{ label: t('staff.groups.admin') }, { label: t('nav.storeSettings') }]}
       />
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">

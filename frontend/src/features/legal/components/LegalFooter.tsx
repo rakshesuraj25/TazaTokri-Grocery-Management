@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 
-const PAGES = ['privacy', 'terms', 'refunds', 'contact'] as const
+const PAGES = ['privacy', 'terms', 'refunds', 'contact', 'photo-credits'] as const
 
 /** Links every shop website must have, at the end of each customer page. */
 export function LegalFooter({ className }: { className?: string }) {

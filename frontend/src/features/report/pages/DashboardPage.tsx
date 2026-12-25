@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
+  ArrowRight,
   Calculator,
   ClipboardList,
   History,
@@ -19,11 +20,12 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { PageShell } from '@/components/layout/PageShell'
-import { PageHeader } from '@/components/PageHeader'
 import { Panel, Tile } from '@/components/Panel'
 import { StatGridSkeleton } from '@/components/Skeletons'
 import { toApiError } from '@/lib/api'
+import { GreetingBand } from '@/features/auth/components/Greeting'
 import { fmtDate } from '@/lib/dates'
+import { dayPart, type DayPart } from '@/lib/dayPart'
 import { translateUnit, formatDays } from '@/lib/i18nFormatters'
 import { formatMoney, formatQty } from '@/lib/money'
 import { cn } from '@/lib/utils'
@@ -41,10 +43,18 @@ function alertBadgeVariant(
   return 'secondary'
 }
 
+/** The job that usually comes next at this time of day. */
+const NEXT_JOB: Record<DayPart, string> = {
+  morning: '/staff/price-suggestions',
+  afternoon: '/staff/buy-list',
+  evening: '/staff/cash-closing',
+}
+
 export default function DashboardPage() {
   const { t } = useTranslation()
   const overview = useBusinessOverview()
   const data = overview.data
+  const now = dayPart()
 
   const alertLabel = (alertType: InventoryAlertItem['alertType']): string => {
     switch (alertType) {
@@ -61,14 +71,21 @@ export default function DashboardPage() {
 
   return (
     <PageShell>
-      <PageHeader
+      <GreetingBand
         title={t('overview.title')}
-        serif
-        breadcrumbs={[{ label: t('overview.ownerBreadcrumb') }, { label: t('overview.title') }]}
+        hint={
+          <Link
+            to={NEXT_JOB[now]}
+            className="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
+          >
+            {t(`greeting.owner.${now}`)}
+            <ArrowRight className="size-3.5 shrink-0" aria-hidden />
+          </Link>
+        }
         actions={
           <>
             {data?.kpis.date && (
-              <Badge variant="outline" className="px-3 py-1">
+              <Badge variant="outline" className="bg-card px-3 py-1">
                 {t('overview.todayBadge', { date: fmtDate(data.kpis.date) })}
               </Badge>
             )}

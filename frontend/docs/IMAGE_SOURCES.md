@@ -8,7 +8,9 @@ Installed studio assets share a seamless warm cream `#FAF8F2` matte studio backd
 
 ---
 
-## 36-Vegetable Image Source Registry
+> The 40 market vegetables added later are listed only in `IMAGES.md`, with author, source and licence.
+
+## Image Source Registry of the first 36 vegetables
 
 | # | Vegetable Name | Slug | Local Filename | Source / Asset Origin | Creator | Licence / Terms | Date Added | Status |
 |---:|---|---|---|---|---|---|---|---|

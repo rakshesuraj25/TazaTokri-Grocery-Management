@@ -21,6 +21,12 @@ website through `CORS_ALLOWED_ORIGINS`, set in Render. See [ENVIRONMENT.md](ENVI
    - log in, and the dashboard opens
    - the shop and the price board show today's prices
 
+The website goes live a few minutes before the backend. If the backend build fails, the old backend keeps running:
+read the Render log, fix it and release again soon, or roll the website back so both match.
+
+Render's health check path is `/actuator/health/liveness`. A new version gets visitors only after it answers there.
+Changing this setting restarts the app.
+
 ## Undo a bad release
 
 - **The app is broken but the data is fine:** in Render and in Cloudflare Pages, roll back to the previous

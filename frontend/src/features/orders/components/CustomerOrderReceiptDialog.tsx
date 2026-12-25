@@ -167,7 +167,7 @@ export function CustomerOrderReceiptDialog({
               )}
               {settings.contactPhone && (
                 <p className="text-muted-foreground text-[11px]">
-                  Tel: {settings.contactPhone}
+                  {t('staff.sale.receiptTel', { phone: settings.contactPhone })}
                 </p>
               )}
               <p className="mt-1 inline-block rounded border px-2 py-0.5 text-[10px] font-bold uppercase">
