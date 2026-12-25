@@ -35,6 +35,8 @@ export interface VerifiedPurchaseDraftPayload {
     quantity: string
     ratePerUnit: string
   }>
+  /** What the photo reader read, before anyone corrected it. Compared with the saved purchase later. */
+  photoRead?: { id: number; lines: PurchaseInvoiceDraftLineDto[] }
 }
 
 interface InvoiceScannerCardProps {
@@ -162,12 +164,14 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
         quantity: String(l.quantity),
         ratePerUnit: String(l.ratePerUnit),
       })),
+      photoRead: draft.readId ? { id: draft.readId, lines: draft.items } : undefined,
     })
 
     toast.success(t('ai.draftLoadedIntoForm'))
   }
 
   const readsPhotos = aiStatus.data?.billPhotos === true
+  const score = aiStatus.data?.photoScore
   const toCheck = editableLines.filter((l) => l.unclear).length
 
   return (
@@ -212,6 +216,11 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
                 }}
               />
               {!readsPhotos && <p className="text-muted-foreground text-sm">{t('ai.photosOff')}</p>}
+              {readsPhotos && !!score && score.bills > 0 && (
+                <p className="text-muted-foreground text-sm" data-testid="photo-score">
+                  {t('ai.photoScore', { ...score })}
+                </p>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="ai-invoice-text">{t('ai.pasteInvoiceText')}</Label>

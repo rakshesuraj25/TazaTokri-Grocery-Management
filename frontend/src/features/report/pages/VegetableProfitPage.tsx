@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Coins, Trash2, TrendingDown } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Coins, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/DataTable'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { FilterChips, SearchBox } from '@/components/Filters'
@@ -160,6 +162,12 @@ export default function VegetableProfitPage() {
           )}
 
           <p className="text-muted-foreground max-w-4xl text-sm">{t('vegProfit.howItWorks')}</p>
+          <Button asChild variant="outline" className="self-start">
+            <Link to="/staff/price-effect">
+              <TrendingUp aria-hidden />
+              {t('nav.priceEffect')}
+            </Link>
+          </Button>
         </>
       )}
     </PageShell>

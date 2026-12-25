@@ -4,6 +4,8 @@ export interface AiStatusResponse {
   /** true when bill photos may be sent to Google; off until the owner switches it on */
   billPhotos: boolean
   maxUploadBytes: number
+  /** How well the last checked photos were read; only counts are kept. */
+  photoScore?: { bills: number; lines: number; right: number }
 }
 
 export interface PurchaseInvoiceDraftLineDto {
@@ -25,6 +27,8 @@ export interface PurchaseInvoiceDraftLineDto {
 }
 
 export interface PurchaseInvoiceDraftDto {
+  /** Set for a photo, so its score can be sent after the purchase is saved. */
+  readId?: number | null
   supplierName: string | null
   matchedSupplierId: number | string | null
   invoiceDate: string | null

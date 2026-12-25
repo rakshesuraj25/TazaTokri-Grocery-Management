@@ -17,6 +17,7 @@ import { formatMoney } from '@/lib/money'
 import { useStoreSettings, useUpdateStoreSettings } from '../hooks'
 import { ShopRulesCard } from '@/features/shop-rules/components/ShopRulesCard'
 import { ShopContactCard } from '@/features/shop-contact/components/ShopContactCard'
+import { QuestionCheckCard } from '@/features/assistant/components/QuestionCheckCard'
 import { LoyaltySettingsCard } from '@/features/loyalty/components/LoyaltySettingsCard'
 
 const TIME_24H_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/
@@ -233,6 +234,7 @@ export default function StoreSettingsPage() {
           <ShopRulesCard />
           <ShopContactCard />
           <LoyaltySettingsCard />
+          <QuestionCheckCard />
         </div>
       </div>
     </PageShell>

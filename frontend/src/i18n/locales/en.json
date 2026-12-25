@@ -183,7 +183,8 @@
     "dailyPrices": "Price suggestions",
     "customerHelp": "Customer help",
     "stockCount": "Daily stock count",
-    "pricePoster": "Price poster"
+    "pricePoster": "Price poster",
+    "priceEffect": "Price and sales"
   },
   "roles": {
     "OWNER": "Owner",
@@ -1282,7 +1283,8 @@
       "bottomLeft": "Bottom left corner of the box",
       "bottomRight": "Bottom right corner of the box"
     },
-    "boxChecked": "I checked: only vegetable lines are inside the box"
+    "boxChecked": "I checked: only vegetable lines are inside the box",
+    "photoScore": "Last {{bills}} bill photos: {{right}} of {{lines}} lines read right."
   },
   "ops": {
     "healthTitle": "System & Production Operational Health",
@@ -2063,14 +2065,29 @@
     "noHistory": "Items with too little sales history to suggest: {{count}}. Check these yourself.",
     "items": "Items to buy",
     "estimatedTotal": "Estimated cost",
-    "howItWorks": "Quantities = average daily sales × days chosen − stock in hand. Each item is placed with the supplier who charged the least last time. Change anything on the purchase form before saving.",
+    "howItWorks": "Quantities = expected sales for the days chosen − stock in hand. Each item is placed with the supplier who charged the least last time. Change anything on the purchase form before saving.",
     "noSupplier": "No recent supplier",
     "noSupplierHint": "Nobody sold these in the last 90 days. Choose the supplier and rate on the purchase form.",
     "urgent": "Urgent",
     "stockAndSales": "In stock {{stock}} · sells {{perDay}} a day",
     "atRate": "at {{rate}}",
     "startPurchase": "Start purchase",
-    "startPurchaseNoSupplier": "Start purchase, choose supplier"
+    "startPurchaseNoSupplier": "Start purchase, choose supplier",
+    "expected": "{{qty}} expected",
+    "festival": "Festival",
+    "festivalsTitle": "Festivals and fasting days",
+    "festivalInList": "Counted in this list",
+    "festivalBuys": "People usually buy: {{items}}",
+    "festivalNoItems": "None of the usual vegetables are in your catalog.",
+    "festivalExtra": "Buy extra for the festival",
+    "extra0": "No extra",
+    "extraPercent": "+{{percent}}%",
+    "festivalLearned_one": "For {{count}} of these vegetables your own earlier sales decide.",
+    "festivalLearned_other": "For {{count}} of these vegetables your own earlier sales decide.",
+    "festivalDatesEnd": "Festival dates are only filled in until {{date}}.",
+    "weekdayWaiting": "Busy weekdays are not used yet. The app needs {{needed}} days with sales and has {{days}}.",
+    "weekdayOn": "Busy weekdays are used. Tested on the last 4 weeks: about {{weekday}}% off, against {{average}}% for the plain average.",
+    "weekdayOff": "Busy weekdays are not used: on the last 4 weeks the plain average was just as close."
   },
   "vegProfit": {
     "title": "Profit by vegetable",
@@ -2532,5 +2549,40 @@
     "saved": "Poster saved. Add it to your WhatsApp Status.",
     "failed": "The poster could not be made. Try again.",
     "shareHint": "Choose WhatsApp, then “My status”. The picture is made on this phone."
+  },
+  "priceEffect": {
+    "title": "Price and sales",
+    "subtitle": "What was sold on cheaper and on dearer days, last 90 days",
+    "emptyTitle": "Not enough days yet",
+    "emptyDesc": "A vegetable shows here after at least {{needed}} cheaper and {{needed}} dearer days with sales. The app has {{days}} days with sales so far.",
+    "colPrice": "Price",
+    "colSold": "Sold a day",
+    "colLeft": "Left after buying cost, a day",
+    "colBetter": "Left more money",
+    "cheaper": "Cheaper days",
+    "dearer": "Dearer days",
+    "noDifference": "No clear difference",
+    "costUnknown": "Buying cost not known",
+    "notEnough": "Vegetables without enough days to compare: {{count}}.",
+    "howItWorks": "The first number is for cheaper days, the second for dearer days. Busy days of the whole shop are evened out. This shows what went together, not a proven cause: weather or quality may have changed on the same days. The app never changes a price by itself."
+  },
+  "assistantCheck": {
+    "title": "Test the assistant",
+    "desc": "Asks the same {{count}} questions in three languages and marks each answer. Run it after a change of AI model or when answers look wrong.",
+    "cost": "Takes about {{minutes}} minutes and uses {{count}} of today's questions. Keep this page open.",
+    "start": "Start test",
+    "stop": "Stop",
+    "progress": "Question {{now}} of {{count}}",
+    "score": "{{right}} of {{count}} answers right",
+    "right": "Right",
+    "wrong": "Wrong",
+    "notAsked": "No answer from Google",
+    "problem": {
+      "NO_ANSWER": "It gave no answer.",
+      "WRONG_SOURCE": "It did not use the right shop data or guide part.",
+      "SHOULD_NOT_KNOW": "It should have said it does not know.",
+      "WRONG_LANGUAGE": "It answered in the wrong language.",
+      "SHOWS_NUMBER": "The answer shows a phone number."
+    }
   }
 }

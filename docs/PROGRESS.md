@@ -237,6 +237,24 @@ Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
 - Checked with the built app and the internet switched off: open, bill, refresh, internet back, bill sent.
 - Migration `V28` (one new empty column, `sales.sold_offline_at`).
 
+## Phase 11 — Smarter buying ✅ built, not live yet
+
+- **Weekday pattern** (`forecast/WeekdayPattern`): needs 60 days with sales. Every time it is tested on the last 4 weeks
+  against the plain average, and it is used only when it was closer. The buy list says which way is used and by how much
+  both were off.
+- **Festivals and fasting days** (`resources/festivals/festivals.json`): Ekadashi, Sankranti, Ganesh Chaturthi, Navratri,
+  Diwali and more, with what people usually buy. The owner picks the extra (0, 25, 50 or 100%); 0 is the start. After three
+  earlier festivals of the same kind, the shop's own sales decide. **Dates are filled in for 2027 only: add the next year
+  every December.** The page warns 45 days before they run out. The vegetable lists are a starting list; the owner should
+  check them.
+- **Price and sales** (`/staff/price-effect`, owner): sales on cheaper and dearer days of the last 90 days. It shows what
+  went together, not a cause, and never changes a price.
+- **Bill photo score**: after a purchase from a photo is saved, the app counts how many lines the AI had right. Only two
+  counts are kept, no bill text. Photo reading itself is still off.
+- **Test the assistant** (Store Settings): 20 fixed questions in three languages, asked one by one. It checks whether the
+  right data was used and whether the assistant says "I don't know" when it should.
+- Migration `V29` (two empty columns, `ai_extraction_logs.lines_checked` and `lines_right`).
+
 ## Release history (recent)
 
 | Release PR | Live commit | What went out |

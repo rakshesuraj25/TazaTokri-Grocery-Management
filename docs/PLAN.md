@@ -80,11 +80,11 @@ Never send passwords or keys in chat. You type them into the website yourself.
 
 **Phase 11: Smarter AI (needs real sales first)**
 
-- [ ] 11.1 Demand forecast by weekday
-- [ ] 11.2 Festival buy list
-- [ ] 11.3 Price effect
-- [ ] 11.4 Bill photo reading
-- [ ] 11.5 Fixed AI question test
+- [x] 11.1 Demand forecast by weekday (built; it starts only after 60 days with sales, and only if it beats the average)
+- [x] 11.2 Festival buy list (built; extra is 0% until the owner picks it; dates are filled in for 2027 only)
+- [x] 11.3 Price effect (built; needs 10 cheaper and 10 dearer days of a vegetable)
+- [x] 11.4 Bill photo score (built; photo reading stays off until 10 to 15 real bills are tested)
+- [x] 11.5 Fixed AI question test (built; run it on the live app after a release, it needs the real key)
 
 **Phase 12: Code quality and learning**
 
