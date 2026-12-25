@@ -145,7 +145,11 @@
     "hideConfirmPassword": "Hide confirm password",
     "showConfirmPassword": "Show confirm password",
     "updatePasswordBtn": "Update password",
-    "invalidEmail": "Enter a valid email address"
+    "invalidEmail": "Enter a valid email address",
+    "shopSendsCode": "If {{phone}} has an account, the shop will send a 6-digit code to it on WhatsApp. It can take a while, so please send us a message too.",
+    "askShopButton": "Tell the shop on WhatsApp",
+    "askShopMessage": "Hello TazaTokri, I forgot my password. I asked for a new code in the app. Please send it to me.",
+    "signupPolicies": "By creating an account you accept our <terms>terms</terms> and <privacy>privacy policy</privacy>."
   },
   "nav": {
     "shop": "Shop",
@@ -176,7 +180,8 @@
     "vegetableProfit": "Profit by vegetable",
     "missedSales": "Missed sales",
     "mandiPrices": "Mandi prices",
-    "dailyPrices": "Price suggestions"
+    "dailyPrices": "Price suggestions",
+    "customerHelp": "Customer help"
   },
   "roles": {
     "OWNER": "Owner",
@@ -2333,5 +2338,57 @@
     "applied_one": "{{count}} price changed",
     "applied_other": "{{count}} prices changed",
     "applied": "{{count}} prices changed"
+  },
+  "customerHelp": {
+    "passwordTitle": "Forgotten passwords",
+    "passwordHint": "Make a code and send it only to the number shown here. Never read it out on a call.",
+    "noRequests": "Nobody is waiting for a code.",
+    "askedAt": "Asked {{time}}",
+    "refuse": "Remove",
+    "makeCode": "Make code",
+    "newCode": "Make a new code",
+    "codeLabel": "Code:",
+    "sendCode": "Send to {{phone}} on WhatsApp",
+    "sendOnlyHere": "The code works once, for 30 minutes. It disappears when you leave this page.",
+    "codeMessage": "TazaTokri password code: {{code}}. It works for {{minutes}} minutes. Type it on the Reset Password page. Do not share it. If you did not ask for it, ignore this message.",
+    "phoneTitle": "Check a phone number",
+    "phoneHint": "A customer sent a code on WhatsApp? Copy the sender's number from WhatsApp and type the code from the message.",
+    "senderNumber": "Number the message came from",
+    "codeInMessage": "Code in the message",
+    "checkBtn": "Check number",
+    "phoneDone": "{{name}}: number checked.",
+    "phoneMismatch": "This number and code do not belong to the same account. Do not accept it.",
+    "myTitle": "Confirm your number",
+    "myHint": "Send us this ready message from {{phone}}, so we know the number is yours.",
+    "myButton": "Send on WhatsApp",
+    "myMessage": "Hello TazaTokri, this is my number. My code: {{code}}",
+    "notChecked": "Number not checked",
+    "attention_one": "{{count}} person forgot the password",
+    "attention_other": "{{count}} people forgot the password"
+  },
+  "shopContact": {
+    "title": "Shop details for customers",
+    "description": "Shown on the contact page. Leave a line empty to hide it.",
+    "legalName": "Shop's full name",
+    "complaintsName": "Person for complaints",
+    "complaintsHint": "Customers contact this person with a complaint.",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "address": "Address",
+    "preview": "See contact page",
+    "saveBtn": "Save shop details",
+    "saved": "Shop details saved"
+  },
+  "legal": {
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "refunds": "Refunds",
+    "contact": "Contact",
+    "footerAria": "Shop information",
+    "updated": "Last changed: {{date}}",
+    "questions": "Questions?",
+    "contactEmpty": "The shop has not added its contact details yet.",
+    "contactOrderProblem": "Problem with an order? Open it in the app and report it within 24 hours of delivery."
   }
 }

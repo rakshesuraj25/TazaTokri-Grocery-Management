@@ -4,8 +4,8 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 25 December 2026
-**Live:** `qa-tidb` at `1e599c1` (release PR #58). Not released yet: daily price suggestions (5.17) and the assistant's market fix.
-**Database:** Flyway at `V23` live (`V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
+**Live:** `qa-tidb` at `9a4cbfc` (release PR #60). Everything on `main` is live.
+**Database:** Flyway at `V24` live (`V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -20,6 +20,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 4 | Reports and smart help (no outside AI) | ✅ Done, live |
 | 5 | Smart shop: insights, mandi prices, AI assistant | ✅ Done, live; assistant on for owner and staff (Gemini free tier) |
 | 6 | Upkeep: security, health, tidy-up | 🔁 Ongoing; first round done |
+| 7 | Safety: password help, phone check, crash alerts, policy pages | ✅ Built; not live yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -131,7 +132,7 @@ languages, and failed questions no longer count towards the person's daily limit
 | 5.14 | Morning message at 7 am on the dashboard: buy, may spoil, below cost, rider cash. Numbers from our reports, sentences by AI | A few real mornings |
 | 5.15 | Shop guide helper (RAG): answers from `guide/shop-guide.json` (28 parts) and names the part. The search finds the right part for 30 of 30 test questions | 27 of 30 full answers right with the real AI, with questions from staff |
 | 5.16 | "Make tomorrow's buy list" fills purchase forms, one per supplier. A person checks and saves | — |
-| 5.17 | Daily price suggestions (`/staff/price-suggestions`, not released, adds `V24`): the owner picks a city, margin and extra cost per kg; cost from our own purchases of the last 3 days, else the city's wholesale price; the AI adjusts within 15% and picks a true reason; the owner ticks and applies. Optional daily download with `DATA_GOV_API_KEY` | Real AI prices for a few days; the daily download with a real key |
+| 5.17 | Daily price suggestions (`/staff/price-suggestions`, released 25 Dec 2026, `V24`; page and real AI prices checked on live, nothing applied): the owner picks a city, margin and extra cost per kg; cost from our own purchases of the last 3 days, else the city's wholesale price; the AI adjusts within 15% and picks a true reason; the owner ticks and applies. Optional daily download with `DATA_GOV_API_KEY` | Real AI prices for a few days; the daily download with a real key |
 
 Live check, 25 December 2026: the guide answered a refund question with its source and said it did not know about
 GST invoices. Asked for APMC Pune, it answered from the average of all markets without saying so: fixed with 5.17.
@@ -172,10 +173,27 @@ offers by area.
 - [ ] By 31 Mar 2027: check for a fixed `jjwt` (advisory GHSA-j78m-9g88-c867). The scan accepts it until then;
   `JweDecompressionTests` proves our login tokens are not affected
 
+## Phase 7 — Safety ✅ built, not live yet
+
+Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
+
+- **Password reset that works.** The app said a code was sent, but nothing could send it. Now the request goes to
+  the owner's *Customer help* page; the owner makes a one-time code and sends it on WhatsApp to the account's
+  number. It works once, for 30 minutes, with 5 tries. Owner accounts are left out.
+- **Phone check.** The customer sends a ready WhatsApp message with a code; staff type the sender's number and the
+  code, and the app compares them. Order cards show *Number not checked*. No order is blocked.
+- **Crash alerts.** Server and website errors go to Sentry when `SENTRY_DSN` is set, without phone numbers, emails
+  or codes. Before this, nothing was ever sent.
+- **Privacy, terms, refunds and contact pages** in three languages, with links on every customer page. The owner
+  fills in the shop's details in *Store Settings* and should read the texts before the release.
+- Other websites cannot show ours inside theirs (`frontend/public/_headers`).
+- `V25` adds two columns and two tables; it has not run on the live database.
+
 ## Release history (recent)
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #60 | `9a4cbfc` | Daily price suggestions (#59) and the assistant's market fix; `V24` |
 | #58 | `1e599c1` | Screen and speed round (#56) and AI helpers (#57); `V23` |
 | #55 | `bc4c28d` | Assistant's free-limit fix (#54) |
 | #53 | `d991819` | Mandi spellings matched to our vegetable names (#52) |

@@ -4,6 +4,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Logo } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
+import { LegalFooter } from '@/features/legal/components/LegalFooter'
 
 export function PublicLayout() {
   const { t } = useTranslation()
@@ -28,6 +29,7 @@ export function PublicLayout() {
       <main>
         <Outlet />
       </main>
+      <LegalFooter />
     </div>
   )
 }

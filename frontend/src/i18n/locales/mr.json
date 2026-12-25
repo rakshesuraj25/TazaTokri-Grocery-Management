@@ -145,7 +145,11 @@
     "hideConfirmPassword": "पुष्टी पासवर्ड लपवा",
     "showConfirmPassword": "पुष्टी पासवर्ड दाखवा",
     "updatePasswordBtn": "पासवर्ड बदला",
-    "invalidEmail": "योग्य ईमेल पत्ता टाका"
+    "invalidEmail": "योग्य ईमेल पत्ता टाका",
+    "shopSendsCode": "{{phone}} या नंबरचे खाते असेल तर दुकान त्यावर WhatsApp ने 6 अंकी कोड पाठवेल. थोडा वेळ लागू शकतो, म्हणून आम्हालाही मेसेज करा.",
+    "askShopButton": "दुकानाला WhatsApp वर कळवा",
+    "askShopMessage": "नमस्कार TazaTokri, मी पासवर्ड विसरलो/विसरले. अ‍ॅपमध्ये नवीन कोड मागितला आहे. कृपया कोड पाठवा.",
+    "signupPolicies": "खाते उघडून तुम्ही आमचे <terms>नियम</terms> आणि <privacy>गोपनीयता धोरण</privacy> मान्य करता."
   },
   "nav": {
     "shop": "दुकान",
@@ -176,7 +180,8 @@
     "vegetableProfit": "भाजीनुसार नफा",
     "missedSales": "हुकलेली विक्री",
     "mandiPrices": "मंडी भाव",
-    "dailyPrices": "भाव सुचवा"
+    "dailyPrices": "भाव सुचवा",
+    "customerHelp": "ग्राहक मदत"
   },
   "roles": {
     "OWNER": "मालक",
@@ -2333,5 +2338,57 @@
     "applied_one": "{{count}} भाव बदलला",
     "applied_other": "{{count}} भाव बदलले",
     "applied": "{{count}} भाव बदलले"
+  },
+  "customerHelp": {
+    "passwordTitle": "विसरलेले पासवर्ड",
+    "passwordHint": "कोड बनवा आणि इथे दिसणाऱ्या नंबरवरच पाठवा. फोनवर कोड सांगू नका.",
+    "noRequests": "कोणीही कोडची वाट पाहत नाही.",
+    "askedAt": "विचारले: {{time}}",
+    "refuse": "काढा",
+    "makeCode": "कोड बनवा",
+    "newCode": "नवीन कोड बनवा",
+    "codeLabel": "कोड:",
+    "sendCode": "{{phone}} वर WhatsApp ने पाठवा",
+    "sendOnlyHere": "कोड एकदाच चालतो, 30 मिनिटांसाठी. हे पान सोडल्यावर तो दिसणार नाही.",
+    "codeMessage": "TazaTokri पासवर्ड कोड: {{code}}. तो {{minutes}} मिनिटे चालतो. पासवर्ड बदला या पानावर टाका. कोणालाही देऊ नका. तुम्ही मागितला नसेल तर हा मेसेज सोडून द्या.",
+    "phoneTitle": "फोन नंबर तपासा",
+    "phoneHint": "ग्राहकाने WhatsApp वर कोड पाठवला? मेसेज आलेला नंबर WhatsApp मधून घ्या आणि मेसेजमधील कोड टाका.",
+    "senderNumber": "मेसेज आलेला नंबर",
+    "codeInMessage": "मेसेजमधील कोड",
+    "checkBtn": "नंबर तपासा",
+    "phoneDone": "{{name}}: नंबर तपासला.",
+    "phoneMismatch": "हा नंबर आणि कोड एकाच खात्याचे नाहीत. मान्य करू नका.",
+    "myTitle": "तुमचा नंबर पक्का करा",
+    "myHint": "{{phone}} वरून हा तयार मेसेज पाठवा, म्हणजे नंबर तुमचाच आहे हे आम्हाला कळेल.",
+    "myButton": "WhatsApp वर पाठवा",
+    "myMessage": "नमस्कार TazaTokri, हा माझा नंबर आहे. माझा कोड: {{code}}",
+    "notChecked": "नंबर तपासला नाही",
+    "attention_one": "{{count}} जण पासवर्ड विसरला आहे",
+    "attention_other": "{{count}} जण पासवर्ड विसरले आहेत"
+  },
+  "shopContact": {
+    "title": "ग्राहकांसाठी दुकानाची माहिती",
+    "description": "संपर्क पानावर दिसते. एखादी ओळ लपवायची असेल तर रिकामी ठेवा.",
+    "legalName": "दुकानाचे पूर्ण नाव",
+    "complaintsName": "तक्रारींसाठी व्यक्ती",
+    "complaintsHint": "तक्रार असल्यास ग्राहक या व्यक्तीशी बोलतात.",
+    "phone": "फोन",
+    "whatsapp": "WhatsApp",
+    "email": "ईमेल",
+    "address": "पत्ता",
+    "preview": "संपर्क पान पहा",
+    "saveBtn": "दुकानाची माहिती सेव्ह करा",
+    "saved": "दुकानाची माहिती सेव्ह झाली"
+  },
+  "legal": {
+    "privacy": "गोपनीयता",
+    "terms": "नियम",
+    "refunds": "परतावा",
+    "contact": "संपर्क",
+    "footerAria": "दुकानाची माहिती",
+    "updated": "शेवटचा बदल: {{date}}",
+    "questions": "काही प्रश्न?",
+    "contactEmpty": "दुकानाने अजून संपर्काची माहिती दिलेली नाही.",
+    "contactOrderProblem": "ऑर्डरमध्ये अडचण? अ‍ॅपमध्ये ऑर्डर उघडा आणि डिलिव्हरीनंतर 24 तासांच्या आत कळवा."
   }
 }

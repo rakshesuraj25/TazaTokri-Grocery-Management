@@ -13,6 +13,7 @@ export const staffPages = {
   '/staff/mandi-prices': () => import('@/features/mandi/pages/MandiPricesPage'),
   '/staff/orders': () => import('@/features/orders/pages/StaffOrdersPage'),
   '/staff/complaints': () => import('@/features/complaints/pages/StaffComplaintsPage'),
+  '/staff/customer-help': () => import('@/features/customer-help/pages/CustomerHelpPage'),
   '/staff/riders': () => import('@/features/delivery/pages/RiderOperationsPage'),
   '/staff/catalog': () => import('@/features/catalog/pages/CatalogPage'),
   '/staff/catalog/new': () => import('@/features/catalog/pages/VegetableFormPage'),

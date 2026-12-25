@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { LogoMark } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
@@ -166,6 +166,15 @@ export default function SignupPage() {
             <Button type="submit" size="lg" className="w-full" loading={signup.isPending}>
               {signup.isPending ? t('auth.signingUp') : t('auth.signup')}
             </Button>
+            <p className="text-muted-foreground text-center text-xs">
+              <Trans
+                i18nKey="auth.signupPolicies"
+                components={{
+                  terms: <Link to="/terms" className="text-primary underline" />,
+                  privacy: <Link to="/privacy" className="text-primary underline" />,
+                }}
+              />
+            </p>
           </form>
 
           <p className="text-muted-foreground mt-5 text-center text-sm">
