@@ -10,6 +10,7 @@ import { inventoryKeys } from '@/features/inventory/hooks'
 import { nextPageOf } from '@/lib/paging'
 import { ordersApi } from './api'
 import type {
+  OrderResponse,
   OrderStatus,
   PackOrderRequest,
   PlaceOrderRequest,
@@ -158,6 +159,26 @@ export function usePackOrder() {
       void qc.invalidateQueries({ queryKey: catalogKeys.all })
     },
   })
+}
+
+function useItemChange<T>(mutationFn: (input: T) => Promise<OrderResponse>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ordersKeys.all })
+      void qc.invalidateQueries({ queryKey: inventoryKeys.all })
+      void qc.invalidateQueries({ queryKey: catalogKeys.all })
+    },
+  })
+}
+
+export function useReplaceItem() {
+  return useItemChange(ordersApi.replaceItem)
+}
+
+export function useUndoReplaceItem() {
+  return useItemChange(ordersApi.undoReplaceItem)
 }
 
 export function useCancelStaffOrder() {

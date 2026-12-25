@@ -181,7 +181,8 @@
     "missedSales": "Missed sales",
     "mandiPrices": "Mandi prices",
     "dailyPrices": "Price suggestions",
-    "customerHelp": "Customer help"
+    "customerHelp": "Customer help",
+    "stockCount": "Daily stock count"
   },
   "roles": {
     "OWNER": "Owner",
@@ -2337,7 +2338,8 @@
     "confirm": "Yes, change prices",
     "applied_one": "{{count}} price changed",
     "applied_other": "{{count}} prices changed",
-    "applied": "{{count}} prices changed"
+    "applied": "{{count}} prices changed",
+    "wastage": "Wastage in this price {{used}}% · really wasted {{real}}%"
   },
   "customerHelp": {
     "passwordTitle": "Forgotten passwords",
@@ -2390,5 +2392,73 @@
     "questions": "Questions?",
     "contactEmpty": "The shop has not added its contact details yet.",
     "contactOrderProblem": "Problem with an order? Open it in the app and report it within 24 hours of delivery."
+  },
+  "stockCount": {
+    "todayTitle": "Count these today",
+    "todayHint": "Weigh or count what is really there. The app's number is shown after you save.",
+    "progress": "{{done}} of {{total}} done",
+    "nothing": "There is nothing to count today",
+    "last": "last counted {{date}}",
+    "countFor": "Counted amount of {{name}}",
+    "counted": "Counted {{qty}}",
+    "appHad": "app had {{qty}}",
+    "again": "Count again",
+    "reason": {
+      "OFTEN_WRONG": "Was wrong at the last count",
+      "WASTED": "A lot was wasted",
+      "SELLS_A_LOT": "Sells a lot",
+      "NOT_COUNTED": "Not counted for a long time"
+    },
+    "status": {
+      "MATCHED": "Correct",
+      "WAITING": "Waiting for owner",
+      "ACCEPTED": "Stock corrected",
+      "REJECTED": "Not accepted",
+      "REPLACED": "Counted again"
+    },
+    "waitingTitle": "Differences to accept",
+    "waitingHint": "Stock changes only when you accept.",
+    "noneWaiting": "No differences are waiting",
+    "accept": "Correct stock",
+    "reject": "Leave as is",
+    "accepted": "Stock corrected",
+    "attention_one": "{{count}} stock difference to accept",
+    "attention_other": "{{count}} stock differences to accept"
+  },
+  "shopRules": {
+    "title": "Stock and price rules",
+    "description": "Everything here is off until you switch it on.",
+    "keepTitle": "Keep for the counter",
+    "keepHint": "Online customers cannot order this last part of each vegetable. 0 means nothing is kept.",
+    "keepInvalid": "Enter a number from 0 to 999",
+    "wastageTitle": "Use real wastage in prices",
+    "wastageHint": "Suggested prices then use each vegetable's own wastage of the last 30 days, not the same percent for all.",
+    "saveBtn": "Save rules",
+    "saved": "Rules saved"
+  },
+  "ifUnavailable": {
+    "title": "If something is not available",
+    "choice": {
+      "REMOVE": "Leave it out",
+      "CALL": "Call me",
+      "REPLACE": "Send something similar"
+    },
+    "hint": {
+      "REMOVE": "You do not pay for it",
+      "CALL": "We call you before packing",
+      "REPLACE": "You never pay more than you ordered for"
+    },
+    "staff": {
+      "REMOVE": "If something is missing: leave it out",
+      "CALL": "If something is missing: call the customer first",
+      "REPLACE": "If something is missing: something similar is fine"
+    },
+    "replaceBtn": "Replace",
+    "chooseVegetable": "Choose a vegetable",
+    "quantity": "Amount of the new vegetable",
+    "priceNote": "The customer pays at most the price of the item they ordered.",
+    "replacedBy": "Replaced by {{name}}, {{qty}}",
+    "undo": "Undo",
+    "inPlaceOf": "In place of {{name}}"
   }
 }

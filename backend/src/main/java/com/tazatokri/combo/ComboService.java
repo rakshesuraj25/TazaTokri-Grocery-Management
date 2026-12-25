@@ -1,5 +1,7 @@
 package com.tazatokri.combo;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.tazatokri.shop.ShopRulesService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -292,6 +294,18 @@ public class ComboService {
         c.getItems().addAll(nextItems);
     }
 
+    /** Optional, so tests without the owner's limits keep working. */
+    private ShopRulesService shopRules;
+
+    @Autowired(required = false)
+    public void setShopRules(ShopRulesService shopRules) {
+        this.shopRules = shopRules;
+    }
+
+    private ShopRulesService.CounterReserve counterReserve() {
+        return shopRules == null ? ShopRulesService.CounterReserve.NONE : shopRules.counterReserve();
+    }
+
     private List<ComboDto> enrichCombos(List<Combo> list) {
         if (list.isEmpty()) return List.of();
 
@@ -313,6 +327,7 @@ public class ComboService {
                     .forEach(s -> stockByVegId.put(s.getVegetableId(), s.getQty()));
         }
 
+        ShopRulesService.CounterReserve reserve = counterReserve();
         return list.stream().map(c -> {
             BigDecimal regularSum = BigDecimal.ZERO;
             boolean allPriced = !c.getItems().isEmpty();
@@ -323,7 +338,9 @@ public class ComboService {
             for (ComboItem item : c.getItems()) {
                 Vegetable v = item.getVegetable();
                 BigDecimal unitPrice = priceByVegId.get(v.getId());
-                BigDecimal currentStock = stockByVegId.getOrDefault(v.getId(), BigDecimal.ZERO);
+                // Combos are sold online only, so the part kept for the counter does not count.
+                BigDecimal currentStock = reserve.online(v.getBaseUnit(),
+                        stockByVegId.getOrDefault(v.getId(), BigDecimal.ZERO));
                 BigDecimal reqQty = item.getQuantityInBaseUnit();
 
                 boolean vegInStock = v.isActive()

@@ -59,10 +59,10 @@ Never send passwords or keys in chat. You type them into the website yourself.
 
 **Phase 8: Correct stock**
 
-- [ ] 8.1 Daily count of the 10 riskiest items
-- [ ] 8.2 Counter reserve
-- [ ] 8.3 "If not available": replace, call me or remove
-- [ ] 8.4 Each vegetable's real wastage in its price
+- [x] 8.1 Daily count of the 10 riskiest items
+- [x] 8.2 Counter reserve
+- [x] 8.3 "If not available": replace, call me or remove
+- [x] 8.4 Each vegetable's real wastage in its price
 
 **Phase 9: More trust, more orders**
 

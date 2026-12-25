@@ -52,6 +52,7 @@ const MissedSalesPage = lazy(staffPages['/staff/missed-sales'])
 const MandiPricesPage = lazy(staffPages['/staff/mandi-prices'])
 const StaffOrdersPage = lazy(staffPages['/staff/orders'])
 const StaffComplaintsPage = lazy(staffPages['/staff/complaints'])
+const StockCountPage = lazy(staffPages['/staff/stock-count'])
 const CustomerHelpPage = lazy(staffPages['/staff/customer-help'])
 const RiderOperationsPage = lazy(staffPages['/staff/riders'])
 const CatalogPage = lazy(staffPages['/staff/catalog'])
@@ -136,6 +137,7 @@ export const router = createBrowserRouter([
           { path: '/staff/customer-help', element: wrap(<CustomerHelpPage />) },
           { path: '/staff/riders', element: wrap(<RiderOperationsPage />) },
           { path: '/staff/stock', element: wrap(<StockPage />) },
+          { path: '/staff/stock-count', element: wrap(<StockCountPage />) },
           { path: '/staff/combos', element: wrap(<StaffCombosPage />) },
           { path: '/staff/catalog', element: wrap(<CatalogPage />) },
           { path: '/staff/catalog/new', element: wrap(<VegetableFormPage />) },
