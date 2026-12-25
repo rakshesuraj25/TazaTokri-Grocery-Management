@@ -49,6 +49,16 @@ export function useCustomerOrderHistory() {
   })
 }
 
+/** The owner's limit on the first cash orders. When it cannot be read, the server still checks it. */
+export function useCashLimit() {
+  return useQuery({
+    queryKey: ['customer', 'cash-limit'],
+    queryFn: () => ordersApi.cashLimit(),
+    staleTime: 0,
+    retry: false,
+  })
+}
+
 export function useCustomerOrder(id?: number | string, refetchInterval?: number | false) {
   return useQuery({
     queryKey: ordersKeys.customerDetail(id ?? ''),

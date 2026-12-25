@@ -204,6 +204,21 @@ Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
   switches it on; until then prices use the fixed percent and the real one is only shown.
 - Migration `V26` (new tables `shop_rules`, `stock_counts`; two new empty columns).
 
+## Phase 9 — More customers ✅ built, not live yet
+
+- **Phone alerts, free** (`push/`): a new order or a reported problem rings on phones where the owner or staff switched
+  alerts on (Orders page). Customers can switch on alerts for their own order (Account, and on an open order). No new
+  library and no account needed: the app makes its own key pair the first time and keeps it in `push_keys`. The text is
+  locked for each phone (RFC 8291, checked with the example of the standard). Sent after the order is saved, in the
+  background; a failed alert never stops an order. Only the real push services can be called. On an iPhone the app must
+  first be added to the home screen.
+- **Price poster** (`/staff/price-poster`): today's prices as one picture for WhatsApp Status, up to 24 vegetables in
+  stock, in Marathi, Hindi or English. Made on the phone, nothing is uploaded.
+- **"Arrived today"** on shop cards, from today's completed purchases.
+- **Report a problem with one tap**: four reasons; typing is optional. Photo, 24 hours and the owner's decision stay.
+- **Cash limit for new customers** (Store Settings, 0 = off): counts all open cash orders until the first delivery.
+- Migration `V27` (new tables `push_keys`, `push_subscriptions`; one new column, 0 for everybody).
+
 ## Release history (recent)
 
 | Release PR | Live commit | What went out |

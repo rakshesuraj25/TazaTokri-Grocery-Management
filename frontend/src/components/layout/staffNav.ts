@@ -24,6 +24,7 @@ import {
   Plus,
   Scale,
   Settings,
+  Share2,
   ShoppingBag,
   ShoppingBasket,
   ShoppingCart,
@@ -103,6 +104,12 @@ const GROUPS: GroupDef[] = [
         labelKey: 'nav.dailyPrices',
         words: 'suggest suggestion daily today ai city market price rate bhav सुचवा सुझाव आजचे भाव शहर',
         ownerOnly: true,
+      },
+      {
+        to: '/staff/price-poster',
+        icon: Share2,
+        labelKey: 'nav.pricePoster',
+        words: 'poster whatsapp status share picture photo rates today bhav पोस्टर स्टेटस फोटो भाव शेअर दाम फ़ोटो',
       },
       {
         to: '/staff/stock',

@@ -35,6 +35,7 @@ import { useCartStore } from '@/features/cart/store'
 import { ProductShelf } from '@/features/catalog/components/ProductShelf'
 import { useFavouritesStore } from '@/features/catalog/favouritesStore'
 import { usePublicVegetables } from '@/features/catalog/hooks'
+import { AlertsCard } from '@/features/push/components/AlertsCard'
 import { NotificationPreferencesCard } from '@/features/notifications/components/NotificationPreferencesCard'
 import { useCustomerOrders } from '@/features/orders/hooks'
 import { PhoneCheckCard } from '@/features/customer-help/components/PhoneCheckCard'
@@ -253,6 +254,7 @@ export default function AccountPage() {
 
         <div className="min-w-0 space-y-4 lg:max-xl:col-span-2">
           <PhoneCheckCard />
+          <AlertsCard />
           <NotificationPreferencesCard />
           <Panel
             title={t('account.securityTitle')}

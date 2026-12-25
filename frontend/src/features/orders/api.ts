@@ -25,6 +25,10 @@ export const ordersApi = {
 
   listCustomerOrders: (page = 0) => api.get<OrderResponse[]>(`/api/customer/orders?page=${page}`),
 
+  /** What this customer may still order with cash; null = no limit. */
+  cashLimit: () =>
+    api.get<{ left: string | number | null }>('/api/customer/orders/cash-limit'),
+
   getCustomerOrder: (id: number | string) => api.get<OrderResponse>(`/api/customer/orders/${id}`),
 
   getCustomerOrderHistory: (id: number | string) =>

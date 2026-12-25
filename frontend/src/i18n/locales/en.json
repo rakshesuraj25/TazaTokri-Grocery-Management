@@ -182,7 +182,8 @@
     "mandiPrices": "Mandi prices",
     "dailyPrices": "Price suggestions",
     "customerHelp": "Customer help",
-    "stockCount": "Daily stock count"
+    "stockCount": "Daily stock count",
+    "pricePoster": "Price poster"
   },
   "roles": {
     "OWNER": "Owner",
@@ -246,7 +247,8 @@
     "viewList": "List",
     "slideBack": "Go back",
     "slideOn": "See more",
-    "resultsFor": "Results for \"{{text}}\""
+    "resultsFor": "Results for \"{{text}}\"",
+    "arrivedToday": "Arrived today"
   },
   "cart": {
     "title": "Your Cart",
@@ -309,7 +311,8 @@
       "applied": "Code {{code}} applied (−{{amount}})",
       "line": "Promo ({{code}})"
     },
-    "noAddress": "No address saved yet. Add one so we know where to deliver."
+    "noAddress": "No address saved yet. Add one so we know where to deliver.",
+    "cashLimit": "Until your first delivery, cash orders can be up to {{amount}}. Pay online or order less."
   },
   "orders": {
     "title": "My Orders",
@@ -2006,7 +2009,14 @@
       "APPROVED": "Refund approved",
       "REJECTED": "Not approved"
     },
-    "search": "Order number, name or phone"
+    "search": "Order number, name or phone",
+    "moreDetails": "More details (optional)",
+    "reasons": {
+      "SPOILED": "Spoiled or not fresh",
+      "MISSING": "Item is missing",
+      "LESS_WEIGHT": "Weight is less",
+      "WRONG_ITEM": "Wrong item came"
+    }
   },
   "buyList": {
     "title": "Tomorrow's buy list",
@@ -2434,7 +2444,10 @@
     "wastageTitle": "Use real wastage in prices",
     "wastageHint": "Suggested prices then use each vegetable's own wastage of the last 30 days, not the same percent for all.",
     "saveBtn": "Save rules",
-    "saved": "Rules saved"
+    "saved": "Rules saved",
+    "cashTitle": "Cash limit for new customers (₹)",
+    "cashHint": "The most a customer can order with cash before their first delivery. Above it they pay online. 0 means no limit.",
+    "cashInvalid": "Enter a cash limit from 0 to 99999"
   },
   "ifUnavailable": {
     "title": "If something is not available",
@@ -2460,5 +2473,31 @@
     "replacedBy": "Replaced by {{name}}, {{qty}}",
     "undo": "Undo",
     "inPlaceOf": "In place of {{name}}"
+  },
+  "alerts": {
+    "myTitle": "Order alerts on this phone",
+    "myHint": "We tell you when your order is packed, on the way and delivered. Free, no WhatsApp needed.",
+    "shopOn": "Alerts on",
+    "shopOff": "Turn on alerts",
+    "failed": "Alerts could not be changed. Try again.",
+    "blocked": "Notifications are blocked for this site. Allow them in the browser's site settings, then open this page again.",
+    "install": "On an iPhone, first add this app to your home screen: tap Share, then “Add to Home Screen”. Open it from there and turn alerts on.",
+    "unsupported": "This browser cannot show alerts. Use Chrome on an Android phone."
+  },
+  "pricePoster": {
+    "heading": "Today's fresh prices",
+    "orderAt": "Order at {{site}}",
+    "preview": "Poster",
+    "language": "Poster language",
+    "choose": "Vegetables on the poster",
+    "chooseHint": "{{count}} chosen, at most {{max}}. Only vegetables in stock are listed.",
+    "chooseOne": "Choose at least one vegetable",
+    "full": "At most {{max}} fit on one poster",
+    "nothing": "No vegetable with a price is in stock now",
+    "share": "Share poster",
+    "download": "Save poster",
+    "saved": "Poster saved. Add it to your WhatsApp Status.",
+    "failed": "The poster could not be made. Try again.",
+    "shareHint": "Choose WhatsApp, then “My status”. The picture is made on this phone."
   }
 }

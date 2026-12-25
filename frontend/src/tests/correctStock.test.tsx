@@ -186,7 +186,13 @@ describe('daily stock count', () => {
 describe('shop rules', () => {
   it('saves the part kept for the counter and refuses a wrong number', async () => {
     const user = userEvent.setup()
-    const off = { keepKg: '0.000', keepBunch: '0.000', keepPiece: '0.000', useRealWastage: false }
+    const off = {
+      keepKg: '0.000',
+      keepBunch: '0.000',
+      keepPiece: '0.000',
+      useRealWastage: false,
+      firstCashLimit: '0.00',
+    }
     vi.spyOn(shopRulesApi, 'get').mockResolvedValue(off)
     const save = vi.spyOn(shopRulesApi, 'save').mockResolvedValue({ ...off, keepKg: '2.000' })
     show(<ShopRulesCard />)
@@ -209,6 +215,7 @@ describe('shop rules', () => {
         keepBunch: '0',
         keepPiece: '0',
         useRealWastage: true,
+        firstCashLimit: '0',
       }),
     )
   })
