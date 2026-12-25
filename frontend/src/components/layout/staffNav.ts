@@ -13,6 +13,7 @@ import {
   ImageIcon,
   IndianRupee,
   LayoutDashboard,
+  LifeBuoy,
   Megaphone,
   MessageSquareWarning,
   Monitor,
@@ -166,6 +167,13 @@ const GROUPS: GroupDef[] = [
         icon: MessageSquareWarning,
         labelKey: 'nav.complaints',
         words: 'complaints refund problem takrar shikayat तक्रार शिकायत परतावा रिफंड',
+      },
+      {
+        to: '/staff/customer-help',
+        icon: LifeBuoy,
+        labelKey: 'nav.customerHelp',
+        words:
+          'customer help forgot password code phone number check verify whatsapp पासवर्ड विसरले नंबर तपासा भूल गए मदत मदद',
       },
     ],
   },

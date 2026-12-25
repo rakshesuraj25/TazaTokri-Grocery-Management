@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import i18n from '@/i18n'
+import { captureFrontendError } from '@/lib/sentry'
 
 interface Props {
   children: ReactNode
@@ -36,7 +37,11 @@ export class ErrorBoundary extends Component<Props, State> {
     // After a release the old page files are gone from the server, so an app that was left open cannot
     // fetch its next page. Loading the app again brings the new version. Once a minute at most, so a
     // real fault never turns into a loop.
-    if (!PAGE_FILE_MISSING.test(error.message) || !navigator.onLine) return
+    if (!PAGE_FILE_MISSING.test(error.message)) {
+      captureFrontendError(error, 'PAGE_CRASH')
+      return
+    }
+    if (!navigator.onLine) return
     const last = Number(sessionStorage.getItem(RELOADED_AT) ?? 0)
     if (Date.now() - last < 60_000) return
     sessionStorage.setItem(RELOADED_AT, String(Date.now()))

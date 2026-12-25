@@ -1,13 +1,23 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  MessageCircle,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { LogoMark } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { buildWaMeUrl } from '@/features/notifications/whatsappTemplates'
+import { useShopWhatsApp } from '@/features/shop-contact/hooks'
 import { toApiError } from '@/lib/api'
 import { authApi } from '../api'
 import { AuthBrandPanel } from '../components/AuthBrandPanel'
@@ -26,6 +36,8 @@ export default function ForgotPasswordPage() {
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [shopSendsCode, setShopSendsCode] = useState(false)
+  const shopNumber = useShopWhatsApp()
 
   const handleRequestReset = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -38,8 +50,9 @@ export default function ForgotPasswordPage() {
     setLoading(true)
     try {
       const res = await authApi.forgotPassword({ phone: trimmed })
-      setResetToken(res.resetToken)
-      setInfoMessage(res.message)
+      setResetToken(res.resetToken ?? '')
+      setShopSendsCode(res.shopSendsCode ?? false)
+      setInfoMessage(res.shopSendsCode ? null : res.message)
       setDevOtpHint(res.devOtp ?? null)
       setStep('reset')
     } catch (err) {
@@ -88,7 +101,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-5xl items-center px-4 py-8">
-      <div className="grid grid-cols-1 w-full items-stretch gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="grid w-full grid-cols-1 items-stretch gap-6 lg:grid-cols-[1.05fr_0.95fr]">
         <AuthBrandPanel />
 
         <div className="mx-auto flex w-full max-w-md flex-col justify-center">
@@ -128,6 +141,32 @@ export default function ForgotPasswordPage() {
                       </p>
                     )}
                   </div>
+                </div>
+              )}
+
+              {step === 'reset' && shopSendsCode && (
+                <div
+                  className="bg-secondary/60 space-y-2 rounded-lg p-3 text-sm"
+                  data-testid="shop-sends-code"
+                >
+                  <p>{t('auth.shopSendsCode', { phone: phone.trim() })}</p>
+                  {shopNumber && (
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="h-auto min-h-11 w-full py-2 whitespace-normal"
+                    >
+                      <a
+                        href={buildWaMeUrl(shopNumber, t('auth.askShopMessage'))}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <MessageCircle aria-hidden />
+                        {t('auth.askShopButton')}
+                      </a>
+                    </Button>
+                  )}
                 </div>
               )}
 
@@ -186,7 +225,9 @@ export default function ForgotPasswordPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="reset-confirm-password">{t('auth.confirmNewPasswordLabel')}</Label>
+                    <Label htmlFor="reset-confirm-password">
+                      {t('auth.confirmNewPasswordLabel')}
+                    </Label>
                     <Input
                       id="reset-confirm-password"
                       type={showPassword ? 'text' : 'password'}

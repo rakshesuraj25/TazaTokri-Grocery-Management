@@ -69,9 +69,11 @@ export interface ForgotPasswordRequest {
 
 export interface ForgotPasswordResponse {
   message: string
-  resetToken: string
+  /** Empty when the shop sends the code by hand. */
+  resetToken: string | null
   expiresInMinutes: number
   devOtp?: string | null
+  shopSendsCode?: boolean
 }
 
 export interface ResetPasswordRequest {

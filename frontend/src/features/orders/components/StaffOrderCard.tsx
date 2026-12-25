@@ -121,6 +121,9 @@ export function StaffOrderCard({
             {t('orders.deliveryPrefix')} {translateDeliveryStatus(order.deliveryStatus, t)}
           </Badge>
         )}
+        {order.phoneChecked === false && !['DELIVERED', 'CANCELLED'].includes(order.status) && (
+          <Badge variant="warning">{t('customerHelp.notChecked')}</Badge>
+        )}
       </div>
 
       <div className="space-y-1 text-sm">

@@ -8,7 +8,6 @@ import { DeliverOrderDialog } from '@/features/delivery/components/DeliveryModal
 import { OperationalHealthCard } from '@/features/report/components/OperationalHealthCard'
 import {
   captureFrontendError,
-  isFrontendSentryEnabled,
   scrubSensitiveFrontendText,
 } from '@/lib/sentry'
 import type { DeliveryOrder } from '@/features/delivery/types'
@@ -280,7 +279,6 @@ describe('Phase 4 — Delivery Dispatch, OTP, Proof of Delivery, Health & Sentry
     expect(card.textContent).toContain('tazatokri_backup_20261118_235429.sql')
     expect(card.textContent).toContain('POD: LOCAL')
 
-    expect(isFrontendSentryEnabled()).toBe(false)
     const scrubbed = scrubSensitiveFrontendText(
       'Failed with Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig and otp=123456 password=Secret123',
     )

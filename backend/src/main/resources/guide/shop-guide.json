@@ -897,6 +897,68 @@
           "hi": "जाँचें"
         }
       ]
+    },
+    {
+      "id": "forgot-password",
+      "owner": true,
+      "title": {
+        "en": "A customer forgot the password",
+        "mr": "ग्राहक पासवर्ड विसरला",
+        "hi": "ग्राहक पासवर्ड भूल गया"
+      },
+      "text": "The customer first asks for a code in the app, on 'Forgot password'. Then: 1. Open 'Customer help'. The request is under 'Forgotten passwords'. 2. Tap 'Make code'. 3. Tap the WhatsApp button. It opens a ready message to the number on the account; press send there. Send the code only to that number and never read it out on a call. The code works once, for 30 minutes. If you do not know who asked, tap 'Remove'.",
+      "words": "forgot password reset code login otp cannot log in पासवर्ड विसरला कोड लॉगिन पासवर्ड भूल कोड लॉगिन",
+      "buttons": [
+        {
+          "key": "nav.customerHelp",
+          "en": "Customer help",
+          "mr": "ग्राहक मदत",
+          "hi": "ग्राहक मदद"
+        },
+        {
+          "key": "customerHelp.makeCode",
+          "en": "Make code",
+          "mr": "कोड बनवा",
+          "hi": "कोड बनाएँ"
+        },
+        {
+          "key": "customerHelp.refuse",
+          "en": "Remove",
+          "mr": "काढा",
+          "hi": "हटाएँ"
+        }
+      ]
+    },
+    {
+      "id": "phone-check",
+      "owner": false,
+      "title": {
+        "en": "Check a customer's phone number",
+        "mr": "ग्राहकाचा फोन नंबर तपासणे",
+        "hi": "ग्राहक का फ़ोन नंबर जाँचना"
+      },
+      "text": "An order with 'Number not checked' is from a customer who has not confirmed the number yet. The customer sends a ready WhatsApp message with a code from the account page. 1. Open 'Customer help'. 2. Copy the number the message came from, and type the 6-digit code from the message. 3. Tap 'Check number'. If the app says they do not match, do not accept it.",
+      "words": "verify phone number fake customer whatsapp code नंबर तपासा खोटा ग्राहक नंबर जाँच नकली ग्राहक",
+      "buttons": [
+        {
+          "key": "nav.customerHelp",
+          "en": "Customer help",
+          "mr": "ग्राहक मदत",
+          "hi": "ग्राहक मदद"
+        },
+        {
+          "key": "customerHelp.notChecked",
+          "en": "Number not checked",
+          "mr": "नंबर तपासला नाही",
+          "hi": "नंबर जाँचा नहीं"
+        },
+        {
+          "key": "customerHelp.checkBtn",
+          "en": "Check number",
+          "mr": "नंबर तपासा",
+          "hi": "नंबर जाँचें"
+        }
+      ]
     }
   ]
 }
