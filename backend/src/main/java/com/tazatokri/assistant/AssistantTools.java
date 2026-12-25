@@ -125,7 +125,7 @@ public class AssistantTools {
 			new Tool("trending", "Vegetables selling clearly more this week than in the three weeks before.", noParams(), SHOP),
 			new Tool("bought_together", "Pairs of vegetables most often bought in the same order in the last 90 days.", noParams(), OWNER),
 			new Tool("quiet_regulars", "How many regular customers are overdue compared with their own usual gap between orders. Names and phones are not given; the owner sees them on the Marketing page.", noParams(), OWNER),
-			new Tool("mandi_prices", "Latest saved mandi (wholesale) prices per kg next to our price per kg, flagged when we sell below mandi or above 2.5 times it.", noParams(), OWNER),
+			new Tool("mandi_prices", "Latest saved mandi (wholesale) prices per kg next to our price per kg, flagged when we sell below mandi or above 2.5 times it. Always tell the person the date and which market the prices are from.", params("market", "string", "The market the person named, for example 'APMC Pune'. Leave empty for the average of all markets."), OWNER),
 			new Tool("stock_levels", "Current stock of each vegetable in its base unit.", noParams(), SHOP),
 			new Tool("orders_today", "Today's online orders: count by status, and each order's number, token, status and number of items. No customer details.", noParams(), SHOP),
 			new Tool("my_orders", "The signed-in customer's own last 10 orders: number, date, status, total and items.", noParams(), EnumSet.of(Role.CUSTOMER)),
@@ -154,7 +154,7 @@ public class AssistantTools {
 			case "trending" -> trendingNow();
 			case "bought_together" -> together.topPairs();
 			case "quiet_regulars" -> quietCount();
-			case "mandi_prices" -> mandi.compare(null, null);
+			case "mandi_prices" -> mandiPrices(text(args, "market"));
 			case "stock_levels" -> stockLevels();
 			case "orders_today" -> ordersToday();
 			case "my_orders" -> myOrders(caller);
@@ -162,6 +162,33 @@ public class AssistantTools {
 			case "my_deliveries" -> myDeliveries(caller);
 			default -> Map.of("error", "unknown tool");
 		};
+	}
+
+	/** Says which market the numbers are from, and never passes off the average as the market that was asked for. */
+	private Object mandiPrices(String asked) {
+		var all = mandi.compare(null, null);
+		String market = findMarket(asked, all.markets());
+		boolean named = asked != null && !asked.isBlank();
+		if (named && market == null) {
+			return Map.of("error", "no saved prices for that market; say so and offer the average of all markets",
+					"markets", all.markets());
+		}
+		var c = market == null ? all : mandi.compare(null, market);
+		Map<String, Object> out = new LinkedHashMap<>();
+		out.put("date", String.valueOf(c.date()));
+		out.put("pricesFrom", market == null ? "average of " + all.markets().size() + " markets" : market);
+		out.put("lines", c.lines());
+		return out;
+	}
+
+	/** "pune", "Pune APMC" and "APMC Pune" all mean the main yard; an exact name always wins. */
+	static String findMarket(String asked, List<String> markets) {
+		if (asked == null || asked.isBlank()) return null;
+		for (String m : markets) if (m.trim().equalsIgnoreCase(asked.trim())) return m;
+		String place = asked.toLowerCase(java.util.Locale.ROOT).replaceAll("\\b(apmc|mandi|market)\\b", " ").trim();
+		if (place.isEmpty()) return null;
+		for (String m : markets) if (m.trim().equalsIgnoreCase("APMC " + place)) return m;
+		return markets.stream().filter(m -> m.toLowerCase(java.util.Locale.ROOT).contains(place)).findFirst().orElse(null);
 	}
 
 	private static String text(Map<String, Object> args, String key) {
