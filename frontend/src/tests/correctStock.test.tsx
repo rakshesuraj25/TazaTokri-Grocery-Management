@@ -225,7 +225,7 @@ describe('a vegetable that is not there', () => {
   it('asks the customer in all three languages', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
-    show(<CheckoutMissingStep value="REMOVE" onChange={onChange} />)
+    show(<CheckoutMissingStep value={null} onChange={onChange} />)
     expect(screen.getByRole('radio', { name: /Leave it out/ })).toBeChecked()
     await user.click(screen.getByRole('radio', { name: /Send a similar vegetable/ }))
     expect(onChange).toHaveBeenCalledWith('REPLACE')

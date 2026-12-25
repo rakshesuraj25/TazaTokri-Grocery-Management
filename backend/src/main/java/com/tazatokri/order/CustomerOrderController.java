@@ -44,13 +44,14 @@ public class CustomerOrderController {
         return service.place(req, auth.getName());
     }
 
-    // 2. Get customer's order list
+    // 2. Get customer's order list; q is a vegetable name in any of our languages, or an order number
     @GetMapping
     public List<OrderResponse> list(
             Authentication auth,
-            @RequestParam(defaultValue = "0") int page) {
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String q) {
 
-        return service.list(auth.getName(), page);
+        return service.list(auth.getName(), page, q);
     }
 
     /** How much this customer may still order with cash. "left" is null when there is no limit. */

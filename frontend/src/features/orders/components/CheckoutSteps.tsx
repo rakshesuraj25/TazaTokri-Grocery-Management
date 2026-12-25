@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowRightLeft,
   Banknote,
-  Check,
   CreditCard,
   MapPin,
   Package,
@@ -16,6 +15,7 @@ import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ChoiceCard } from '@/components/ChoiceCard'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
@@ -35,6 +35,7 @@ import { mulMoney, subMoney, formatPrice } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import type Decimal from 'decimal.js'
 import type { IfUnavailable, OrderPaymentMethod } from '../types'
+import { IfUnavailableChoice } from './IfUnavailableChoice'
 
 export type CheckoutStep = 1 | 2 | 3
 
@@ -63,33 +64,6 @@ function StepCard({
       </div>
       {children}
     </Card>
-  )
-}
-
-const CHOICE =
-  'flex w-full items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50'
-
-/** A choice card: green line and a filled dot when chosen. */
-function choiceClass(active: boolean) {
-  return cn(
-    CHOICE,
-    active
-      ? 'border-primary bg-primary/5 ring-primary ring-1'
-      : 'border-border bg-card enabled:hover:border-primary/40 enabled:hover:bg-secondary/40',
-  )
-}
-
-function ChoiceDot({ active }: { active: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full border',
-        active ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
-      )}
-    >
-      {active && <Check className="size-3" />}
-    </span>
   )
 }
 
@@ -129,21 +103,16 @@ export function CheckoutAddressStep({
       ) : (
         <div className="space-y-2" role="radiogroup" aria-label={t('checkout.deliveryAddress')}>
           {visible.map((addr) => {
-            const active = selectedAddressId === String(addr.id)
             const unserviceable = !isPincodeServiceable(addr.pincode)
             return (
-              <button
+              <ChoiceCard
                 key={String(addr.id)}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => {
+                active={selectedAddressId === String(addr.id)}
+                onChoose={() => {
                   onSelectAddress(String(addr.id))
                   setShowAll(false)
                 }}
-                className={choiceClass(active)}
               >
-                <ChoiceDot active={active} />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-bold break-words">{addr.label}</span>
@@ -159,7 +128,7 @@ export function CheckoutAddressStep({
                     {addr.line2 ? `, ${addr.line2}` : ''} — {addr.pincode}
                   </span>
                 </span>
-              </button>
+              </ChoiceCard>
             )
           })}
           {visible.length < addresses.length && (
@@ -211,27 +180,20 @@ export function CheckoutPaymentStep({
         role="radiogroup"
         aria-label={t('checkout.paymentMethod')}
       >
-        {methods.map(({ value, label, icon: Icon, disabled }) => {
-          const active = paymentMethod === value
-          return (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              disabled={disabled}
-              onClick={() => onSelectMethod(value)}
-              className={choiceClass(active)}
-            >
-              <ChoiceDot active={active} />
-              <span className="min-w-0 leading-snug font-semibold break-words">{label}</span>
-              <Icon
-                className="text-muted-foreground ml-auto size-4.5 shrink-0 max-sm:hidden"
-                aria-hidden
-              />
-            </button>
-          )
-        })}
+        {methods.map(({ value, label, icon: Icon, disabled }) => (
+          <ChoiceCard
+            key={value}
+            active={paymentMethod === value}
+            disabled={disabled}
+            onChoose={() => onSelectMethod(value)}
+          >
+            <span className="min-w-0 leading-snug font-semibold break-words">{label}</span>
+            <Icon
+              className="text-muted-foreground ml-auto size-4.5 shrink-0 max-sm:hidden"
+              aria-hidden
+            />
+          </ChoiceCard>
+        ))}
       </div>
       {onlineDisabled && (
         <p
@@ -253,46 +215,38 @@ export function CheckoutPaymentStep({
   )
 }
 
-const MISSING_CHOICES: IfUnavailable[] = ['REMOVE', 'CALL', 'REPLACE']
-
-/** What to do when a vegetable is finished or not good enough. */
+/** What to do when a vegetable runs out. Chosen in the cart already? Then only the answer, with "Change". */
 export function CheckoutMissingStep({
   value,
   onChange,
 }: {
-  value: IfUnavailable
+  /** Null when the customer has not chosen yet. */
+  value: IfUnavailable | null
   onChange: (value: IfUnavailable) => void
 }) {
   const { t } = useTranslation()
+  // Decided once, so the card does not fold up under the finger when the customer chooses here.
+  const [asking, setAsking] = useState(value === null)
   return (
     <StepCard icon={<ArrowRightLeft aria-hidden />} title={t('ifUnavailable.title')}>
-      <p className="text-muted-foreground text-sm">{t('ifUnavailable.intro')}</p>
-      <div
-        className="grid grid-cols-1 gap-2 sm:max-lg:grid-cols-3"
-        role="radiogroup"
-        aria-label={t('ifUnavailable.title')}
-      >
-        {MISSING_CHOICES.map((choice) => (
-          <button
-            key={choice}
-            type="button"
-            role="radio"
-            aria-checked={value === choice}
-            onClick={() => onChange(choice)}
-            className={choiceClass(value === choice)}
-          >
-            <ChoiceDot active={value === choice} />
-            <span className="min-w-0">
-              <span className="block leading-snug font-semibold break-words">
-                {t(`ifUnavailable.choice.${choice}`)}
-              </span>
-              <span className="text-muted-foreground block text-xs">
-                {t(`ifUnavailable.hint.${choice}`)}
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
+      {asking && <p className="text-muted-foreground text-sm">{t('ifUnavailable.intro')}</p>}
+      <IfUnavailableChoice
+        value={value}
+        onChange={onChange}
+        onlyChosen={!asking}
+        className={asking ? 'sm:max-lg:grid-cols-3' : undefined}
+      />
+      {!asking && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => setAsking(true)}
+          className="text-primary pointer-coarse:h-11"
+        >
+          {t('ifUnavailable.change')}
+        </Button>
+      )}
     </StepCard>
   )
 }
