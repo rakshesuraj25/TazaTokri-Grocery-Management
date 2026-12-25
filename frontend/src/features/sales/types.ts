@@ -37,4 +37,6 @@ export interface SaleResponse {
   status?: SaleStatus
   cancelledAt?: string | null
   cancelReason?: string | null
+  /** Only in this app: the bill waits on the phone and has no number yet. */
+  offline?: boolean
 }

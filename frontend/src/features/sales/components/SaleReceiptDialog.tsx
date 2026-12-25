@@ -216,9 +216,17 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
                 <div className="flex items-center justify-center gap-2 print:hidden">
                   <CheckCircle2 className="text-primary size-5" aria-hidden />
                   <DialogTitle className="text-base">
-                    {t('staff.sale.billReceipt', { id: sale.id })}
+                    {sale.offline
+                      ? t('staff.offline.receiptTitle')
+                      : t('staff.sale.billReceipt', { id: sale.id })}
                   </DialogTitle>
                 </div>
+
+                {sale.offline && (
+                  <p className="text-muted-foreground text-xs print:hidden">
+                    {t('staff.offline.receiptNote')}
+                  </p>
+                )}
 
                 <div className="space-y-0.5 pt-1">
                   <p className="font-display text-foreground text-lg font-extrabold tracking-tight">

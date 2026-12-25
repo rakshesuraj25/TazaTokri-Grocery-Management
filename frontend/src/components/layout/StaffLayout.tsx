@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { useAuthStore } from '@/features/auth/store'
 import { useLogout } from '@/features/auth/hooks'
+import { useAutoSendOfflineBills } from '@/features/sales/useSendOfflineBills'
 import { ChangePasswordDialog } from '@/features/auth/components/ChangePasswordDialog'
 import { cn } from '@/lib/utils'
 import { StaffChromeContext } from './staffChrome'
@@ -48,6 +49,7 @@ export function StaffLayout() {
   const user = useAuthStore((s) => s.user)
   const logout = useLogout()
   const { pages } = useStaffNav()
+  useAutoSendOfflineBills()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [collapsed, setCollapsed] = useState<boolean>(getInitialCollapsed)
   const [passwordOpen, setPasswordOpen] = useState(false)

@@ -6,6 +6,7 @@ import { http, HttpResponse } from 'msw'
 import { handleUnauthorized } from '@/features/auth/sessionExpiry'
 import { useAuthStore } from '@/features/auth/store'
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { getOfflineBills } from '@/features/sales/offlineBills'
 import { useQuickSaleController } from '@/features/sales/useQuickSaleController'
 import { server } from '@/mocks/server'
 
@@ -37,6 +38,7 @@ describe('unfinished Quick Sale bill', () => {
 
   beforeEach(() => {
     sessionStorage.clear()
+    localStorage.removeItem('tazatokri-offline-bills')
     sentRefs = []
     login(7)
     server.use(http.get('*/api/staff/catalog', () => HttpResponse.json([onion])))
@@ -79,29 +81,19 @@ describe('unfinished Quick Sale bill', () => {
     expect(openScreen().result.current.syncedLines).toHaveLength(0)
   })
 
-  it('retries with the same key after a lost reply, then forgets the saved bill', async () => {
-    let fail = true
+  it('keeps the bill with the same key after a lost reply, so a retry cannot bill twice', async () => {
     server.use(
       http.post('*/api/sales', async ({ request }) => {
         sentRefs.push(((await request.json()) as { clientRef: string }).clientRef)
-        if (fail) return HttpResponse.error()
-        return HttpResponse.json({
-          id: 5, paymentMethod: 'CASH', totalAmount: '60.00', items: [], createdAt: '2026-12-20T10:00:00',
-        })
+        return HttpResponse.error()
       }),
     )
     const first = openScreen()
     addOnion(first)
     act(() => first.result.current.handleSubmit())
-    await waitFor(() => expect(first.result.current.submitError).toBeTruthy())
-    first.unmount()
-
-    fail = false
-    const second = openScreen()
-    act(() => second.result.current.handleSubmit())
-    await waitFor(() => expect(second.result.current.syncedLines).toHaveLength(0))
-    expect(sentRefs).toHaveLength(2)
-    expect(sentRefs[1]).toBe(sentRefs[0])
+    await waitFor(() => expect(first.result.current.syncedLines).toHaveLength(0))
+    // It waits on this phone (offlineBills.test.tsx) and goes to the server with the same key.
+    expect(getOfflineBills().map((b) => b.clientRef)).toEqual(sentRefs)
     expect(sessionStorage.getItem(KEY)).toBeNull()
   })
 

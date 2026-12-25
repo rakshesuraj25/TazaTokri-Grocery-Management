@@ -75,8 +75,8 @@ Never send passwords or keys in chat. You type them into the website yourself.
 
 **Phase 10: Speed and weak internet**
 
-- [ ] 10.1 Vegetable list kept in memory for 30 to 60 seconds
-- [ ] 10.2 Offline counter billing
+- [x] 10.1 Vegetable list kept in memory for 30 to 60 seconds
+- [x] 10.2 Offline counter billing
 
 **Phase 11: Smarter AI (needs real sales first)**
 

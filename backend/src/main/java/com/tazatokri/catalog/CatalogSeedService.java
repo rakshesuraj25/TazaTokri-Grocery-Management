@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -131,6 +132,14 @@ public class CatalogSeedService {
         this.userRepository = userRepository;
     }
 
+    /** The customers' list is read again after new vegetables are added. Optional for tests. */
+    private CatalogCache catalogCache;
+
+    @Autowired(required = false)
+    public void setCatalogCache(CatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
     @Transactional
     public SeedSummary seedDefaultCatalog() {
         return seedDefaultCatalog(false);
@@ -138,6 +147,7 @@ public class CatalogSeedService {
 
     @Transactional
     public SeedSummary seedDefaultCatalog(boolean withSamplePrices) {
+        if (catalogCache != null) catalogCache.changed();
         int categoriesCreated = 0;
         int categoriesReused = 0;
         int vegetablesAdded = 0;
