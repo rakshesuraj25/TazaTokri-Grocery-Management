@@ -41,6 +41,16 @@ function contentSecurityPolicy(): Plugin {
           attrs: { 'http-equiv': 'Content-Security-Policy', content: policy },
           injectTo: 'head-prepend',
         },
+        // The browser opens the connection to the shop's server while the app is still loading.
+        ...(apiOrigin
+          ? [
+              {
+                tag: 'link',
+                attrs: { rel: 'preconnect', href: apiOrigin, crossorigin: '' },
+                injectTo: 'head' as const,
+              },
+            ]
+          : []),
       ]
     },
   }
@@ -72,6 +82,8 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,ico,svg,woff2}', 'icons/*.png'],
+        // Only the owner's Reports page draws charts, so customers' phones do not download them.
+        globIgnores: ['**/vendor-charts-*.js'],
         // Offline shell: SPA routes fall back to index.html, but never API calls or the MSW worker
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /mockServiceWorker\.js$/],
@@ -82,12 +94,15 @@ export default defineConfig({
             options: { cacheName: 'google-fonts-cache' },
           },
           {
-            urlPattern: /\/images\/vegetables\/.*/i,
-            handler: 'CacheFirst',
+            // Shown at once from the phone, then checked for a newer photo in the background.
+            urlPattern: /\/(vegetables\/(small\/)?[\w-]+|hero-produce)\.jpg$/i,
+            handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'vegetables-images-cache',
+              // The host answers a missing file with the app's own page; never keep that as a photo.
+              cacheableResponse: { headers: { 'content-type': 'image/jpeg' } },
               expiration: {
-                maxEntries: 80,
+                maxEntries: 120,
                 maxAgeSeconds: 60 * 60 * 24 * 30,
               },
             },
@@ -99,11 +114,16 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
+        // Joins very small files, so a page does not need dozens of requests to open.
+        experimentalMinChunkSize: 12_000,
         manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-react': ['react', 'react-dom', 'react-dom/client', 'react-router-dom'],
+          // `clsx` is named here because charts use it too: without this it lands in the chart file,
+          // and then every visitor downloads the charts, which only the Reports page needs.
+          'vendor-ui': ['lucide-react', 'i18next', 'react-i18next', 'decimal.js', 'sonner', 'clsx', 'tailwind-merge'],
+          'vendor-query': ['@tanstack/react-query', 'zustand'],
+          'vendor-forms': ['zod', 'react-hook-form', '@hookform/resolvers/zod'],
           'vendor-charts': ['recharts'],
-          'vendor-query': ['@tanstack/react-query', 'zustand', 'zod', 'react-hook-form'],
-          'vendor-ui': ['lucide-react', 'i18next', 'react-i18next', 'decimal.js', 'sonner'],
         },
       },
     },

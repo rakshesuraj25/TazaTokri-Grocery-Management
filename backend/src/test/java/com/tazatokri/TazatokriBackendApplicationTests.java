@@ -45,6 +45,7 @@ import com.tazatokri.ai.AiDtos.PurchaseInvoiceDraftDto;
 import com.tazatokri.ai.AiDtos.QuickSaleDraftDto;
 import com.tazatokri.ai.AiExtractionLog;
 import com.tazatokri.ai.AiExtractionLogRepository;
+import com.tazatokri.ai.BillPhotoReader;
 import com.tazatokri.ai.GeminiProvider;
 import com.tazatokri.basket.BasketService;
 import com.tazatokri.basket.RecurringBasketSchedule;
@@ -1488,15 +1489,13 @@ class TazatokriBackendApplicationTests {
             throw new UnsupportedOperationException(m.getName());
         });
         SupplierRepository supplierRepo = stub(SupplierRepository.class, (p, m, a) -> List.of(supplier));
-        GeminiProvider geminiProvider = new GeminiProvider(false, "", "gemini-4-hydrogen", 5242880L, null);
+        BillPhotoReader billPhotos = new BillPhotoReader(
+                new GeminiProvider(false, "", "gemini-4-hydrogen", 5242880L, null), null, false, "");
 
         AiAssistantService aiService = new AiAssistantService(
-                geminiProvider, vegRepo, supplierRepo, priceRepo, movRepo, logRepo, userRepo);
+                billPhotos, vegRepo, supplierRepo, priceRepo, movRepo, logRepo, userRepo);
 
-        PurchaseInvoiceDraftDto invoiceDraft = aiService.extractPurchaseInvoice(
-                null,
-                null,
-                null,
+        PurchaseInvoiceDraftDto invoiceDraft = aiService.readBillText(
                 "Supplier: Shri Ganesh Traders\nDate: 2026-11-18\nTransport: 100\nTotal: 2500\nKanda | 50 kg | 24 | 1200\nMystery Fruit | 10 kg | 80 | 800",
                 "9876543210");
 
@@ -1509,9 +1508,6 @@ class TazatokriBackendApplicationTests {
         assertFalse(invoiceDraft.items().get(1).matched());
 
         QuickSaleDraftDto qsDraft = aiService.extractQuickSaleList(
-                null,
-                null,
-                null,
                 "2 kg कांदा\n500 g tomato\n1 bunch kothimbir",
                 "9876543210");
 

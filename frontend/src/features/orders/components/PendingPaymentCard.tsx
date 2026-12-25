@@ -38,17 +38,17 @@ export function PendingPaymentCard({
   }, [createdAt])
 
   return (
-    <Card className="bg-turmeric-light/65 border-amber-300/60 flex flex-wrap items-center justify-between gap-3 p-4">
+    <Card className="bg-turmeric-light border-turmeric/40 flex flex-wrap items-center justify-between gap-3 p-4">
       <div className="space-y-0.5">
         <p className="text-turmeric-foreground text-sm font-semibold">
           {t('checkout.pendingPayment')}
         </p>
-        <p className="text-turmeric-foreground/90 money-num flex items-center gap-1.5 text-xs font-medium">
+        <p className="text-turmeric-foreground money-num flex items-center gap-1.5 text-sm font-medium">
           <Timer className="size-3.5 shrink-0" aria-hidden />
           {t('checkout.paymentExpires', { time: fmtCountdown(remainingSec) })}
         </p>
         {onlineUnavailable && (
-          <p role="status" className="text-turmeric-foreground pt-1 text-xs font-medium">
+          <p role="status" className="text-turmeric-foreground pt-1 text-sm">
             {t('checkout.onlineUnavailableOrderNotice', {
               defaultValue:
                 'Online payment is not available right now. You can cancel this order and place a Cash on Delivery (COD) order instead.',
@@ -56,7 +56,11 @@ export function PendingPaymentCard({
           </p>
         )}
       </div>
-      <Button loading={loading} disabled={remainingSec <= 0 || onlineUnavailable} onClick={onPayNow}>
+      <Button
+        loading={loading}
+        disabled={remainingSec <= 0 || onlineUnavailable}
+        onClick={onPayNow}
+      >
         <CreditCard className="size-4" aria-hidden />
         {t('checkout.payNow')}
       </Button>

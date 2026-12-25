@@ -77,8 +77,9 @@ public class NotificationController {
     @GetMapping("/api/owner/notifications/logs")
     @PreAuthorize("hasRole('OWNER')")
     public List<NotificationService.NotificationLogDto> listRecentLogs(
-            @RequestParam(required = false) NotificationStatus status) {
-        return service.listRecentLogs(status);
+            @RequestParam(required = false) NotificationStatus status,
+            @RequestParam(defaultValue = "0") int page) {
+        return service.listRecentLogs(status, page);
     }
 
     @PostMapping("/api/owner/notifications/logs/{logId}/retry")

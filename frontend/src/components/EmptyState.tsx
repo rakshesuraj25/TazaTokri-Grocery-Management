@@ -16,6 +16,8 @@ export interface EmptyStateProps {
   actionTo?: string
   /** Use 'h1' when the empty state is the whole page. */
   headingLevel?: 'h1' | 'h2' | 'h3'
+  /** Small version for a card inside a page. */
+  compact?: boolean
 }
 
 export function EmptyState({
@@ -27,6 +29,7 @@ export function EmptyState({
   onAction,
   actionTo,
   headingLevel: Heading = 'h3',
+  compact = false,
 }: EmptyStateProps) {
   const renderedIcon =
     icon === undefined || typeof icon === 'string' ? (
@@ -46,6 +49,19 @@ export function EmptyState({
         {actionLabel}
       </Button>
     ) : null)
+
+  if (compact) {
+    return (
+      <div
+        data-testid="empty-state"
+        className="flex flex-col items-center justify-center gap-1 px-4 py-6 text-center"
+      >
+        <Heading className="text-sm font-semibold">{title}</Heading>
+        {description && <p className="text-muted-foreground max-w-sm text-sm">{description}</p>}
+        {resolvedAction && <div className="mt-2">{resolvedAction}</div>}
+      </div>
+    )
+  }
 
   return (
     <div

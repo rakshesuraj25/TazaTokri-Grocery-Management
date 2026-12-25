@@ -1,45 +1,79 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Send, ShoppingBasket, Sparkles } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { BookOpen, ClipboardList, Send, ShoppingBasket, SquarePen } from 'lucide-react'
+import { AiMark } from '@/components/AiMark'
+import { TEXTAREA_CLASS } from '@/components/formStyles'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 import { useAuthStore } from '@/features/auth/store'
 import type { Role } from '@/features/auth/types'
 import { ListToBasketDialog } from '@/features/catalog/components/ListToBasketDialog'
 import { usePublicVegetables } from '@/features/catalog/hooks'
 import type { ListLineDto } from '@/features/catalog/listToBasket'
+import type { PurchasePrefill } from '@/features/inventory/buyListApi'
+import { formatQty } from '@/lib/money'
+import { cn } from '@/lib/utils'
 import { assistantErrorText } from '../errorText'
 import { useAskAssistant, useAssistantStatus } from '../hooks'
-import type { AssistantTurn } from '../types'
+import type { AssistantPurchaseForm, AssistantTurn } from '../types'
 
 interface Message extends AssistantTurn {
   basket?: ListLineDto[] | null
+  forms?: AssistantPurchaseForm[] | null
+  sources?: string[]
   failed?: boolean
 }
 
 const SUGGESTIONS: Record<Role, string[]> = {
-  OWNER: ['assistant.ask.ownerToday', 'assistant.ask.ownerLoss', 'assistant.ask.ownerBuy', 'assistant.ask.ownerMandi'],
-  STAFF: ['assistant.ask.staffStock', 'assistant.ask.staffOrders', 'assistant.ask.staffPack'],
+  OWNER: [
+    'assistant.ask.ownerToday',
+    'assistant.ask.ownerLoss',
+    'assistant.ask.ownerBuy',
+    'assistant.ask.ownerForm',
+    'assistant.ask.ownerMandi',
+    'assistant.ask.guideRefund',
+  ],
+  STAFF: [
+    'assistant.ask.staffStock',
+    'assistant.ask.staffOrders',
+    'assistant.ask.staffPack',
+    'assistant.ask.guideWrongBill',
+  ],
   DELIVERY: ['assistant.ask.riderToday', 'assistant.ask.riderCash', 'assistant.ask.riderOtp'],
-  CUSTOMER: ['assistant.ask.customerOrder', 'assistant.ask.customerPrice', 'assistant.ask.customerList', 'assistant.ask.customerDelivery'],
+  CUSTOMER: [
+    'assistant.ask.customerOrder',
+    'assistant.ask.customerPrice',
+    'assistant.ask.customerList',
+    'assistant.ask.customerDelivery',
+  ],
 }
 
 /**
  * Phase 5.7–5.11: one assistant for everyone; the server decides what it may read from the login's role.
- * Mounted once per layout and opened with openAssistant(). It only reads: it never changes anything.
+ * Mounted once per layout (see AssistantHost) and opened with openAssistant(). It only reads: it can
+ * fill in a purchase form, but a person has to open, check and save it.
  */
-export function AssistantPanel() {
+export function AssistantPanel({ startOpen = false }: { startOpen?: boolean }) {
   const { t, i18n } = useTranslation()
   const status = useAssistantStatus()
   const activeRole = useAuthStore((s) => s.activeRole)
   const ask = useAskAssistant()
-  const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(startOpen)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
   const [basket, setBasket] = useState<ListLineDto[] | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const role = status.data?.role ?? activeRole ?? 'CUSTOMER'
-  const catalog = usePublicVegetables()
+  // Prices are only needed once an answer holds a shopping list.
+  const catalog = usePublicVegetables(messages.some((m) => m.basket?.length))
 
   useEffect(() => {
     const onOpen = () => setOpen(true)
@@ -63,9 +97,18 @@ export function AssistantPanel() {
     setMessages((m) => [...m, { role: 'user', text: q }])
     setDraft('')
     ask.mutate(
-      { question: q, lang: i18n.resolvedLanguage ?? i18n.language ?? 'en', role: activeRole, history },
       {
-        onSuccess: (a) => setMessages((m) => [...m, { role: 'model', text: a.text, basket: a.basket }]),
+        question: q,
+        lang: i18n.resolvedLanguage ?? i18n.language ?? 'en',
+        role: activeRole,
+        history,
+      },
+      {
+        onSuccess: (a) =>
+          setMessages((m) => [
+            ...m,
+            { role: 'model', text: a.text, basket: a.basket, forms: a.forms, sources: a.sources },
+          ]),
         onError: (err) => {
           // The unanswered question is marked too, so it is not sent again as part of the chat so far.
           setMessages((m) => [
@@ -77,6 +120,19 @@ export function AssistantPanel() {
         },
       },
     )
+  }
+
+  const openForm = (form: AssistantPurchaseForm) => {
+    const prefill: PurchasePrefill = {
+      supplierId: form.supplierId,
+      items: form.items.map((i) => ({
+        vegetableId: i.vegetableId,
+        quantity: formatQty(i.quantity),
+        ratePerUnit: i.rate != null ? String(i.rate) : '',
+      })),
+    }
+    setOpen(false)
+    navigate('/staff/purchases/new', { state: { buyListPrefill: prefill } })
   }
 
   const onSubmit = (e: FormEvent) => {
@@ -102,14 +158,21 @@ export function AssistantPanel() {
           data-testid="assistant-panel"
         >
           <SheetHeader className="border-border border-b px-4 pt-4 pr-14 pb-3 text-left">
-            <SheetTitle className="flex items-center gap-2 text-lg">
-              <Sparkles className="text-primary size-5" aria-hidden />
-              {t('assistant.title')}
-            </SheetTitle>
-            <SheetDescription className="text-xs">{t('assistant.subtitle')}</SheetDescription>
+            <div className="flex items-start gap-3">
+              <AiMark size="lg" />
+              <div className="min-w-0">
+                <SheetTitle className="text-lg leading-tight">{t('assistant.title')}</SheetTitle>
+                <SheetDescription className="text-sm leading-snug">
+                  {t('assistant.subtitle')}
+                </SheetDescription>
+              </div>
+            </div>
           </SheetHeader>
 
-          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+          <div
+            className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
+            aria-live="polite"
+          >
             {messages.length === 0 && (
               <div className="space-y-2" data-testid="assistant-suggestions">
                 <p className="text-muted-foreground text-sm">{t('assistant.tryAsking')}</p>
@@ -119,7 +182,7 @@ export function AssistantPanel() {
                       key={key}
                       type="button"
                       onClick={() => send(t(key))}
-                      className="border-border bg-card hover:bg-secondary min-h-11 rounded-full border px-3 py-2 text-left text-sm"
+                      className="border-border bg-card hover:border-primary/50 hover:bg-secondary min-h-11 rounded-2xl border px-3.5 py-2 text-left text-sm font-medium transition-colors"
                     >
                       {t(key)}
                     </button>
@@ -128,23 +191,24 @@ export function AssistantPanel() {
               </div>
             )}
             {messages.map((m, i) => (
-              <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
+              <div key={i} className={cn('flex gap-2', m.role === 'user' && 'justify-end')}>
+                {m.role === 'model' && <AiMark size="sm" className="mt-1.5" />}
                 <div
                   data-testid={m.role === 'user' ? 'assistant-question' : 'assistant-answer'}
-                  className={
+                  className={cn(
+                    'max-w-[85%] min-w-0 rounded-2xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap',
                     m.role === 'user'
-                      ? 'bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 text-sm break-words whitespace-pre-wrap'
-                      : `max-w-[90%] rounded-2xl rounded-bl-sm px-3 py-2 text-sm break-words whitespace-pre-wrap ${
-                          m.failed ? 'bg-tomato-light text-tomato' : 'bg-secondary text-secondary-foreground'
-                        }`
-                  }
+                      ? 'bg-primary text-primary-foreground rounded-br-sm'
+                      : m.failed
+                        ? 'bg-tomato-light text-tomato rounded-tl-sm'
+                        : 'bg-surface-subtle rounded-tl-sm',
+                  )}
                 >
                   {m.text}
                   {m.basket && m.basket.some((l) => l.vegetableId != null) && (
                     <Button
                       type="button"
-                      size="sm"
-                      className="mt-2 min-h-11 w-full"
+                      className="mt-2 w-full"
                       onClick={() => {
                         setOpen(false)
                         setBasket(m.basket ?? null)
@@ -155,11 +219,42 @@ export function AssistantPanel() {
                       {t('assistant.checkBasket')}
                     </Button>
                   )}
+                  {m.forms?.map((form) => (
+                    <Button
+                      key={form.supplierId ?? 'none'}
+                      type="button"
+                      variant="outline"
+                      className="mt-2 h-auto min-h-11 w-full py-2 whitespace-normal"
+                      onClick={() => openForm(form)}
+                      data-testid="assistant-form"
+                    >
+                      <ClipboardList className="size-4" aria-hidden />
+                      {form.supplierName
+                        ? t('assistant.openForm', {
+                            supplier: form.supplierName,
+                            count: form.items.length,
+                          })
+                        : t('assistant.openFormNoSupplier', { count: form.items.length })}
+                    </Button>
+                  ))}
+                  {!!m.sources?.length && (
+                    <span
+                      className="text-muted-foreground mt-2 flex items-start gap-1.5 border-t pt-2 text-xs"
+                      data-testid="assistant-sources"
+                    >
+                      <BookOpen className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                      {t('assistant.fromGuide', { titles: m.sources.join(', ') })}
+                    </span>
+                  )}
                 </div>
               </div>
             ))}
             {ask.isPending && (
-              <p className="text-muted-foreground text-sm" data-testid="assistant-thinking">
+              <p
+                className="text-muted-foreground flex items-center gap-2 text-sm"
+                data-testid="assistant-thinking"
+              >
+                <AiMark size="sm" className="animate-pulse motion-reduce:animate-none" />
                 {t('assistant.thinking')}
               </p>
             )}
@@ -180,7 +275,7 @@ export function AssistantPanel() {
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={onKeyDown}
                 placeholder={t('assistant.placeholder')}
-                className="border-input bg-card min-h-11 flex-1 resize-none rounded-xl border px-3 py-2 text-sm"
+                className={cn(TEXTAREA_CLASS, 'flex-1 resize-none px-3 py-2')}
               />
               <Button
                 type="submit"
@@ -193,9 +288,23 @@ export function AssistantPanel() {
                 <Send className="size-4" aria-hidden />
               </Button>
             </div>
-            <p className="text-muted-foreground text-[11px]" data-testid="assistant-remaining">
-              {remaining > 0 ? t('assistant.remaining', { count: remaining }) : t('assistant.limitReached')}
-            </p>
+            <div className="flex min-h-6 items-center justify-between gap-2">
+              <p className="text-muted-foreground text-xs" data-testid="assistant-remaining">
+                {remaining > 0
+                  ? t('assistant.remaining', { count: remaining })
+                  : t('assistant.limitReached')}
+              </p>
+              {messages.length > 0 && !ask.isPending && (
+                <button
+                  type="button"
+                  onClick={() => setMessages([])}
+                  className="text-primary inline-flex min-h-6 items-center gap-1.5 text-xs font-semibold hover:underline"
+                >
+                  <SquarePen className="size-3.5" aria-hidden />
+                  {t('assistant.newChat')}
+                </button>
+              )}
+            </div>
           </form>
         </SheetContent>
       </Sheet>

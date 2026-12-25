@@ -4,14 +4,19 @@ import { useTranslation } from 'react-i18next'
 export function PageLoader() {
   const { t } = useTranslation()
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 p-4" role="status" aria-live="polite">
+    <div
+      className="mx-auto w-full max-w-[120rem] space-y-4 px-3 py-4 sm:px-4 lg:px-5 2xl:px-6"
+      role="status"
+      aria-live="polite"
+    >
       <span className="sr-only">{t('common.loading')}</span>
-      <div className="skeleton h-8 w-1/3" />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="skeleton h-40" />
+      <div className="skeleton h-8 w-48" />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="skeleton h-24" />
         ))}
       </div>
+      <div className="skeleton h-96" />
     </div>
   )
 }

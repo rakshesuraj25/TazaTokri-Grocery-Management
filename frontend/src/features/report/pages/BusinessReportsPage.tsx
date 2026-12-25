@@ -3,36 +3,51 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
   BarChart3,
+  Bike,
+  CreditCard,
   Download,
+  Gift,
   Package,
+  PackageX,
   RefreshCw,
   ShoppingBag,
   Smartphone,
   TrendingUp,
+  Trophy,
   Truck,
   Wallet,
 } from 'lucide-react'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { BarList } from '@/components/BarList'
+import { DataTable } from '@/components/DataTable'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { FilterChips } from '@/components/Filters'
+import { PageShell, StickyBar } from '@/components/layout/PageShell'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
-import { Stat } from '@/components/Stat'
-import { addDaysIST, fmtDate, todayIST } from '@/lib/dates'
+import { Panel, Tile } from '@/components/Panel'
+import { ShortList } from '@/components/ShortList'
+import { StatGridSkeleton } from '@/components/Skeletons'
+import { Stat, StatGrid } from '@/components/Stat'
+import { VegetableImage } from '@/components/VegetableImage'
+import { useVegetableName } from '@/hooks/useVegetableName'
+import { addDaysIST, fmtDate, fmtDayMonth, todayIST } from '@/lib/dates'
 import { translatePaymentChannelLabel } from '@/lib/i18nFormatters'
 import { formatMoney, formatQty } from '@/lib/money'
 import { useBusinessAnalytics, type BusinessAnalyticsReport } from '../analyticsApi'
+
+const AXIS_TEXT = { fontSize: 12, fill: 'var(--muted-foreground)' }
+
+const TOOLTIP_BOX = {
+  background: 'var(--popover)',
+  color: 'var(--popover-foreground)',
+  border: '1px solid var(--border)',
+  borderRadius: 10,
+  boxShadow: 'var(--shadow-floating)',
+}
 
 type DatePreset = 'TODAY' | 'YESTERDAY' | 'LAST_7' | 'LAST_30' | 'THIS_MONTH' | 'CUSTOM'
 
@@ -68,6 +83,7 @@ function exportAnalyticsCsv(report: BusinessAnalyticsReport) {
 
 export default function BusinessReportsPage() {
   const { t } = useTranslation()
+  const { name: vegName } = useVegetableName()
   const today = useMemo(() => todayIST(), [])
   const [preset, setPreset] = useState<DatePreset>('LAST_7')
   const [fromDate, setFromDate] = useState(() => addDaysIST(today, -6))
@@ -97,26 +113,30 @@ export default function BusinessReportsPage() {
     }
   }
 
+  const presets: { value: DatePreset; label: string }[] = [
+    { value: 'TODAY', label: t('reports.presetToday') },
+    { value: 'YESTERDAY', label: t('reports.presetYesterday') },
+    { value: 'LAST_7', label: t('reports.presetLast7') },
+    { value: 'LAST_30', label: t('reports.presetLast30') },
+    { value: 'THIS_MONTH', label: t('reports.presetThisMonth') },
+    { value: 'CUSTOM', label: t('reports.presetCustom') },
+  ]
+
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-3.5 py-4 sm:px-6 sm:py-6">
+    <PageShell>
       <PageHeader
-        title={t('reports.title')}
-        serif
-        breadcrumbs={[
-          { label: t('reports.moneyBreadcrumb') },
-          { label: t('nav.businessReports') },
-        ]}
+        title={t('nav.businessReports')}
+        breadcrumbs={[{ label: t('reports.moneyBreadcrumb') }, { label: t('nav.businessReports') }]}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className=""
               onClick={() => void query.refetch()}
               disabled={query.isFetching}
             >
-              <RefreshCw className={`size-4 ${query.isFetching ? 'animate-spin' : ''}`} aria-hidden />
+              <RefreshCw className={query.isFetching ? 'animate-spin' : undefined} aria-hidden />
               {t('common.refresh')}
             </Button>
             {report && (
@@ -124,73 +144,52 @@ export default function BusinessReportsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className=""
                 onClick={() => exportAnalyticsCsv(report)}
               >
-                <Download className="size-4" aria-hidden />
+                <Download aria-hidden />
                 {t('reports.exportCsv')}
               </Button>
             )}
-          </div>
+          </>
         }
       />
 
-      {/* Date Filter Bar */}
-      <Card className="p-3.5">
-        <div className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              ['TODAY', t('reports.presetToday')],
-              ['YESTERDAY', t('reports.presetYesterday')],
-              ['LAST_7', t('reports.presetLast7')],
-              ['LAST_30', t('reports.presetLast30')],
-              ['THIS_MONTH', t('reports.presetThisMonth')],
-              ['CUSTOM', t('reports.presetCustom')],
-            ] as const
-          ).map(([key, label]) => (
-            <Button
-              key={key}
-              type="button"
-              size="sm"
-              variant={preset === key ? 'default' : 'outline'}
-              className="rounded-full text-xs"
-              onClick={() => handlePreset(key)}
-            >
-              {label}
-            </Button>
-          ))}
-
-          {preset === 'CUSTOM' && (
-            <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-0">
-              <Input
-                type="date"
-                aria-label={t('reports.fromDate')}
-                value={fromDate}
-                max={toDate}
-                onChange={(e) => e.target.value && setFromDate(e.target.value)}
-                className="h-8 w-36 text-xs"
-              />
-              <span className="text-muted-foreground text-xs">{t('reports.toSeparator')}</span>
-              <Input
-                type="date"
-                aria-label={t('reports.toDate')}
-                value={toDate}
-                min={fromDate}
-                max={today}
-                onChange={(e) => e.target.value && setToDate(e.target.value)}
-                className="h-8 w-36 text-xs"
-              />
-            </div>
-          )}
-        </div>
-      </Card>
+      <StickyBar>
+        <FilterChips
+          label={t('reports.period')}
+          value={preset}
+          onChange={handlePreset}
+          options={presets}
+        />
+        {preset === 'CUSTOM' && (
+          <div className="flex shrink-0 items-center gap-2">
+            <Input
+              type="date"
+              aria-label={t('reports.fromDate')}
+              value={fromDate}
+              max={toDate}
+              onChange={(e) => e.target.value && setFromDate(e.target.value)}
+              className="h-9 w-38 pointer-coarse:h-11"
+            />
+            <span className="text-muted-foreground text-sm">{t('reports.toSeparator')}</span>
+            <Input
+              type="date"
+              aria-label={t('reports.toDate')}
+              value={toDate}
+              min={fromDate}
+              max={today}
+              onChange={(e) => e.target.value && setToDate(e.target.value)}
+              className="h-9 w-38 pointer-coarse:h-11"
+            />
+          </div>
+        )}
+      </StickyBar>
 
       {query.isLoading ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="skeleton h-24 rounded-2xl" />
-          ))}
-        </div>
+        <>
+          <StatGridSkeleton count={6} />
+          <div className="skeleton h-80 rounded-xl" />
+        </>
       ) : query.isError || !report ? (
         <ErrorState onRetry={() => void query.refetch()} />
       ) : (
@@ -206,313 +205,296 @@ export default function BusinessReportsPage() {
             />
           )}
 
-          {/* KPI Cards */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <StatGrid>
             <Stat
               label={t('reports.totalSales')}
               value={formatMoney(report.totalSales)}
               hint={t('reports.avgPerDay', { amount: formatMoney(report.averageDailySales) })}
-              icon={<TrendingUp className="size-5" />}
+              icon={<TrendingUp />}
               tone="positive"
             />
             <Stat
               label={t('reports.totalOrders')}
-              value={String(report.totalOrders)}
+              value={report.totalOrders}
               hint={t('reports.posVsOnline', {
                 pos: report.posBills,
                 online: report.onlineValidOrders,
               })}
-              icon={<ShoppingBag className="size-5" />}
+              icon={<ShoppingBag />}
             />
             <Stat
               label={t('overview.avgOrderValue')}
               value={formatMoney(report.averageOrderValue)}
               hint={t('reports.itemsSoldHint', { qty: formatQty(report.totalItemsSold) })}
-              icon={<BarChart3 className="size-5" />}
+              icon={<BarChart3 />}
             />
             <Stat
               label={t('reports.cashCollections')}
               value={formatMoney(report.cashCollections)}
               hint={t('reports.settledCodHint', { amount: formatMoney(report.codSettledToShop) })}
-              icon={<Wallet className="size-5" />}
+              icon={<Wallet />}
             />
             <Stat
               label={t('reports.upiDigitalCollections')}
               value={formatMoney(report.upiDigitalCollections)}
               hint={t('reports.refundsHint', { amount: formatMoney(report.totalRefunds) })}
-              icon={<Smartphone className="size-5" />}
+              icon={<Smartphone />}
             />
             <Stat
-              label={t('reports.codCollectedCancelled')}
+              label={t('reports.codCollected')}
               value={formatMoney(report.codCollected)}
-              hint={t('reports.pendingCancelledHint', {
-                pending: formatMoney(report.codPendingSettlement),
-                cancelled: report.cancelledOrders,
+              hint={t('reports.codPendingHint', {
+                amount: formatMoney(report.codPendingSettlement),
               })}
-              icon={<Truck className="size-5" />}
-              tone={report.cancelledOrders > 0 ? 'warning' : 'neutral'}
+              icon={<Truck />}
+              tone={report.codPendingSettlement > 0 ? 'warning' : 'neutral'}
             />
-          </div>
+          </StatGrid>
 
-          {/* Sales Trend & Payment Distribution Charts */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="text-base">{t('reports.dailyTrendTitle')}</CardTitle>
-                {report.highestSalesDay && (
-                  <Badge variant="success">
-                    {t('reports.peakDay', {
+          <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
+            <Panel
+              className="xl:col-span-2"
+              title={t('reports.dailyTrendTitle')}
+              icon={<BarChart3 className="text-primary" aria-hidden />}
+              action={
+                <ul className="text-muted-foreground hidden items-center gap-3 text-xs sm:flex">
+                  <li className="flex items-center gap-1.5">
+                    <span className="bg-chart-1 size-2.5 rounded-sm" aria-hidden />{' '}
+                    {t('reports.shopPosSeries')}
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <span className="bg-chart-2 size-2.5 rounded-sm" aria-hidden />{' '}
+                    {t('reports.onlineSeries')}
+                  </li>
+                </ul>
+              }
+              description={
+                report.highestSalesDay
+                  ? t('reports.peakDay', {
                       date: fmtDate(report.highestSalesDay.date),
                       amount: formatMoney(report.highestSalesDay.totalSales),
-                    })}
-                  </Badge>
-                )}
-              </CardHeader>
-              <CardContent className="h-64">
+                    })
+                  : undefined
+              }
+            >
+              <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={report.dailyTrend}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
-                    <XAxis dataKey="date" tickFormatter={(d) => String(d).slice(5)} fontSize={11} />
-                    <YAxis fontSize={11} />
+                  <BarChart
+                    data={report.dailyTrend}
+                    margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
+                  >
+                    <CartesianGrid vertical={false} stroke="var(--border)" />
+                    <XAxis
+                      dataKey="date"
+                      tickFormatter={(day: string) => fmtDayMonth(day)}
+                      tick={AXIS_TEXT}
+                      tickLine={false}
+                      axisLine={{ stroke: 'var(--border)' }}
+                      minTickGap={16}
+                    />
+                    <YAxis
+                      width={56}
+                      tickFormatter={(rupees: number) => `₹${rupees.toLocaleString('en-IN')}`}
+                      tick={AXIS_TEXT}
+                      tickLine={false}
+                      axisLine={false}
+                    />
                     <Tooltip
-                      formatter={(val: unknown) => formatMoney(Number(val ?? 0))}
-                      labelFormatter={(lbl) => fmtDate(String(lbl))}
+                      formatter={(rupees: unknown) => formatMoney(Number(rupees ?? 0))}
+                      labelFormatter={(day) => fmtDate(String(day))}
+                      cursor={{ fill: 'var(--surface-subtle)' }}
+                      contentStyle={TOOLTIP_BOX}
+                      itemStyle={{ color: 'var(--popover-foreground)' }}
                     />
                     <Bar
                       dataKey="posSales"
                       name={t('reports.shopPosSeries')}
-                      stackId="a"
-                      fill="#2F6B45"
-                      radius={[0, 0, 0, 0]}
+                      stackId="day"
+                      maxBarSize={24}
+                      fill="var(--chart-1)"
+                      stroke="var(--card)"
                     />
                     <Bar
                       dataKey="onlineSales"
                       name={t('reports.onlineSeries')}
-                      stackId="a"
-                      fill="#D97706"
+                      stackId="day"
+                      maxBarSize={24}
+                      fill="var(--chart-2)"
+                      stroke="var(--card)"
                       radius={[4, 4, 0, 0]}
                     />
                   </BarChart>
                 </ResponsiveContainer>
-              </CardContent>
-            </Card>
+              </div>
+            </Panel>
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">{t('reports.paymentBreakdownTitle')}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="h-44">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={report.paymentBreakdown.map((p) => ({
-                        ...p,
-                        label: translatePaymentChannelLabel(p.label, t),
-                      }))}
-                      layout="vertical"
-                    >
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
-                      <XAxis type="number" fontSize={11} />
-                      <YAxis type="category" dataKey="label" width={120} fontSize={11} />
-                      <Tooltip formatter={(val: unknown) => formatMoney(Number(val ?? 0))} />
-                      <Bar
-                        dataKey="amount"
-                        name={t('reports.collectedSeries')}
-                        fill="#2F6B45"
-                        radius={[0, 4, 4, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-                <div className="divide-y rounded-xl border text-xs">
-                  {report.paymentBreakdown.map((p) => (
-                    <div key={p.channel} className="flex items-center justify-between px-3 py-2">
-                      <span>
-                        {translatePaymentChannelLabel(p.label, t)}{' '}
-                        <span className="text-muted-foreground">({p.count})</span>
-                      </span>
-                      <MoneyDisplay value={p.amount} className="font-semibold" />
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <Panel
+              title={t('reports.paymentBreakdownTitle')}
+              icon={<CreditCard className="text-primary" aria-hidden />}
+            >
+              <BarList
+                label={t('reports.paymentBreakdownTitle')}
+                rows={report.paymentBreakdown.map((p) => ({
+                  key: p.channel,
+                  label: `${translatePaymentChannelLabel(p.label, t)} (${p.count})`,
+                  value: Number(p.amount),
+                  text: formatMoney(p.amount),
+                }))}
+              />
+            </Panel>
           </div>
 
-          {/* Order Analytics + Inventory & Purchase Spend */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">{t('reports.onlineOrderBreakdown')}</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                <div className="rounded-xl border p-3">
-                  <p className="text-muted-foreground text-xs">{t('overview.delivered')}</p>
-                  <p className="font-display text-xl font-bold text-primary">
-                    {report.deliveredOrders}
-                  </p>
-                </div>
-                <div className="rounded-xl border p-3">
-                  <p className="text-muted-foreground text-xs">{t('reports.pending')}</p>
-                  <p className="font-display text-xl font-bold">{report.pendingOrders}</p>
-                </div>
-                <div className="rounded-xl border p-3">
-                  <p className="text-muted-foreground text-xs">{t('overview.cancelled')}</p>
-                  <p className="font-display text-xl font-bold text-destructive">
-                    {report.cancelledOrders}
-                  </p>
-                </div>
-                <div className="rounded-xl border p-3">
-                  <p className="text-muted-foreground text-xs">{t('reports.refunds')}</p>
-                  <p className="font-display text-xl font-bold">
-                    {formatMoney(report.totalRefunds)}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <Panel
+              title={t('reports.onlineOrderBreakdown')}
+              icon={<Bike className="text-primary" aria-hidden />}
+            >
+              <div className="grid grid-cols-2 gap-2">
+                <Tile
+                  label={t('overview.delivered')}
+                  value={report.deliveredOrders}
+                  tone="positive"
+                />
+                <Tile label={t('reports.pending')} value={report.pendingOrders} />
+                <Tile
+                  label={t('overview.cancelled')}
+                  value={report.cancelledOrders}
+                  tone={report.cancelledOrders > 0 ? 'danger' : 'neutral'}
+                />
+                <Tile label={t('reports.refunds')} value={formatMoney(report.totalRefunds)} />
+              </div>
+            </Panel>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Package className="text-primary size-4" aria-hidden />
-                  {t('reports.inventoryPurchaseSpend')}
-                </CardTitle>
-                <Button asChild size="sm" variant="outline" className="h-7 text-xs">
+            <Panel
+              title={t('reports.inventoryPurchaseSpend')}
+              icon={<Package className="text-primary" aria-hidden />}
+              action={
+                <Button asChild size="sm" variant="ghost" className="-my-1 -mr-2">
                   <Link to="/staff/stock">{t('reports.viewStock')}</Link>
                 </Button>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-xl border p-3">
-                    <p className="text-muted-foreground text-xs">{t('reports.purchaseSpend')}</p>
-                    <p className="font-display text-lg font-bold">
-                      {formatMoney(report.purchaseSpend)}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border p-3">
-                    <p className="text-muted-foreground text-xs">{t('overview.alertLowStock')}</p>
-                    <p className="font-display text-lg font-bold text-turmeric-foreground">
-                      {report.lowStockCount}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border p-3">
-                    <p className="text-muted-foreground text-xs">
-                      {t('overview.alertOutOfStock')}
-                    </p>
-                    <p className="font-display text-lg font-bold text-destructive">
-                      {report.outOfStockCount}
-                    </p>
-                  </div>
-                </div>
-                <p className="text-muted-foreground text-xs">
-                  {t('reports.purchaseSpendNote', { count: report.totalActiveProducts })}
-                </p>
-              </CardContent>
-            </Card>
+              }
+            >
+              <div className="grid grid-cols-2 gap-2">
+                <Tile
+                  label={t('reports.purchaseSpend')}
+                  value={formatMoney(report.purchaseSpend)}
+                />
+                <Tile label={t('reports.vegetablesTracked')} value={report.totalActiveProducts} />
+                <Tile
+                  label={t('overview.alertLowStock')}
+                  value={report.lowStockCount}
+                  tone={report.lowStockCount > 0 ? 'warning' : 'neutral'}
+                />
+                <Tile
+                  label={t('overview.alertOutOfStock')}
+                  value={report.outOfStockCount}
+                  tone={report.outOfStockCount > 0 ? 'danger' : 'neutral'}
+                />
+              </div>
+            </Panel>
+
+            <Panel
+              className="md:col-span-2 xl:col-span-1"
+              title={t('reports.loyaltyOverview')}
+              icon={<Gift className="text-primary" aria-hidden />}
+            >
+              <div className="grid grid-cols-2 gap-2">
+                <Tile
+                  label={t('reports.pointsIssued')}
+                  value={report.loyaltyPointsIssued ?? 0}
+                  tone="positive"
+                />
+                <Tile
+                  label={t('reports.pointsRedeemed')}
+                  value={report.loyaltyPointsRedeemed ?? 0}
+                />
+                <Tile
+                  label={t('reports.outstandingLiability')}
+                  value={t('reports.ptsUnit', { count: report.loyaltyOutstandingLiability ?? 0 })}
+                />
+                <Tile
+                  label={t('reports.redemptionOrders')}
+                  value={report.loyaltyRedemptionOrders ?? 0}
+                />
+              </div>
+            </Panel>
           </div>
 
-          {/* Loyalty & Rewards Summary */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t('reports.loyaltyOverview')}</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-              <div className="rounded-xl border p-3">
-                <p className="text-muted-foreground text-xs">{t('reports.pointsIssued')}</p>
-                <p className="font-display text-xl font-bold text-primary">
-                  {report.loyaltyPointsIssued ?? 0}
-                </p>
-              </div>
-              <div className="rounded-xl border p-3">
-                <p className="text-muted-foreground text-xs">{t('reports.pointsRedeemed')}</p>
-                <p className="font-display text-xl font-bold">
-                  {report.loyaltyPointsRedeemed ?? 0}
-                </p>
-              </div>
-              <div className="rounded-xl border p-3">
-                <p className="text-muted-foreground text-xs">
-                  {t('reports.outstandingLiability')}
-                </p>
-                <p className="font-display text-xl font-bold">
-                  {t('reports.ptsUnit', { count: report.loyaltyOutstandingLiability ?? 0 })}
-                </p>
-              </div>
-              <div className="rounded-xl border p-3">
-                <p className="text-muted-foreground text-xs">{t('reports.redemptionOrders')}</p>
-                <p className="font-display text-xl font-bold">
-                  {report.loyaltyRedemptionOrders ?? 0}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Product Analytics */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="text-base">{t('reports.topSellingProducts')}</CardTitle>
-                {report.bestSellingProduct && (
-                  <Badge variant="success">
-                    {t('reports.bestProduct', { name: report.bestSellingProduct.name })}
+          <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-3">
+            <Panel
+              className="xl:col-span-2"
+              title={t('reports.topSellingProducts')}
+              icon={<Trophy className="text-primary" aria-hidden />}
+              action={
+                report.bestSellingProduct && (
+                  <Badge variant="success" className="whitespace-normal">
+                    {t('reports.bestProduct', {
+                      name: vegName({ nameEn: report.bestSellingProduct.name }),
+                    })}
                   </Badge>
-                )}
-              </CardHeader>
-              <CardContent>
-                {report.topProducts.length === 0 ? (
-                  <p className="text-muted-foreground text-sm">{t('reports.noProductSales')}</p>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[420px] text-left text-sm">
-                      <thead className="bg-muted/50 text-xs uppercase">
-                        <tr>
-                          <th className="px-3 py-2">{t('reports.colProduct')}</th>
-                          <th className="px-3 py-2 text-right">{t('reports.colQtySold')}</th>
-                          <th className="px-3 py-2 text-right">{t('reports.colRevenue')}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y">
-                        {report.topProducts.slice(0, 15).map((p) => (
-                          <tr key={p.vegetableId}>
-                            <td className="px-3 py-2 font-medium">{p.name}</td>
-                            <td className="px-3 py-2 text-right">{formatQty(p.quantity)}</td>
-                            <td className="px-3 py-2 text-right">
-                              <MoneyDisplay value={p.revenue} className="font-semibold" />
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {t('reports.zeroSaleProducts', { count: report.zeroSaleProducts.length })}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {report.zeroSaleProducts.length === 0 ? (
-                  <p className="text-muted-foreground text-sm">{t('reports.allSoldNote')}</p>
-                ) : (
-                  <ul className="max-h-72 divide-y overflow-y-auto text-sm">
-                    {report.zeroSaleProducts.map((z) => (
-                      <li key={z.vegetableId} className="flex items-center justify-between py-2">
-                        <span className="truncate font-medium">{z.name}</span>
-                        <span className="text-muted-foreground text-xs">
-                          {t('overview.stockLabel')}: {formatQty(z.currentStock)}
-                        </span>
-                      </li>
+                )
+              }
+            >
+              {report.topProducts.length === 0 ? (
+                <p className="text-muted-foreground text-sm">{t('reports.noProductSales')}</p>
+              ) : (
+                <DataTable bare compact belowStickyBar aria-label={t('reports.topSellingProducts')}>
+                  <thead>
+                    <tr>
+                      <th className="text-left">{t('reports.colProduct')}</th>
+                      <th className="text-right">{t('reports.colQtySold')}</th>
+                      <th className="text-right">{t('reports.colRevenue')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.topProducts.slice(0, 15).map((p) => (
+                      <tr key={p.vegetableId}>
+                        <td className="font-medium">
+                          <span className="flex items-center gap-2.5">
+                            <VegetableImage nameEn={p.name} size="xs" className="!size-8" />
+                            <span className="min-w-0 break-words">
+                              {vegName({ nameEn: p.name })}
+                            </span>
+                          </span>
+                        </td>
+                        <td className="money-num text-right">{formatQty(p.quantity)}</td>
+                        <td className="text-right">
+                          <MoneyDisplay value={p.revenue} className="font-semibold" />
+                        </td>
+                      </tr>
                     ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
+                  </tbody>
+                </DataTable>
+              )}
+            </Panel>
+
+            <Panel
+              title={t('reports.zeroSaleProducts', { count: report.zeroSaleProducts.length })}
+              icon={<PackageX className="text-tomato" aria-hidden />}
+            >
+              {report.zeroSaleProducts.length === 0 ? (
+                <p className="text-muted-foreground text-sm">{t('reports.allSoldNote')}</p>
+              ) : (
+                <ShortList items={report.zeroSaleProducts} limit={12}>
+                  {(z) => (
+                    <li
+                      key={z.vegetableId}
+                      className="flex items-baseline justify-between gap-3 py-2"
+                    >
+                      <span className="min-w-0 font-medium break-words">
+                        {vegName({ nameEn: z.name })}
+                      </span>
+                      <span className="text-muted-foreground shrink-0 text-xs">
+                        {t('overview.stockLabel')}: {formatQty(z.currentStock)}
+                      </span>
+                    </li>
+                  )}
+                </ShortList>
+              )}
+            </Panel>
           </div>
         </>
       )}
-    </div>
+    </PageShell>
   )
 }

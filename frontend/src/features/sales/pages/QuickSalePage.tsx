@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FilePlus2, History, Receipt, RotateCcw, ShoppingBag, Sparkles } from 'lucide-react'
+import { ClipboardList, FilePlus2, History, Receipt, RotateCcw, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PageShell } from '@/components/layout/PageShell'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
 import { useVegetableName } from '@/hooks/useVegetableName'
@@ -42,11 +43,22 @@ export default function QuickSalePage() {
   }, [setMobileSheetOpen, syncedCount])
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-3.5 py-4 pb-36 sm:px-6 lg:pb-6">
-      <Tabs defaultValue="pos" className="space-y-4">
+    <PageShell className="pb-36 lg:pb-4">
+      <Tabs defaultValue="pos" className="space-y-2">
         <PageHeader
-          serif
           title={t('staff.sale.title')}
+          tabs={
+            <TabsList>
+              <TabsTrigger value="pos">
+                <ShoppingBag className="mr-1.5 size-4" aria-hidden />
+                {t('staff.sale.cart')}
+              </TabsTrigger>
+              <TabsTrigger value="recent">
+                <Receipt className="mr-1.5 size-4" aria-hidden />
+                {t('staff.sale.recentSales')}
+              </TabsTrigger>
+            </TabsList>
+          }
           actions={
             <>
               <Button
@@ -54,10 +66,29 @@ export default function QuickSalePage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setAiDialogOpen(true)}
-                className="rounded-full"
               >
-                <Sparkles className="text-primary size-4" aria-hidden />
-                {t('ai.quickSaleListBtn', { defaultValue: 'Scan / Paste List (AI)' })}
+                <ClipboardList className="text-primary" aria-hidden />
+                {t('ai.quickSaleListBtn')}
+              </Button>
+              {ctrl.lastBill && ctrl.lastBill.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={ctrl.handleRepeatLastBill}
+                >
+                  <RotateCcw aria-hidden />
+                  {t('staff.sale.repeatLastBill')}
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => ctrl.setLastSalesDrawerOpen(true)}
+              >
+                <History aria-hidden />
+                {t('staff.sale.lastSalesDrawer')}
               </Button>
               {/* Always shown (disabled while the bill is empty) so the vegetables below never jump on the first tap. */}
               <Button
@@ -66,46 +97,16 @@ export default function QuickSalePage() {
                 size="sm"
                 onClick={ctrl.handleClear}
                 disabled={ctrl.syncedLines.length === 0}
-                className=""
               >
-                <FilePlus2 className="size-4" />
+                <FilePlus2 aria-hidden />
                 {t('staff.sale.newSale')}
               </Button>
-              {ctrl.lastBill && ctrl.lastBill.length > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={ctrl.handleRepeatLastBill}
-                  className=""
-                >
-                  <RotateCcw className="size-4" />
-                  {t('staff.sale.repeatLastBill', { defaultValue: 'Repeat last bill' })}
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => ctrl.setLastSalesDrawerOpen(true)}
-                className="rounded-full"
-              >
-                <History className="size-4" />
-                {t('staff.sale.lastSalesDrawer', { defaultValue: 'Last sales' })}
-              </Button>
-              <TabsList>
-                <TabsTrigger value="pos">{t('staff.sale.title')}</TabsTrigger>
-                <TabsTrigger value="recent">
-                  <Receipt className="mr-1.5 size-4" />
-                  {t('staff.sale.recentSales')}
-                </TabsTrigger>
-              </TabsList>
             </>
           }
         />
 
-        <TabsContent value="pos">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px]">
+        <TabsContent value="pos" className="mt-0">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
             <QuickSaleCatalogPanel
               search={ctrl.search}
               onSearchChange={ctrl.setSearch}
@@ -120,8 +121,8 @@ export default function QuickSalePage() {
               onAddQty={ctrl.handleAddQty}
             />
 
-            <aside className="hidden lg:block">
-              <Card className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto p-4">
+            <aside className="hidden pt-2 lg:block">
+              <Card className="sticky top-[4.5rem] flex max-h-[calc(100dvh-5.5rem)] flex-col overflow-y-auto p-3.5">
                 <QuickSaleBill
                   lines={ctrl.syncedLines}
                   paymentMethod={ctrl.paymentMethod}
@@ -148,7 +149,7 @@ export default function QuickSalePage() {
       </Tabs>
 
       {ctrl.syncedLines.length > 0 && (
-        <div className="bg-card fixed inset-x-0 bottom-14 z-30 border-t p-3 shadow-lg lg:hidden">
+        <div className="bg-card fixed inset-x-0 bottom-0 z-30 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg lg:hidden">
           <Button
             size="xl"
             className="flex w-full items-center justify-between rounded-2xl"
@@ -210,7 +211,9 @@ export default function QuickSalePage() {
         itemName={ctrl.keypadTarget ? name(ctrl.keypadTarget.item) : ''}
         unitLabel={
           ctrl.keypadTarget
-            ? t(`units.${ctrl.keypadTarget.item.baseUnit}`, { defaultValue: ctrl.keypadTarget.item.baseUnit })
+            ? t(`units.${ctrl.keypadTarget.item.baseUnit}`, {
+                defaultValue: ctrl.keypadTarget.item.baseUnit,
+              })
             : ''
         }
         initialValue={ctrl.keypadTarget?.quantity ?? ''}
@@ -232,6 +235,6 @@ export default function QuickSalePage() {
           }
         }}
       />
-    </div>
+    </PageShell>
   )
 }

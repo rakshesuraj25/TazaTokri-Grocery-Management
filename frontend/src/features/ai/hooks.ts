@@ -15,16 +15,16 @@ export function useAiStatus(enabled = true) {
   })
 }
 
+/** Reads a bill from the cut-out photo when there is one, otherwise from the pasted lines. */
 export function useExtractPurchaseInvoice() {
   return useMutation({
-    mutationFn: (input: { file?: File | null; rawText?: string }) =>
-      aiApi.extractPurchaseInvoice(input),
+    mutationFn: (input: { photo?: Blob; rawText: string }) =>
+      input.photo ? aiApi.readBillPhoto(input.photo) : aiApi.readBillText(input.rawText),
   })
 }
 
 export function useExtractQuickSaleList() {
   return useMutation({
-    mutationFn: (input: { file?: File | null; rawText?: string }) =>
-      aiApi.extractQuickSaleList(input),
+    mutationFn: (rawText: string) => aiApi.extractQuickSaleList(rawText),
   })
 }

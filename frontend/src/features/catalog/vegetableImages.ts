@@ -69,10 +69,7 @@ export function vegetableSlug(nameEn?: string | null): string {
  * - Uses `explicitUrl` if it is a non-empty path starting with `/vegetables/` or `https://`.
  * - Otherwise returns `/vegetables/<slug>.jpg`.
  */
-export function resolveVegetableImage(
-  nameEn?: string | null,
-  explicitUrl?: string | null,
-): string {
+export function resolveVegetableImage(nameEn?: string | null, explicitUrl?: string | null): string {
   const trimmedUrl = (explicitUrl ?? '').trim()
   if (
     trimmedUrl.length > 0 &&
@@ -91,3 +88,15 @@ export const EXPECTED_VEGETABLE_IMAGES: readonly ExpectedVegetableImage[] =
     nameEn,
     slug: vegetableSlug(nameEn),
   }))
+
+const OWN_PHOTOS = new Map(
+  EXPECTED_VEGETABLE_IMAGES.map(({ slug }) => [
+    `/vegetables/${slug}.jpg`,
+    `/vegetables/small/${slug}.jpg 400w, /vegetables/${slug}.jpg 600w`,
+  ]),
+)
+
+/** Our own photos also exist in phone size (`npm run images:small`); the browser picks the one it needs. */
+export function vegetableImageSizes(url: string): string | undefined {
+  return OWN_PHOTOS.get(url)
+}

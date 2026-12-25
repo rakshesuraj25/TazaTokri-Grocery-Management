@@ -11,13 +11,8 @@ public final class AiDtos {
 	private AiDtos() {
 	}
 
-	public record AiStatusResponse(
-			boolean enabled,
-			boolean configured,
-			String model,
-			long maxUploadBytes,
-			List<String> supportedMimeTypes,
-			String message) {
+	/** Whether bill photos may be read now, and how large one may be. */
+	public record AiStatusResponse(boolean billPhotos, long maxUploadBytes) {
 	}
 
 	public record RawTextExtractRequest(String rawText) {
@@ -35,6 +30,7 @@ public final class AiDtos {
 			boolean totalMismatch,
 			String totalMismatchWarning,
 			int unmatchedItemsCount,
+			int unclearItemsCount,
 			String extractionSource,
 			List<String> warnings,
 			List<PurchaseInvoiceDraftLineDto> items) {
@@ -53,7 +49,9 @@ public final class AiDtos {
 			boolean lineTotalMismatch,
 			boolean matched,
 			String confidence,
-			String note) {
+			String note,
+			/** true when a person must check this line against the bill before it is used */
+			boolean unclear) {
 	}
 
 	public record QuickSaleDraftDto(

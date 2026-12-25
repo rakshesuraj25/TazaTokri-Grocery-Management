@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { Phone } from 'lucide-react'
-import { Card } from '@/components/ui/card'
+import { BellRing, Phone } from 'lucide-react'
+import { Panel } from '@/components/Panel'
+import { ShortList } from '@/components/ShortList'
+import { Button } from '@/components/ui/button'
 import { fmtDate } from '@/lib/dates'
 import { useQuietRegulars } from '../api'
 
@@ -15,45 +17,52 @@ export function QuietRegularsCard() {
   const { customers, windowDays, minOrderDays } = query.data
 
   return (
-    <Card className="space-y-3 p-4" data-testid="quiet-regulars">
-      <div>
-        <h2 className="text-base font-semibold">{t('quietRegulars.title')}</h2>
-        <p className="text-muted-foreground text-sm">
-          {t('quietRegulars.hint', { days: windowDays, min: minOrderDays })}
-        </p>
-      </div>
+    <Panel
+      title={t('quietRegulars.title')}
+      description={t('quietRegulars.hint', { days: windowDays, min: minOrderDays })}
+      icon={<BellRing className="text-primary" aria-hidden />}
+      data-testid="quiet-regulars"
+    >
       {customers.length === 0 ? (
         <p className="text-muted-foreground text-sm" data-testid="quiet-regulars-empty">
           {t('quietRegulars.empty')}
         </p>
       ) : (
-        <ul className="divide-border divide-y">
-          {customers.map((c) => (
+        <ShortList
+          items={customers}
+          limit={4}
+          className="grid grid-cols-1 gap-2 divide-y-0 sm:grid-cols-2 2xl:grid-cols-4"
+        >
+          {(c) => (
             <li
               key={c.customerId}
-              className="flex min-w-0 items-center justify-between gap-3 py-2"
+              className="flex min-w-0 items-center justify-between gap-3 rounded-lg border p-3"
               data-testid={`quiet-${c.customerId}`}
             >
               <span className="min-w-0">
-                <span className="block font-medium break-words">{c.fullName}</span>
+                <span className="block font-semibold break-words">{c.fullName}</span>
                 <span className="text-muted-foreground block text-xs">
                   {t('quietRegulars.usual', { count: c.usualGapDays })} ·{' '}
-                  {t('quietRegulars.since', { count: c.daysSinceLast, date: fmtDate(c.lastOrderDate) })}
+                  {t('quietRegulars.since', {
+                    count: c.daysSinceLast,
+                    date: fmtDate(c.lastOrderDate),
+                  })}
                 </span>
               </span>
               {c.phone && (
-                <a
-                  href={`tel:${c.phone}`}
-                  className="border-border inline-flex size-11 shrink-0 items-center justify-center rounded-full border"
-                  aria-label={t('quietRegulars.call', { name: c.fullName })}
-                >
-                  <Phone className="size-5" aria-hidden />
-                </a>
+                <Button asChild variant="outline" size="icon" className="shrink-0">
+                  <a
+                    href={`tel:${c.phone}`}
+                    aria-label={t('quietRegulars.call', { name: c.fullName })}
+                  >
+                    <Phone aria-hidden />
+                  </a>
+                </Button>
               )}
             </li>
-          ))}
-        </ul>
+          )}
+        </ShortList>
       )}
-    </Card>
+    </Panel>
   )
 }

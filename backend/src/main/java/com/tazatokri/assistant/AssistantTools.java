@@ -73,13 +73,15 @@ public class AssistantTools {
 	private final DeliveryService deliveries;
 	private final DeliveryRules rules;
 	private final CustomerListService listReader;
+	private final GuideService guide;
 	private final Clock clock;
 
 	public AssistantTools(DaySummaryService daySummary, MissedSalesService missedSales, ReportService reports,
 			BuyListService buyList, TrendingService trending, BoughtTogetherService together,
 			QuietRegularsService quietRegulars, MandiPriceService mandi, VegetableService vegetables,
 			VegetablePriceRepository prices, OrderService customerOrders, OrderFlowService shopOrders,
-			DeliveryService deliveries, DeliveryRules rules, CustomerListService listReader, Clock clock) {
+			DeliveryService deliveries, DeliveryRules rules, CustomerListService listReader,
+			GuideService guide, Clock clock) {
 		this.daySummary = daySummary;
 		this.missedSales = missedSales;
 		this.reports = reports;
@@ -95,6 +97,7 @@ public class AssistantTools {
 		this.deliveries = deliveries;
 		this.rules = rules;
 		this.listReader = listReader;
+		this.guide = guide;
 		this.clock = clock;
 	}
 
@@ -110,7 +113,11 @@ public class AssistantTools {
 	public static final List<Tool> ALL = List.of(
 			new Tool("prices_today", "Today's selling price and whether each vegetable is in stock. Prices are per base unit (kg, bunch or piece).", noParams(), EVERYONE),
 			new Tool("shop_rules", "Delivery rules: minimum order, delivery fee, free delivery above, order cut-off time, whether the shop is taking orders, number of delivery pincodes.", noParams(), EVERYONE),
-			new Tool("app_help", "Short instructions for the screens this person uses in the TazaTokri app.", noParams(), EVERYONE),
+			new Tool("app_help", "Short instructions for the screens this person uses in the TazaTokri app.", noParams(), EnumSet.of(Role.CUSTOMER, Role.DELIVERY)),
+			new Tool("search_guide", "Searches the shop's own guide: how to do something in the app and the shop's ways of working (bills, orders, packing, refunds, wastage, purchases, prices, cash, deliveries). Use it for every 'how do I' or 'what if' question.", params("question", "string", "The question in full, in the person's own language."), SHOP),
+			new Tool("prepare_purchase", "Fills in purchase forms from tomorrow's buy list, one per supplier. The app shows a button that opens each filled form; nothing is saved until the person checks it and presses Save. Use it when asked to make, prepare or fill a purchase or buying list.", Map.of("type", "object", "properties", Map.of(
+					"days", Map.of("type", "integer", "description", "Buy enough for 1, 2 or 3 days. Default 1."),
+					"supplier", Map.of("type", "string", "description", "Only this supplier. Leave empty for all."))), OWNER),
 			new Tool("today_summary", "Today's sales so far vs yesterday, counter bills, online orders, top seller, most wasted, wastage cost, profit after wastage, and warnings (cash difference, cancelled bills, sold below cost, slow movers, negative stock).", noParams(), OWNER),
 			new Tool("missed_sales", "Sales missed in a month: packed short, not packed, cancelled by shop or customer, payment ran out of time, days a vegetable was switched off, complaints. Per vegetable in rupees.", params("month", "string", "Month as YYYY-MM. Leave empty for this month."), OWNER),
 			new Tool("vegetable_profit", "Per vegetable for the last N days: quantity sold, revenue, estimated cost, gross profit, margin, wastage and net profit; loss-making items marked.", params("days", "integer", "7 or 30. Default 7."), OWNER),
@@ -138,6 +145,8 @@ public class AssistantTools {
 			case "prices_today" -> pricesToday();
 			case "shop_rules" -> shopRules();
 			case "app_help" -> Map.of("help", help(caller.role()));
+			case "search_guide" -> guide.search(AssistantService.mask(text(args, "question")), caller.role());
+			case "prepare_purchase" -> preparePurchase(number(args, "days", 1), text(args, "supplier"));
 			case "today_summary" -> daySummary.today();
 			case "missed_sales" -> missedSalesFor(text(args, "month"));
 			case "vegetable_profit" -> vegetableProfit(number(args, "days", 7));
@@ -186,6 +195,30 @@ public class AssistantTools {
 			out.add(m);
 		}
 		return Map.of("vegetables", out);
+	}
+
+	/** One line of a purchase form the assistant filled in. */
+	public record FormLine(Long vegetableId, String name, String unit, BigDecimal quantity, BigDecimal rate) {}
+
+	/** A purchase form to open and check. {@code supplierId} is null when no supplier is known. */
+	public record PurchaseForm(Long supplierId, String supplierName, List<FormLine> items, BigDecimal estimatedTotal) {}
+
+	public record PurchaseForms(int days, List<PurchaseForm> forms, String note) {}
+
+	/** Only reads the buy list. Saving stays with a person, on the purchase form. */
+	private PurchaseForms preparePurchase(int days, String supplier) {
+		int cover = Math.max(1, Math.min(3, days));
+		String wanted = supplier == null ? "" : supplier.toLowerCase(java.util.Locale.ROOT);
+		List<PurchaseForm> forms = buyList.tomorrow(cover).groups().stream()
+				.filter(g -> wanted.isEmpty()
+						|| g.supplierName() != null && g.supplierName().toLowerCase(java.util.Locale.ROOT).contains(wanted))
+				.map(g -> new PurchaseForm(g.supplierId(), g.supplierName(), g.lines().stream()
+						.map(l -> new FormLine(l.vegetableId(), l.nameEn(), l.unit(), l.suggestedQty(), l.rate())).toList(),
+						g.estimatedTotal()))
+				.toList();
+		return new PurchaseForms(cover, forms, forms.isEmpty()
+				? "Nothing to buy was found, so no form was filled."
+				: "Filled but NOT saved. The person must open each form, check it and press Save.");
 	}
 
 	private Object shopRules() {
@@ -309,16 +342,10 @@ public class AssistantTools {
 					+ "Have a list? Tap 'Have a shopping list? Paste it here' and check the items before they go in the basket. Checkout: choose address, delivery date and "
 					+ "pay by cash on delivery or online. Account page: your orders, 'Order again', your usual items, "
 					+ "loyalty points. An order can be cancelled from the order page before it is packed.";
-			case STAFF -> "Quick Sale: counter bills; tap vegetables or type, enter amounts, take cash or UPI, print or share. "
-					+ "Orders: confirm, then Pack (enter the amounts actually packed; the bill uses the packed amounts), then assign a rider. "
-					+ "Purchases: record what was bought from suppliers. Wastage: record spoiled stock. Prices: set today's prices "
-					+ "(owner). If the internet is down, write bills on paper and enter them later.";
 			case DELIVERY -> "My deliveries: start a delivery, call or navigate from the order card, ask the customer for "
 					+ "the OTP, take a proof photo if needed, collect cash for cash-on-delivery orders, then mark delivered. "
 					+ "If no one is home, mark failed with a reason and return the order to the shop.";
-			case OWNER -> "Dashboard: today's numbers, day summary and warnings. Reports, Vegetable profit, Missed sales, "
-					+ "Mandi prices, Buy list, Marketing (regulars gone quiet), Combos, Cash closing, Backups. "
-					+ "Staff screens (Quick Sale, Orders, Purchases, Wastage, Prices) work for the owner too.";
+			case OWNER, STAFF -> "Use the search_guide tool.";
 		};
 	}
 }

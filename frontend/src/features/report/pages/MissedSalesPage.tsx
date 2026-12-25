@@ -1,18 +1,30 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  MessageSquareWarning,
+  Package,
+  PackageX,
+  TrendingDown,
+} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { DataTable } from '@/components/DataTable'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { PageShell } from '@/components/layout/PageShell'
 import { PageHeader } from '@/components/PageHeader'
+import { Panel } from '@/components/Panel'
+import { StatGridSkeleton, TableSkeleton } from '@/components/Skeletons'
+import { Stat, StatGrid } from '@/components/Stat'
+import { VegetableImage } from '@/components/VegetableImage'
 import { ProductHealthCard } from '@/features/assistant/components/ProductHealthCard'
-import { Stat } from '@/components/Stat'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { addMonths, fmtDate, fmtMonth, todayIST } from '@/lib/dates'
 import { dec, formatPrice } from '@/lib/money'
 import { formatQtyWithUnit } from '@/lib/i18nFormatters'
+import { cn } from '@/lib/utils'
 import { useMissedSales } from '../hooks'
 import type { MissedSalesLineDto } from '../types'
 
@@ -28,13 +40,17 @@ export default function MissedSalesPage() {
   const report = query.data
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-5">
+    <PageShell>
       <PageHeader
         title={t('missedSales.title')}
         subtitle={t('missedSales.subtitle')}
         breadcrumbs={[{ label: t('staff.groups.money') }, { label: t('missedSales.title') }]}
         actions={
-          <div className="flex items-center gap-1" role="group" aria-label={t('missedSales.monthLabel')}>
+          <div
+            className="flex items-center gap-1"
+            role="group"
+            aria-label={t('missedSales.monthLabel')}
+          >
             <Button
               type="button"
               size="icon"
@@ -45,7 +61,10 @@ export default function MissedSalesPage() {
             >
               <ChevronLeft className="size-5" aria-hidden />
             </Button>
-            <span className="min-w-[8.5rem] text-center text-sm font-semibold" data-testid="missed-month">
+            <span
+              className="min-w-[8.5rem] text-center text-sm font-semibold"
+              data-testid="missed-month"
+            >
               {fmtMonth(month)}
             </span>
             <Button
@@ -64,88 +83,144 @@ export default function MissedSalesPage() {
       />
 
       {query.isLoading ? (
-        <Card className="text-muted-foreground rounded-3xl p-6 text-center text-sm">{t('missedSales.loading')}</Card>
+        <>
+          <StatGridSkeleton count={3} />
+          <TableSkeleton rows={6} cols={3} />
+        </>
       ) : query.isError || !report ? (
-        <ErrorState message={toApiError(query.error).message} onRetry={() => void query.refetch()} />
+        <ErrorState
+          message={toApiError(query.error).message}
+          onRetry={() => void query.refetch()}
+        />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3" data-testid="missed-summary">
-            <Stat
-              label={t('missedSales.totalMissed')}
-              value={formatPrice(report.totals.missedAmount)}
-              tone={dec(report.totals.missedAmount).gt(0) ? 'danger' : 'positive'}
-            />
-            <Stat label={t('missedSales.ordersAffected')} value={report.totals.ordersAffected} />
-            <Stat
-              label={t('missedSales.complaints')}
-              value={report.totals.complaints}
-              hint={
-                dec(report.totals.complaintRefunds).gt(0)
-                  ? t('missedSales.refunded', { amount: formatPrice(report.totals.complaintRefunds) })
-                  : undefined
-              }
-              tone={report.totals.complaints > 0 ? 'warning' : 'neutral'}
-            />
+          <div data-testid="missed-summary">
+            <StatGrid>
+              <Stat
+                label={t('missedSales.totalMissed')}
+                value={formatPrice(report.totals.missedAmount)}
+                tone={dec(report.totals.missedAmount).gt(0) ? 'danger' : 'positive'}
+                icon={<TrendingDown />}
+              />
+              <Stat
+                label={t('missedSales.ordersAffected')}
+                value={report.totals.ordersAffected}
+                icon={<Package />}
+              />
+              <Stat
+                label={t('missedSales.complaints')}
+                value={report.totals.complaints}
+                hint={
+                  dec(report.totals.complaintRefunds).gt(0)
+                    ? t('missedSales.refunded', {
+                        amount: formatPrice(report.totals.complaintRefunds),
+                      })
+                    : undefined
+                }
+                tone={report.totals.complaints > 0 ? 'warning' : 'neutral'}
+                icon={<MessageSquareWarning />}
+              />
+            </StatGrid>
           </div>
 
-          <ProductHealthCard month={month} />
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <Panel
+              title={t('missedSales.reasonsTitle')}
+              icon={<PackageX className="text-tomato" aria-hidden />}
+              data-testid="missed-reasons"
+            >
+              <dl className="divide-border/70 divide-y text-sm">
+                <Reason
+                  label={t('missedSales.reason.shortPacked')}
+                  amount={report.totals.shortPackedAmount}
+                />
+                <Reason
+                  label={t('missedSales.reason.notPacked')}
+                  amount={report.totals.notPackedAmount}
+                />
+                <Reason
+                  label={t('missedSales.reason.shopCancelled', {
+                    count: report.totals.shopCancelledOrders,
+                  })}
+                  amount={report.totals.shopCancelledAmount}
+                />
+                <Reason
+                  label={t('missedSales.reason.customerCancelled', {
+                    count: report.totals.customerCancelledOrders,
+                  })}
+                  amount={report.totals.customerCancelledAmount}
+                />
+                <Reason
+                  label={t('missedSales.reason.expired', { count: report.totals.expiredOrders })}
+                  amount={report.totals.expiredAmount}
+                />
+                {dec(report.totals.packedExtraAmount).gt(0) && (
+                  <Reason
+                    label={t('missedSales.reason.packedExtra')}
+                    amount={report.totals.packedExtraAmount}
+                    plus
+                  />
+                )}
+              </dl>
+            </Panel>
+            <ProductHealthCard month={month} />
+          </div>
 
-          <Card className="rounded-3xl border">
-            <CardContent className="grid grid-cols-1 gap-x-6 gap-y-2 p-4 text-sm sm:grid-cols-2" data-testid="missed-reasons">
-              <Reason label={t('missedSales.reason.shortPacked')} amount={report.totals.shortPackedAmount} />
-              <Reason label={t('missedSales.reason.notPacked')} amount={report.totals.notPackedAmount} />
-              <Reason
-                label={t('missedSales.reason.shopCancelled', { count: report.totals.shopCancelledOrders })}
-                amount={report.totals.shopCancelledAmount}
-              />
-              <Reason
-                label={t('missedSales.reason.customerCancelled', { count: report.totals.customerCancelledOrders })}
-                amount={report.totals.customerCancelledAmount}
-              />
-              <Reason
-                label={t('missedSales.reason.expired', { count: report.totals.expiredOrders })}
-                amount={report.totals.expiredAmount}
-              />
-              {dec(report.totals.packedExtraAmount).gt(0) && (
-                <Reason label={t('missedSales.reason.packedExtra')} amount={report.totals.packedExtraAmount} plus />
-              )}
-            </CardContent>
-          </Card>
+          {report.lines.length === 0 ? (
+            <EmptyState
+              title={t('missedSales.emptyTitle')}
+              description={t('missedSales.emptyDesc')}
+            />
+          ) : (
+            <DataTable stacked aria-label={t('missedSales.title')}>
+              <thead>
+                <tr>
+                  <th className="text-left">{t('staff.stock.vegetable')}</th>
+                  <th className="text-left">{t('missedSales.whatHappened')}</th>
+                  <th className="text-right">{t('missedSales.totalMissed')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.lines.map((line) => (
+                  <MissedRow key={line.vegetableId} line={line} />
+                ))}
+              </tbody>
+            </DataTable>
+          )}
 
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground max-w-4xl text-sm">
             {report.availabilityHistoryFrom
               ? t('missedSales.howItWorks', { date: fmtDate(report.availabilityHistoryFrom) })
               : t('missedSales.howItWorksNoHistory')}
           </p>
-
-          {report.lines.length === 0 ? (
-            <EmptyState title={t('missedSales.emptyTitle')} description={t('missedSales.emptyDesc')} />
-          ) : (
-            <Card className="rounded-3xl border">
-              <CardContent className="p-0">
-                <ul className="divide-border divide-y">
-                  {report.lines.map((line) => (
-                    <MissedRow key={line.vegetableId} line={line} />
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          )}
         </>
       )}
-    </div>
+    </PageShell>
   )
 }
 
-function Reason({ label, amount, plus = false }: { label: string; amount: string; plus?: boolean }) {
+function Reason({
+  label,
+  amount,
+  plus = false,
+}: {
+  label: string
+  amount: string
+  plus?: boolean
+}) {
   const zero = dec(amount).isZero()
   return (
-    <div className="flex items-baseline justify-between gap-3">
-      <span className={zero ? 'text-muted-foreground' : undefined}>{label}</span>
-      <span className={`money-num shrink-0 font-medium ${zero ? 'text-muted-foreground' : plus ? 'text-primary' : ''}`}>
+    <div className="flex items-baseline justify-between gap-3 py-2">
+      <dt className={zero ? 'text-muted-foreground' : undefined}>{label}</dt>
+      <dd
+        className={cn(
+          'money-num shrink-0 font-semibold',
+          zero ? 'text-muted-foreground' : plus && 'text-primary',
+        )}
+      >
         {plus ? '+' : ''}
         {formatPrice(amount)}
-      </span>
+      </dd>
     </div>
   )
 }
@@ -156,35 +231,50 @@ function MissedRow({ line }: { line: MissedSalesLineDto }) {
   const qty = (q: string) => formatQtyWithUnit(q, line.baseUnit, t)
 
   const parts: string[] = []
-  if (dec(line.shortPackedQty).gt(0)) parts.push(t('missedSales.part.shortPacked', { qty: qty(line.shortPackedQty) }))
-  if (dec(line.notPackedQty).gt(0)) parts.push(t('missedSales.part.notPacked', { qty: qty(line.notPackedQty) }))
-  if (dec(line.shopCancelledQty).gt(0)) parts.push(t('missedSales.part.shopCancelled', { qty: qty(line.shopCancelledQty) }))
+  if (dec(line.shortPackedQty).gt(0))
+    parts.push(t('missedSales.part.shortPacked', { qty: qty(line.shortPackedQty) }))
+  if (dec(line.notPackedQty).gt(0))
+    parts.push(t('missedSales.part.notPacked', { qty: qty(line.notPackedQty) }))
+  if (dec(line.shopCancelledQty).gt(0))
+    parts.push(t('missedSales.part.shopCancelled', { qty: qty(line.shopCancelledQty) }))
   if (dec(line.customerCancelledQty).gt(0))
     parts.push(t('missedSales.part.customerCancelled', { qty: qty(line.customerCancelledQty) }))
-  if (dec(line.expiredQty).gt(0)) parts.push(t('missedSales.part.expired', { qty: qty(line.expiredQty) }))
+  if (dec(line.expiredQty).gt(0))
+    parts.push(t('missedSales.part.expired', { qty: qty(line.expiredQty) }))
 
   return (
-    <li className="flex items-start justify-between gap-3 px-4 py-3" data-testid={`missed-${line.vegetableId}`}>
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium break-words">{name(line)}</span>
-          {line.unavailableDays > 0 && (
-            <Badge variant="warning" className="text-[11px]" data-testid={`missed-off-${line.vegetableId}`}>
-              {t('missedSales.offDays', { count: line.unavailableDays })}
-            </Badge>
-          )}
+    <tr data-testid={`missed-${line.vegetableId}`}>
+      <td>
+        <div className="flex items-center gap-2.5">
+          <VegetableImage nameEn={line.nameEn} size="xs" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-semibold break-words">{name(line)}</span>
+            {line.unavailableDays > 0 && (
+              <Badge variant="warning" data-testid={`missed-off-${line.vegetableId}`}>
+                {t('missedSales.offDays', { count: line.unavailableDays })}
+              </Badge>
+            )}
+          </div>
         </div>
-        {parts.length > 0 && <div className="text-muted-foreground text-xs break-words">{parts.join(' · ')}</div>}
+      </td>
+      <td data-wide="">
+        {parts.length > 0 && <p className="break-words">{parts.join(' · ')}</p>}
         {line.ordersAffected > 0 && (
-          <div className="text-muted-foreground text-xs">{t('missedSales.inOrders', { count: line.ordersAffected })}</div>
+          <p className="text-muted-foreground text-xs">
+            {t('missedSales.inOrders', { count: line.ordersAffected })}
+          </p>
         )}
-      </div>
-      <div
-        className={`money-num shrink-0 text-right font-semibold ${dec(line.missedAmount).gt(0) ? 'text-tomato' : 'text-muted-foreground'}`}
+      </td>
+      <td
+        data-main=""
+        className={cn(
+          'money-num text-right font-bold whitespace-nowrap',
+          dec(line.missedAmount).gt(0) ? 'text-tomato' : 'text-muted-foreground',
+        )}
         data-testid={`missed-amount-${line.vegetableId}`}
       >
         {formatPrice(line.missedAmount)}
-      </div>
-    </li>
+      </td>
+    </tr>
   )
 }

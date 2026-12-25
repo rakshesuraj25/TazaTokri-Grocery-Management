@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { HelpCircle, MessageCircle } from 'lucide-react'
+import { HelpCircle, MessageCircle, Share2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Panel } from '@/components/Panel'
 import { useAuthStore } from '@/features/auth/store'
 import type { OrderResponse } from '@/features/orders/types'
 import {
@@ -37,39 +37,26 @@ export function CustomerOrderWhatsAppBar({ order }: CustomerOrderWhatsAppBarProp
   const supportUrl = buildCustomerSupportWaUrl(order.id, order.status)
 
   return (
-    <Card
-      className="bg-secondary/45 flex flex-wrap items-center justify-between gap-3 p-4"
+    <Panel
+      title={t('notifications.orderWhatsAppTitle')}
+      icon={<MessageCircle className="text-primary" aria-hidden />}
+      description={t('notifications.orderWhatsAppHint')}
       data-testid="customer-order-whatsapp-bar"
     >
-      <div className="space-y-0.5">
-        <p className="font-display flex items-center gap-1.5 text-sm font-bold">
-          <MessageCircle className="text-primary size-4" aria-hidden />
-          {t('notifications.orderWhatsAppTitle', {
-            defaultValue: 'WhatsApp Order Updates & Support',
-          })}
-        </p>
-        <p className="text-muted-foreground text-xs">
-          {t('notifications.orderWhatsAppHint', {
-            defaultValue: 'Share this order status or message TazaTokri support on WhatsApp.',
-          })}
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline" size="sm" className="">
+      <div className="flex flex-wrap gap-2 [&>*]:grow">
+        <Button asChild variant="outline">
           <a href={shareUrl} target="_blank" rel="noopener noreferrer">
-            <MessageCircle className="size-4" aria-hidden />
-            {t('notifications.shareStatusWa', { defaultValue: 'Share status' })}
+            <Share2 className="size-4" aria-hidden />
+            {t('notifications.shareStatusWa')}
           </a>
         </Button>
-
-        <Button asChild variant="secondary" size="sm" className="">
+        <Button asChild variant="outline">
           <a href={supportUrl} target="_blank" rel="noopener noreferrer">
             <HelpCircle className="size-4" aria-hidden />
-            {t('notifications.orderSupportWa', { defaultValue: 'WhatsApp support' })}
+            {t('notifications.orderSupportWa')}
           </a>
         </Button>
       </div>
-    </Card>
+    </Panel>
   )
 }

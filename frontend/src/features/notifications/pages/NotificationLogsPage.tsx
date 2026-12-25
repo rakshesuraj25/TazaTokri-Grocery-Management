@@ -1,39 +1,48 @@
 import { useMemo, useState } from 'react'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Bell, CheckCircle2, MessageCircle, RefreshCw, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Bell,
-  CheckCircle2,
-  RefreshCw,
-  RotateCcw,
-  ShieldCheck,
-} from 'lucide-react'
 import { toast } from 'sonner'
+import { DataTable } from '@/components/DataTable'
+import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { FilterChips } from '@/components/Filters'
+import { PageShell, StickyBar } from '@/components/layout/PageShell'
+import { LoadMore } from '@/components/LoadMore'
+import { PageHeader } from '@/components/PageHeader'
+import { Panel } from '@/components/Panel'
+import { TableSkeleton } from '@/components/Skeletons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { EmptyState, ErrorState } from '@/components/EmptyState'
-import { PageHeader } from '@/components/PageHeader'
 import { toApiError } from '@/lib/api'
-import { fmtDate, fmtTime } from '@/lib/dates'
+import { fmtDateTime } from '@/lib/dates'
+import { nextPageOf } from '@/lib/paging'
 import { ownerNotificationsApi } from '../ownerApi'
 import type { NotificationStatus } from '../types'
+
+/** The server sends the messages in parts of this size (NotificationService.LOGS_PER_PAGE). */
+const PAGE_SIZE = 50
+
+const LANGUAGE_NAMES: Record<string, string> = { EN: 'English', MR: 'मराठी', HI: 'हिंदी' }
 
 export default function NotificationLogsPage() {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const [statusFilter, setStatusFilter] = useState<NotificationStatus | 'ALL'>('ALL')
+  const [status, setStatus] = useState<NotificationStatus | 'ALL'>('ALL')
 
-  const statusQuery = useQuery({
+  const providerQuery = useQuery({
     queryKey: ['owner', 'notifications', 'status'],
     queryFn: () => ownerNotificationsApi.getStatus(),
   })
+  const provider = providerQuery.data
 
-  const logsQuery = useQuery({
-    queryKey: ['owner', 'notifications', 'logs', statusFilter],
-    queryFn: () =>
-      ownerNotificationsApi.getLogs(statusFilter === 'ALL' ? undefined : statusFilter),
+  const logsQuery = useInfiniteQuery({
+    queryKey: ['owner', 'notifications', 'logs', status],
+    queryFn: ({ pageParam }) =>
+      ownerNotificationsApi.getLogs(status === 'ALL' ? undefined : status, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: nextPageOf(PAGE_SIZE),
   })
+  const logs = useMemo(() => logsQuery.data?.pages.flat() ?? [], [logsQuery.data])
 
   const retryMutation = useMutation({
     mutationFn: (logId: number) => ownerNotificationsApi.retry(logId),
@@ -44,91 +53,68 @@ export default function NotificationLogsPage() {
     onError: (err) => toast.error(toApiError(err).message),
   })
 
-  const logs = useMemo(() => logsQuery.data ?? [], [logsQuery.data])
-  const provider = statusQuery.data
-
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5">
+    <PageShell>
       <PageHeader
-        title={t('notifications.title')}
-        count={logs.length}
-        breadcrumbs={[
-          { label: t('settings.teamBreadcrumb') },
-          { label: t('nav.notifications') },
-        ]}
+        title={t('notifications.logTitle')}
+        breadcrumbs={[{ label: t('staff.groups.team') }, { label: t('nav.notifications') }]}
         actions={
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className=""
+            loading={logsQuery.isFetching && !logsQuery.isFetchingNextPage}
             onClick={() => void logsQuery.refetch()}
-            disabled={logsQuery.isFetching}
           >
-            <RefreshCw className={`size-4 ${logsQuery.isFetching ? 'animate-spin' : ''}`} aria-hidden />
+            <RefreshCw aria-hidden />
             {t('common.refresh')}
           </Button>
         }
       />
 
-      {/* Provider Config Status (never displays secrets) */}
       {provider && (
-        <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div className="flex items-center gap-3">
-            <div className="bg-secondary text-primary flex size-10 items-center justify-center rounded-xl">
-              <ShieldCheck className="size-5" aria-hidden />
-            </div>
-            <div>
-              <p className="font-display text-sm font-bold">
-                {t('notifications.cloudApiTitle')}
-              </p>
-              <p className="text-muted-foreground text-xs">
-                {t('notifications.shopSupport', { phone: provider.shopSupportPhone })} ·{' '}
-                {provider.cloudApiEnabled
-                  ? t('notifications.autoDispatchActive')
-                  : t('notifications.manualFallbackDesc')}
-              </p>
-            </div>
-          </div>
-          <Badge variant={provider.cloudApiEnabled ? 'success' : 'secondary'}>
-            {provider.cloudApiEnabled
-              ? t('notifications.cloudApiActiveBadge')
-              : t('notifications.manualFallbackBadge')}
-          </Badge>
-        </Card>
+        <Panel
+          title={t('notifications.cloudApiTitle')}
+          description={
+            provider.cloudApiEnabled
+              ? t('notifications.autoDispatchActive')
+              : t('notifications.manualFallbackDesc')
+          }
+          icon={<MessageCircle className="text-primary" aria-hidden />}
+          action={
+            <Badge variant={provider.cloudApiEnabled ? 'success' : 'secondary'}>
+              {provider.cloudApiEnabled
+                ? t('notifications.cloudApiActiveBadge')
+                : t('notifications.manualFallbackBadge')}
+            </Badge>
+          }
+        >
+          <p className="text-muted-foreground text-sm">
+            {t('notifications.shopSupport', { phone: provider.shopSupportPhone })}
+          </p>
+        </Panel>
       )}
 
-      {/* Status Filter Pills */}
-      <div className="flex flex-wrap gap-1.5">
-        {(
-          [
-            ['ALL', t('notifications.filterAll')],
-            ['SENT', t('notifications.filterSent')],
-            ['FAILED', t('notifications.filterFailed')],
-            ['PREPARED', t('notifications.filterPrepared')],
-            ['SKIPPED_NO_CONSENT', t('notifications.filterNoConsent')],
-          ] as const
-        ).map(([key, label]) => (
-          <Button
-            key={key}
-            type="button"
-            size="sm"
-            variant={statusFilter === key ? 'default' : 'outline'}
-            className="rounded-full text-xs"
-            onClick={() => setStatusFilter(key)}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <StickyBar>
+        <FilterChips
+          label={t('common.status')}
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: 'ALL', label: t('notifications.filterAll') },
+            ...(
+              ['SENT', 'FAILED', 'PREPARED', 'SKIPPED_NO_CONSENT', 'SKIPPED_DISABLED'] as const
+            ).map((value) => ({
+              value,
+              label: t(`notifications.status.${value}`),
+            })),
+          ]}
+        />
+      </StickyBar>
 
       {logsQuery.isLoading ? (
-        <div className="space-y-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="skeleton h-16 rounded-xl" />
-          ))}
-        </div>
-      ) : logsQuery.isError ? (
+        <TableSkeleton rows={8} cols={5} />
+      ) : logsQuery.isError && logs.length === 0 ? (
         <ErrorState onRetry={() => void logsQuery.refetch()} />
       ) : logs.length === 0 ? (
         <EmptyState
@@ -137,33 +123,33 @@ export default function NotificationLogsPage() {
           description={t('notifications.emptyDesc')}
         />
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-muted/50 text-xs uppercase">
-                <tr>
-                  <th className="px-3 py-2.5">{t('notifications.colOrder')}</th>
-                  <th className="px-3 py-2.5">{t('notifications.colEvent')}</th>
-                  <th className="px-3 py-2.5">{t('notifications.colChannel')}</th>
-                  <th className="px-3 py-2.5">{t('notifications.colStatus')}</th>
-                  <th className="px-3 py-2.5">{t('notifications.colDetails')}</th>
-                  <th className="px-3 py-2.5">{t('notifications.colTime')}</th>
-                  <th className="px-3 py-2.5 text-right">{t('notifications.colAction')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {logs.map((row) => (
-                  <tr key={row.id} className="hover:bg-muted/30">
-                    <td className="px-3 py-2.5 font-semibold">#{row.orderId}</td>
-                    <td className="px-3 py-2.5 text-xs">
+        <>
+          <DataTable compact stacked belowStickyBar aria-label={t('notifications.logTitle')}>
+            <thead>
+              <tr>
+                <th className="text-left">{t('notifications.colOrder')}</th>
+                <th className="text-left">{t('notifications.colEvent')}</th>
+                <th className="text-left">{t('notifications.colStatus')}</th>
+                <th className="text-left">{t('notifications.colChannel')}</th>
+                <th className="text-left">{t('notifications.colTime')}</th>
+                <th className="text-left">{t('notifications.colDetails')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {logs.map((row) => {
+                const canRetry =
+                  row.status === 'FAILED' &&
+                  row.channel === 'WHATSAPP_CLOUD_API' &&
+                  provider?.cloudApiEnabled
+                return (
+                  <tr key={row.id}>
+                    <td className="font-semibold">#{row.orderId}</td>
+                    <td>
                       {t(`notifications.eventType.${row.eventType}`, {
-                        defaultValue: row.eventType.replaceAll('_', ' '),
+                        defaultValue: row.eventType,
                       })}
                     </td>
-                    <td className="px-3 py-2.5 text-xs">
-                      {row.channel} ({row.language})
-                    </td>
-                    <td className="px-3 py-2.5">
+                    <td data-main="">
                       <Badge
                         variant={
                           row.status === 'SENT'
@@ -173,42 +159,56 @@ export default function NotificationLogsPage() {
                               : 'secondary'
                         }
                       >
-                        {row.status === 'SENT' && (
-                          <CheckCircle2 className="mr-1 size-3" aria-hidden />
-                        )}
-                        {row.status}
+                        {row.status === 'SENT' && <CheckCircle2 className="size-3" aria-hidden />}
+                        {t(`notifications.status.${row.status}`)}
                       </Badge>
                     </td>
-                    <td className="text-muted-foreground max-w-[220px] truncate px-3 py-2.5 text-xs">
-                      {row.errorDetail ?? '—'}
+                    <td className="text-muted-foreground">
+                      {t(`notifications.channel.${row.channel}`, { defaultValue: row.channel })} ·{' '}
+                      {LANGUAGE_NAMES[row.language] ?? row.language}
                     </td>
-                    <td className="text-muted-foreground px-3 py-2.5 text-xs">
-                      {fmtDate(row.createdAt)} {fmtTime(row.createdAt)}
+                    <td className="text-muted-foreground whitespace-nowrap">
+                      {fmtDateTime(row.createdAt)}
                     </td>
-                    <td className="px-3 py-2.5 text-right">
-                      {row.status === 'FAILED' &&
-                        row.channel === 'WHATSAPP_CLOUD_API' &&
-                        provider?.cloudApiEnabled && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="h-7 text-xs"
-                            disabled={retryMutation.isPending}
-                            onClick={() => retryMutation.mutate(row.id)}
-                          >
-                            <RotateCcw className="size-3" aria-hidden />
-                            {t('notifications.retryBtn')}
-                          </Button>
-                        )}
+                    <td data-wide="">
+                      {(row.errorDetail || canRetry) && (
+                        <span className="flex flex-wrap items-center gap-2">
+                          {row.errorDetail && (
+                            <span className="text-destructive min-w-0 break-words">
+                              {row.errorDetail}
+                            </span>
+                          )}
+                          {canRetry && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              loading={
+                                retryMutation.isPending && retryMutation.variables === row.id
+                              }
+                              onClick={() => retryMutation.mutate(row.id)}
+                            >
+                              <RotateCcw aria-hidden />
+                              {t('notifications.retryBtn')}
+                            </Button>
+                          )}
+                        </span>
+                      )}
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+                )
+              })}
+            </tbody>
+          </DataTable>
+          <LoadMore
+            shown={logs.length}
+            hasMore={logsQuery.hasNextPage}
+            onMore={() => void logsQuery.fetchNextPage()}
+            loading={logsQuery.isFetchingNextPage}
+            failed={logsQuery.isFetchNextPageError}
+          />
+        </>
       )}
-    </div>
+    </PageShell>
   )
 }

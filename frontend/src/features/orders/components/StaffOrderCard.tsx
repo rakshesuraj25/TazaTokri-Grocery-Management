@@ -1,25 +1,27 @@
 import { useTranslation } from 'react-i18next'
-import { Check, MessageCircle, Package, Truck, XCircle } from 'lucide-react'
+import { Check, MapPin, MessageCircle, Package, Truck, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { EstimatedAmount, MoneyDisplay } from '@/components/MoneyDisplay'
+import { MoneyDisplay } from '@/components/MoneyDisplay'
+import { ShortList } from '@/components/ShortList'
 import { StatusBadge } from '@/components/StatusBadge'
 import { VegetableImage } from '@/components/VegetableImage'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { useAuthStore } from '@/features/auth/store'
 import { useTriggerOrderNotification } from '@/features/notifications/hooks'
 import { mapOrderStatusToEvent } from '@/features/notifications/whatsappTemplates'
+import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
-import { fmtDate, fmtTime } from '@/lib/dates'
+import { fmtDateTime } from '@/lib/dates'
+import { formatAddressWithPincode } from '@/lib/address'
 import {
+  formatQtyWithUnit,
   translateDeliveryStatus,
   translatePaymentMethod,
   translatePaymentStatus,
 } from '@/lib/i18nFormatters'
-import { formatAddressWithPincode } from '@/lib/address'
-import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 import type { OrderResponse } from '../types'
 
 interface StaffOrderCardProps {
@@ -42,6 +44,7 @@ export function StaffOrderCard({
   onCancel,
 }: StaffOrderCardProps) {
   const { t } = useTranslation()
+  const { name } = useVegetableName()
   const triggerNotif = useTriggerOrderNotification()
   const activeRole = useAuthStore((s) => s.activeRole)
   const canCancelOrder =
@@ -79,113 +82,119 @@ export function StaffOrderCard({
   }
 
   return (
-    <Card className="border-border space-y-3 rounded-2xl p-4 shadow-[var(--shadow-card)]">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-lg font-bold">#{order.id}</h2>
+    <Card className="@container flex flex-col gap-3 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            <h2 className="font-display text-lg leading-none font-bold">#{order.id}</h2>
             {order.dailyToken && (
-              <Badge variant="secondary" className="font-mono font-bold">
+              <Badge variant="secondary" className="font-bold">
                 {t('orders.tokenPrefix', { token: order.dailyToken })}
               </Badge>
             )}
             <StatusBadge kind="order" status={order.status} />
-            {order.paymentStatus && (
-              <Badge variant="outline">
-                {t('orders.payPrefix')} {translatePaymentStatus(order.paymentStatus, t)}
-              </Badge>
-            )}
-            {order.deliveryStatus && (
-              <Badge variant="outline">
-                {t('orders.deliveryPrefix')} {translateDeliveryStatus(order.deliveryStatus, t)}
-              </Badge>
-            )}
-            <Badge variant="outline">{translatePaymentMethod(order.paymentMethod, t)}</Badge>
           </div>
-          <p className="text-muted-foreground mt-0.5 text-xs">
-            {formatAddressWithPincode(order.deliveryAddress, order.deliveryPincode)} ·{' '}
-            {fmtDate(order.deliveryDate)} · {fmtTime(order.createdAt)}
+          <p className="text-muted-foreground text-xs">
+            {t('staff.orders.orderedAt', { time: fmtDateTime(order.createdAt) })}
           </p>
         </div>
-
-        <div className="text-right">
-          {order.finalTotal !== null ? (
-            <div>
-              <span className="text-muted-foreground block text-xs">
-                {t('orders.finalBill')}
-              </span>
-              <MoneyDisplay
-                value={order.finalTotal}
-                className="font-display text-primary text-lg font-extrabold"
-              />
-            </div>
-          ) : (
-            <EstimatedAmount
-              value={order.estimatedTotal}
-              className="font-display text-primary text-lg font-extrabold"
-            />
-          )}
+        <div className="shrink-0 text-right">
+          <span className="text-muted-foreground block text-xs">
+            {order.finalTotal !== null ? t('orders.finalBill') : t('common.estimated')}
+          </span>
+          <MoneyDisplay
+            value={order.finalTotal ?? order.estimatedTotal}
+            className="font-display text-primary text-lg leading-tight font-extrabold"
+          />
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Badge variant="outline">{translatePaymentMethod(order.paymentMethod, t)}</Badge>
+        {order.paymentStatus && (
+          <Badge variant="outline">
+            {t('orders.payPrefix')} {translatePaymentStatus(order.paymentStatus, t)}
+          </Badge>
+        )}
+        {order.deliveryStatus && (
+          <Badge variant="outline">
+            {t('orders.deliveryPrefix')} {translateDeliveryStatus(order.deliveryStatus, t)}
+          </Badge>
+        )}
+      </div>
+
+      <div className="space-y-1 text-sm">
+        <p className="flex items-start gap-1.5">
+          <MapPin className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden />
+          <span className="min-w-0 break-words">
+            {formatAddressWithPincode(order.deliveryAddress, order.deliveryPincode)}
+          </span>
+        </p>
+        {order.deliveryInstructions && (
+          <p className="pl-5.5 font-medium break-words">
+            {t('delivery.board.note', { text: order.deliveryInstructions })}
+          </p>
+        )}
+      </div>
+
       {order.items.length > 0 && (
-        <ul className="border-border/70 grid grid-cols-1 gap-2.5 border-t pt-3 text-xs sm:grid-cols-2">
-          {order.items.map((item) => {
-            const meta = catalogById.get(String(item.vegetableId))
-            return (
-              <li
-                key={String(item.vegetableId)}
-                className="flex items-center gap-2.5 font-medium"
-              >
-                <VegetableImage
-                  nameEn={item.vegetableName}
-                  imageUrl={meta?.imageUrl}
-                  category={meta?.category}
-                  size="xs"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{item.vegetableName}</p>
-                  <p className="text-muted-foreground">
-                    {item.actualQuantity !== null
-                      ? t('staff.orders.packedVsOrdered', {
-                          actual: formatQtyWithUnit(item.actualQuantity, item.baseUnit, t),
-                          ordered: formatQtyWithUnit(item.quantity, item.baseUnit, t),
-                          defaultValue: '{{actual}} packed (ordered {{ordered}})',
-                        })
-                      : formatQtyWithUnit(item.quantity, item.baseUnit, t)}
-                  </p>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="border-border/70 border-t pt-3">
+          <ShortList
+            items={order.items}
+            limit={6}
+            className="grid grid-cols-1 gap-x-3 gap-y-2.5 divide-y-0 @[22rem]:grid-cols-2"
+          >
+            {(item) => {
+              const meta = catalogById.get(String(item.vegetableId))
+              return (
+                <li key={String(item.vegetableId)} className="flex min-w-0 items-center gap-2.5">
+                  <VegetableImage
+                    nameEn={item.vegetableName}
+                    imageUrl={meta?.imageUrl}
+                    category={meta?.category}
+                    alt=""
+                    size="xs"
+                  />
+                  <div className="min-w-0 flex-1 text-xs">
+                    <p className="text-sm leading-snug font-semibold break-words">
+                      {name({ nameEn: item.vegetableName })}
+                    </p>
+                    <p className="text-muted-foreground">
+                      {item.actualQuantity !== null
+                        ? t('staff.orders.packedVsOrdered', {
+                            actual: formatQtyWithUnit(item.actualQuantity, item.baseUnit, t),
+                            ordered: formatQtyWithUnit(item.quantity, item.baseUnit, t),
+                          })
+                        : formatQtyWithUnit(item.quantity, item.baseUnit, t)}
+                    </p>
+                  </div>
+                </li>
+              )
+            }}
+          </ShortList>
+        </div>
       )}
 
-      <div className="border-border/70 flex flex-wrap items-center gap-2 border-t pt-2.5">
+      <div className="border-border/70 mt-auto flex flex-wrap items-center gap-2 border-t pt-3">
         {order.status === 'PLACED' && (
-          <Button
-            size="sm"
-            loading={confirmPending}
-            onClick={() => onConfirm(order)}
-            className="rounded-full"
-          >
-            <Check className="size-4" />
+          <Button size="sm" loading={confirmPending} onClick={() => onConfirm(order)}>
+            <Check aria-hidden />
             {t('staff.orders.confirm')}
           </Button>
         )}
 
         {order.status === 'CONFIRMED' && (
-          <Button size="sm" onClick={() => onPack(order)} className="rounded-full">
-            <Package className="size-4" />
+          <Button size="sm" onClick={() => onPack(order)}>
+            <Package aria-hidden />
             {t('staff.orders.pack')}
           </Button>
         )}
 
         {(order.status === 'PACKED' || order.status === 'OUT_FOR_DELIVERY') && (
-          <Button size="sm" onClick={() => onAssign(order)} className="rounded-full">
-            <Truck className="size-4" />
+          <Button size="sm" onClick={() => onAssign(order)}>
+            <Truck aria-hidden />
             {order.status === 'OUT_FOR_DELIVERY'
-              ? t('delivery.reassignBtn', { defaultValue: 'Reassign' })
+              ? t('delivery.reassignBtn')
               : t('staff.orders.assign')}
           </Button>
         )}
@@ -196,10 +205,9 @@ export function StaffOrderCard({
           size="sm"
           loading={triggerNotif.isPending}
           onClick={handleWhatsAppUpdate}
-          className=""
         >
-          <MessageCircle className="size-4" />
-          {t('notifications.whatsappUpdateBtn', { defaultValue: 'WhatsApp update' })}
+          <MessageCircle aria-hidden />
+          {t('notifications.whatsappUpdateBtn')}
         </Button>
 
         {canCancelOrder && (
@@ -209,7 +217,7 @@ export function StaffOrderCard({
             className="text-destructive ml-auto"
             onClick={() => onCancel(order)}
           >
-            <XCircle className="size-4" />
+            <XCircle aria-hidden />
             {t('staff.orders.cancel')}
           </Button>
         )}

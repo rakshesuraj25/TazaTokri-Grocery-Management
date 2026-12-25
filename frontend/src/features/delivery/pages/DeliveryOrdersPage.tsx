@@ -1,12 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle2, MapPin, Phone, RefreshCw, Truck, Wallet, WifiOff } from 'lucide-react'
+import {
+  Bike,
+  CheckCircle2,
+  ClipboardList,
+  MapPin,
+  Phone,
+  RefreshCw,
+  Truck,
+  Wallet,
+  WifiOff,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { CardGrid, PageShell } from '@/components/layout/PageShell'
 import { PageHeader } from '@/components/PageHeader'
-import { Stat } from '@/components/Stat'
+import { Panel } from '@/components/Panel'
+import { ListSkeleton } from '@/components/Skeletons'
+import { Stat, StatGrid } from '@/components/Stat'
+import { fmtTime } from '@/lib/dates'
+import { cn } from '@/lib/utils'
 import { toApiError } from '@/lib/api'
 import { dec, formatMoney, sumMoney } from '@/lib/money'
 import { useMyDeliveryDay, useMyDeliveryOrders, useStartDelivery } from '../hooks'
@@ -44,16 +58,18 @@ export default function DeliveryOrdersPage() {
 
   if (orders.isPending || orders.isLoading) {
     return (
-      <div className="space-y-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="skeleton h-44 rounded-2xl" />
-        ))}
-      </div>
+      <PageShell>
+        <ListSkeleton rows={3} />
+      </PageShell>
     )
   }
 
   if (orders.isError) {
-    return <ErrorState onRetry={() => void orders.refetch()} />
+    return (
+      <PageShell>
+        <ErrorState onRetry={() => void orders.refetch()} />
+      </PageShell>
+    )
   }
 
   const list = orders.data ?? []
@@ -104,179 +120,182 @@ export default function DeliveryOrdersPage() {
     : ''
 
   return (
-    <div
-      className={`space-y-4 ${activeOrder ? 'pb-24 sm:pb-4' : ''}`}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
-      {!isOnline && (
-        <div
-          role="alert"
-          className="bg-destructive/10 border-destructive/30 text-destructive flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold"
-        >
-          <WifiOff className="size-4 shrink-0" aria-hidden />
-          <span>
-            {t('delivery.offlineNotice', {
-              defaultValue: 'You are offline. Status updates are paused until connection returns.',
-            })}
-          </span>
-        </div>
-      )}
-      {orders.isStale && isOnline && orders.dataUpdatedAt > 0 && (
-        <div className="bg-secondary/70 border-border text-muted-foreground flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs">
-          <span>
-            {t('delivery.lastSynced', {
-              time: new Date(orders.dataUpdatedAt).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              }),
-              defaultValue: `Last synced at ${new Date(orders.dataUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
-            })}
-          </span>
-          <button
-            type="button"
-            onClick={() => void orders.refetch()}
-            className="text-primary font-semibold underline-offset-2 hover:underline"
+    <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+      <PageShell className={cn('pb-10', activeOrder && 'pb-24 sm:pb-10')}>
+        {!isOnline && (
+          <p
+            role="alert"
+            className="bg-tomato-light text-tomato flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold"
           >
-            {t('common.refresh', { defaultValue: 'Refresh' })}
-          </button>
-        </div>
-      )}
-      <PageHeader
-        serif
-        title={t('delivery.title')}
-        subtitle={t('delivery.pullToRefreshHint', {
-          defaultValue: 'Pull down or tap refresh for new drops',
-        })}
-        actions={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void orders.refetch()}
-            disabled={orders.isFetching}
-            className="rounded-full"
-          >
-            <RefreshCw className={`size-4 ${orders.isFetching ? 'animate-spin' : ''}`} />
-            {t('common.refresh', { defaultValue: 'Refresh' })}
-          </Button>
-        }
-      />
+            <WifiOff className="size-4 shrink-0" aria-hidden />
+            {t('delivery.offlineNotice')}
+          </p>
+        )}
 
-      {/* Day summary strip */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <Stat label={t('delivery.summaryAssigned', { defaultValue: 'Assigned' })} value={assignedCount} />
-        <Stat label={t('delivery.summaryActive', { defaultValue: 'Out now' })} value={outCount} />
-        <Stat label={t('delivery.summaryDone', { defaultValue: 'Done' })} value={doneCount} />
-        <Stat
-          label={t('delivery.summaryCollect', { defaultValue: 'To collect' })}
-          value={formatMoney(cashToCollect)}
-          tone="warning"
-        />
-      </div>
-
-      {list.length === 0 ? (
-        <EmptyState
-          icon={<Truck className="size-10" aria-hidden />}
-          title={t('delivery.noOrders')}
-          actionLabel={t('delivery.refresh', { defaultValue: 'Refresh deliveries' })}
-          onAction={() => void orders.refetch()}
-        />
-      ) : assignedCount === 0 && outCount === 0 ? (
-        <EmptyState
-          icon={<CheckCircle2 className="text-primary size-10" aria-hidden />}
-          title={t('delivery.allCaughtUp', { defaultValue: 'All assigned deliveries finished!' })}
-          description={t('delivery.allCaughtUpHint', {
-            defaultValue: 'Refresh later to check if more orders are assigned.',
-          })}
-        />
-      ) : null}
-
-      {list.map((order) => (
-        <DeliveryOrderCard
-          key={String(order.orderId)}
-          order={order}
-          startPending={startDelivery.isPending}
-          disabledOffline={!isOnline}
-          onStart={(id) =>
-            startDelivery.mutate(id, {
-              onError: (err) => toast.error(toApiError(err).message),
-            })
-          }
-          onDeliver={setDeliverTarget}
-          onFail={setFailTarget}
-          expanded={list.length === 1 || isOpen(order)}
-          onToggle={
-            list.length > 1
-              ? () =>
-                  setManualOpen((m) => ({ ...m, [String(order.orderId)]: !isOpen(order) }))
+        <PageHeader
+          serif
+          title={t('delivery.title')}
+          subtitle={
+            orders.dataUpdatedAt > 0
+              ? t('delivery.lastSynced', {
+                  time: fmtTime(new Date(orders.dataUpdatedAt).toISOString()),
+                })
               : undefined
           }
+          actions={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              title={t('delivery.pullToRefreshHint')}
+              onClick={() => void orders.refetch()}
+              disabled={orders.isFetching}
+              className="pointer-coarse:h-11"
+            >
+              <RefreshCw
+                className={cn('size-4', orders.isFetching && 'animate-spin')}
+                aria-hidden
+              />
+              {t('common.refresh')}
+            </Button>
+          }
         />
-      ))}
 
-      {myDay.data && (
-        <Card
-          data-testid="rider-day-card"
-          className="border-border space-y-2 rounded-2xl p-4 shadow-[var(--shadow-card)]"
+        <StatGrid>
+          <Stat
+            label={t('delivery.summaryAssigned')}
+            value={assignedCount}
+            icon={<ClipboardList />}
+          />
+          <Stat label={t('delivery.summaryActive')} value={outCount} icon={<Bike />} />
+          <Stat
+            label={t('delivery.summaryDone')}
+            value={doneCount}
+            icon={<CheckCircle2 />}
+            tone="positive"
+          />
+          <Stat
+            label={t('delivery.summaryCollect')}
+            value={formatMoney(cashToCollect)}
+            icon={<Wallet />}
+            tone="warning"
+          />
+        </StatGrid>
+
+        <div
+          className={cn(
+            'grid grid-cols-1 items-start gap-4',
+            myDay.data && 'lg:grid-cols-[minmax(0,1fr)_21rem]',
+          )}
         >
-          <h2 className="flex items-center gap-2 text-sm font-bold">
-            <Wallet className="text-primary size-4" aria-hidden />
-            {t('delivery.dayTitle')}
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            {t('delivery.dayCounts', {
-              delivered: myDay.data.deliveredToday,
-              failed: myDay.data.failedToday,
-            })}
-          </p>
-          <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="text-muted-foreground">{t('delivery.dayCashToday')}</span>
-            <span className="money-num font-semibold">
-              {formatMoney(myDay.data.cashCollectedToday)}
-            </span>
+          <div className="min-w-0 space-y-4">
+            {list.length === 0 ? (
+              <EmptyState
+                icon={<Truck className="size-10" aria-hidden />}
+                title={t('delivery.noOrders')}
+                actionLabel={t('delivery.refresh')}
+                onAction={() => void orders.refetch()}
+              />
+            ) : (
+              assignedCount === 0 &&
+              outCount === 0 && (
+                <EmptyState
+                  icon={<CheckCircle2 className="text-primary size-10" aria-hidden />}
+                  title={t('delivery.allCaughtUp')}
+                  description={t('delivery.allCaughtUpHint')}
+                />
+              )
+            )}
+
+            <CardGrid min="23rem" className="items-start">
+              {list.map((order) => (
+                <DeliveryOrderCard
+                  key={String(order.orderId)}
+                  order={order}
+                  startPending={startDelivery.isPending}
+                  disabledOffline={!isOnline}
+                  onStart={(id) =>
+                    startDelivery.mutate(id, {
+                      onError: (err) => toast.error(toApiError(err).message),
+                    })
+                  }
+                  onDeliver={setDeliverTarget}
+                  onFail={setFailTarget}
+                  expanded={list.length === 1 || isOpen(order)}
+                  onToggle={
+                    list.length > 1
+                      ? () =>
+                          setManualOpen((m) => ({ ...m, [String(order.orderId)]: !isOpen(order) }))
+                      : undefined
+                  }
+                />
+              ))}
+            </CardGrid>
           </div>
-          <div className="bg-turmeric-light text-turmeric-foreground flex items-baseline justify-between gap-3 rounded-xl px-3 py-2.5">
-            <span className="text-sm font-semibold">{t('delivery.dayHandOver')}</span>
-            <span className="money-num font-display text-xl font-extrabold" data-testid="rider-hand-over">
-              {formatMoney(myDay.data.cashToHandOver)}
-            </span>
-          </div>
-          <p className="text-muted-foreground text-xs">{t('delivery.dayHandOverHint')}</p>
-        </Card>
-      )}
+
+          {myDay.data && (
+            <Panel
+              title={t('delivery.dayTitle')}
+              icon={<Wallet className="text-primary" aria-hidden />}
+              description={t('delivery.dayCounts', {
+                delivered: myDay.data.deliveredToday,
+                failed: myDay.data.failedToday,
+              })}
+              className="lg:sticky lg:top-18"
+              data-testid="rider-day-card"
+            >
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="text-muted-foreground">{t('delivery.dayCashToday')}</span>
+                <span className="money-num font-semibold">
+                  {formatMoney(myDay.data.cashCollectedToday)}
+                </span>
+              </div>
+              <div className="bg-turmeric-light text-turmeric-foreground flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg px-3 py-2.5">
+                <span className="text-sm font-semibold">{t('delivery.dayHandOver')}</span>
+                <span
+                  className="money-num font-display text-xl font-extrabold"
+                  data-testid="rider-hand-over"
+                >
+                  {formatMoney(myDay.data.cashToHandOver)}
+                </span>
+              </div>
+              <p className="text-muted-foreground text-xs">{t('delivery.dayHandOverHint')}</p>
+            </Panel>
+          )}
+        </div>
+      </PageShell>
 
       {activeOrder && (
         <div
           data-testid="delivery-active-thumb-bar"
-          className="bg-card/95 border-border fixed inset-x-0 bottom-0 z-30 border-t px-3.5 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden"
+          className="bg-card border-border fixed inset-x-0 bottom-0 z-30 border-t px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:hidden"
         >
-          <div className="mx-auto flex max-w-2xl items-center gap-2">
+          <div className="flex items-center gap-2">
             {activePhone && (
-              <Button asChild variant="outline" size="lg" className="min-h-12 rounded-xl px-3">
+              <Button asChild variant="outline" size="lg" className="px-3.5">
                 <a href={`tel:${activePhone}`} aria-label={t('delivery.callCustomer')}>
-                  <Phone className="size-4" />
+                  <Phone className="size-4.5" aria-hidden />
                 </a>
               </Button>
             )}
-            <Button asChild variant="outline" size="lg" className="min-h-12 rounded-xl px-3">
+            <Button asChild variant="outline" size="lg" className="px-3.5">
               <a
                 href={activeMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t('delivery.openMaps')}
               >
-                <MapPin className="size-4" />
+                <MapPin className="size-4.5" aria-hidden />
               </a>
             </Button>
             <Button
               size="lg"
               disabled={!isOnline}
               onClick={() => setDeliverTarget(activeOrder)}
-              className="min-h-12 flex-1 rounded-xl font-semibold"
+              className="min-w-0 flex-1 font-semibold"
             >
-              <CheckCircle2 className="size-4" />
-              #{activeOrder.orderId} · {t('delivery.deliver')}
+              <CheckCircle2 className="size-4.5" aria-hidden />#{activeOrder.orderId} ·{' '}
+              {t('delivery.deliver')}
             </Button>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { combosApi } from './api'
 import type { ComboUpsertRequest } from './types'
 
@@ -8,12 +8,13 @@ export const comboKeys = {
   staff: () => [...comboKeys.all, 'staff'] as const,
 }
 
+export const publicCombosQuery = queryOptions({
+  queryKey: comboKeys.public(),
+  queryFn: () => combosApi.listPublic(),
+})
+
 export function usePublicCombos(enabled = true) {
-  return useQuery({
-    queryKey: comboKeys.public(),
-    queryFn: () => combosApi.listPublic(),
-    enabled,
-  })
+  return useQuery({ ...publicCombosQuery, enabled })
 }
 
 export function useStaffCombos(enabled = true) {

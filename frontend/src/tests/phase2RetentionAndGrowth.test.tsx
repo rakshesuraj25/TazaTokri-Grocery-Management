@@ -135,20 +135,12 @@ describe('Phase 2 — WhatsApp Communication, Combo Packs, Recurring Baskets & R
         </div>,
       )
 
-      await waitFor(() => {
-        expect(screen.getByTestId('notification-preferences-card')).toHaveTextContent(
-          /opted out/i,
-        )
-      })
-
-      const toggle = screen.getByRole('switch', { name: /enable whatsapp notifications/i })
+      const toggle = await screen.findByRole('switch', { name: /enable whatsapp notifications/i })
+      expect(toggle).not.toBeChecked()
+      // The saved language has loaded
+      await waitFor(() => expect(screen.getByRole('radio', { name: 'मराठी' })).toBeChecked())
       fireEvent.click(toggle)
-
-      await waitFor(() => {
-        expect(screen.getByTestId('notification-preferences-card')).toHaveTextContent(
-          /opted in/i,
-        )
-      })
+      await waitFor(() => expect(toggle).toBeChecked())
 
       expect(screen.getByTestId('customer-order-whatsapp-bar')).toBeInTheDocument()
       expect(screen.getByRole('link', { name: /share status/i })).toHaveAttribute(

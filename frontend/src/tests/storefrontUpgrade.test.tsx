@@ -51,7 +51,7 @@ describe('Premium Customer Storefront UI', () => {
   })
 
   it('renders ShopHero with dedicated hero produce photography and fallback on error', () => {
-    renderWithProviders(<ShopHero featuredVegetables={[sampleVeg]} />)
+    renderWithProviders(<ShopHero />)
     const heroImg = screen.getByRole('img', { name: /freshness for every home/i })
     expect(heroImg).toHaveAttribute('src', '/hero-produce.jpg')
 
