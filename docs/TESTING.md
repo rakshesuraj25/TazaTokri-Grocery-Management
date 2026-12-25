@@ -27,12 +27,14 @@ npm run build
 
 **Backend** (`backend/`):
 
+With Docker Desktop running, this is the whole suite, the same as on GitHub (about 3 minutes):
+
 ```powershell
-./mvnw test
+./mvnw test "-Dmysql.tests=docker"
 ```
 
-Tests that use a real database need MySQL 8.4 with the test databases and user that
-[ci.yml](../.github/workflows/ci.yml) creates. Without them, run the plain unit tests only, for example:
+`MySqlForTests` starts an empty MySQL 8.4 in Docker on port 3307 and removes it afterwards. It never touches the
+live database or the one you develop with. Without Docker, run the plain unit tests only, for example:
 
 ```powershell
 ./mvnw test "-Dtest=CustomerListTests,DaySummaryTests" "-Dsurefire.failIfNoSpecifiedTests=false"
@@ -43,7 +45,7 @@ Tests that use a real database need MySQL 8.4 with the test databases and user t
 | Workflow | Job | What it checks |
 | --- | --- | --- |
 | TazaTokri Full-Stack CI | Frontend | Typecheck, lint, the 36 vegetable photos, unit tests (Vitest), production build, browser tests (Playwright) |
-| TazaTokri Full-Stack CI | Backend | Compiles and runs every JUnit test against a fresh MySQL 8.4 |
+| TazaTokri Full-Stack CI | Backend | Compiles and runs every JUnit test; `MySqlForTests` starts a fresh MySQL 8.4, as on a PC |
 | Dependency scan | Frontend production packages | `npm audit --omit=dev`, fails on high or critical |
 | Dependency scan | Backend runtime libraries | Checks every runtime library against the OSV database, fails on high or critical |
 
@@ -56,8 +58,16 @@ failed download) can be re-run; a real failure gets fixed.
 | Kind | Where | Use it for |
 | --- | --- | --- |
 | Frontend unit and screen tests | `frontend/src/tests/*.test.tsx` (Vitest + Testing Library) | A component or page renders the right thing for given data, in each language |
-| Browser tests | `frontend/tests/e2e/*.spec.ts` (Playwright, desktop and phone Chrome) | Whole journeys: customer order, staff packing, rider delivery |
+| Browser tests | `frontend/tests/e2e/*.spec.ts` (Playwright, desktop and phone Chrome) | Whole journeys: customer order, counter bill (also without internet), buy list to purchase, rider delivery, pages that must fit a small phone |
 | Backend tests | `backend/src/test/java/com/tazatokri/` (JUnit + Spring Boot) | Business rules, money, stock, security and database behaviour |
+
+**The API document.** [docs/api](api/ENDPOINTS.md) lists every address of the backend and who may call it.
+`ApiDocumentRealMySqlTest` fails when the code and that list differ. If the change is on purpose, write it again and
+commit it with your change:
+
+```powershell
+./mvnw test "-Dtest=ApiDocument*" "-Dmysql.tests=docker" "-Dapi.docs=write"
+```
 
 Write the test with the change. Every change to money, stock, refunds or permissions needs a backend test.
 Test data is always made up: no real names or phone numbers.
