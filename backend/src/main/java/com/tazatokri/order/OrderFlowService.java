@@ -25,6 +25,7 @@ import com.tazatokri.inventory.MovementType;
 import com.tazatokri.loyalty.LoyaltyService;
 import com.tazatokri.payment.PaymentService;
 import com.tazatokri.retention.PromoOfferService;
+import com.tazatokri.user.PhoneCheckLookup;
 import com.tazatokri.user.UserRepository;
 
 @Service
@@ -118,8 +119,24 @@ public class OrderFlowService {
                     : orders.findByDeliveryDateAndStatusOrderByIdDesc(d, status);
         }
 
+        return forStaff(list);
+    }
+
+    private PhoneCheckLookup phoneChecks;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPhoneChecks(PhoneCheckLookup phoneChecks) {
+        this.phoneChecks = phoneChecks;
+    }
+
+    /** What staff see: the order, and whether the shop has checked the customer's number. */
+    private List<OrderResponse> forStaff(List<CustomerOrder> list) {
+        if (phoneChecks == null) {
+            return list.stream().map(o -> OrderResponse.from(o, true)).toList();
+        }
+        Set<Long> checked = phoneChecks.checkedAmong(list.stream().map(CustomerOrder::getCustomerId).toList());
         return list.stream()
-                .map(o -> OrderResponse.from(o, true))
+                .map(o -> OrderResponse.from(o, true).withPhoneChecked(checked.contains(o.getCustomerId())))
                 .toList();
     }
 
@@ -131,10 +148,8 @@ public class OrderFlowService {
         if (start.isAfter(end)) {
             throw new BadRequestException("'from' date must not be after 'to' date");
         }
-        return orders.findByTokenDateBetweenAndTokenNumberIsNotNullOrderByTokenDateDescTokenNumberDesc(start, end)
-                .stream()
-                .map(o -> OrderResponse.from(o, true))
-                .toList();
+        return forStaff(orders
+                .findByTokenDateBetweenAndTokenNumberIsNotNullOrderByTokenDateDescTokenNumberDesc(start, end));
     }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -150,12 +165,9 @@ public class OrderFlowService {
     @Transactional(readOnly = true)
     public OrderResponse getForStaff(Long id) {
 
-        return OrderResponse.from(
-                orders.findWithDetailsById(id)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException("Order not found: " + id)),
-                true
-        );
+        CustomerOrder order = orders.findWithDetailsById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
+        return forStaff(List.of(order)).get(0);
     }
 
     @Transactional(readOnly = true)

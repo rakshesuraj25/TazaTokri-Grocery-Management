@@ -37,6 +37,7 @@ import { useFavouritesStore } from '@/features/catalog/favouritesStore'
 import { usePublicVegetables } from '@/features/catalog/hooks'
 import { NotificationPreferencesCard } from '@/features/notifications/components/NotificationPreferencesCard'
 import { useCustomerOrders } from '@/features/orders/hooks'
+import { PhoneCheckCard } from '@/features/customer-help/components/PhoneCheckCard'
 import { buildUsualVegetables, mapOrderItemsToCart } from '@/features/orders/orderAgain'
 import { isPincodeServiceable } from '@/lib/businessRules'
 import { fmtDate } from '@/lib/dates'
@@ -251,6 +252,7 @@ export default function AccountPage() {
         </div>
 
         <div className="min-w-0 space-y-4 lg:max-xl:col-span-2">
+          <PhoneCheckCard />
           <NotificationPreferencesCard />
           <Panel
             title={t('account.securityTitle')}

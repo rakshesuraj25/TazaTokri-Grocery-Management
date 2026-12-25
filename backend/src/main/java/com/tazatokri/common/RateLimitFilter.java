@@ -94,6 +94,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if ("POST".equalsIgnoreCase(method) && "/api/auth/reset-password".equals(uri)) {
             return new Rule("auth_reset_password", 10, 300, false);
         }
+        if ("POST".equalsIgnoreCase(method) && "/api/client-errors".equals(uri)) {
+            return new Rule("client_errors", 10, 300, false);
+        }
         if ("POST".equalsIgnoreCase(method) && uri.startsWith("/api/account/")) {
             return new Rule("account_security", 10, 300, true);
         }

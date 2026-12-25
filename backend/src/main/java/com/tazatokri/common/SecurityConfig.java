@@ -83,6 +83,9 @@ public class SecurityConfig {
 
                 .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
 
+                // Crash reports from the web app; rate limited and cleaned of personal data
+                .requestMatchers(HttpMethod.POST, "/api/client-errors").permitAll()
+
                 // Razorpay webhook: no JWT required
                 .requestMatchers(
                     HttpMethod.POST,

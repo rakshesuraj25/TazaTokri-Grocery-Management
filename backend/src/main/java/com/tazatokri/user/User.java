@@ -2,6 +2,7 @@ package com.tazatokri.user;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import jakarta.persistence.CollectionTable;
@@ -52,5 +53,20 @@ public class User {
 
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt = LocalDateTime.now();
+
+	/** When the shop checked that this number belongs to the account; null = not checked. */
+	private LocalDateTime phoneCheckedAt;
+
+	/** Who checked it (user id). */
+	private Long phoneCheckedBy;
+
+	/** A new number has not been checked yet, whoever changes it. */
+	public void setPhone(String phone) {
+		if (!Objects.equals(this.phone, phone)) {
+			phoneCheckedAt = null;
+			phoneCheckedBy = null;
+		}
+		this.phone = phone;
+	}
 
 }

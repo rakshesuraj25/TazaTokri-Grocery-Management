@@ -12,6 +12,8 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import jakarta.annotation.PreDestroy;
+
 @Component
 public class SentryErrorReporter {
 
@@ -30,6 +32,7 @@ public class SentryErrorReporter {
 	private final String environment;
 	private final double tracesSampleRate;
 	private final List<CapturedErrorEvent> recentEvents = new CopyOnWriteArrayList<>();
+	private final SentrySender sender;
 
 	public SentryErrorReporter(
 			@Value("${app.sentry.dsn:}") String dsn,
@@ -38,10 +41,24 @@ public class SentryErrorReporter {
 		this.dsn = dsn != null ? dsn.trim() : "";
 		this.environment = (environment == null || environment.isBlank()) ? "development" : environment.trim();
 		this.tracesSampleRate = Math.max(0.0, Math.min(1.0, tracesSampleRate));
+		this.sender = SentrySender.forDsn(this.dsn, this.environment);
+	}
+
+	/** A crash in the web app. Ignored when Sentry is off, so strangers cannot fill the server log. */
+	public void captureClientError(String category, String page, String message, String stack) {
+		if (sender != null) {
+			sender.send(new SentrySender.Report("javascript", category, page, "none", "WebAppError", message, stack,
+					List.of()));
+		}
+	}
+
+	@PreDestroy
+	void stop() {
+		if (sender != null) sender.close();
 	}
 
 	public boolean isEnabled() {
-		return !dsn.isBlank();
+		return sender != null;
 	}
 
 	public String getEnvironment() {
@@ -75,6 +92,10 @@ public class SentryErrorReporter {
 		String exType = ex != null ? ex.getClass().getSimpleName() : "UnknownException";
 		log.error("error_event corrId={} env={} category={} endpoint={} exception={} msg={}",
 				corrId, environment, category, scrubbedEndpoint, exType, scrubbedMsg, ex);
+		if (sender != null) {
+			sender.send(new SentrySender.Report("java", category, scrubbedEndpoint, corrId, exType, scrubbedMsg, null,
+					ex != null ? List.of(ex.getStackTrace()) : List.of()));
+		}
 		return event;
 	}
 

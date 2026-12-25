@@ -5,10 +5,12 @@ import { handleUnauthorized } from './features/auth/sessionExpiry'
 import { queryClient } from './app/providers'
 import { i18nReady } from './i18n/index'
 import './styles/globals.css'
+import { initFrontendMonitoring } from './lib/sentry'
 import { initTheme } from './lib/theme'
 
 // Apply light/dark before the first render (follows the device unless the user chose).
 initTheme()
+initFrontendMonitoring()
 
 /** Global 401 handler: the API client dispatches `auth:unauthorized`. */
 window.addEventListener('auth:unauthorized', () => {
