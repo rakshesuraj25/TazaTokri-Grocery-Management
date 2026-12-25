@@ -88,8 +88,9 @@ Never send passwords or keys in chat. You type them into the website yourself.
 
 **Phase 12: Code quality and learning**
 
-- [ ] 12.1 Split `DeliveryService`
-- [ ] 12.2 API documents (OpenAPI)
-- [ ] 12.3 MySQL tests on the PC (Testcontainers)
-- [ ] 12.4 More browser tests; update old libraries one by one
-- [ ] 12.5 SQL Server on a practice branch, never live
+- [x] 12.1 Split `DeliveryService` (1,162 lines became 479, plus four small files; no behaviour changed)
+- [x] 12.2 API documents ([docs/api](api/ENDPOINTS.md); a test keeps them the same as the code)
+- [x] 12.3 MySQL tests on the PC (Testcontainers; GitHub uses the same starter)
+- [x] 12.4 Browser tests from 3 to 8; libraries with security notes updated
+- [x] 12.5 SQL Server on the branch `practice-sql-server`, never live (tables, sample data and queries; the app itself
+  does not run on it)

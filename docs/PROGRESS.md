@@ -24,6 +24,8 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 8 | Correct stock: daily count, counter reserve, replacements, real wastage | ✅ Built; not live yet |
 | 9 | More customers: phone alerts, price poster, arrived today, cash limit | ✅ Built; not live yet |
 | 10 | Fast and offline: list kept in memory, counter billing without internet | ✅ Built; not live yet |
+| 11 | Smarter buying: weekday and festival forecast, price effect, bill photo score, AI test | ✅ Built; not live yet |
+| 12 | Code quality: smaller delivery files, API documents, MySQL tests on the PC, updated libraries | ✅ Built; not live yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -169,8 +171,10 @@ offers by area.
 
 **Next upkeep items:**
 
-- [ ] The remaining 12 npm findings need major upgrades (Vitest, Vite, jsdom, i18next); plan them one at a time
-- [ ] Make the browser tests less sensitive to a slow first page load
+- [ ] Three moderate npm findings are left, in the tool that builds the offline part (never sent to customers). They go
+  away with Vite 8, which replaces the build engine: `vite.config.ts` is tuned by hand for the current one, so plan it
+  as its own task and measure the start time before and after
+- [ ] Other big versions that wait without hurry: Spring Boot 4.2, Recharts 3, ESLint 10, TypeScript 7
 - [ ] Check *Retention & Promos* and the supplier detail page at phone width with real-looking data
 - [ ] Old branch `add-db-backup` is unmerged; decide whether to keep it
 - [ ] By 31 Mar 2027: check for a fixed `jjwt` (advisory GHSA-j78m-9g88-c867). The scan accepts it until then;
@@ -254,6 +258,20 @@ Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
 - **Test the assistant** (Store Settings): 20 fixed questions in three languages, asked one by one. It checks whether the
   right data was used and whether the assistant says "I don't know" when it should.
 - Migration `V29` (two empty columns, `ai_extraction_logs.lines_checked` and `lines_right`).
+
+## Phase 12 — Code quality ✅ built, not live yet
+
+- **Delivery code in five files**: `DeliveryService` (the steps), `DeliveryBoard` (lists), `DeliveryCodes` (customer's
+  code), `DeliveryPhotos` (photos at the door), `DeliveryAccess` (who may do what). The tests did not change.
+- **API document** ([docs/api](api/ENDPOINTS.md)): 216 addresses with the roles that may call them; 16 are open without
+  sign-in. It is made by a test, so the live app has no such page.
+- **All backend tests on a PC**: `MySqlForTests` starts an empty MySQL in Docker. GitHub uses the same way.
+- **Browser tests**: a cash bill sent exactly once, a bill without internet, buy list to purchase form, staff kept out of
+  owner pages, customer pages on a 360 px phone in three languages.
+- **Libraries**: Spring Boot 4.1.4, Razorpay, AWS, JJWT; i18next 27 (security fix), Vitest 5, jsdom 29. Frontend findings
+  went from 12 (3 critical) to 3 moderate.
+- **SQL Server practice** is on its own branch, `practice-sql-server`, and is never merged: all 55 tables, sample data
+  and the MySQL-only queries, started with one script. The app itself does not run on it.
 
 ## Release history (recent)
 
