@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.tazatokri.ai.AiDtos.AiStatusResponse;
+import com.tazatokri.ai.AiDtos.PhotoScore;
 import com.tazatokri.ai.AiDtos.PurchaseInvoiceDraftDto;
 import com.tazatokri.ai.AiDtos.PurchaseInvoiceDraftLineDto;
 import com.tazatokri.ai.AiDtos.QuickSaleDraftDto;
@@ -70,7 +72,26 @@ public class AiAssistantService {
 	}
 
 	public AiStatusResponse getStatus() {
-		return new AiStatusResponse(billPhotos.isOn(), billPhotos.maxUploadBytes());
+		List<AiExtractionLog> checked = logs.findTop20BySourceTypeAndLinesCheckedNotNullOrderByIdDesc("IMAGE");
+		return new AiStatusResponse(billPhotos.isOn(), billPhotos.maxUploadBytes(), new PhotoScore(checked.size(),
+				checked.stream().mapToInt(AiExtractionLog::getLinesChecked).sum(),
+				checked.stream().mapToInt(l -> l.getLinesRight() == null ? 0 : l.getLinesRight()).sum()));
+	}
+
+	/** After the purchase is saved: how many lines the bill had and how many were read right. Counted once per photo. */
+	@Transactional
+	public void photoChecked(Long readId, int lines, int right, String actorPhone) {
+		if (lines < 1 || lines > 200 || right < 0 || right > lines) {
+			throw new BadRequestException("The line counts are not possible.");
+		}
+		AiExtractionLog log = logs.findById(readId).orElseThrow(() -> new BadRequestException("Unknown bill photo."));
+		if (!"IMAGE".equals(log.getSourceType()) || !Objects.equals(log.getActorPhone(), actorPhone)) {
+			throw new BadRequestException("Unknown bill photo.");
+		}
+		if (log.getLinesChecked() != null) return;
+		log.setLinesChecked(lines);
+		log.setLinesRight(right);
+		logs.save(log);
 	}
 
 	/** Bill lines typed or pasted by a person. Read by our own rules; nothing leaves the shop's server. */
@@ -204,7 +225,7 @@ public class AiAssistantService {
 			warnings.add("No vegetable line items were detected. Please review the input or add items manually.");
 		}
 
-		recordAuditLog(
+		Long logId = recordAuditLog(
 				"PURCHASE_INVOICE",
 				actorPhone,
 				photoBytes != null ? "IMAGE" : "TEXT",
@@ -217,6 +238,7 @@ public class AiAssistantService {
 				totalMismatchWarning);
 
 		return new PurchaseInvoiceDraftDto(
+				photoBytes != null ? logId : null,
 				raw.supplierName,
 				matchedSupplierId,
 				raw.invoiceDate != null ? raw.invoiceDate : LocalDate.now(IST),
@@ -365,7 +387,7 @@ public class AiAssistantService {
 				items);
 	}
 
-	private void recordAuditLog(
+	private Long recordAuditLog(
 			String workflowType,
 			String actorPhone,
 			String sourceType,
@@ -391,9 +413,11 @@ public class AiAssistantService {
 			log.setExtractedLinesCount(extractedCount);
 			log.setMatchedLinesCount(matchedCount);
 			log.setWarningMessage(warning != null && warning.length() > 500 ? warning.substring(0, 500) : warning);
-			logs.save(log);
+			AiExtractionLog saved = logs.save(log);
+			return saved != null ? saved.getId() : null;
 		} catch (Exception ignored) {
 			// Audit logging should never block the extraction draft
+			return null;
 		}
 	}
 

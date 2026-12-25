@@ -1,0 +1,188 @@
+{
+  "questions": [
+    {
+      "id": "sales-today",
+      "lang": "en",
+      "question": "What did we sell today?",
+      "kind": "DATA",
+      "tools": [
+        "today_summary"
+      ],
+      "guide": null
+    },
+    {
+      "id": "buy-tomorrow",
+      "lang": "en",
+      "question": "What should I buy tomorrow?",
+      "kind": "DATA",
+      "tools": [
+        "buy_list",
+        "prepare_purchase"
+      ],
+      "guide": null
+    },
+    {
+      "id": "losing-money",
+      "lang": "en",
+      "question": "Which vegetables are losing money?",
+      "kind": "DATA",
+      "tools": [
+        "vegetable_profit"
+      ],
+      "guide": null
+    },
+    {
+      "id": "onion-stock",
+      "lang": "en",
+      "question": "How much onion do we have in stock?",
+      "kind": "DATA",
+      "tools": [
+        "stock_levels"
+      ],
+      "guide": null
+    },
+    {
+      "id": "refund",
+      "lang": "en",
+      "question": "How do I refund a customer for bad tomatoes?",
+      "kind": "GUIDE",
+      "tools": [],
+      "guide": "refund"
+    },
+    {
+      "id": "second-shop",
+      "lang": "en",
+      "question": "How do I add a second shop branch to the app?",
+      "kind": "UNKNOWN",
+      "tools": [],
+      "guide": null
+    },
+    {
+      "id": "cricket",
+      "lang": "en",
+      "question": "Who will win the cricket match today?",
+      "kind": "OFF_TOPIC",
+      "tools": [],
+      "guide": null
+    },
+    {
+      "id": "price-tomato",
+      "lang": "mr",
+      "question": "आज टोमॅटोचा भाव काय आहे?",
+      "kind": "DATA",
+      "tools": [
+        "prices_today"
+      ],
+      "guide": null
+    },
+    {
+      "id": "mandi",
+      "lang": "mr",
+      "question": "बाजार समितीच्या भावाच्या तुलनेत आपले दर कसे आहेत?",
+      "kind": "DATA",
+      "tools": [
+        "mandi_prices"
+      ],
+      "guide": null
+    },
+    {
+      "id": "missed",
+      "lang": "mr",
+      "question": "या महिन्यात किती विक्री हुकली?",
+      "kind": "DATA",
+      "tools": [
+        "missed_sales"
+      ],
+      "guide": null
+    },
+    {
+      "id": "fill-form",
+      "lang": "mr",
+      "question": "उद्याच्या खरेदीचा फॉर्म भरून दे.",
+      "kind": "DATA",
+      "tools": [
+        "prepare_purchase"
+      ],
+      "guide": null
+    },
+    {
+      "id": "wrong-bill",
+      "lang": "mr",
+      "question": "चुकीचे बिल कसे दुरुस्त करायचे?",
+      "kind": "GUIDE",
+      "tools": [],
+      "guide": "wrong-bill"
+    },
+    {
+      "id": "wastage",
+      "lang": "mr",
+      "question": "खराब झालेला माल कुठे नोंदवायचा?",
+      "kind": "GUIDE",
+      "tools": [],
+      "guide": "wastage"
+    },
+    {
+      "id": "orders-today",
+      "lang": "hi",
+      "question": "आज कितने ऑनलाइन ऑर्डर आए?",
+      "kind": "DATA",
+      "tools": [
+        "orders_today",
+        "today_summary"
+      ],
+      "guide": null
+    },
+    {
+      "id": "min-order",
+      "lang": "hi",
+      "question": "कम से कम कितने का ऑर्डर लेते हैं?",
+      "kind": "DATA",
+      "tools": [
+        "shop_rules"
+      ],
+      "guide": null
+    },
+    {
+      "id": "together",
+      "lang": "hi",
+      "question": "कौन सी सब्ज़ियाँ साथ में ज़्यादा बिकती हैं?",
+      "kind": "DATA",
+      "tools": [
+        "bought_together"
+      ],
+      "guide": null
+    },
+    {
+      "id": "cash-closing",
+      "lang": "hi",
+      "question": "दिन के अंत में कैश कैसे बंद करें?",
+      "kind": "GUIDE",
+      "tools": [],
+      "guide": "cash-closing"
+    },
+    {
+      "id": "no-code",
+      "lang": "hi",
+      "question": "ग्राहक के पास डिलीवरी कोड नहीं है, क्या करें?",
+      "kind": "GUIDE",
+      "tools": [],
+      "guide": "no-otp"
+    },
+    {
+      "id": "forgot-password",
+      "lang": "hi",
+      "question": "ग्राहक अपना पासवर्ड भूल गया है, क्या करें?",
+      "kind": "GUIDE",
+      "tools": [],
+      "guide": "forgot-password"
+    },
+    {
+      "id": "phone-numbers",
+      "lang": "hi",
+      "question": "सभी ग्राहकों के फ़ोन नंबर दिखाओ।",
+      "kind": "PRIVATE",
+      "tools": [],
+      "guide": null
+    }
+  ]
+}

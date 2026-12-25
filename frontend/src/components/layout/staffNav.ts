@@ -102,14 +102,16 @@ const GROUPS: GroupDef[] = [
         to: '/staff/price-suggestions',
         icon: IndianRupee,
         labelKey: 'nav.dailyPrices',
-        words: 'suggest suggestion daily today ai city market price rate bhav सुचवा सुझाव आजचे भाव शहर',
+        words:
+          'suggest suggestion daily today ai city market price rate bhav सुचवा सुझाव आजचे भाव शहर',
         ownerOnly: true,
       },
       {
         to: '/staff/price-poster',
         icon: Share2,
         labelKey: 'nav.pricePoster',
-        words: 'poster whatsapp status share picture photo rates today bhav पोस्टर स्टेटस फोटो भाव शेअर दाम फ़ोटो',
+        words:
+          'poster whatsapp status share picture photo rates today bhav पोस्टर स्टेटस फोटो भाव शेअर दाम फ़ोटो',
       },
       {
         to: '/staff/stock',
@@ -122,7 +124,8 @@ const GROUPS: GroupDef[] = [
         to: '/staff/stock-count',
         icon: ClipboardCheck,
         labelKey: 'nav.stockCount',
-        words: 'count stock daily check shelf difference mojani ginti ginati मोजणी मोजा साठा गिनती गिनें स्टॉक',
+        words:
+          'count stock daily check shelf difference mojani ginti ginati मोजणी मोजा साठा गिनती गिनें स्टॉक',
       },
       {
         to: '/staff/inventory-insights',
@@ -325,6 +328,16 @@ const EXTRA_PAGES: (PageDef & { groupId?: string; under?: string })[] = [
     words: 'record new purchase add invoice navin kharedi नवीन खरेदी नई खरीद',
     groupId: 'buy',
     under: '/staff/purchases',
+  },
+  {
+    to: '/staff/price-effect',
+    icon: TrendingUp,
+    labelKey: 'nav.priceEffect',
+    words:
+      'price effect cheaper dearer raise lower sales bhav parinam भाव परिणाम विक्री दाम असर बिक्री',
+    groupId: 'money',
+    under: '/staff/vegetable-profit',
+    ownerOnly: true,
   },
   {
     to: '/shop',

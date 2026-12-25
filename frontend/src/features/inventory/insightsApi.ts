@@ -11,11 +11,7 @@ export type DemandCategory =
   | 'NO_SALES_HISTORY'
   | 'INSUFFICIENT_DATA'
 export type PurchaseAction =
-  | 'BUY_TODAY'
-  | 'PURCHASE_SOON'
-  | 'STOCK_SUFFICIENT'
-  | 'REDUCE_PURCHASE'
-  | 'NO_DATA'
+  'BUY_TODAY' | 'PURCHASE_SOON' | 'STOCK_SUFFICIENT' | 'REDUCE_PURCHASE' | 'NO_DATA'
 export type PlanningHorizon = 3 | 7 | 14
 
 export interface ProductDemandInsight {

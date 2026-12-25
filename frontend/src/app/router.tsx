@@ -48,6 +48,7 @@ const StockPage = lazy(staffPages['/staff/stock'])
 const InventoryInsightsPage = lazy(staffPages['/staff/inventory-insights'])
 const BuyListPage = lazy(staffPages['/staff/buy-list'])
 const VegetableProfitPage = lazy(staffPages['/staff/vegetable-profit'])
+const PriceEffectPage = lazy(staffPages['/staff/price-effect'])
 const MissedSalesPage = lazy(staffPages['/staff/missed-sales'])
 const MandiPricesPage = lazy(staffPages['/staff/mandi-prices'])
 const StaffOrdersPage = lazy(staffPages['/staff/orders'])
@@ -164,6 +165,7 @@ export const router = createBrowserRouter([
               { path: '/staff/cash-closing', element: wrap(<CashClosingPage />) },
               { path: '/staff/reports', element: wrap(<BusinessReportsPage />) },
               { path: '/staff/vegetable-profit', element: wrap(<VegetableProfitPage />) },
+              { path: '/staff/price-effect', element: wrap(<PriceEffectPage />) },
               { path: '/staff/missed-sales', element: wrap(<MissedSalesPage />) },
               { path: '/staff/mandi-prices', element: wrap(<MandiPricesPage />) },
               { path: '/staff/users', element: wrap(<UsersPage />) },

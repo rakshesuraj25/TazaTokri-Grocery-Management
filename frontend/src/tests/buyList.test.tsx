@@ -87,10 +87,10 @@ describe("Tomorrow's buy list (4.1)", () => {
     expect(within(screen.getByTestId('buy-group-none')).getByText('No recent supplier')).toBeInTheDocument()
     expect(within(screen.getByTestId('buy-list-summary')).getByText('₹212')).toBeInTheDocument()
     expect(screen.getByTestId('buy-list-no-history')).toHaveTextContent('2')
-    expect(get).toHaveBeenLastCalledWith(1)
+    expect(get).toHaveBeenLastCalledWith(1, 0)
 
     await user.click(screen.getByTestId('buy-cover-2'))
-    await waitFor(() => expect(get).toHaveBeenLastCalledWith(2))
+    await waitFor(() => expect(get).toHaveBeenLastCalledWith(2, 0))
   })
 
   it('"Start purchase" opens the purchase form filled with that supplier and its items', async () => {

@@ -11,6 +11,9 @@ export const aiApi = {
     return api.post<PurchaseInvoiceDraftDto>('/api/ai/bill-photo/read', form)
   },
 
+  billPhotoChecked: (readId: number, score: { lines: number; right: number }) =>
+    api.post<void>(`/api/ai/bill-photo/${readId}/checked`, score),
+
   readBillText: (rawText: string) =>
     api.post<PurchaseInvoiceDraftDto>('/api/ai/purchase-invoice/extract-text', { rawText }),
 

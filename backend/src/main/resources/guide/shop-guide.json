@@ -688,8 +688,8 @@
         "mr": "उद्या काय खरेदी करायचे",
         "hi": "कल क्या खरीदना है"
       },
-      "text": "Open 'Buy list'. Choose 1, 2 or 3 days. Amounts are average daily sales for those days minus the stock in hand, and each item is placed with the supplier who charged the least last time. Tap 'Start purchase' to open a filled purchase form. Nothing is saved until you check it and save.",
-      "words": "tomorrow buy plan order supplier how much उद्या खरेदी किती मागवू कल खरीदना कितना मंगाऊँ",
+      "text": "Open 'Buy list'. Choose 1, 2 or 3 days. Amounts are the expected sales for those days minus the stock in hand, and each item is placed with the supplier who charged the least last time. Expected sales start from the average day. After 60 days with sales the app also learns which weekdays are busier, and uses that only if it would have been closer than the average in the last 4 weeks. Coming festivals and fasting days are shown with the vegetables people usually buy. Choose how much extra to buy for them (none, 25%, 50% or 100%); after three such days the shop's own sales decide instead. Tap 'Start purchase' to open a filled purchase form. Nothing is saved until you check it and save.",
+      "words": "tomorrow buy plan order supplier how much उद्या खरेदी किती मागवू कल खरीदना कितना मंगाऊँ festival fasting ekadashi ganpati diwali navratri extra weekday sunday forecast सण उपवास एकादशी गणपती दिवाळी नवरात्र त्योहार व्रत दिवाली",
       "buttons": [
         {
           "key": "nav.buyList",
@@ -1004,6 +1004,25 @@
       ]
     },
     {
+      "id": "price-effect",
+      "owner": true,
+      "title": {
+        "en": "See what a higher or lower price does to sales",
+        "mr": "भाव कमी-जास्त केल्यावर विक्रीचे काय होते",
+        "hi": "दाम घटाने-बढ़ाने पर बिक्री का क्या होता है"
+      },
+      "text": "Open 'Price and sales'. For each vegetable the last 90 days are split into cheaper days and dearer days. You see the price, how much was sold on a day and how much money was left after the buying cost. At least 10 days of each kind are needed, so vegetables whose price hardly changed are not listed. It shows what went together, not a proven cause: weather or quality may also have changed. The app never changes a price by itself.",
+      "words": "price effect cheaper dearer raise lower increase reduce sales demand भाव वाढवला कमी केला विक्री परिणाम दाम बढ़ाया घटाया असर",
+      "buttons": [
+        {
+          "key": "nav.priceEffect",
+          "en": "Price and sales",
+          "mr": "भाव आणि विक्री",
+          "hi": "दाम और बिक्री"
+        }
+      ]
+    },
+    {
       "id": "pause-shop",
       "owner": true,
       "title": {
@@ -1149,6 +1168,31 @@
           "en": "Check number",
           "mr": "नंबर तपासा",
           "hi": "नंबर जाँचें"
+        }
+      ]
+    },
+    {
+      "id": "check-assistant",
+      "owner": true,
+      "title": {
+        "en": "Test the app's assistant",
+        "mr": "अ‍ॅपच्या सहाय्यकाची चाचणी",
+        "hi": "ऐप के सहायक की जाँच"
+      },
+      "text": "Open 'Store Settings' and find 'Test the assistant'. Tap 'Start test'. The app asks the same 20 questions in three languages and marks each answer right or wrong. It takes about 4 minutes because Google's free plan allows only a few questions a minute, and it uses 20 of your questions for the day. Run it after a change of AI model or when answers look wrong.",
+      "words": "assistant ai test check questions answers wrong सहाय्यक चाचणी प्रश्न सहायक जाँच सवाल",
+      "buttons": [
+        {
+          "key": "nav.storeSettings",
+          "en": "Store Settings",
+          "mr": "दुकान सेटिंग्ज",
+          "hi": "स्टोर सेटिंग्स"
+        },
+        {
+          "key": "assistantCheck.start",
+          "en": "Start test",
+          "mr": "चाचणी सुरू करा",
+          "hi": "जाँच शुरू करें"
         }
       ]
     }

@@ -1,0 +1,103 @@
+package com.tazatokri;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import com.tazatokri.ai.AiAssistantService;
+import com.tazatokri.forecast.DailySales;
+import com.tazatokri.forecast.SalesHistory;
+import com.tazatokri.inventory.BuyListService;
+import com.tazatokri.pricing.PriceEffectService;
+
+/** Phase 11 on a real MySQL database (provided by CI, never the live one): adding up sales per day. */
+class SmarterBuyingRealMySqlTest {
+
+	private static final LocalDate TODAY = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+
+	private static ConfigurableApplicationContext app;
+	private static JdbcTemplate jdbc;
+
+	@BeforeAll
+	static void start() {
+		app = new SpringApplicationBuilder(TazatokriBackendApplication.class).run(
+				"--spring.datasource.url=jdbc:mysql://localhost:3307/tazatokri_phase6a3_test?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata",
+				"--spring.datasource.username=tazatokri_test",
+				"--spring.datasource.password=tazatokri_test_pass",
+				"--spring.flyway.enabled=true",
+				"--spring.flyway.user=tazatokri_test",
+				"--spring.flyway.password=tazatokri_test_pass",
+				"--spring.flyway.baseline-on-migrate=false",
+				"--spring.jpa.hibernate.ddl-auto=validate",
+				"--server.port=0",
+				"--app.storage.local-dir=${java.io.tmpdir}/tazatokri-smarter-buying-test",
+				"--app.jwt.secret=test-isolated-jwt-secret-for-tests-only-must-be-32bytes-long",
+				"--app.jwt.expiration-minutes=60",
+				"--app.bootstrap.owner-password=TestOwner@123");
+		jdbc = app.getBean(JdbcTemplate.class);
+	}
+
+	@AfterAll
+	static void stop() {
+		if (app != null) app.close();
+	}
+
+	private static long vegetable() {
+		String unique = "Forecast " + System.nanoTime();
+		jdbc.update("insert ignore into categories (active, name) values (1, 'Test 11')");
+		Long category = jdbc.queryForObject("select id from categories where name = 'Test 11'", Long.class);
+		jdbc.update("insert into vegetables (active, available, base_unit, created_at, name_en, updated_at, category_id) "
+				+ "values (1, 1, 'KG', now(6), ?, now(6), ?)", unique, category);
+		return jdbc.queryForObject("select id from vegetables where name_en = ?", Long.class, unique);
+	}
+
+	private static void sold(long vegetable, LocalDate day, String time, String kg, String money, String status) {
+		String ref = "forecast-" + System.nanoTime();
+		jdbc.update("insert into sales (client_ref, created_at, created_by, payment_method, total_amount, status) "
+				+ "values (?, ?, 1, 'CASH', ?, ?)", ref, day + " " + time, money, status);
+		jdbc.update("insert into sale_items (line_total, quantity, unit_price, sale_id, vegetable_id) "
+				+ "select ?, ?, 40, id, ? from sales where client_ref = ?", money, kg, vegetable, ref);
+	}
+
+	@Test
+	void salesAreAddedUpPerDayAndTheNewReportsRun() {
+		long id = vegetable();
+		sold(id, TODAY.minusDays(1), "00:05:00", "1.5", "60", "COMPLETED");
+		sold(id, TODAY.minusDays(1), "23:55:00", "2", "80", "COMPLETED");
+		sold(id, TODAY.minusDays(2), "12:00:00", "4", "160", "COMPLETED");
+		sold(id, TODAY.minusDays(2), "12:00:00", "9", "360", "CANCELLED");
+		sold(id, TODAY, "00:00:00", "7", "280", "COMPLETED"); // today is not over
+
+		SalesHistory h = app.getBean(DailySales.class).history();
+		assertEquals(3.5, h.sold(id, TODAY.minusDays(1)).qty(), 0.0001);
+		assertEquals(140, h.sold(id, TODAY.minusDays(1)).money(), 0.0001);
+		assertEquals(4, h.sold(id, TODAY.minusDays(2)).qty(), 0.0001);
+		assertFalse(h.days().containsKey(TODAY));
+
+		BuyListService.BuyList list = app.getBean(BuyListService.class).tomorrow(2, 50);
+		assertNotNull(list.forecast());
+		assertFalse(list.forecast().inUse());
+		assertNotNull(app.getBean(PriceEffectService.class).report());
+	}
+
+	@Test
+	void theBillPhotoScoreIsKeptAsTwoCounts() {
+		AiAssistantService ai = app.getBean(AiAssistantService.class);
+		jdbc.update("insert into ai_extraction_logs (workflow_type, source_type, actor_phone, status, extracted_lines_count, "
+				+ "matched_lines_count, created_at) values ('PURCHASE_INVOICE', 'IMAGE', '9999999999', 'SUCCESS', 10, 10, now(6))");
+		Long id = jdbc.queryForObject("select max(id) from ai_extraction_logs", Long.class);
+		int before = ai.getStatus().photoScore().right();
+		ai.photoChecked(id, 10, 9, "9999999999");
+		assertEquals(before + 9, ai.getStatus().photoScore().right());
+	}
+}

@@ -17,7 +17,8 @@ public class BuyListController {
 
 	@GetMapping("/api/inventory/buy-list")
 	@PreAuthorize("hasRole('OWNER')")
-	public BuyListService.BuyList buyList(@RequestParam(defaultValue = "1") int coverDays) {
-		return service.tomorrow(coverDays);
+	public BuyListService.BuyList buyList(@RequestParam(defaultValue = "1") int coverDays,
+			@RequestParam(defaultValue = "0") int festivalExtra) {
+		return service.tomorrow(coverDays, festivalExtra);
 	}
 }
