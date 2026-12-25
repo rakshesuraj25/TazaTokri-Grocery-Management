@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, CheckCircle2, Trash2 } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ClipboardList, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { AiMark, AiSpark } from '@/components/AiMark'
 import { Field } from '@/components/Field'
 import { FormMessage } from '@/components/FormMessage'
 import { SELECT_CLASS, TEXTAREA_CLASS } from '@/components/formStyles'
@@ -16,7 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { useAiStatus, useExtractQuickSaleList } from '@/features/ai/hooks'
+import { useExtractQuickSaleList } from '@/features/ai/hooks'
 import type { QuickSaleDraftDto, QuickSaleDraftLineDto } from '@/features/ai/types'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { useVegetableName } from '@/hooks/useVegetableName'
@@ -33,7 +32,7 @@ interface AiQuickSaleAssistantDialogProps {
   onLoadIntoBill: (items: Array<{ item: StaffCatalogItem; quantity: string }>) => void
 }
 
-/** Google's AI (or our own word matcher) reads a customer's list; a person checks it before it is billed. */
+/** Our own word matcher reads a customer's list (it never goes to Google); a person checks it before it is billed. */
 export function AiQuickSaleAssistantDialog({
   open,
   onOpenChange,
@@ -42,36 +41,30 @@ export function AiQuickSaleAssistantDialog({
 }: AiQuickSaleAssistantDialogProps) {
   const { t } = useTranslation()
   const { name } = useVegetableName()
-  const aiStatus = useAiStatus(open)
   const extractList = useExtractQuickSaleList()
 
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [rawText, setRawText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState<QuickSaleDraftDto | null>(null)
   const [editableLines, setEditableLines] = useState<QuickSaleDraftLineDto[]>([])
   const catalogById = new Map(catalog.map((c) => [String(c.id), c]))
-  const readsPhotos = aiStatus.data?.configured !== false
 
   const handleExtract = () => {
     setError(null)
-    if (!selectedFile && !rawText.trim()) {
+    if (!rawText.trim()) {
       setError(t('ai.quickSaleInputRequired'))
       return
     }
 
-    extractList.mutate(
-      { file: selectedFile, rawText },
-      {
-        onSuccess: (res) => {
-          setDraft(res)
-          setEditableLines(res.items)
-        },
-        onError: (err) => {
-          setError(toApiError(err).message)
-        },
+    extractList.mutate(rawText, {
+      onSuccess: (res) => {
+        setDraft(res)
+        setEditableLines(res.items)
       },
-    )
+      onError: (err) => {
+        setError(toApiError(err).message)
+      },
+    })
   }
 
   const changeLine = (
@@ -157,38 +150,23 @@ export function AiQuickSaleAssistantDialog({
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2.5">
-            <AiMark />
+            <ClipboardList className="text-primary size-5 shrink-0" aria-hidden />
             {t('ai.quickSaleAssistantTitle')}
           </DialogTitle>
           <DialogDescription>{t('ai.quickSaleAssistantDesc')}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field id="ai-quicksale-text" label={t('ai.typeOrPasteCustomerList')}>
-              <textarea
-                id="ai-quicksale-text"
-                rows={4}
-                value={rawText}
-                onChange={(e) => setRawText(e.target.value)}
-                placeholder={'2 kg onion\n500 g tomato\n1 bunch kothimbir\n1 किलो बटाटा'}
-                className={TEXTAREA_CLASS}
-              />
-            </Field>
-            <Field
-              id="ai-quicksale-file"
-              label={t('ai.uploadCustomerListImage')}
-              hint={readsPhotos ? undefined : t('ai.photosOff')}
-            >
-              <Input
-                id="ai-quicksale-file"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={!readsPhotos}
-                onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-              />
-            </Field>
-          </div>
+          <Field id="ai-quicksale-text" label={t('ai.typeOrPasteCustomerList')}>
+            <textarea
+              id="ai-quicksale-text"
+              rows={4}
+              value={rawText}
+              onChange={(e) => setRawText(e.target.value)}
+              placeholder={'2 kg onion\n500 g tomato\n1 bunch kothimbir\n1 किलो बटाटा'}
+              className={TEXTAREA_CLASS}
+            />
+          </Field>
 
           <div className="flex flex-wrap items-center gap-3">
             <Button
@@ -197,7 +175,6 @@ export function AiQuickSaleAssistantDialog({
               loading={extractList.isPending}
               onClick={handleExtract}
             >
-              <AiSpark />
               {t('ai.parseCustomerListBtn')}
             </Button>
             {draft && (

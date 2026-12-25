@@ -1,0 +1,865 @@
+{
+  "sections": [
+    {
+      "id": "counter-sale",
+      "owner": false,
+      "title": {
+        "en": "Make a counter bill",
+        "mr": "काउंटर बिल बनवणे",
+        "hi": "काउंटर बिल बनाना"
+      },
+      "text": "Every counter sale goes in the app, on 'Quick Sale'. 1. Tap each vegetable, or type its name in the search box. Change the amount with + and −, or use 'Custom qty' for an exact weight. 2. Check the bill. Use − to remove a wrong item, or 'Clear' to start again. 3. Choose 'Cash' or 'UPI'. For cash, tap the note the customer gave: the app shows the 'Change' to return. 4. Tap 'Save sale' and wait for 'Sale saved!' before the customer leaves. 5. Tap 'New sale' for the next customer. An unfinished bill is kept if you leave the screen.",
+      "words": "sell sale billing checkout customer pay cash change बिल विक्री ग्राहक पैसे सुट्टे बिक्री ग्राहक पैसा छुट्टा bill kasa banvaycha",
+      "buttons": [
+        {
+          "key": "nav.sale",
+          "en": "Quick Sale",
+          "mr": "विक्री",
+          "hi": "बिक्री"
+        },
+        {
+          "key": "staff.sale.customQty",
+          "en": "Custom qty",
+          "mr": "इतर प्रमाण",
+          "hi": "अन्य मात्रा"
+        },
+        {
+          "key": "staff.sale.clearBill",
+          "en": "Clear",
+          "mr": "रिकामे करा",
+          "hi": "साफ़ करें"
+        },
+        {
+          "key": "staff.sale.cash",
+          "en": "Cash",
+          "mr": "रोख",
+          "hi": "नकद"
+        },
+        {
+          "key": "staff.sale.upi",
+          "en": "UPI",
+          "mr": "UPI",
+          "hi": "UPI"
+        },
+        {
+          "key": "staff.sale.changeDue",
+          "en": "Change",
+          "mr": "सुट्टे पैसे परत",
+          "hi": "वापसी राशि"
+        },
+        {
+          "key": "staff.sale.saveSale",
+          "en": "Save sale",
+          "mr": "विक्री नोंदवा",
+          "hi": "बिक्री दर्ज करें"
+        },
+        {
+          "key": "staff.sale.saleSuccess",
+          "en": "Sale saved!",
+          "mr": "विक्री नोंदवली गेली!",
+          "hi": "बिक्री दर्ज हो गई!"
+        },
+        {
+          "key": "staff.sale.newSale",
+          "en": "New sale",
+          "mr": "नवीन विक्री",
+          "hi": "नई बिक्री"
+        }
+      ]
+    },
+    {
+      "id": "list-mode",
+      "owner": false,
+      "title": {
+        "en": "Bill faster with the list view",
+        "mr": "यादी दृश्याने झटपट बिल",
+        "hi": "सूची दृश्य से तेज़ बिल"
+      },
+      "text": "On 'Quick Sale', choose 'List' next to the category buttons to see one short row per vegetable with its pack buttons. Vegetables billed recently are at the top, marked 'recent'. 'Low' means the stock is nearly finished. The device remembers your choice.",
+      "words": "fast quick rows view झटपट लवकर यादी जल्दी तेज़ सूची",
+      "buttons": [
+        {
+          "key": "nav.sale",
+          "en": "Quick Sale",
+          "mr": "विक्री",
+          "hi": "बिक्री"
+        },
+        {
+          "key": "staff.sale.viewList",
+          "en": "List",
+          "mr": "यादी",
+          "hi": "सूची"
+        },
+        {
+          "key": "staff.sale.recentTag",
+          "en": "recent",
+          "mr": "नुकतेच",
+          "hi": "हाल में"
+        },
+        {
+          "key": "staff.sale.lowStock",
+          "en": "Low",
+          "mr": "कमी",
+          "hi": "कम"
+        }
+      ]
+    },
+    {
+      "id": "fill-from-list",
+      "owner": false,
+      "title": {
+        "en": "Fill a bill from a customer's list",
+        "mr": "ग्राहकाच्या यादीवरून बिल भरणे",
+        "hi": "ग्राहक की सूची से बिल भरना"
+      },
+      "text": "On 'Quick Sale', tap 'Fill from a list', type or paste the list in English, Marathi or Hindi and tap 'Read the list'. Check every line, choose the vegetable where it was not found, then add the lines to the bill. The list is read inside the app and is never sent to Google. Photos of customers' lists cannot be used.",
+      "words": "whatsapp paste list message यादी संदेश चिकटवा सूची संदेश पेस्ट",
+      "buttons": [
+        {
+          "key": "nav.sale",
+          "en": "Quick Sale",
+          "mr": "विक्री",
+          "hi": "बिक्री"
+        },
+        {
+          "key": "ai.quickSaleListBtn",
+          "en": "Fill from a list",
+          "mr": "यादीवरून भरा",
+          "hi": "सूची से भरें"
+        },
+        {
+          "key": "ai.parseCustomerListBtn",
+          "en": "Read the list",
+          "mr": "यादी वाचा",
+          "hi": "सूची पढ़ें"
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "owner": false,
+      "title": {
+        "en": "Print or share a receipt",
+        "mr": "पावती छापणे किंवा पाठवणे",
+        "hi": "रसीद छापना या भेजना"
+      },
+      "text": "After the bill is saved, tap 'Print receipt' to print it or 'WhatsApp receipt' to send it on WhatsApp. For an earlier bill of the day, open 'Last sales' on 'Quick Sale'.",
+      "words": "receipt print whatsapp copy printer पावती प्रिंट छापा रसीद प्रिंट छापें",
+      "buttons": [
+        {
+          "key": "staff.sale.printReceipt",
+          "en": "Print receipt",
+          "mr": "पावती प्रिंट करा",
+          "hi": "रसीद प्रिंट करें"
+        },
+        {
+          "key": "staff.sale.whatsappReceipt",
+          "en": "WhatsApp receipt",
+          "mr": "WhatsApp पावती",
+          "hi": "WhatsApp रसीद"
+        },
+        {
+          "key": "staff.sale.lastSalesDrawer",
+          "en": "Last sales",
+          "mr": "अलीकडील विक्री",
+          "hi": "हाल की बिक्री"
+        },
+        {
+          "key": "nav.sale",
+          "en": "Quick Sale",
+          "mr": "विक्री",
+          "hi": "बिक्री"
+        }
+      ]
+    },
+    {
+      "id": "wrong-bill",
+      "owner": false,
+      "title": {
+        "en": "Fix a wrong bill",
+        "mr": "चुकीचे बिल",
+        "hi": "गलत बिल"
+      },
+      "text": "Do not make a second bill to fix a wrong one. Tell the owner. Only the owner can use 'Cancel bill', on the same day, before cash closing, and must give a reason. The stock goes back by itself and the reports leave the bill out. Then make the correct bill.",
+      "words": "cancel wrong mistake delete undo void return चूक चुकीचे रद्द गलती रद्द गलत",
+      "buttons": [
+        {
+          "key": "staff.sale.cancelBill",
+          "en": "Cancel bill",
+          "mr": "बिल रद्द करा",
+          "hi": "बिल रद्द करें"
+        }
+      ]
+    },
+    {
+      "id": "app-down",
+      "owner": false,
+      "title": {
+        "en": "App not opening, slow or no internet",
+        "mr": "अॅप उघडत नाही, हळू आहे किंवा इंटरनेट नाही",
+        "hi": "ऐप नहीं खुल रहा, धीमा है या इंटरनेट नहीं"
+      },
+      "text": "Write a paper bill and keep serving. When the app is back, enter the paper bills in it. Tell the owner.",
+      "words": "down offline internet network slow not working paper नेट बंद चालत हळू कागदी नेटवर्क बंद धीमा कागज़ कागज",
+      "buttons": []
+    },
+    {
+      "id": "confirm-order",
+      "owner": false,
+      "title": {
+        "en": "Handle a new online order",
+        "mr": "नवीन ऑनलाइन ऑर्डर",
+        "hi": "नया ऑनलाइन ऑर्डर"
+      },
+      "text": "On 'Orders': 1. Open the new order and tap 'Confirm order'. 2. Weigh and pack exactly what is listed, enter the packed amounts, then tap 'Pack'. The bill uses the packed amounts. 3. Tap 'Assign delivery', choose the rider and give them the bag.",
+      "words": "new order online accept confirm pack rider steps ऑर्डर मंजूर आली नवीन ऑर्डर पक्का आया नया",
+      "buttons": [
+        {
+          "key": "nav.ordersStaff",
+          "en": "Orders",
+          "mr": "ऑर्डर",
+          "hi": "ऑर्डर"
+        },
+        {
+          "key": "staff.orders.confirm",
+          "en": "Confirm order",
+          "mr": "ऑर्डर मंजूर करा",
+          "hi": "ऑर्डर पक्का करें"
+        },
+        {
+          "key": "staff.orders.pack",
+          "en": "Pack",
+          "mr": "पॅक करा",
+          "hi": "पैक करें"
+        },
+        {
+          "key": "staff.orders.assign",
+          "en": "Assign delivery",
+          "mr": "डिलिव्हरी नेमा",
+          "hi": "डिलीवरी सौंपें"
+        }
+      ]
+    },
+    {
+      "id": "packing-mode",
+      "owner": false,
+      "title": {
+        "en": "Pack many orders",
+        "mr": "अनेक ऑर्डर पॅक करणे",
+        "hi": "कई ऑर्डर पैक करना"
+      },
+      "text": "On 'Orders', tap 'Packing mode'. It shows one confirmed order at a time, oldest first, with its token number and delivery note. Weigh each item, type the packed weight if it is different, and tick it. Tap 'Packed, next order'; it stays grey until every item is ticked. 'Skip' leaves an order for later and 'Exit' closes packing mode.",
+      "words": "packing pack weigh tick token grey button पॅक पॅकिंग वजन टोकन पैक पैकिंग वज़न वजन टोकन",
+      "buttons": [
+        {
+          "key": "nav.ordersStaff",
+          "en": "Orders",
+          "mr": "ऑर्डर",
+          "hi": "ऑर्डर"
+        },
+        {
+          "key": "staff.packing.start",
+          "en": "Packing mode",
+          "mr": "पॅकिंग मोड",
+          "hi": "पैकिंग मोड"
+        },
+        {
+          "key": "staff.packing.packedNext",
+          "en": "Packed, next order",
+          "mr": "पॅक झाले, पुढची ऑर्डर",
+          "hi": "पैक हो गया, अगला ऑर्डर"
+        },
+        {
+          "key": "staff.packing.skip",
+          "en": "Skip",
+          "mr": "नंतर",
+          "hi": "बाद में"
+        },
+        {
+          "key": "staff.packing.exit",
+          "en": "Exit",
+          "mr": "बाहेर",
+          "hi": "बाहर"
+        }
+      ]
+    },
+    {
+      "id": "item-missing",
+      "owner": false,
+      "title": {
+        "en": "An ordered item is missing or bad",
+        "mr": "ऑर्डरमधील भाजी नाही किंवा खराब आहे",
+        "hi": "ऑर्डर की सब्ज़ी नहीं है या खराब है"
+      },
+      "text": "Tell the owner before you tap 'Pack'. If less is packed than was ordered, enter the amount really packed: the customer pays only for that. Never enter more than was weighed.",
+      "words": "missing short bad rotten not available less item order कमी नाही खराब संपली कम नहीं खराब खत्म",
+      "buttons": [
+        {
+          "key": "staff.orders.pack",
+          "en": "Pack",
+          "mr": "पॅक करा",
+          "hi": "पैक करें"
+        }
+      ]
+    },
+    {
+      "id": "cancel-order",
+      "owner": false,
+      "title": {
+        "en": "Cancel an online order",
+        "mr": "ऑनलाइन ऑर्डर रद्द करणे",
+        "hi": "ऑनलाइन ऑर्डर रद्द करना"
+      },
+      "text": "Open the order on 'Orders' and tap 'Cancel order'. A reason is required. Ask the owner first if the order is already packed or paid.",
+      "words": "cancel order stop customer refuses ऑर्डर रद्द नको ऑर्डर रद्द नहीं चाहिए",
+      "buttons": [
+        {
+          "key": "nav.ordersStaff",
+          "en": "Orders",
+          "mr": "ऑर्डर",
+          "hi": "ऑर्डर"
+        },
+        {
+          "key": "staff.orders.cancel",
+          "en": "Cancel order",
+          "mr": "ऑर्डर रद्द करा",
+          "hi": "ऑर्डर रद्द करें"
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "owner": false,
+      "title": {
+        "en": "Refund a customer for a problem",
+        "mr": "ग्राहकाला पैसे परत देणे",
+        "hi": "ग्राहक को पैसे वापस करना"
+      },
+      "text": "A customer reports a problem from their own order page, within 24 hours of delivery and with a photo. Open 'Complaints', look at the photo and enter the 'Refund amount'. If the order was paid online, 'Approve refund' sends the money back the same way. For cash on delivery, pay the customer by UPI first, then enter the 'UPI reference' and tap 'Approve refund'. The refund cannot be more than the reported items cost. To say no, give the customer a reason and tap 'Reject'.",
+      "words": "refund return money complaint problem bad quality give back रिफंड पैसे परत तक्रार खराब माल रिफंड पैसे वापस शिकायत खराब",
+      "buttons": [
+        {
+          "key": "nav.complaints",
+          "en": "Complaints",
+          "mr": "तक्रारी",
+          "hi": "शिकायतें"
+        },
+        {
+          "key": "complaints.amount",
+          "en": "Refund amount",
+          "mr": "परतावा रक्कम",
+          "hi": "रिफंड राशि"
+        },
+        {
+          "key": "complaints.approve",
+          "en": "Approve refund",
+          "mr": "परतावा मंजूर करा",
+          "hi": "रिफंड मंज़ूर करें"
+        },
+        {
+          "key": "complaints.upiReference",
+          "en": "UPI reference",
+          "mr": "UPI संदर्भ क्रमांक",
+          "hi": "UPI रेफ़रेंस"
+        },
+        {
+          "key": "complaints.reject",
+          "en": "Reject",
+          "mr": "नाकारा",
+          "hi": "अस्वीकार करें"
+        }
+      ]
+    },
+    {
+      "id": "wastage",
+      "owner": false,
+      "title": {
+        "en": "Record spoiled stock",
+        "mr": "नासाडी नोंदवणे",
+        "hi": "बर्बादी दर्ज करना"
+      },
+      "text": "On 'Stock', open 'Record wastage' for the vegetable. Tap one of the 'Quick amounts' or type the amount, choose the reason and save. Record it the same day, so stock and profit stay right.",
+      "words": "wastage waste spoiled rotten throw away damaged नासाडी खराब सडली फेकली बर्बादी खराब सड़ी फेंकी",
+      "buttons": [
+        {
+          "key": "nav.stock",
+          "en": "Stock",
+          "mr": "स्टॉक",
+          "hi": "स्टॉक"
+        },
+        {
+          "key": "staff.stock.recordWastage",
+          "en": "Record wastage",
+          "mr": "नासाडी नोंदवा",
+          "hi": "बर्बादी दर्ज करें"
+        },
+        {
+          "key": "staff.stock.quickAmounts",
+          "en": "Quick amounts",
+          "mr": "झटपट प्रमाण",
+          "hi": "झटपट मात्रा"
+        }
+      ]
+    },
+    {
+      "id": "adjust-stock",
+      "owner": true,
+      "title": {
+        "en": "Correct a wrong stock count",
+        "mr": "चुकीचा स्टॉक दुरुस्त करणे",
+        "hi": "गलत स्टॉक ठीक करना"
+      },
+      "text": "Count the vegetable first. On 'Stock', tap 'Adjust stock'. Type + to add or − to take away (for example -1.5) and write a reason. Only the owner can do this. Use 'Record wastage' for spoiled stock and a purchase entry for new stock, not this.",
+      "words": "stock count wrong negative below zero correct adjust स्टॉक चुकीचा मोजणी दुरुस्त शून्य स्टॉक गलत गिनती ठीक",
+      "buttons": [
+        {
+          "key": "nav.stock",
+          "en": "Stock",
+          "mr": "स्टॉक",
+          "hi": "स्टॉक"
+        },
+        {
+          "key": "staff.stock.adjustStock",
+          "en": "Adjust stock",
+          "mr": "स्टॉक दुरुस्त करा",
+          "hi": "स्टॉक सुधारें"
+        },
+        {
+          "key": "staff.stock.recordWastage",
+          "en": "Record wastage",
+          "mr": "नासाडी नोंदवा",
+          "hi": "बर्बादी दर्ज करें"
+        }
+      ]
+    },
+    {
+      "id": "available-today",
+      "owner": false,
+      "title": {
+        "en": "Show or hide a vegetable in the online shop",
+        "mr": "ऑनलाइन दुकानात भाजी दाखवणे किंवा लपवणे",
+        "hi": "ऑनलाइन दुकान में सब्ज़ी दिखाना या छिपाना"
+      },
+      "text": "On 'Stock' or 'Catalog', switch 'Available today' on or off. Customers see a vegetable only when it has a selling price and this switch is on.",
+      "words": "hide show available customers cannot see online switch off लपवा दाखवा उपलब्ध दिसत छिपाएँ दिखाएँ उपलब्ध दिखती",
+      "buttons": [
+        {
+          "key": "nav.stock",
+          "en": "Stock",
+          "mr": "स्टॉक",
+          "hi": "स्टॉक"
+        },
+        {
+          "key": "nav.catalog",
+          "en": "Catalog",
+          "mr": "कॅटलॉग",
+          "hi": "कैटलॉग"
+        },
+        {
+          "key": "staff.stock.availableToggle",
+          "en": "Available today",
+          "mr": "आज उपलब्ध",
+          "hi": "आज उपलब्ध"
+        }
+      ]
+    },
+    {
+      "id": "record-purchase",
+      "owner": false,
+      "title": {
+        "en": "Record what was bought",
+        "mr": "खरेदी नोंदवणे",
+        "hi": "खरीद दर्ज करना"
+      },
+      "text": "On 'Purchases', tap 'Record purchase'. Choose the supplier and date, add each vegetable with its amount and rate, and the 'Transport cost (₹)'. Each vegetable can be there only once. Check the total against the bill, then save. Stock goes up and the buying cost is used in the profit reports, so a wrong rate makes profit wrong too.",
+      "words": "purchase buy bought supplier mandi stock in rate entry खरेदी माल आणला व्यापारी दर खरीद माल लाया व्यापारी भाव",
+      "buttons": [
+        {
+          "key": "nav.purchases",
+          "en": "Purchases",
+          "mr": "खरेदी",
+          "hi": "खरीद"
+        },
+        {
+          "key": "staff.purchase.newPurchase",
+          "en": "Record purchase",
+          "mr": "नवीन खरेदी नोंदवा",
+          "hi": "नई ख़रीद दर्ज करें"
+        },
+        {
+          "key": "staff.purchase.transportCost",
+          "en": "Transport cost (₹)",
+          "mr": "वाहतूक खर्च (₹)",
+          "hi": "ढुलाई ख़र्च (₹)"
+        }
+      ]
+    },
+    {
+      "id": "bill-photo",
+      "owner": false,
+      "title": {
+        "en": "Fill a purchase from a bill",
+        "mr": "बिलावरून खरेदी भरणे",
+        "hi": "बिल से खरीद भरना"
+      },
+      "text": "On the new purchase page tap 'Scan or paste a bill'. Paste the bill lines, or, when photo reading is switched on, take a photo and move the box so that only the item lines are inside. Leave out names, phone numbers and bank details: only the part inside the box is sent to Google. Compare every line with the paper bill, correct the marked ones, tap 'Fill the purchase form', choose the supplier, and save.",
+      "words": "photo scan ocr camera bill picture read फोटो स्कॅन कॅमेरा बिल वाचा फोटो स्कैन कैमरा बिल पढ़ें",
+      "buttons": [
+        {
+          "key": "ai.openInvoiceScanner",
+          "en": "Scan or paste a bill",
+          "mr": "बिल स्कॅन किंवा पेस्ट करा",
+          "hi": "बिल स्कैन या पेस्ट करें"
+        },
+        {
+          "key": "ai.loadDraftIntoPurchaseForm",
+          "en": "Fill the purchase form",
+          "mr": "खरेदी फॉर्म भरा",
+          "hi": "खरीद फ़ॉर्म भरें"
+        }
+      ]
+    },
+    {
+      "id": "buy-list",
+      "owner": true,
+      "title": {
+        "en": "Decide what to buy tomorrow",
+        "mr": "उद्या काय खरेदी करायचे",
+        "hi": "कल क्या खरीदना है"
+      },
+      "text": "Open 'Buy list'. Choose 1, 2 or 3 days. Amounts are average daily sales for those days minus the stock in hand, and each item is placed with the supplier who charged the least last time. Tap 'Start purchase' to open a filled purchase form. Nothing is saved until you check it and save.",
+      "words": "tomorrow buy plan order supplier how much उद्या खरेदी किती मागवू कल खरीदना कितना मंगाऊँ",
+      "buttons": [
+        {
+          "key": "nav.buyList",
+          "en": "Buy list",
+          "mr": "खरेदी यादी",
+          "hi": "खरीद सूची"
+        },
+        {
+          "key": "buyList.startPurchase",
+          "en": "Start purchase",
+          "mr": "खरेदी सुरू करा",
+          "hi": "खरीद शुरू करें"
+        }
+      ]
+    },
+    {
+      "id": "selling-price",
+      "owner": false,
+      "title": {
+        "en": "Change a selling price",
+        "mr": "विक्रीचा भाव बदलणे",
+        "hi": "बिक्री का भाव बदलना"
+      },
+      "text": "Only change a price the owner has agreed. On 'Catalog', tap 'Update price' on the vegetable, type the price for one unit and save. The new price is used at the counter and online at once. The owner can also use 'Pricing', which suggests a price from the buying cost and wastage.",
+      "words": "price rate change set update selling भाव दर किंमत बदला भाव दाम कीमत बदलें",
+      "buttons": [
+        {
+          "key": "nav.catalog",
+          "en": "Catalog",
+          "mr": "कॅटलॉग",
+          "hi": "कैटलॉग"
+        },
+        {
+          "key": "staff.catalog.updatePriceBtn",
+          "en": "Update price",
+          "mr": "दर बदला",
+          "hi": "दाम बदलें"
+        },
+        {
+          "key": "nav.pricing",
+          "en": "Pricing",
+          "mr": "किंमत",
+          "hi": "दाम"
+        }
+      ]
+    },
+    {
+      "id": "cash-closing",
+      "owner": true,
+      "title": {
+        "en": "Close the cash for the day",
+        "mr": "दिवसाची रोख बंद करणे",
+        "hi": "दिन की नकद बंद करना"
+      },
+      "text": "Open 'Cash Closing' after the last sale. First take the cash from the riders. Enter the opening cash and any cash spent from the drawer, count the notes and type the amount in 'Actual physical cash counted (₹)'. The app shows if cash is short or over; write why in the note. Tap 'Complete Daily Closing'. After closing, a bill of that day cannot be cancelled.",
+      "words": "close day cash count drawer short over tally evening रोख हिशोब बंद मोजा कमी जास्त नकद हिसाब मिलान बंद गिनें कम ज़्यादा",
+      "buttons": [
+        {
+          "key": "nav.cashClosing",
+          "en": "Cash Closing",
+          "mr": "रोख हिशोब",
+          "hi": "नकद मिलान"
+        },
+        {
+          "key": "cashClosing.actualCountedInput",
+          "en": "Actual physical cash counted (₹)",
+          "mr": "मोजलेली प्रत्यक्ष रोख रक्कम (₹)",
+          "hi": "गिनी गई वास्तविक नकद राशि (₹)"
+        },
+        {
+          "key": "cashClosing.completeClosingBtn",
+          "en": "Complete Daily Closing",
+          "mr": "दैनिक हिशोब पूर्ण करा",
+          "hi": "दैनिक क्लोजिंग पूर्ण करें"
+        }
+      ]
+    },
+    {
+      "id": "rider-cash",
+      "owner": false,
+      "title": {
+        "en": "Take the riders' cash",
+        "mr": "डिलिव्हरीवाल्यांकडून रोख घेणे",
+        "hi": "डिलीवरी वालों से नकद लेना"
+      },
+      "text": "At the end of the day the rider's 'My day' box shows 'Cash to give the shop'. The rider hands that amount over at the counter. The owner counts it and uses 'Settle COD' on 'Riders & COD', so the cash counts as received by the shop.",
+      "words": "rider cash cod collect settle hand over money रायडर रोख जमा पैसे राइडर नकद जमा पैसे",
+      "buttons": [
+        {
+          "key": "delivery.dayTitle",
+          "en": "My day",
+          "mr": "माझा दिवस",
+          "hi": "मेरा दिन"
+        },
+        {
+          "key": "delivery.dayHandOver",
+          "en": "Cash to give the shop",
+          "mr": "दुकानात द्यायची रोख",
+          "hi": "दुकान को देनी नकद"
+        },
+        {
+          "key": "riders.settleCodBtn",
+          "en": "Settle COD",
+          "mr": "COD जमा करा",
+          "hi": "COD जमा करें"
+        },
+        {
+          "key": "nav.ridersCod",
+          "en": "Riders & COD",
+          "mr": "डिलिव्हरी आणि COD",
+          "hi": "राइडर्स और COD"
+        }
+      ]
+    },
+    {
+      "id": "rider-steps",
+      "owner": false,
+      "title": {
+        "en": "Steps for a delivery",
+        "mr": "डिलिव्हरीच्या पायऱ्या",
+        "hi": "डिलीवरी के चरण"
+      },
+      "text": "The rider taps 'Start Delivery', and 'Show items, call and map' to see the items, call the customer or open the map. At the door the rider asks for the 6-digit code from the customer's order page, checks it, collects the exact amount if it is not prepaid, and taps 'Delivered'.",
+      "words": "rider deliver start map call otp code steps डिलिव्हरी सुरू नकाशा कॉल डिलीवरी शुरू नक्शा कॉल",
+      "buttons": [
+        {
+          "key": "delivery.startDelivery",
+          "en": "Start Delivery",
+          "mr": "सुरू करा",
+          "hi": "शुरू करें"
+        },
+        {
+          "key": "delivery.showDetails",
+          "en": "Show items, call and map",
+          "mr": "वस्तू, कॉल आणि नकाशा दाखवा",
+          "hi": "आइटम, कॉल और नक्शा दिखाएँ"
+        },
+        {
+          "key": "delivery.deliver",
+          "en": "Delivered",
+          "mr": "पोहोचवले",
+          "hi": "डिलीवर हुआ"
+        }
+      ]
+    },
+    {
+      "id": "no-otp",
+      "owner": false,
+      "title": {
+        "en": "The customer has no delivery code",
+        "mr": "ग्राहकाकडे डिलिव्हरी कोड नाही",
+        "hi": "ग्राहक के पास डिलीवरी कोड नहीं है"
+      },
+      "text": "The code is on the customer's own order page in the app, so first ask them to open it. If they still cannot, the shop can allow the delivery: on the delivery board choose 'Approve without code' and write a reason of at least 10 characters. Call the customer to be sure before you do.",
+      "words": "otp code missing without code phone customer cannot कोड ओटीपी नाही मिळत कोड ओटीपी नहीं मिला",
+      "buttons": [
+        {
+          "key": "delivery.approveWithoutCode",
+          "en": "Approve without code",
+          "mr": "कोडशिवाय मंजुरी द्या",
+          "hi": "कोड के बिना मंज़ूरी दें"
+        }
+      ]
+    },
+    {
+      "id": "not-delivered",
+      "owner": false,
+      "title": {
+        "en": "An order could not be delivered",
+        "mr": "ऑर्डर पोहोचवता आली नाही",
+        "hi": "ऑर्डर पहुँचाया नहीं जा सका"
+      },
+      "text": "The rider taps 'Unable to Deliver', chooses the reason and brings the bag back. At the shop, use 'Return to Store' on the delivery board, or 'Reassign' to send it again.",
+      "words": "failed not home return back closed address wrong reassign घरी नाही परत पत्ता घर पर नहीं वापस पता",
+      "buttons": [
+        {
+          "key": "delivery.unableToDeliver",
+          "en": "Unable to Deliver",
+          "mr": "डिलिव्हरी झाली नाही",
+          "hi": "डिलीवरी नहीं हुई"
+        },
+        {
+          "key": "delivery.returnToStoreBtn",
+          "en": "Return to Store",
+          "mr": "दुकानात परत करा",
+          "hi": "स्टोर पर वापस करें"
+        },
+        {
+          "key": "delivery.reassignBtn",
+          "en": "Reassign",
+          "mr": "पुन्हा नेमा",
+          "hi": "पुनः असाइन करें"
+        }
+      ]
+    },
+    {
+      "id": "mandi-prices",
+      "owner": true,
+      "title": {
+        "en": "Compare with mandi prices",
+        "mr": "मंडईच्या भावाशी तुलना",
+        "hi": "मंडी के भाव से तुलना"
+      },
+      "text": "Download the day's prices from Agmarknet or data.gov.in as a CSV file. Open 'Mandi prices', tap 'Choose CSV file' and save. The page shows the mandi price next to ours and marks prices that are below the mandi or far above it.",
+      "words": "mandi wholesale market csv agmarknet compare मंडई घाऊक बाजारभाव मंडी थोक बाजार भाव",
+      "buttons": [
+        {
+          "key": "nav.mandiPrices",
+          "en": "Mandi prices",
+          "mr": "मंडी भाव",
+          "hi": "मंडी भाव"
+        },
+        {
+          "key": "mandi.chooseFile",
+          "en": "Choose CSV file",
+          "mr": "CSV फाइल निवडा",
+          "hi": "CSV फ़ाइल चुनें"
+        }
+      ]
+    },
+    {
+      "id": "profit",
+      "owner": true,
+      "title": {
+        "en": "See which vegetable makes or loses money",
+        "mr": "कोणत्या भाजीत नफा किंवा तोटा",
+        "hi": "किस सब्ज़ी में मुनाफ़ा या घाटा"
+      },
+      "text": "Open 'Profit by vegetable' and choose 7 or 30 days. Profit is sales minus the buying cost and what was thrown away; vegetables losing money come first. 'Missed sales' shows the sales lost by packing less, cancelling or switching a vegetable off. Costs come from purchase entries, so missing purchases make profit unknown.",
+      "words": "profit loss margin report missed नफा तोटा अहवाल मुनाफ़ा मुनाफा घाटा नुकसान रिपोर्ट",
+      "buttons": [
+        {
+          "key": "nav.vegetableProfit",
+          "en": "Profit by vegetable",
+          "mr": "भाजीनुसार नफा",
+          "hi": "सब्ज़ी के हिसाब से मुनाफ़ा"
+        },
+        {
+          "key": "nav.missedSales",
+          "en": "Missed sales",
+          "mr": "हुकलेली विक्री",
+          "hi": "छूटी हुई बिक्री"
+        }
+      ]
+    },
+    {
+      "id": "pause-shop",
+      "owner": true,
+      "title": {
+        "en": "Stop taking online orders for a while",
+        "mr": "ऑनलाइन ऑर्डर काही वेळ थांबवणे",
+        "hi": "ऑनलाइन ऑर्डर कुछ समय रोकना"
+      },
+      "text": "Open 'Store Settings' and switch 'Open for orders' off, then 'Save settings'. Customers can still look at the shop but cannot order; orders already placed are not changed. The delivery fee, minimum order and last order time are on the same page.",
+      "words": "stop pause close shop holiday orders delivery fee minimum cutoff थांबवा बंद सुट्टी दुकान रोकें बंद छुट्टी दुकान",
+      "buttons": [
+        {
+          "key": "nav.storeSettings",
+          "en": "Store Settings",
+          "mr": "दुकान सेटिंग्ज",
+          "hi": "स्टोर सेटिंग्स"
+        },
+        {
+          "key": "settings.openForOrders",
+          "en": "Open for orders",
+          "mr": "ऑर्डर्ससाठी सुरू",
+          "hi": "ऑर्डर के लिए खुला"
+        },
+        {
+          "key": "settings.saveSettingsBtn",
+          "en": "Save settings",
+          "mr": "सेटिंग्ज सेव्ह करा",
+          "hi": "सेटिंग्स सेव करें"
+        }
+      ]
+    },
+    {
+      "id": "add-person",
+      "owner": true,
+      "title": {
+        "en": "Add a staff member or rider",
+        "mr": "कर्मचारी किंवा डिलिव्हरीवाला जोडणे",
+        "hi": "कर्मचारी या डिलीवरी वाला जोड़ना"
+      },
+      "text": "Open 'Users' and use 'Add a person'. Enter the name and mobile number and choose what they do. Each person should use their own login, so the app shows who made a bill.",
+      "words": "staff add new worker login user rider account कर्मचारी नवीन लॉगिन जोडा कर्मचारी नया लॉगिन जोड़ें",
+      "buttons": [
+        {
+          "key": "nav.users",
+          "en": "Users",
+          "mr": "वापरकर्ते",
+          "hi": "उपयोगकर्ता"
+        },
+        {
+          "key": "users.registerTitle",
+          "en": "Add a person",
+          "mr": "नवीन व्यक्ती जोडा",
+          "hi": "नया व्यक्ति जोड़ें"
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "owner": true,
+      "title": {
+        "en": "Back up the shop's records",
+        "mr": "दुकानाच्या नोंदींचा बॅकअप",
+        "hi": "दुकान के रिकॉर्ड का बैकअप"
+      },
+      "text": "A backup is made by itself every night. To make one now, open 'Backups' and tap 'Create Backup'. 'Check' tests that a backup file is complete.",
+      "words": "backup data lost safe copy restore बॅकअप डेटा नोंदी बैकअप डेटा रिकॉर्ड",
+      "buttons": [
+        {
+          "key": "nav.backups",
+          "en": "Backups",
+          "mr": "बॅकअप",
+          "hi": "बैकअप"
+        },
+        {
+          "key": "backups.createBtn",
+          "en": "Create Backup",
+          "mr": "बॅकअप घ्या",
+          "hi": "बैकअप लें"
+        },
+        {
+          "key": "backups.verifyBtn",
+          "en": "Check",
+          "mr": "तपासा",
+          "hi": "जाँचें"
+        }
+      ]
+    }
+  ]
+}

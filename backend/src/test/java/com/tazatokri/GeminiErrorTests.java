@@ -72,6 +72,17 @@ class GeminiErrorTests {
 	}
 
 	@Test
+	void readsOneVectorPerText() {
+		replies.add(new Reply(200, "{\"embeddings\":[{\"values\":[0.5,1]},{\"values\":[0,2]}]}"));
+		List<float[]> v = gemini().embed("embed", List.of("a", "b"));
+		assertEquals(List.of("/v1beta/models/embed:batchEmbedContents"), paths);
+		assertEquals(2, v.size());
+		assertEquals(0.5f, v.get(0)[0]);
+		// Fewer vectors than texts cannot be matched up, so it counts as a failure.
+		assertThrows(AiModelException.class, () -> gemini().embed("embed", List.of("a")));
+	}
+
+	@Test
 	void anOverloadedModelIsTriedOnceMore() {
 		replies.addAll(List.of(OVERLOADED, OK));
 		gemini().generateRaw("main-model", Map.of());
@@ -106,9 +117,9 @@ class GeminiErrorTests {
 
 	@Test
 	void theAssistantUsesItsOwnModelFirstAndTheSharedOneAsBackup() {
-		assertEquals(List.of("main-model", "backup-model"), new GeminiAssistantModel(gemini(), "main-model").names());
-		assertEquals(List.of("backup-model"), new GeminiAssistantModel(gemini(), "backup-model").names());
-		assertEquals(List.of("backup-model"), new GeminiAssistantModel(gemini(), " ").names());
+		assertEquals(List.of("main-model", "backup-model"), new GeminiAssistantModel(gemini(), "main-model", "embed").names());
+		assertEquals(List.of("backup-model"), new GeminiAssistantModel(gemini(), "backup-model", "embed").names());
+		assertEquals(List.of("backup-model"), new GeminiAssistantModel(gemini(), " ", "embed").names());
 	}
 
 	@Test

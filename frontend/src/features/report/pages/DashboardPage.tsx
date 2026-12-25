@@ -29,6 +29,7 @@ import { formatMoney, formatQty } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { DashboardGlance, NeedsAttentionPanel } from '../components/DashboardGlance'
 import { DaySummaryCard } from '../components/DaySummaryCard'
+import { MorningMessageCard } from '../components/MorningMessageCard'
 import { MoneyReceivedPanel } from '../components/MoneyReceivedPanel'
 import { useBusinessOverview, type InventoryAlertItem } from '../overviewApi'
 
@@ -101,6 +102,7 @@ export default function DashboardPage() {
         <>
           <DashboardGlance data={data} />
           <QuickActions />
+          <MorningMessageCard />
 
           <div className={THREE_ACROSS}>
             <NeedsAttentionPanel data={data} />

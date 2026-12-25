@@ -6,8 +6,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
-import java.util.Base64;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -29,8 +28,7 @@ public class GeminiProvider {
 	public static final Set<String> SUPPORTED_MIME_TYPES = Set.of(
 			"image/jpeg",
 			"image/png",
-			"image/webp",
-			"application/pdf");
+			"image/webp");
 
 	private static final Logger log = LoggerFactory.getLogger(GeminiProvider.class);
 	private static final String GOOGLE = "https://generativelanguage.googleapis.com";
@@ -105,75 +103,7 @@ public class GeminiProvider {
 		String normalizedMime = mimeType == null ? "" : mimeType.trim().toLowerCase();
 		if (!SUPPORTED_MIME_TYPES.contains(normalizedMime)) {
 			throw new BadRequestException("Unsupported file type: " + mimeType
-					+ ". Allowed formats: JPEG, PNG, WebP, and PDF.");
-		}
-	}
-
-	/**
-	 * Calls the Gemini API with a system/user prompt and optional inline binary (image or PDF)
-	 * and returns the parsed JSON tree from the model's response.
-	 */
-	public JsonNode generateStructuredJson(String prompt, byte[] fileBytes, String mimeType) {
-		if (!isConfigured()) {
-			throw new BadRequestException(
-					"Gemini AI vision is not enabled or GEMINI_API_KEY is not configured on the server. "
-							+ "You can still paste invoice/list text or enter items manually.");
-		}
-
-		try {
-			Map<String, Object> textPart = Map.of("text", prompt);
-			List<Map<String, Object>> parts;
-			if (fileBytes != null && fileBytes.length > 0 && mimeType != null && !mimeType.isBlank()) {
-				validateUpload(mimeType, fileBytes.length);
-				String base64 = Base64.getEncoder().encodeToString(fileBytes);
-				Map<String, Object> inlineData = Map.of(
-						"mime_type", mimeType.trim().toLowerCase(),
-						"data", base64);
-				parts = List.of(Map.of("inline_data", inlineData), textPart);
-			} else {
-				parts = List.of(textPart);
-			}
-
-			Map<String, Object> payload = new LinkedHashMap<>();
-			payload.put("contents", List.of(Map.of("parts", parts)));
-			payload.put("generationConfig", Map.of(
-					"responseMimeType", "application/json",
-					"temperature", 0.1));
-
-			String requestJson = objectMapper.writeValueAsString(payload);
-			URI endpoint = URI.create(baseUrl + "/v1beta/models/" + model + ":generateContent");
-
-			HttpRequest request = HttpRequest.newBuilder(endpoint)
-					.timeout(Duration.ofSeconds(25))
-					.header("Content-Type", "application/json")
-					.header("x-goog-api-key", apiKey)
-					.POST(HttpRequest.BodyPublishers.ofString(requestJson))
-					.build();
-
-			HttpResponse<String> response = client().send(request, HttpResponse.BodyHandlers.ofString());
-			int status = response.statusCode();
-			if (status == 429) {
-				throw new BadRequestException(
-						"Gemini AI quota or rate limit reached (HTTP 429). Please wait a moment or continue with manual entry.");
-			}
-			if (status < 200 || status >= 300) {
-				throw new BadRequestException(
-						"Gemini AI extraction failed (HTTP " + status + "). Please use pasted text or manual entry.");
-			}
-
-			JsonNode root = objectMapper.readTree(response.body());
-			JsonNode textNode = root.path("candidates").path(0).path("content").path("parts").path(0).path("text");
-			if (textNode.isMissingNode() || textNode.asText().isBlank()) {
-				throw new BadRequestException("Gemini AI returned an empty response. Please try a clearer image or enter items manually.");
-			}
-			String rawJson = stripMarkdownFences(textNode.asText());
-			return objectMapper.readTree(rawJson);
-		} catch (BadRequestException e) {
-			throw e;
-		} catch (Exception e) {
-			throw new BadRequestException(
-					"Unable to process document with Gemini AI (" + e.getClass().getSimpleName()
-							+ "). Please use pasted text or manual entry.");
+					+ ". Allowed formats: JPEG, PNG and WebP.");
 		}
 	}
 
@@ -183,12 +113,33 @@ public class GeminiProvider {
 	 * A temporary Google error (5xx) is tried once more after a short wait.
 	 */
 	public JsonNode generateRaw(String modelName, Map<String, Object> payload) {
+		return post(modelName, "generateContent", payload);
+	}
+
+	/** One vector per text, in the same order. Texts that mean nearly the same get vectors that point the same way. */
+	public List<float[]> embed(String modelName, List<String> texts) {
+		List<Map<String, Object>> requests = texts.stream().map(t -> Map.<String, Object>of(
+				"model", "models/" + modelName,
+				"content", Map.of("parts", List.of(Map.of("text", t))))).toList();
+		JsonNode reply = post(modelName, "batchEmbedContents", Map.of("requests", requests));
+		List<float[]> out = new ArrayList<>();
+		for (JsonNode e : reply.path("embeddings")) {
+			JsonNode values = e.path("values");
+			float[] v = new float[values.size()];
+			for (int i = 0; i < v.length; i++) v[i] = (float) values.get(i).asDouble();
+			out.add(v);
+		}
+		if (out.size() != texts.size()) throw new AiModelException(AiModelException.Reason.FAILED);
+		return out;
+	}
+
+	private JsonNode post(String modelName, String method, Map<String, Object> payload) {
 		if (!isConfigured()) {
 			throw new BadRequestException("The assistant is switched off.");
 		}
 		try {
 			HttpRequest request = HttpRequest.newBuilder(
-					URI.create(baseUrl + "/v1beta/models/" + modelName + ":generateContent"))
+					URI.create(baseUrl + "/v1beta/models/" + modelName + ":" + method))
 					// The model "thinks" before it answers; on the free tier one step can take over 30 seconds.
 					.timeout(Duration.ofSeconds(60))
 					.header("Content-Type", "application/json")

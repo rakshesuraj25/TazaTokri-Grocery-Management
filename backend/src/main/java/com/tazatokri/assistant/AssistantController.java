@@ -26,11 +26,14 @@ public class AssistantController {
 
 	private final AssistantService assistant;
 	private final ProductHealthService health;
+	private final MorningMessageService morning;
 	private final UserRepository users;
 
-	public AssistantController(AssistantService assistant, ProductHealthService health, UserRepository users) {
+	public AssistantController(AssistantService assistant, ProductHealthService health,
+			MorningMessageService morning, UserRepository users) {
 		this.assistant = assistant;
 		this.health = health;
+		this.morning = morning;
 		this.users = users;
 	}
 
@@ -74,6 +77,13 @@ public class AssistantController {
 	@PreAuthorize("hasRole('OWNER')")
 	public ProductHealthService.Note productHealth(@RequestParam String month, @RequestParam(required = false) String lang) {
 		return health.get(month, lang);
+	}
+
+	/** Works with the assistant switched off too: then it holds only the numbers. */
+	@GetMapping("/api/assistant/morning")
+	@PreAuthorize("hasRole('OWNER')")
+	public MorningMessageService.View morning(@RequestParam(required = false) String lang) {
+		return morning.get(lang);
 	}
 
 	@PostMapping("/api/assistant/product-health")
