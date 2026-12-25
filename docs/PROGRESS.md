@@ -4,7 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 25 December 2026
-**Live:** `qa-tidb` at `bc4c28d` (release PR #55). Not released yet: the screen and speed round (see Phase 6).
+**Live:** `qa-tidb` at `bc4c28d` (release PR #55). Not released yet: the screen and speed round (#56, see Phase 6) and the AI helpers (5D).
 **Database:** Flyway at `V22` live (`V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -121,6 +121,18 @@ because Google allows only 20 free requests a day on `gemini-4-hydrogen` and one
 `gemini-3.5-flash-lite` (500 free requests a day) answers first and the old model is the backup. A busy Google
 (503) is tried once more, the messages say whether to wait a minute or until about 1 pm, in all three
 languages, and failed questions no longer count towards the person's daily limit.
+
+**5D: AI helpers (25 December 2026, built, not released; adds migration `V23`)**
+
+| Step | What | Still to prove |
+| --- | --- | --- |
+| 5.12 | Privacy gap closed: customers' lists and pasted bills are read by our own code only; the list photo is gone | Until this is released, the live app still sends lists to Google |
+| 5.13 | Bill photo: cut to the item lines, Google reads them, unclear lines are marked and missing numbers stay empty. Own switch, off | 9 of 10 lines right on 10–15 real bills |
+| 5.14 | Morning message at 7 am on the dashboard: buy, may spoil, below cost, rider cash. Numbers from our reports, sentences by AI | A few real mornings |
+| 5.15 | Shop guide helper (RAG): answers from `guide/shop-guide.json` (28 parts) and names the part. The search finds the right part for 30 of 30 test questions | 27 of 30 full answers right with the real AI, with questions from staff |
+| 5.16 | "Make tomorrow's buy list" fills purchase forms, one per supplier. A person checks and saves | — |
+
+Change a button name? Change it in `shop-guide.json` too; a test fails if they differ.
 
 **Parked until real use shows a need:** price effect, festival buy list, recipe baskets, handwritten-list
 photos, AI complaint sorting, delivery routes, smart Quick Sale order, cash mismatch patterns, top customers,

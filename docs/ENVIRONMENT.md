@@ -57,12 +57,15 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `WHATSAPP_API_VERSION` | Graph API version | `v21.0` |
 | `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | Webhook verification token | Empty |
 | `WHATSAPP_SHOP_SUPPORT_PHONE` | Shop support phone for customer templates | `9999999999` |
-| `GEMINI_ENABLED` | Enable AI invoice/list draft assistant | `false` |
+| `GEMINI_ENABLED` | Allow the app to use Google Gemini at all | `false` |
 | `GEMINI_API_KEY` | Gemini API key | Empty |
-| `GEMINI_MODEL` | Model for reading bills and lists; also the assistant's backup model | `gemini-4-hydrogen` |
+| `GEMINI_MODEL` | Backup model for the assistant and for bill photos | `gemini-4-hydrogen` |
 | `GEMINI_MAX_UPLOAD_BYTES` | Max upload size for AI draft extraction | `5242880` |
-| `ASSISTANT_ENABLED` | Show the AI assistant and monthly note (also needs `GEMINI_ENABLED` and `GEMINI_API_KEY`) | `false` |
+| `BILL_PHOTOS_ENABLED` | Let staff send the item lines of a bill photo to Google to be read (also needs `GEMINI_ENABLED` and `GEMINI_API_KEY`). The owner decides | `false` |
+| `BILL_PHOTOS_MODEL` | Model that reads bill photos | `gemini-3.5-flash-lite` |
+| `ASSISTANT_ENABLED` | Show the AI assistant, morning sentences and monthly note (also needs `GEMINI_ENABLED` and `GEMINI_API_KEY`) | `false` |
 | `ASSISTANT_MODEL` | The assistant's main model. Each model has its own free limit; see it in [AI Studio](https://aistudio.google.com/rate-limit) | `gemini-3.5-flash-lite` |
+| `ASSISTANT_EMBEDDING_MODEL` | Finds the right part of the shop guide by meaning | `gemini-embedding-2` |
 | `ASSISTANT_ROLES` | Who may use the assistant. Keep `OWNER,STAFF` on Gemini's free tier | `OWNER,STAFF` |
 | `ASSISTANT_LIMIT_OWNER` / `_STAFF` / `_DELIVERY` / `_CUSTOMER` | Questions per person per day | `200` / `100` / `50` / `20` |
 | `DELIVERY_OTP_TTL_MINUTES` | Delivery OTP expiration window | `30` |

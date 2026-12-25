@@ -135,7 +135,7 @@ class RateLimitingTests {
             filter.doFilter(req, res, new MockFilterChain());
             assertEquals(200, res.getStatus());
         }
-        MockHttpServletRequest aiBlocked = new MockHttpServletRequest("POST", "/api/ai/purchase-invoice/extract");
+        MockHttpServletRequest aiBlocked = new MockHttpServletRequest("POST", "/api/ai/bill-photo/read");
         aiBlocked.setRemoteAddr("198.51.100.99");
         MockHttpServletResponse aiBlockedRes = new MockHttpServletResponse();
         filter.doFilter(aiBlocked, aiBlockedRes, new MockFilterChain());

@@ -37,6 +37,8 @@ import com.tazatokri.assistant.AssistantModel;
 import com.tazatokri.assistant.AssistantService;
 import com.tazatokri.assistant.AssistantTools;
 import com.tazatokri.assistant.AssistantTools.Caller;
+import com.tazatokri.assistant.GuideService;
+import com.tazatokri.inventory.BuyListService;
 import com.tazatokri.catalog.UnitType;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.report.MissedSalesService;
@@ -110,7 +112,7 @@ class AssistantTests {
 	@Test
 	void aToolOutsideTheCallersRoleIsRefusedEvenIfTheAiAsksForIt() {
 		AssistantTools tools = new AssistantTools(null, null, null, null, null, null, null, null, null, null, null, null,
-				null, null, null, CLOCK);
+				null, null, null, null, CLOCK);
 		assertEquals(Map.of("error", "not allowed for this user"), tools.run("today_summary", Map.of(), CUSTOMER));
 		assertEquals(Map.of("error", "not allowed for this user"), tools.run("my_orders", Map.of(), OWNER));
 		assertEquals(Map.of("error", "unknown tool"), tools.run("delete_everything", Map.of(), OWNER));
@@ -160,6 +162,39 @@ class AssistantTests {
 		AssistantService.Answer a = s.service().ask(CUSTOMER, "1 kg tomato", List.of(), "mr");
 		assertEquals(List.of(line), a.basket());
 		assertTrue(s.requests().get(0).toString().contains("Marathi"));
+	}
+
+	@Test
+	void aGuideAnswerNamesOnlyThePartsItWasGiven() {
+		Setup s = setup(true, 0, call("search_guide", "{\"question\":\"refund?\"}"),
+				text("Tap Approve refund.\\nSOURCES: refund, made-up"));
+		GuideService.Hit hit = new GuideService.Hit("refund", Map.of("en", "Refunds", "mr", "परतावा"), "text", List.of());
+		when(s.tools().run(eq("search_guide"), anyMap(), eq(OWNER))).thenReturn(new GuideService.Result(List.of(hit)));
+		AssistantService.Answer a = s.service().ask(OWNER, "refund?", List.of(), "mr");
+		assertEquals("Tap Approve refund.", a.text());
+		assertEquals(List.of("परतावा"), a.sources());
+	}
+
+	@Test
+	void preparingAPurchaseOnlyFillsFormsPerSupplier() {
+		BuyListService buyList = mock(BuyListService.class);
+		var line = new BuyListService.BuyListLine(1L, "Onion", null, null, "KG", BigDecimal.ONE, BigDecimal.TEN, new BigDecimal("9"),
+				new BigDecimal("20"), LocalDate.of(2026, 12, 22), new BigDecimal("180"), true);
+		when(buyList.tomorrow(3)).thenReturn(new BuyListService.BuyList(LocalDate.of(2026, 12, 24), 3, 2, new BigDecimal("360"), 0,
+				List.of(new BuyListService.SupplierGroup(5L, "Mandi One", List.of(line), new BigDecimal("180")),
+						new BuyListService.SupplierGroup(6L, "Farm Two", List.of(line), new BigDecimal("180")))));
+		AssistantTools tools = mock(AssistantTools.class, org.mockito.Mockito.CALLS_REAL_METHODS);
+		org.springframework.test.util.ReflectionTestUtils.setField(tools, "buyList", buyList);
+
+		var forms = (AssistantTools.PurchaseForms) tools.run("prepare_purchase", Map.of("days", 9, "supplier", "farm"), OWNER);
+
+		assertEquals(3, forms.days()); // never more than three days of vegetables
+		assertEquals(List.of("Farm Two"), forms.forms().stream().map(AssistantTools.PurchaseForm::supplierName).toList());
+		assertEquals(new BigDecimal("9"), forms.forms().getFirst().items().getFirst().quantity());
+		org.mockito.Mockito.verify(buyList).tomorrow(3);
+		org.mockito.Mockito.verifyNoMoreInteractions(buyList);
+		assertEquals(Map.of("error", "not allowed for this user"),
+				tools.run("prepare_purchase", Map.of(), new Caller(2L, "9000000002", Role.STAFF)));
 	}
 
 	@Test

@@ -10,7 +10,7 @@ Everyone follows them, people and AI assistants alike ([AGENTS.md](../AGENTS.md)
 | Never push straight to `qa-tidb` | Every push to `qa-tidb` goes live in a few minutes |
 | Release only through a pull request `main` → `qa-tidb`, after its checks pass, with the owner's yes | Releases restart the backend; the counter is offline for about 5 minutes |
 | Release after the shop closes, unless the owner says otherwise | Same reason |
-| Never edit a Flyway migration that already ran (`V1` … `V19`) | TiDB refuses to start if a ran migration changes; add a new `V20__…` instead |
+| Never edit a Flyway migration that already ran (`V1` … `V22`) | TiDB refuses to start if a ran migration changes; add a new `V23__…` instead |
 | No destructive database commands (`DROP`, `TRUNCATE`, mass `DELETE`) | There is one copy of the live data; backups are a last resort |
 | Never commit secrets (`.env`, passwords, API keys, tokens) | The repository is on GitHub |
 | Never print secrets in logs, screenshots or reports | Logs are kept on Render |
@@ -48,7 +48,12 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
   addresses), passwords or payment details. The customer and rider assistants stay off unless the owner moves
   to the paid tier and agrees again. The AI only reads through fixed tools that check the user's role; it
   cannot change prices, stock, cash or orders. It has daily limits and an off switch, and every question is
-  logged with numbers and e-mails hidden. The smart features (buy list, day summary, list-to-cart) still use
+  logged with numbers and e-mails hidden. It may fill in a purchase form, but only a person can save it.
+  Our own shop guide may be sent too, so it can answer "how do I" questions.
+  **Customers' lists are read by our own word matcher only and never sent out**; a test checks this.
+  **Bill photos have their own switch** (`BILL_PHOTOS_ENABLED`, off): the app cuts the photo to the item lines,
+  and names, phone numbers and bank details must stay outside the box. Pasted bill lines stay in the app.
+  Numbers the AI puts in the morning message must exist in our own data, or the sentence is not shown. The smart features (buy list, day summary, list-to-cart) still use
   fixed rules on our own data.
 
 ## 4. Backend code

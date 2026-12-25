@@ -20,13 +20,14 @@ rules. This file does not repeat them.
 ## Hard limits
 
 - **Never push to `qa-tidb` or merge a release without the owner's explicit yes.** It goes live.
-- Never edit a Flyway migration that already ran (`V1`–`V19`). Add a new one.
+- Never edit a Flyway migration that already ran (`V1`–`V22`). Add a new one.
 - Never run destructive database commands, never touch the live database directly.
 - Never commit, print or ask for secrets (`.env`, passwords, keys, tokens).
 - Never put real customer names or phone numbers in tests, screenshots, logs or reports.
 - Never change prices, cash, refund or stock rules without the owner agreeing first.
 - No new libraries without a clear reason. No jQuery: React owns the DOM (see RULES §5).
-- AI (Google Gemini) may receive shop numbers only, for the owner and staff, on the free tier. Never customer
+- AI (Google Gemini) may receive shop numbers and our own shop guide only, for the owner and staff, on the free
+  tier. Bill photos only when `BILL_PHOTOS_ENABLED` is on, cut to the item lines. Never customers' lists, customer
   data, phone numbers, addresses, passwords or payment details. Owner decision, 24 Dec 2026; see RULES §3.
 
 ## Where things are
