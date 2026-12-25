@@ -308,13 +308,13 @@ describe('Phase 3 — Thermal Receipt Printing, Operations, Freshness & AI Draft
       { wrapper: createWrapper() },
     )
 
-    fireEvent.click(screen.getByRole('button', { name: /Scan \/ Paste Invoice/i }))
-    const textarea = screen.getByLabelText(/Or Paste Supplier Bill Lines/i)
+    fireEvent.click(screen.getByRole('button', { name: /Scan or paste a bill/i }))
+    const textarea = screen.getByLabelText(/Or paste the bill lines/i)
     fireEvent.change(textarea, {
       target: { value: 'Kanda | 50 kg | 25\nUnknown Exotic Herb | 25 kg | 32' },
     })
 
-    fireEvent.click(screen.getByRole('button', { name: /Extract Purchase Draft/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Read the bill/i }))
 
     await waitFor(() => {
       expect(screen.getByTestId('ai-invoice-draft-review')).toBeTruthy()
@@ -322,7 +322,7 @@ describe('Phase 3 — Thermal Receipt Printing, Operations, Freshness & AI Draft
 
     // Attempting to load draft while an item is still unmatched is blocked
     fireEvent.click(
-      screen.getByRole('button', { name: /Load Verified Draft into Purchase Form/i }),
+      screen.getByRole('button', { name: /Fill the purchase form/i }),
     )
     expect(onApply).not.toHaveBeenCalled()
 
@@ -331,7 +331,7 @@ describe('Phase 3 — Thermal Receipt Printing, Operations, Freshness & AI Draft
     fireEvent.change(select, { target: { value: '2' } })
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Load Verified Draft into Purchase Form/i }),
+      screen.getByRole('button', { name: /Fill the purchase form/i }),
     )
     expect(onApply).toHaveBeenCalledTimes(1)
     expect(onApply.mock.calls[0][0].items).toHaveLength(2)
@@ -396,17 +396,17 @@ describe('Phase 3 — Thermal Receipt Printing, Operations, Freshness & AI Draft
       { wrapper: createWrapper() },
     )
 
-    const textarea = screen.getByLabelText(/Type \/ Paste Customer Grocery List/i)
+    const textarea = screen.getByLabelText(/Customer's list/i)
     fireEvent.change(textarea, { target: { value: '2 kg onion\n500 g tomato' } })
 
-    fireEvent.click(screen.getByRole('button', { name: /Extract Quick Sale Draft/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Read the list/i }))
 
     await waitFor(() => {
       expect(screen.getByTestId('ai-quicksale-draft-review')).toBeTruthy()
     })
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Load Confirmed Items into Quick Sale Bill/i }),
+      screen.getByRole('button', { name: /Add to bill/i }),
     )
     expect(onLoadIntoBill).toHaveBeenCalledTimes(1)
     expect(onLoadIntoBill.mock.calls[0][0]).toEqual([
@@ -453,14 +453,14 @@ describe('Phase 3 — Thermal Receipt Printing, Operations, Freshness & AI Draft
       { wrapper: createWrapper() },
     )
 
-    fireEvent.change(screen.getByLabelText(/Type \/ Paste Customer Grocery List/i), {
+    fireEvent.change(screen.getByLabelText(/Customer's list/i), {
       target: { value: 'onion, tomato' },
     })
-    fireEvent.click(screen.getByRole('button', { name: /Extract Quick Sale Draft/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Read the list/i }))
 
-    expect(await screen.findAllByText(/It will not be added to the bill/i)).toHaveLength(1)
+    expect(await screen.findAllByText(/not be added to the bill|cannot go into the bill/i)).toHaveLength(1)
     fireEvent.click(
-      screen.getByRole('button', { name: /Load Confirmed Items into Quick Sale Bill/i }),
+      screen.getByRole('button', { name: /Add to bill/i }),
     )
     expect(onLoadIntoBill.mock.calls[0][0]).toEqual([{ item: catalog[0], quantity: '1' }])
   })

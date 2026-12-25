@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, ChevronRight } from 'lucide-react'
-import { Card } from '@/components/ui/card'
+import { AlertTriangle, ChevronRight, NotebookText } from 'lucide-react'
+import { Panel } from '@/components/Panel'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { fmtDate } from '@/lib/dates'
 import { dec, formatPrice } from '@/lib/money'
@@ -19,7 +19,8 @@ const WARNING_LINK: Record<DaySummaryWarning['code'], string> = {
 
 /**
  * Owner dashboard (Phase 4.3): today's summary written as short sentences from fixed templates in the
- * chosen language, plus warnings that need a look. No AI. Hidden if the summary can't be loaded.
+ * chosen language, and a second panel with warnings that need a look. No AI. Hidden if the summary can't
+ * be loaded.
  */
 export function DaySummaryCard() {
   const { t } = useTranslation()
@@ -28,21 +29,25 @@ export function DaySummaryCard() {
   const s = query.data
 
   return (
-    <Card className="border-border space-y-3 rounded-2xl border p-4 shadow-[var(--shadow-card)]" data-testid="day-summary">
-      <h2 className="text-sm font-bold">{t('daySummary.title')}</h2>
-      <SummarySentences s={s} />
+    <>
+      <Panel
+        title={t('daySummary.title')}
+        icon={<NotebookText className="text-primary" aria-hidden />}
+        data-testid="day-summary"
+      >
+        <SummarySentences s={s} />
+      </Panel>
       {s.warnings.length > 0 && (
-        <div className="space-y-1">
-          <h3 className="text-tomato flex items-center gap-1.5 text-sm font-bold">
-            <AlertTriangle className="size-4" aria-hidden />
-            {t('daySummary.warningsTitle')}
-          </h3>
+        <Panel
+          title={t('daySummary.warningsTitle')}
+          icon={<AlertTriangle className="text-tomato" aria-hidden />}
+        >
           <ul className="divide-border divide-y" data-testid="day-warnings">
             {s.warnings.map((w) => (
               <li key={w.code}>
                 <Link
                   to={WARNING_LINK[w.code]}
-                  className="hover:bg-muted/60 -mx-2 flex min-h-11 items-center gap-2.5 rounded-md px-2 py-2 text-sm font-medium"
+                  className="hover:bg-secondary -mx-2 flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium transition-colors"
                   data-testid={`day-warning-${w.code}`}
                 >
                   <span aria-hidden className="bg-tomato size-2 shrink-0 rounded-full" />
@@ -54,9 +59,9 @@ export function DaySummaryCard() {
               </li>
             ))}
           </ul>
-        </div>
+        </Panel>
       )}
-    </Card>
+    </>
   )
 }
 
@@ -146,7 +151,11 @@ function WarningText({ w }: { w: DaySummaryWarning }) {
       return <>{t('daySummary.belowCost', { names: names + more })}</>
     case 'SLOW_MOVERS': {
       const value = dec(w.amount ?? 0)
-      const vars = { names: names + more, date: w.date ? fmtDate(w.date) : '', amount: formatPrice(value) }
+      const vars = {
+        names: names + more,
+        date: w.date ? fmtDate(w.date) : '',
+        amount: formatPrice(value),
+      }
       return <>{t(value.gt(0) ? 'daySummary.slowMoversValue' : 'daySummary.slowMovers', vars)}</>
     }
     case 'NEGATIVE_STOCK':

@@ -94,7 +94,8 @@ describe('Backup Management & Restore Readiness', () => {
     renderPage()
 
     expect(await screen.findByText('11111111')).toBeInTheDocument()
-    expect(screen.getByText('2.0 KB')).toBeInTheDocument()
+    // Once in the latest-backup card, once in the list
+    expect(screen.getAllByText('2.0 KB')).toHaveLength(2)
 
     // Create backup
     await user.type(screen.getByPlaceholderText(/optional backup note/i), 'Before EOD')
@@ -102,18 +103,20 @@ describe('Backup Management & Restore Readiness', () => {
     await waitFor(() => expect(createSpy).toHaveBeenCalledWith('Before EOD'))
 
     // Verify first backup
-    await user.click(screen.getAllByRole('button', { name: /verify/i })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Check' })[0])
     await waitFor(() =>
       expect(verifySpy).toHaveBeenCalledWith('11111111-1111-1111-1111-111111111111'),
     )
 
     // Restore readiness
-    await user.click(screen.getAllByRole('button', { name: /restore readiness/i })[0])
+    await user.click(screen.getAllByRole('button', { name: /can it be restored/i })[0])
     await waitFor(() =>
       expect(readinessSpy).toHaveBeenCalledWith('11111111-1111-1111-1111-111111111111'),
     )
     expect(await screen.findByText(/warning: restoring overwrites/i)).toBeInTheDocument()
     expect(screen.getByText(/pause store orders/i)).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
 
     // Filter by COMPLETED
     await user.selectOptions(screen.getByLabelText(/filter by backup status/i), 'COMPLETED')

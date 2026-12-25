@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DEFAULT_STORE_RULES } from '@/lib/businessRules'
 import { storeSettingsApi } from './api'
 import type { StoreSettings, UpdateStoreSettingsRequest } from './types'
@@ -25,13 +25,15 @@ export function useStoreSettings() {
   })
 }
 
+export const publicStoreSettingsQuery = queryOptions({
+  queryKey: storeSettingsKeys.public,
+  queryFn: () => storeSettingsApi.getPublic(),
+  staleTime: 5 * 60_000,
+  retry: false,
+})
+
 export function usePublicStoreSettings() {
-  const query = useQuery({
-    queryKey: storeSettingsKeys.public,
-    queryFn: () => storeSettingsApi.getPublic(),
-    staleTime: 5 * 60_000,
-    retry: false,
-  })
+  const query = useQuery(publicStoreSettingsQuery)
   return {
     ...query,
     settings: query.data ?? DEFAULT_STORE_SETTINGS,

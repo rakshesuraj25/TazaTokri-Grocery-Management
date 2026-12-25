@@ -1,12 +1,21 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Banknote, CreditCard, MapPin, Plus } from 'lucide-react'
+import {
+  Banknote,
+  Check,
+  CreditCard,
+  MapPin,
+  Package,
+  Plus,
+  ReceiptIndianRupee,
+  ShoppingBasket,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { EstimatedAmount, MoneyDisplay } from '@/components/MoneyDisplay'
+import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import type { CartComboItem, CartItem } from '@/features/cart/types'
@@ -20,11 +29,68 @@ import {
   isSameDayDeliveryIST,
   type StoreRules,
 } from '@/lib/businessRules'
+import { formatClock } from '@/lib/i18nFormatters'
 import { mulMoney, subMoney, formatPrice } from '@/lib/money'
+import { cn } from '@/lib/utils'
 import type Decimal from 'decimal.js'
 import type { OrderPaymentMethod } from '../types'
 
 export type CheckoutStep = 1 | 2 | 3
+
+/** One card of the checkout. The step the customer is on has a green line around it. */
+function StepCard({
+  icon,
+  title,
+  action,
+  active = false,
+  children,
+}: {
+  icon: ReactNode
+  title: string
+  action?: ReactNode
+  active?: boolean
+  children: ReactNode
+}) {
+  return (
+    <Card className={cn('space-y-3 p-4', active && 'ring-primary/30 ring-2')}>
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
+        <h2 className="[&_svg]:text-primary flex items-center gap-2 text-base leading-tight font-bold [&_svg]:size-4.5 [&_svg]:shrink-0">
+          {icon}
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </Card>
+  )
+}
+
+const CHOICE =
+  'flex w-full items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50'
+
+/** A choice card: green line and a filled dot when chosen. */
+function choiceClass(active: boolean) {
+  return cn(
+    CHOICE,
+    active
+      ? 'border-primary bg-primary/5 ring-primary ring-1'
+      : 'border-border bg-card enabled:hover:border-primary/40 enabled:hover:bg-secondary/40',
+  )
+}
+
+function ChoiceDot({ active }: { active: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full border',
+        active ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
+      )}
+    >
+      {active && <Check className="size-3" />}
+    </span>
+  )
+}
 
 export function CheckoutAddressStep({
   activeStep,
@@ -46,20 +112,19 @@ export function CheckoutAddressStep({
   const visible = selected && !showAll && addresses.length > 1 ? [selected] : addresses
 
   return (
-    <Card className={`space-y-3 p-4 sm:p-5 ${activeStep ? 'ring-primary/25 ring-2' : ''}`}>
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display flex items-center gap-1.5 text-base font-bold">
-          <MapPin className="text-primary size-4" aria-hidden />
-          1. {t('checkout.deliveryAddress')}
-        </h2>
-        <Button variant="outline" size="sm" onClick={onAddAddress} className="">
-          <Plus className="size-4" aria-hidden />
+    <StepCard
+      active={activeStep}
+      icon={<MapPin aria-hidden />}
+      title={`1. ${t('checkout.deliveryAddress')}`}
+      action={
+        <Button variant="outline" size="sm" onClick={onAddAddress} className="pointer-coarse:h-11">
+          <Plus aria-hidden />
           {t('checkout.addAddress')}
         </Button>
-      </div>
-
+      }
+    >
       {addresses.length === 0 ? (
-        <p className="text-muted-foreground text-xs">{t('checkout.addAddress')}</p>
+        <p className="text-muted-foreground text-sm">{t('checkout.noAddress')}</p>
       ) : (
         <div className="space-y-2" role="radiogroup" aria-label={t('checkout.deliveryAddress')}>
           {visible.map((addr) => {
@@ -75,25 +140,24 @@ export function CheckoutAddressStep({
                   onSelectAddress(String(addr.id))
                   setShowAll(false)
                 }}
-                className={`flex w-full items-start justify-between rounded-2xl border p-3.5 text-left text-sm transition-colors ${
-                  active ? 'border-primary bg-secondary/50 ring-primary ring-1' : 'bg-card hover:bg-secondary/25'
-                }`}
+                className={choiceClass(active)}
               >
-                <div>
-                  <p className="font-display font-bold">{addr.label}</p>
-                  <p className="text-muted-foreground text-xs">
+                <ChoiceDot active={active} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="font-bold break-words">{addr.label}</span>
+                    {addr.defaultAddress && (
+                      <Badge variant="secondary">{t('checkout.defaultAddressBadge')}</Badge>
+                    )}
+                    {unserviceable && (
+                      <Badge variant="destructive">{t('addresses.invalidPincode')}</Badge>
+                    )}
+                  </span>
+                  <span className="text-muted-foreground block text-sm break-words">
                     {addr.line1}
                     {addr.line2 ? `, ${addr.line2}` : ''} — {addr.pincode}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  {unserviceable && (
-                    <Badge variant="destructive">
-                      {t('addresses.invalidPincode', { defaultValue: 'Enter a valid 6-digit pincode' })}
-                    </Badge>
-                  )}
-                  {addr.defaultAddress && <Badge variant="secondary">{t('checkout.defaultAddressBadge')}</Badge>}
-                </div>
+                  </span>
+                </span>
               </button>
             )
           })}
@@ -104,13 +168,14 @@ export function CheckoutAddressStep({
               size="sm"
               onClick={() => setShowAll(true)}
               data-testid="checkout-change-address"
+              className="text-primary pointer-coarse:h-11"
             >
               {t('checkout.changeAddress', { count: addresses.length })}
             </Button>
           )}
         </div>
       )}
-    </Card>
+    </StepCard>
   )
 }
 
@@ -126,60 +191,132 @@ export function CheckoutPaymentStep({
   onSelectMethod: (method: OrderPaymentMethod) => void
 }) {
   const { t } = useTranslation()
+  const methods = [
+    { value: 'COD', label: t('checkout.cod'), icon: Banknote, disabled: false },
+    { value: 'ONLINE', label: t('checkout.online'), icon: CreditCard, disabled: onlineDisabled },
+  ] as const
 
   return (
-    <Card className={`space-y-3 p-4 sm:p-5 ${activeStep ? 'ring-primary/25 ring-2' : ''}`}>
-      <h2 className="font-display text-base font-bold">2. {t('checkout.paymentMethod')}</h2>
-      <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label={t('checkout.paymentMethod')}>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={paymentMethod === 'COD'}
-          onClick={() => onSelectMethod('COD')}
-          className={`touch-target flex items-center justify-center gap-2 rounded-2xl border p-3 text-sm font-bold transition-colors ${
-            paymentMethod === 'COD'
-              ? 'border-primary bg-primary text-primary-foreground'
-              : 'bg-card text-foreground hover:bg-secondary/35'
-          }`}
-        >
-          <Banknote className="size-4" aria-hidden />
-          {t('checkout.cod')}
-        </button>
-
-        <button
-          type="button"
-          role="radio"
-          aria-checked={paymentMethod === 'ONLINE'}
-          disabled={onlineDisabled}
-          onClick={() => onSelectMethod('ONLINE')}
-          className={`touch-target flex items-center justify-center gap-2 rounded-2xl border p-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-            paymentMethod === 'ONLINE'
-              ? 'border-primary bg-primary text-primary-foreground'
-              : 'bg-card text-foreground hover:bg-secondary/35'
-          }`}
-        >
-          <CreditCard className="size-4" aria-hidden />
-          {t('checkout.online')}
-        </button>
+    <StepCard
+      active={activeStep}
+      icon={<CreditCard aria-hidden />}
+      title={`2. ${t('checkout.paymentMethod')}`}
+    >
+      <div
+        className="grid grid-cols-2 gap-2"
+        role="radiogroup"
+        aria-label={t('checkout.paymentMethod')}
+      >
+        {methods.map(({ value, label, icon: Icon, disabled }) => {
+          const active = paymentMethod === value
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={disabled}
+              onClick={() => onSelectMethod(value)}
+              className={choiceClass(active)}
+            >
+              <ChoiceDot active={active} />
+              <span className="min-w-0 leading-snug font-semibold break-words">{label}</span>
+              <Icon
+                className="text-muted-foreground ml-auto size-4.5 shrink-0 max-sm:hidden"
+                aria-hidden
+              />
+            </button>
+          )
+        })}
       </div>
       {onlineDisabled && (
         <p
           role="status"
-          className="text-turmeric-foreground bg-turmeric-light rounded-xl px-3.5 py-2.5 text-xs font-medium"
+          className="text-turmeric-foreground bg-turmeric-light rounded-lg px-3 py-2 text-sm font-medium"
         >
-          {t('checkout.onlineUnavailableNow', {
-            defaultValue: 'Online payment is not available right now',
-          })}
+          {t('checkout.onlineUnavailableNow')}
         </p>
       )}
-    </Card>
+    </StepCard>
   )
 }
 
-export function CheckoutSummaryCard({
+/** What is in the order and when it comes. */
+export function CheckoutItemsCard({
   activeStep,
   items,
   combos = [],
+  rules = DEFAULT_STORE_RULES,
+}: {
+  activeStep: boolean
+  items: CartItem[]
+  combos?: CartComboItem[]
+  rules?: StoreRules
+}) {
+  const { t } = useTranslation()
+  const { name } = useVegetableName()
+  const isSameDay = isSameDayDeliveryIST(new Date(), rules.cutoffTime)
+
+  const lines = [
+    ...combos.map((c) => ({
+      key: `combo-${c.comboId}`,
+      picture: (
+        <span className="bg-sage text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+          <Package className="size-4.5" aria-hidden />
+        </span>
+      ),
+      title: name(c),
+      details: c.contentsSummary,
+      count: c.count,
+      total: mulMoney(c.sellingPrice, c.count).toFixed(2),
+    })),
+    ...items.map((i) => ({
+      key: `${i.vegetableId}-${i.unitId}`,
+      picture: <VegetableImage nameEn={i.nameEn} alt="" size="xs" className="!rounded-lg" />,
+      title: name(i),
+      details: i.unitLabel,
+      count: i.count,
+      total: mulMoney(i.pricePerUnit, i.count).toFixed(2),
+    })),
+  ]
+
+  return (
+    <StepCard
+      active={activeStep}
+      icon={<ShoppingBasket aria-hidden />}
+      title={`3. ${t('checkout.orderSummary')}`}
+      action={
+        <Badge variant="secondary">
+          {t('checkout.deliveryDate')}:{' '}
+          {isSameDay ? t('checkout.deliveryToday') : t('checkout.deliveryTomorrow')}
+        </Badge>
+      }
+    >
+      <p className="text-muted-foreground text-sm">
+        {t(isSameDay ? 'shop.cutoffBefore' : 'shop.cutoffAfter', {
+          time: formatClock(rules.cutoffTime, t),
+        })}
+      </p>
+      <ul className="divide-border/70 divide-y">
+        {lines.map((line) => (
+          <li key={line.key} className="flex items-center gap-3 py-2 text-sm first:pt-0 last:pb-0">
+            {line.picture}
+            <span className="min-w-0 flex-1">
+              <span className="block leading-snug font-semibold break-words">{line.title}</span>
+              <span className="text-muted-foreground line-clamp-2 text-xs">
+                {line.details} × {line.count}
+              </span>
+            </span>
+            <MoneyDisplay trimZeroPaise value={line.total} className="shrink-0 font-semibold" />
+          </li>
+        ))}
+      </ul>
+    </StepCard>
+  )
+}
+
+/** Loyalty points, promo code, the sum and the order button. Stays in view on a PC. */
+export function CheckoutBillCard({
   subtotal,
   deliveryFee,
   estimatedTotal,
@@ -202,9 +339,6 @@ export function CheckoutSummaryCard({
   isPending,
   onPlaceOrder,
 }: {
-  activeStep: boolean
-  items: CartItem[]
-  combos?: CartComboItem[]
   subtotal: Decimal
   deliveryFee: Decimal
   estimatedTotal: Decimal
@@ -228,101 +362,45 @@ export function CheckoutSummaryCard({
   onPlaceOrder: () => void
 }) {
   const { t } = useTranslation()
-  const { name } = useVegetableName()
-  const isSameDay = isSameDayDeliveryIST(new Date(), rules.cutoffTime)
+  const minimumMet = isMinimumOrderMet(subtotal, rules)
+  const smallButton = 'h-10 shrink-0 text-sm pointer-coarse:h-11'
 
   return (
-    <Card className={`space-y-3 p-4 sm:p-5 ${activeStep ? 'ring-primary/25 ring-2' : ''}`}>
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-base font-bold">3. {t('checkout.orderSummary')}</h2>
-        <Badge variant="secondary">
-          {t('checkout.deliveryDate')}:{' '}
-          {isSameDay ? t('checkout.deliveryToday') : t('checkout.deliveryTomorrow')}
-        </Badge>
-      </div>
-
-      <p className="text-muted-foreground text-xs">
-        {isSameDay ? t('shop.cutoffBefore') : t('shop.cutoffAfter')}
-      </p>
-
-      {!isMinimumOrderMet(subtotal, rules) && (
-        <p className="text-warning text-xs font-medium">
-          {t('shop.minOrderHint', {
-            amount: formatPrice(subMoney(rules.minOrder, subtotal)),
-          })}
-        </p>
-      )}
-
-      {isMinimumOrderMet(subtotal, rules) && subtotal.lt(rules.freeDeliveryAbove) && (
-        <p className="text-muted-foreground text-xs">
-          {t('shop.freeDeliveryHint', {
-            amount: formatPrice(subMoney(rules.freeDeliveryAbove, subtotal)),
-          })}
-        </p>
-      )}
-
-      <ul className="divide-border divide-y text-sm">
-        {combos.map((c) => (
-          <li
-            key={`combo-${c.comboId}`}
-            className="flex items-center justify-between gap-2.5 py-2"
-          >
-            <div className="min-w-0">
-              <p className="font-semibold truncate">
-                {name(c)} × {c.count}
-              </p>
-              <p className="text-muted-foreground truncate text-xs">{c.contentsSummary}</p>
-            </div>
-            <MoneyDisplay trimZeroPaise value={mulMoney(c.sellingPrice, c.count).toFixed(2)} />
-          </li>
-        ))}
-        {items.map((i) => (
-          <li
-            key={`${i.vegetableId}-${i.unitId}`}
-            className="flex items-center justify-between gap-2.5 py-2"
-          >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <VegetableImage nameEn={i.nameEn} alt={name(i)} size="xs" />
-              <span className="truncate">
-                {name(i)} ({i.unitLabel}) × {i.count}
-              </span>
-            </div>
-            <MoneyDisplay trimZeroPaise value={mulMoney(i.pricePerUnit, i.count).toFixed(2)} />
-          </li>
-        ))}
-      </ul>
-
+    <StepCard icon={<ReceiptIndianRupee aria-hidden />} title={t('checkout.bill')}>
       {loyalty?.enabled && (
-        <div className="bg-secondary/40 space-y-2 rounded-xl border p-3 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-bold">Loyalty Points ({loyalty.balance} pts available)</span>
-            <span className="text-muted-foreground">
-              1 pt = {formatPrice(loyalty.rupeesPerPoint)}
+        <div className="border-border/70 space-y-2 border-b pb-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+            <span className="font-semibold">
+              {t('checkout.points.available', { count: loyalty.balance })}
+            </span>
+            <span className="text-muted-foreground text-xs">
+              {t('checkout.points.rate', { rate: formatPrice(loyalty.rupeesPerPoint) })}
             </span>
           </div>
           {onRedeemPointsChange && (
             <div className="flex items-center gap-2">
               <Label htmlFor="checkout-redeem-pts" className="sr-only">
-                Redeem loyalty points
+                {t('checkout.points.redeem')}
               </Label>
               <Input
                 id="checkout-redeem-pts"
                 type="number"
+                inputMode="numeric"
                 min="0"
-                placeholder={`Min ${loyalty.minRedeemPoints} pts`}
+                placeholder={t('checkout.points.min', { count: loyalty.minRedeemPoints })}
                 value={redeemPointsInput}
                 onChange={(e) => onRedeemPointsChange(e.target.value)}
-                className="h-8 text-xs"
+                className="h-10 min-w-0 pointer-coarse:h-11"
               />
               {maxRedeemPoints >= loyalty.minRedeemPoints && (
                 <Button
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="h-8 shrink-0 text-xs"
+                  className={smallButton}
                   onClick={() => onRedeemPointsChange(String(maxRedeemPoints))}
                 >
-                  Use max ({maxRedeemPoints})
+                  {t('checkout.points.useMax', { count: maxRedeemPoints })}
                 </Button>
               )}
               {redeemPointsInput && (
@@ -330,32 +408,30 @@ export function CheckoutSummaryCard({
                   type="button"
                   size="sm"
                   variant="ghost"
-                  className="h-8 shrink-0 text-xs"
+                  className={smallButton}
                   onClick={() => onRedeemPointsChange('')}
                 >
-                  Clear
+                  {t('common.clear')}
                 </Button>
               )}
             </div>
           )}
           {redeemError && (
-            <p role="alert" className="text-destructive text-xs font-medium">
+            <p role="alert" className="text-destructive text-sm font-medium">
               {redeemError}
             </p>
           )}
           {estimatedPointsEarned > 0 && (
-            <p className="text-primary font-medium">
-              You will earn ~{estimatedPointsEarned} pts on delivery
+            <p className="text-primary text-xs font-semibold">
+              {t('checkout.points.earn', { count: estimatedPointsEarned })}
             </p>
           )}
         </div>
       )}
 
       {onPromoInputChange && onApplyPromo && (
-        <div className="space-y-2 rounded-xl border p-3 text-xs">
-          <Label htmlFor="checkout-promo-code" className="font-bold">
-            {t('checkout.promoCodeLabel')}
-          </Label>
+        <div className="border-border/70 space-y-2 border-b pb-3">
+          <Label htmlFor="checkout-promo-code">{t('checkout.promoCodeLabel')}</Label>
           <div className="flex items-center gap-2">
             <Input
               id="checkout-promo-code"
@@ -363,83 +439,105 @@ export function CheckoutSummaryCard({
               value={promoInput}
               disabled={Boolean(appliedPromo) || promoLoading}
               onChange={(e) => onPromoInputChange(e.target.value.toUpperCase())}
-              className="h-8 text-xs uppercase"
+              className="h-10 min-w-0 uppercase placeholder:normal-case pointer-coarse:h-11"
             />
             {appliedPromo ? (
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-8 shrink-0 text-xs"
+                className={smallButton}
                 onClick={onRemovePromo}
               >
-                Remove
+                {t('checkout.promo.remove')}
               </Button>
             ) : (
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-8 shrink-0 text-xs"
-                disabled={!promoInput.trim() || promoLoading}
+                className={smallButton}
+                disabled={!promoInput.trim()}
+                loading={promoLoading}
                 onClick={onApplyPromo}
               >
-                {promoLoading ? 'Checking...' : 'Apply'}
+                {t('checkout.promo.apply')}
               </Button>
             )}
           </div>
           {promoError && (
-            <p role="alert" className="text-destructive text-xs font-medium">
+            <p role="alert" className="text-destructive text-sm font-medium">
               {promoError}
             </p>
           )}
           {appliedPromo && (
-            <p className="text-primary font-medium">
-              Code {appliedPromo.code} applied (−{formatPrice(appliedPromo.discountAmount)})
+            <p className="text-primary text-sm font-semibold">
+              {t('checkout.promo.applied', {
+                code: appliedPromo.code,
+                amount: formatPrice(appliedPromo.discountAmount),
+              })}
             </p>
           )}
         </div>
       )}
 
-      <div className="space-y-1 border-t pt-2 text-sm" aria-live="polite">
-        <div className="flex justify-between">
+      {!minimumMet ? (
+        <p className="text-turmeric-foreground bg-turmeric-light rounded-lg px-3 py-2 text-sm font-medium">
+          {t('shop.minOrderHint', {
+            amount: formatPrice(subMoney(rules.minOrder, subtotal)),
+            min: formatPrice(rules.minOrder),
+          })}
+        </p>
+      ) : (
+        subtotal.lt(rules.freeDeliveryAbove) && (
+          <p className="text-muted-foreground text-sm">
+            {t('shop.freeDeliveryHint', {
+              amount: formatPrice(subMoney(rules.freeDeliveryAbove, subtotal)),
+            })}
+          </p>
+        )
+      )}
+
+      <div className="space-y-1.5 text-sm" aria-live="polite">
+        <div className="flex justify-between gap-3">
           <span className="text-muted-foreground">{t('cart.subtotal')}</span>
-          <EstimatedAmount trimZeroPaise value={subtotal.toFixed(2)} />
+          <MoneyDisplay trimZeroPaise value={subtotal.toFixed(2)} />
         </div>
-        <div className="flex justify-between">
+        <div className="flex justify-between gap-3">
           <span className="text-muted-foreground">{t('cart.deliveryFee')}</span>
-          <EstimatedAmount trimZeroPaise value={deliveryFee.toFixed(2)} />
+          <MoneyDisplay trimZeroPaise value={deliveryFee.toFixed(2)} />
         </div>
         {loyaltyDiscount && loyaltyDiscount.gt(0) && (
-          <div className="flex justify-between text-primary">
+          <div className="text-primary flex justify-between gap-3">
             <span>{t('checkout.loyaltyDiscount')}</span>
-            <span>−{formatPrice(loyaltyDiscount.toNumber())}</span>
+            <span className="money-num">−{formatPrice(loyaltyDiscount.toNumber())}</span>
           </div>
         )}
         {appliedPromo && appliedPromo.discountAmount > 0 && (
-          <div className="flex justify-between text-primary">
-            <span>Promo ({appliedPromo.code})</span>
-            <span>−{formatPrice(appliedPromo.discountAmount)}</span>
+          <div className="text-primary flex justify-between gap-3">
+            <span>{t('checkout.promo.line', { code: appliedPromo.code })}</span>
+            <span className="money-num">−{formatPrice(appliedPromo.discountAmount)}</span>
           </div>
         )}
-        <div className="flex justify-between border-t pt-2 font-bold">
+        <div className="border-border/70 flex items-baseline justify-between gap-3 border-t pt-2 font-bold">
           <span>{t('cart.estimatedTotal')}</span>
-          <EstimatedAmount trimZeroPaise
+          <MoneyDisplay
+            trimZeroPaise
             value={estimatedTotal.toFixed(2)}
-            className="font-display text-primary text-lg font-extrabold"
+            className="font-display text-xl font-extrabold"
           />
         </div>
       </div>
 
       <Button
-        size="xl"
-        className="w-full rounded-2xl"
+        size="lg"
+        className="w-full"
         disabled={!canPlace}
         loading={isPending}
         onClick={onPlaceOrder}
       >
         {t('checkout.placeOrder')}
       </Button>
-    </Card>
+    </StepCard>
   )
 }

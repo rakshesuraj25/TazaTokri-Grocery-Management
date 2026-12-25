@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Check, Clock, XCircle } from 'lucide-react'
-import { StatusBadge } from '@/components/StatusBadge'
+import { cn } from '@/lib/utils'
 import type { OrderStatus } from '../types'
 
 const HAPPY_STEPS: OrderStatus[] = [
@@ -11,21 +11,19 @@ const HAPPY_STEPS: OrderStatus[] = [
   'DELIVERED',
 ]
 
+/** How far the order has come: five dots on a line, the ones behind us filled. */
 export function OrderStatusStepper({ status }: { status: OrderStatus }) {
   const { t } = useTranslation()
 
   if (status === 'CANCELLED') {
     return (
-      <div
+      <p
         data-testid="order-stepper-cancelled"
-        className="bg-tomato-light text-tomato flex items-center justify-between gap-3 rounded-xl border border-red-200/70 p-3.5"
+        className="bg-tomato-light text-tomato flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold"
       >
-        <div className="flex items-center gap-2.5 text-sm font-semibold">
-          <XCircle className="size-5 shrink-0" aria-hidden />
-          <span>{t('orders.status.CANCELLED')}</span>
-        </div>
-        <StatusBadge kind="order" status="CANCELLED" />
-      </div>
+        <XCircle className="size-4.5 shrink-0" aria-hidden />
+        {t('orders.status.CANCELLED')}
+      </p>
     )
   }
 
@@ -34,33 +32,49 @@ export function OrderStatusStepper({ status }: { status: OrderStatus }) {
   return (
     <div className="space-y-3" data-testid="order-status-stepper">
       {status === 'PENDING_PAYMENT' && (
-        <div className="bg-turmeric-light text-turmeric-foreground flex items-center gap-2 rounded-xl border border-amber-300/60 p-3 text-xs font-semibold">
+        <p className="bg-turmeric-light text-turmeric-foreground flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold">
           <Clock className="size-4 shrink-0" aria-hidden />
-          <span>{t('orders.status.PENDING_PAYMENT')}</span>
-        </div>
+          {t('orders.status.PENDING_PAYMENT')}
+        </p>
       )}
 
-      <ol className="grid grid-cols-5 gap-1.5">
+      <ol className="isolate grid grid-cols-5">
         {HAPPY_STEPS.map((step, idx) => {
           const completed = activeIdx >= idx
           const current = activeIdx === idx
           return (
-            <li key={step} className="flex flex-col items-center text-center">
-              <div
-                className={`flex size-7 items-center justify-center rounded-full border text-xs font-bold transition-colors ${
+            <li
+              key={step}
+              aria-current={current ? 'step' : undefined}
+              className="relative flex flex-col items-center px-0.5 text-center"
+            >
+              {idx > 0 && (
+                <span
+                  aria-hidden
+                  className={cn(
+                    'absolute top-3 right-1/2 h-0.5 w-full',
+                    completed ? 'bg-primary' : 'bg-border',
+                  )}
+                />
+              )}
+              <span
+                className={cn(
+                  'relative z-1 flex size-6.5 items-center justify-center rounded-full border text-xs font-bold',
                   completed
                     ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-card text-muted-foreground border-border'
-                } ${current ? 'ring-primary/25 ring-4' : ''}`}
+                    : 'bg-card text-muted-foreground border-border',
+                  current && 'ring-primary/25 ring-4',
+                )}
               >
                 {completed ? <Check className="size-3.5" aria-hidden /> : idx + 1}
-              </div>
+              </span>
               <span
-                className={`mt-1.5 text-[11px] leading-tight ${
-                  completed ? 'text-foreground font-semibold' : 'text-muted-foreground'
-                }`}
+                className={cn(
+                  'mt-1.5 text-xs leading-tight break-words hyphens-auto',
+                  completed ? 'text-foreground font-semibold' : 'text-muted-foreground',
+                )}
               >
-                {t(`orders.status.${step}`, { defaultValue: step })}
+                {t(`orders.status.${step}`)}
               </span>
             </li>
           )

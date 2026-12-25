@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import {
   AlertCircle,
@@ -22,14 +23,18 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { CardGrid } from '@/components/layout/PageShell'
 import { EmptyState } from '@/components/EmptyState'
+import { Field } from '@/components/Field'
+import { SELECT_CLASS } from '@/components/formStyles'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
+import { SectionHeader } from '@/components/SectionHeader'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { useCartStore } from '@/features/cart/store'
 import { fmtDate } from '@/lib/dates'
 import { toApiError } from '@/lib/api'
+import { cn } from '@/lib/utils'
 import {
   useCancelBasketSchedule,
   useDeleteBasket,
@@ -39,17 +44,33 @@ import {
   useUpdateBasket,
   useUpsertBasketSchedule,
 } from '../hooks'
-import type { SavedBasketDto, ScheduleFrequency } from '../types'
+import type { BasketScheduleDto, SavedBasketDto, ScheduleFrequency } from '../types'
+
+const FREQUENCY_KEYS: Record<ScheduleFrequency, string> = {
+  DAILY: 'baskets.freqDaily',
+  WEEKLY: 'baskets.freqWeekly',
+  CUSTOM_WEEKDAY: 'baskets.freqCustomWeekday',
+  BIWEEKLY: 'baskets.freqBiweekly',
+}
+const WEEKDAY_KEYS = ['dayMon', 'dayTue', 'dayWed', 'dayThu', 'dayFri', 'daySat', 'daySun']
+
+/** "Weekly", "Monday", or "Weekly · Paused". */
+function scheduleText(schedule: BasketScheduleDto, t: TFunction): string {
+  const day = WEEKDAY_KEYS[(schedule.preferredDayOfWeek ?? 0) - 1]
+  const when =
+    schedule.frequency === 'CUSTOM_WEEKDAY' && day
+      ? t(`baskets.${day}`)
+      : t(FREQUENCY_KEYS[schedule.frequency])
+  return schedule.status === 'PAUSED' ? `${when} · ${t('baskets.paused')}` : when
+}
 
 interface SavedBasketsSectionProps {
+  /** On the shop page: with its own title, and hidden while there are no baskets. */
   compact?: boolean
   onBasketLoaded?: () => void
 }
 
-export function SavedBasketsSection({
-  compact = false,
-  onBasketLoaded,
-}: SavedBasketsSectionProps) {
+export function SavedBasketsSection({ compact = false, onBasketLoaded }: SavedBasketsSectionProps) {
   const { t } = useTranslation()
   const { name } = useVegetableName()
   const basketsQuery = useSavedBaskets()
@@ -70,9 +91,7 @@ export function SavedBasketsSection({
   const [editCounts, setEditCounts] = useState<Record<string, number>>({})
 
   const list = basketsQuery.data ?? []
-  const dueReminders = list.filter(
-    (b) => b.schedule?.status === 'ACTIVE' && b.schedule.reminderDue,
-  )
+  const dueReminders = list.filter((b) => b.schedule?.status === 'ACTIVE' && b.schedule.reminderDue)
 
   const handleLoadIntoCart = (basket: SavedBasketDto) => {
     const availableLines = basket.items.filter(
@@ -147,9 +166,7 @@ export function SavedBasketsSection({
       .filter((i) => i.count > 0)
 
     if (nextItems.length === 0) {
-      toast.error(
-        t('baskets.minOneItem', { defaultValue: 'Keep at least 1 item in the basket' }),
-      )
+      toast.error(t('baskets.minOneItem', { defaultValue: 'Keep at least 1 item in the basket' }))
       return
     }
 
@@ -195,7 +212,9 @@ export function SavedBasketsSection({
   if (compact && list.length === 0) return null
 
   return (
-    <section className="space-y-3" data-testid="saved-baskets-section">
+    <section className="space-y-2.5" data-testid="saved-baskets-section">
+      {compact && <SectionHeader title={t('baskets.sectionTitle')} count={list.length} />}
+
       {/* Recurring Basket Reminder Banner (Never auto-charges; prompts customer to review & confirm checkout) */}
       {dueReminders.length > 0 && (
         <div
@@ -204,7 +223,7 @@ export function SavedBasketsSection({
             defaultValue: 'Scheduled basket reminder',
           })}
           data-testid="recurring-basket-reminder-banner"
-          className="bg-secondary border-primary/35 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4"
+          className="bg-secondary border-primary/35 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5"
         >
           <div className="flex items-start gap-2.5">
             <BellRing className="text-primary mt-0.5 size-5 shrink-0" aria-hidden />
@@ -227,7 +246,7 @@ export function SavedBasketsSection({
           <Button
             size="sm"
             onClick={() => handleLoadIntoCart(dueReminders[0])}
-            className="rounded-full"
+            className="pointer-coarse:h-11"
           >
             <ShoppingBasket className="size-4" aria-hidden />
             {t('baskets.loadAndReview', { defaultValue: 'Load into cart' })}
@@ -236,40 +255,38 @@ export function SavedBasketsSection({
       )}
 
       {list.length === 0 ? (
-        <EmptyState
-          icon={<ShoppingBasket className="size-8" aria-hidden />}
-          title={t('baskets.emptyTitle', { defaultValue: 'No saved baskets yet' })}
-          description={t('baskets.emptyHint', {
-            defaultValue:
-              'Add vegetables to your cart on the Shop page and click "Save as recurring basket" for 1-tap reordering.',
-          })}
-        />
+        <Card>
+          <EmptyState
+            compact
+            title={t('baskets.emptyTitle')}
+            description={t('baskets.emptyHint')}
+          />
+        </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <CardGrid min="19rem">
           {list.map((basket) => (
             <Card
               key={String(basket.id)}
               data-testid={`saved-basket-card-${basket.id}`}
-              className="flex flex-col justify-between gap-3 p-4"
+              className="flex flex-col justify-between gap-3 p-3.5"
             >
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <h3 className="font-display text-base font-bold">{basket.name}</h3>
-                      {basket.schedule && (
+                      <h3 className="text-base leading-snug font-bold break-words">
+                        {basket.name}
+                      </h3>
+                      {basket.schedule && basket.schedule.status !== 'CANCELLED' && (
                         <Badge
-                          variant={
-                            basket.schedule.status === 'ACTIVE' ? 'default' : 'secondary'
-                          }
-                          className="rounded-full text-[11px]"
+                          variant={basket.schedule.status === 'ACTIVE' ? 'default' : 'secondary'}
                         >
-                          {basket.schedule.frequency} · {basket.schedule.status}
+                          {scheduleText(basket.schedule, t)}
                         </Badge>
                       )}
                     </div>
-                    {basket.schedule?.nextReminderDate && (
-                      <p className="text-muted-foreground text-[11px]">
+                    {basket.schedule?.status === 'ACTIVE' && basket.schedule.nextReminderDate && (
+                      <p className="text-muted-foreground text-xs">
                         {t('baskets.nextReminder', {
                           date: fmtDate(basket.schedule.nextReminderDate),
                           defaultValue: `Next reminder: ${fmtDate(basket.schedule.nextReminderDate)}`,
@@ -279,26 +296,33 @@ export function SavedBasketsSection({
                   </div>
 
                   <EstimatedAmount
+                    trimZeroPaise
                     value={String(basket.estimatedTotal)}
-                    className="font-display text-primary text-lg font-extrabold"
+                    className="font-display text-foreground shrink-0 text-lg font-extrabold"
                   />
                 </div>
 
-                <div className="bg-surface-subtle/60 flex flex-wrap gap-1.5 rounded-xl p-2">
+                <ul className="flex flex-wrap gap-1.5">
                   {basket.items.map((item) => (
-                    <span
+                    <li
                       key={`${item.vegetableId}-${item.unitId}`}
-                      className={`bg-card inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs ${
-                        !item.availableToday ? 'opacity-50 line-through' : ''
-                      }`}
+                      className={cn(
+                        'bg-surface-subtle inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 text-xs',
+                        !item.availableToday && 'line-through opacity-60',
+                      )}
                     >
-                      <VegetableImage nameEn={item.nameEn} size="xs" />
+                      <VegetableImage
+                        nameEn={item.nameEn}
+                        alt=""
+                        size="xs"
+                        className="!size-6 !rounded-full"
+                      />
                       <span>
                         {name(item)} ({item.unitLabel}) × {item.count}
                       </span>
-                    </span>
+                    </li>
                   ))}
-                </div>
+                </ul>
 
                 {basket.unavailableItems.length > 0 && (
                   <p className="text-warning flex items-center gap-1 text-xs font-medium">
@@ -315,7 +339,7 @@ export function SavedBasketsSection({
                 <Button
                   size="sm"
                   onClick={() => handleLoadIntoCart(basket)}
-                  className="rounded-full"
+                  className="pointer-coarse:h-11"
                 >
                   <ShoppingBasket className="size-3.5" aria-hidden />
                   {t('baskets.addToCartBtn', { defaultValue: 'Add basket to cart' })}
@@ -327,7 +351,7 @@ export function SavedBasketsSection({
                     variant="outline"
                     size="sm"
                     onClick={() => openScheduleModal(basket)}
-                    className="rounded-full"
+                    className="pointer-coarse:h-11"
                   >
                     <CalendarClock className="size-3.5" aria-hidden />
                     {t('baskets.scheduleBtn', { defaultValue: 'Schedule' })}
@@ -394,14 +418,11 @@ export function SavedBasketsSection({
               </div>
             </Card>
           ))}
-        </div>
+        </CardGrid>
       )}
 
       {/* Schedule Configuration Dialog */}
-      <Dialog
-        open={Boolean(scheduleTarget)}
-        onOpenChange={(v) => !v && setScheduleTarget(null)}
-      >
+      <Dialog open={Boolean(scheduleTarget)} onOpenChange={(v) => !v && setScheduleTarget(null)}>
         <DialogContent>
           {scheduleTarget && (
             <>
@@ -415,43 +436,36 @@ export function SavedBasketsSection({
               </DialogHeader>
 
               <div className="space-y-3 py-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="sched-freq">
-                    {t('baskets.frequencyLabel', { defaultValue: 'Frequency' })}
-                  </Label>
+                <Field id="sched-freq" label={t('baskets.frequencyLabel')}>
                   <select
                     id="sched-freq"
                     value={frequency}
                     onChange={(e) => setFrequency(e.target.value as ScheduleFrequency)}
-                    className="border-input bg-card flex h-10 w-full rounded-lg border px-3 text-sm"
+                    className={SELECT_CLASS}
                   >
-                    <option value="DAILY">{t('baskets.freqDaily')}</option>
-                    <option value="WEEKLY">{t('baskets.freqWeekly')}</option>
-                    <option value="CUSTOM_WEEKDAY">{t('baskets.freqCustomWeekday')}</option>
-                    <option value="BIWEEKLY">{t('baskets.freqBiweekly')}</option>
+                    {(Object.keys(FREQUENCY_KEYS) as ScheduleFrequency[]).map((value) => (
+                      <option key={value} value={value}>
+                        {t(FREQUENCY_KEYS[value])}
+                      </option>
+                    ))}
                   </select>
-                </div>
+                </Field>
 
                 {frequency === 'CUSTOM_WEEKDAY' && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="sched-dow">
-                      {t('baskets.preferredWeekday', { defaultValue: 'Preferred weekday' })}
-                    </Label>
+                  <Field id="sched-dow" label={t('baskets.preferredWeekday')}>
                     <select
                       id="sched-dow"
                       value={weekday}
                       onChange={(e) => setWeekday(Number(e.target.value))}
-                      className="border-input bg-card flex h-10 w-full rounded-lg border px-3 text-sm"
+                      className={SELECT_CLASS}
                     >
-                      <option value={1}>{t('baskets.dayMon')}</option>
-                      <option value={2}>{t('baskets.dayTue')}</option>
-                      <option value={3}>{t('baskets.dayWed')}</option>
-                      <option value={4}>{t('baskets.dayThu')}</option>
-                      <option value={5}>{t('baskets.dayFri')}</option>
-                      <option value={6}>{t('baskets.daySat')}</option>
-                      <option value={7}>{t('baskets.daySun')}</option>
+                      {WEEKDAY_KEYS.map((day, index) => (
+                        <option key={day} value={index + 1}>
+                          {t(`baskets.${day}`)}
+                        </option>
+                      ))}
                     </select>
-                  </div>
+                  </Field>
                 )}
               </div>
 
@@ -494,16 +508,13 @@ export function SavedBasketsSection({
               </DialogHeader>
 
               <div className="space-y-3 py-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="edit-basket-name">
-                    {t('baskets.basketName', { defaultValue: 'Basket name' })}
-                  </Label>
+                <Field id="edit-basket-name" label={t('baskets.basketName')}>
                   <Input
                     id="edit-basket-name"
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
                   />
-                </div>
+                </Field>
 
                 <ul className="divide-border divide-y rounded-xl border text-sm">
                   {editTarget.items.map((item) => {
@@ -525,7 +536,7 @@ export function SavedBasketsSection({
                               [key]: Math.max(0, Math.min(20, Number(e.target.value) || 0)),
                             }))
                           }
-                          aria-label={`${item.nameEn} quantity`}
+                          aria-label={`${name(item)} (${item.unitLabel})`}
                           className="h-9 w-20 text-center"
                         />
                       </li>

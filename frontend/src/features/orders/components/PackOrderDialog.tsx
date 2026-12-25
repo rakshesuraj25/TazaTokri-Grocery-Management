@@ -12,8 +12,10 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { EstimatedAmount } from '@/components/MoneyDisplay'
+import { FormMessage } from '@/components/FormMessage'
+import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
+import { useVegetableName } from '@/hooks/useVegetableName'
 import { formatQtyWithUnit, translateUnit } from '@/lib/i18nFormatters'
 import { addMoney, dec, isValidDecimal, mulMoney, sumMoney, toApiQty } from '@/lib/money'
 import { toApiError } from '@/lib/api'
@@ -27,6 +29,7 @@ interface PackOrderDialogProps {
 
 export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
   const { t } = useTranslation()
+  const { name } = useVegetableName()
   const packOrder = usePackOrder()
   const [weights, setWeights] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState<string | null>(null)
@@ -63,7 +66,7 @@ export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
 
   return (
     <Dialog open={Boolean(order)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto">
+      <DialogContent>
         {order && (
           <>
             <DialogHeader>
@@ -72,13 +75,7 @@ export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
               </DialogTitle>
             </DialogHeader>
 
-            {serverError && (
-              <p role="alert" className="bg-tomato-light text-tomato rounded-lg p-3 text-sm">
-                {serverError}
-              </p>
-            )}
-
-            <div className="space-y-3">
+            <ul className="space-y-2">
               {order.items.map((item) => {
                 const key = String(item.vegetableId)
                 const val = weights[key] ?? String(item.quantity)
@@ -87,59 +84,52 @@ export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
                 const overLimit = entered.gt(ordered.mul(1.2))
 
                 return (
-                  <div key={key} className="flex flex-col gap-2 rounded-xl border p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <VegetableImage nameEn={item.vegetableName} size="sm" />
-                        <span className="font-display break-words font-bold">
-                          {item.vegetableName}
-                        </span>
-                      </div>
-                      <span className="text-muted-foreground shrink-0 text-xs">
-                        {t('staff.orders.orderedQty')}: {formatQtyWithUnit(item.quantity, item.baseUnit, t)}
-                      </span>
+                  <li
+                    key={key}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border p-2.5"
+                  >
+                    <VegetableImage nameEn={item.vegetableName} alt="" size="sm" />
+                    <div className="min-w-0 flex-1 basis-32">
+                      <p className="leading-snug font-semibold break-words">
+                        {name({ nameEn: item.vegetableName })}
+                      </p>
+                      <p className="text-muted-foreground text-sm">
+                        {t('staff.orders.orderedQty')}:{' '}
+                        {formatQtyWithUnit(item.quantity, item.baseUnit, t)}
+                      </p>
                     </div>
-
-                    <div className="flex items-center gap-2">
-                      <Label htmlFor={`pack-${key}`} className="text-xs">
+                    <div className="flex items-center gap-2 max-sm:w-full">
+                      <Label htmlFor={`pack-${key}`} className="max-sm:flex-1">
                         {t('staff.orders.actualQty')}
                       </Label>
                       <Input
                         id={`pack-${key}`}
                         type="number"
+                        inputMode="decimal"
                         step="0.05"
                         min="0"
                         value={val}
-                        onChange={(e) =>
-                          setWeights((prev) => ({ ...prev, [key]: e.target.value }))
-                        }
-                        className="ml-auto h-10 w-32 font-mono text-sm"
+                        onChange={(e) => setWeights((prev) => ({ ...prev, [key]: e.target.value }))}
+                        className="money-num w-28 text-right"
                       />
-                      {item.baseUnit && (
-                        <span className="text-muted-foreground w-10 text-xs font-medium">
-                          {translateUnit(item.baseUnit, t)}
-                        </span>
-                      )}
+                      <span className="text-muted-foreground w-10 text-sm">
+                        {item.baseUnit && translateUnit(item.baseUnit, t)}
+                      </span>
                     </div>
-
                     {overLimit && (
-                      <p className="text-warning flex items-center gap-1 text-xs font-medium">
-                        <AlertTriangle className="size-3.5" />
+                      <p className="text-warning flex basis-full items-center gap-1.5 text-sm font-medium">
+                        <AlertTriangle className="size-4 shrink-0" aria-hidden />
                         {t('staff.orders.overLimit')}
                       </p>
                     )}
-                  </div>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
 
-            <div className="bg-secondary/60 flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm">
-              <span className="font-medium">
-                {t('staff.orders.packedBillEstimate', {
-                  defaultValue: 'Display-only packed bill estimate',
-                })}
-              </span>
-              <EstimatedAmount
+            <div className="bg-secondary/60 flex items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-sm">
+              <span className="font-medium">{t('staff.orders.packedBillEstimate')}</span>
+              <MoneyDisplay
                 value={addMoney(
                   sumMoney(
                     order.items.map((item) => {
@@ -153,7 +143,9 @@ export function PackOrderDialog({ order, onClose }: PackOrderDialogProps) {
               />
             </div>
 
-            <DialogFooter>
+            {serverError && <FormMessage tone="error">{serverError}</FormMessage>}
+
+            <DialogFooter sticky>
               <Button variant="outline" onClick={onClose}>
                 {t('common.cancel')}
               </Button>

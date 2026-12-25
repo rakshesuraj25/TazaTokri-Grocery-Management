@@ -1,25 +1,26 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Camera,
-  MapPin,
-  Phone,
-  RotateCcw,
-  ShieldCheck,
-  Truck,
-  UserCheck,
-  UserX,
-} from 'lucide-react'
+import { Camera, MapPin, Phone, RotateCcw, ShieldCheck, UserCheck, UserX } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { FilterChips } from '@/components/Filters'
+import { CardGrid, StickyBar } from '@/components/layout/PageShell'
+import { LoadMore } from '@/components/LoadMore'
+import { MoneyDisplay } from '@/components/MoneyDisplay'
+import { useShowMore } from '@/hooks/useShowMore'
 import { formatAddressWithPincode } from '@/lib/address'
 import { toApiError } from '@/lib/api'
-import { translateDeliveryStatus, translatePaymentMethod, translatePaymentStatus } from '@/lib/i18nFormatters'
-import { formatMoney } from '@/lib/money'
-import { ApproveWithoutCode } from './ApproveWithoutCode'
+import {
+  translateDeliveryStatus,
+  translatePaymentMethod,
+  translatePaymentStatus,
+} from '@/lib/i18nFormatters'
 import { useReturnDeliveryToStore, useStaffDeliveryBoard, useUnassignDelivery } from '../hooks'
+import type { GroupBucket, StaffDeliveryOrderItem } from '../types'
+import { ApproveWithoutCode } from './ApproveWithoutCode'
 
 interface StaffDeliveryBoardPanelProps {
   date?: string
@@ -36,31 +37,191 @@ const STAGES = [
   'RETURNED_TO_STORE',
   'CANCELLED',
 ] as const
+type Stage = (typeof STAGES)[number]
 
-export function StaffDeliveryBoardPanel({
-  date,
-  onRequestAssign,
-}: StaffDeliveryBoardPanelProps) {
+const NO_RIDER = 'UNASSIGNED'
+const riderKey = (item: StaffDeliveryOrderItem) =>
+  item.assignedDeliveryUserId === null ? NO_RIDER : String(item.assignedDeliveryUserId)
+
+/** All deliveries of one day, to plan who takes which area. The whole day is loaded once; filters are instant. */
+export function StaffDeliveryBoardPanel({ date, onRequestAssign }: StaffDeliveryBoardPanelProps) {
   const { t } = useTranslation()
-  const [stage, setStage] = useState<string>('ALL')
-  const [pincode, setPincode] = useState<string>('')
-  const [assigneeId, setAssigneeId] = useState<string>('')
+  const [stage, setStage] = useState<Stage>('ALL')
+  const [pincode, setPincode] = useState('')
+  const [locality, setLocality] = useState('')
+  const [rider, setRider] = useState('')
 
-  const boardQuery = useStaffDeliveryBoard({
-    date,
-    stage: stage === 'ALL' ? undefined : stage,
-    pincode: pincode || undefined,
-    deliveryUserId:
-      assigneeId && assigneeId !== 'UNASSIGNED' ? assigneeId : undefined,
-  })
+  const boardQuery = useStaffDeliveryBoard({ date })
+  const board = boardQuery.data
+  const orders = useMemo(() => board?.orders ?? [], [board])
+
+  const filtered = useMemo(
+    () =>
+      orders.filter(
+        (item) =>
+          (stage === 'ALL' || item.deliveryStage === stage) &&
+          (!pincode || item.deliveryPincode === pincode) &&
+          (!locality || item.locality === locality) &&
+          (!rider || riderKey(item) === rider),
+      ),
+    [orders, stage, pincode, locality, rider],
+  )
+  const list = useShowMore(filtered, 18, `${date}|${stage}|${pincode}|${locality}|${rider}`)
+  const hasFilter = stage !== 'ALL' || Boolean(pincode || locality || rider)
+  const clearFilters = () => {
+    setStage('ALL')
+    setPincode('')
+    setLocality('')
+    setRider('')
+  }
+
+  return (
+    <div data-testid="staff-delivery-board-panel" className="space-y-4">
+      <StickyBar>
+        <FilterChips
+          label={t('common.status')}
+          value={stage}
+          onChange={setStage}
+          className="xl:flex-1"
+          options={STAGES.map((value) => ({
+            value,
+            label: value === 'ALL' ? t('common.all') : t(`delivery.stage.${value}`),
+            count:
+              value === 'ALL'
+                ? orders.length
+                : orders.filter((o) => o.deliveryStage === value).length,
+          }))}
+        />
+        {hasFilter && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="shrink-0"
+            onClick={clearFilters}
+          >
+            {t('common.resetFilters')}
+          </Button>
+        )}
+      </StickyBar>
+
+      {boardQuery.isLoading ? (
+        <CardGrid min="22rem">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="skeleton h-48 rounded-xl" />
+          ))}
+        </CardGrid>
+      ) : boardQuery.isError ? (
+        <ErrorState onRetry={() => void boardQuery.refetch()} />
+      ) : (
+        <>
+          {board && (board.byPincode.length > 0 || board.byAssignee.length > 0) && (
+            <Card className="space-y-3 p-4">
+              <p className="text-muted-foreground text-sm">{t('delivery.board.hint')}</p>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <Group
+                  title={t('delivery.groupByPincode')}
+                  groups={board.byPincode}
+                  value={pincode}
+                  onChange={setPincode}
+                />
+                <Group
+                  title={t('delivery.groupByLocality')}
+                  groups={board.byLocality}
+                  value={locality}
+                  onChange={setLocality}
+                />
+                <Group
+                  title={t('delivery.groupByPerson')}
+                  groups={board.byAssignee.map((g) =>
+                    g.groupKey === NO_RIDER ? { ...g, label: t('delivery.status.UNASSIGNED') } : g,
+                  )}
+                  value={rider}
+                  onChange={setRider}
+                />
+              </div>
+            </Card>
+          )}
+
+          {filtered.length === 0 ? (
+            <EmptyState
+              title={t('delivery.noBoardOrders')}
+              actionLabel={hasFilter ? t('common.resetFilters') : undefined}
+              onAction={clearFilters}
+            />
+          ) : (
+            <>
+              <CardGrid min="22rem">
+                {list.visible.map((item) => (
+                  <BoardCard
+                    key={String(item.orderId)}
+                    item={item}
+                    onRequestAssign={onRequestAssign}
+                  />
+                ))}
+              </CardGrid>
+              <LoadMore
+                shown={list.shown}
+                total={list.total}
+                hasMore={list.hasMore}
+                onMore={list.showMore}
+              />
+            </>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+/** One way to split the day (by area or by person). Pressing the chosen one again shows everything. */
+function Group({
+  title,
+  groups,
+  value,
+  onChange,
+}: {
+  title: string
+  groups: GroupBucket[]
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <div className="min-w-0">
+      <h3 className="text-muted-foreground mb-1.5 text-xs font-semibold">{title}</h3>
+      <FilterChips
+        label={title}
+        value={value}
+        onChange={(next) => onChange(next === value ? '' : next)}
+        className="flex-wrap"
+        options={groups.map((g) => ({ value: g.groupKey, label: g.label, count: g.orderCount }))}
+      />
+    </div>
+  )
+}
+
+function BoardCard({
+  item,
+  onRequestAssign,
+}: {
+  item: StaffDeliveryOrderItem
+  onRequestAssign: (orderId: number | string) => void
+}) {
+  const { t } = useTranslation()
   const returnToStore = useReturnDeliveryToStore()
   const unassignDelivery = useUnassignDelivery()
 
-  const board = boardQuery.data
+  const canAssign = item.orderStatus === 'PACKED' || item.orderStatus === 'OUT_FOR_DELIVERY'
+  const canUnassign =
+    Boolean(item.assignedDeliveryUserId) &&
+    (item.deliveryStage === 'ASSIGNED' || item.deliveryStage === 'OUT_FOR_DELIVERY')
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${item.deliveryAddress} ${item.deliveryPincode}`,
+  )}`
 
-  const handleUnassign = (orderId: number | string) => {
+  const handleUnassign = () => {
     unassignDelivery.mutate(
-      { orderId, note: 'Unassigned by staff' },
+      { orderId: item.orderId, note: 'Unassigned by staff' },
       {
         onSuccess: () => toast.success(t('delivery.board.unassignedToast')),
         onError: (err) => toast.error(toApiError(err).message),
@@ -68,308 +229,132 @@ export function StaffDeliveryBoardPanel({
     )
   }
 
-  const handleReturnToStore = (orderId: number | string) => {
+  const handleReturnToStore = () => {
     returnToStore.mutate(
-      { orderId, note: 'Failed delivery package returned to store' },
+      { orderId: item.orderId, note: 'Failed delivery package returned to store' },
       {
-        onSuccess: () =>
-          toast.success(
-            t('delivery.returnedToStoreToast', {
-              defaultValue: 'Delivery marked as returned to store.',
-            }),
-          ),
+        onSuccess: () => toast.success(t('delivery.returnedToStoreToast')),
         onError: (err) => toast.error(toApiError(err).message),
       },
     )
   }
 
   return (
-    <Card
-      data-testid="staff-delivery-board-panel"
-      className="border-border bg-card space-y-4 rounded-2xl border p-4"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="font-display flex items-center gap-2 text-base font-bold">
-            <Truck className="text-primary size-5" aria-hidden />
-            {t('delivery.dispatchBoardTitle', {
-              defaultValue: 'Delivery Dispatch & Area Grouping Board',
-            })}
-          </h2>
-          <p className="text-muted-foreground text-xs">
-            {t('delivery.dispatchBoardSubtitle', {
-              defaultValue:
-                'Group nearby deliveries by PIN code, locality, or assigned delivery person and track OTP / photo proof.',
-            })}
-          </p>
+    <Card className="flex flex-col gap-3 p-4 text-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
+          <h3 className="font-display text-lg leading-none font-bold">#{item.orderId}</h3>
+          <Badge variant="outline">{translateDeliveryStatus(item.deliveryStage, t)}</Badge>
         </div>
+        <MoneyDisplay
+          value={item.orderAmount}
+          className="font-display text-primary shrink-0 text-lg leading-none font-extrabold"
+        />
+      </div>
 
-        {(pincode || assigneeId || stage !== 'ALL') && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setStage('ALL')
-              setPincode('')
-              setAssigneeId('')
-            }}
-            className="text-xs"
-          >
-            {t('common.resetFilters', { defaultValue: 'Reset filters' })}
-          </Button>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Badge variant={item.paymentStatus === 'PAID' ? 'success' : 'warning'}>
+          {translatePaymentMethod(item.paymentMethod, t)} •{' '}
+          {translatePaymentStatus(item.paymentStatus, t)}
+        </Badge>
+        {item.otpVerified && (
+          <Badge variant="success" className="gap-1">
+            <ShieldCheck className="size-3" aria-hidden />
+            {item.otpVerificationMethod === 'MANUAL_OVERRIDE'
+              ? t('delivery.board.manualOverride')
+              : t('delivery.otpVerifiedBadge')}
+          </Badge>
+        )}
+        {item.hasProofPhoto && (
+          <Badge variant="secondary" className="gap-1">
+            <Camera className="size-3" aria-hidden />
+            {t('delivery.podUploadedBadge')}
+          </Badge>
         )}
       </div>
 
-      {/* Stage Filter Strip */}
-      <div className="flex flex-wrap gap-1.5">
-        {STAGES.map((st) => (
-          <button
-            key={st}
-            type="button"
-            onClick={() => setStage(st)}
-            className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
-              stage === st
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-surface-subtle text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {st === 'ALL'
-              ? t('common.all')
-              : t(`delivery.stage.${st}`, { defaultValue: st.replaceAll('_', ' ') })}
-          </button>
-        ))}
+      <div className="space-y-1">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
+          {item.customerName}
+          {item.customerPhone && (
+            <a
+              href={`tel:${item.customerPhone}`}
+              className="text-primary inline-flex items-center gap-1 font-medium hover:underline pointer-coarse:min-h-11"
+            >
+              <Phone className="size-3.5" aria-hidden />
+              {item.customerPhone}
+            </a>
+          )}
+        </p>
+        <p className="text-muted-foreground break-words">
+          {formatAddressWithPincode(item.deliveryAddress, item.deliveryPincode)}
+        </p>
+        <a
+          href={mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary inline-flex items-center gap-1 font-medium hover:underline pointer-coarse:min-h-11"
+        >
+          <MapPin className="size-3.5" aria-hidden />
+          {t('delivery.openMaps')}
+        </a>
+        {item.deliveryInstructions && (
+          <p className="font-medium break-words">
+            {t('delivery.board.note', { text: item.deliveryInstructions })}
+          </p>
+        )}
+        {item.failureReason && (
+          <p className="text-destructive font-medium break-words">
+            {t('delivery.board.reason', { text: item.failureReason })}
+          </p>
+        )}
       </div>
 
-      {/* Task 1E: Basic Delivery Grouping by PIN Code, Locality & Assigned Person */}
-      {board && (board.byPincode.length > 0 || board.byAssignee.length > 0) && (
-        <div className="bg-surface-subtle grid grid-cols-1 gap-2.5 rounded-xl p-3 text-xs sm:grid-cols-3">
-          <div>
-            <span className="text-muted-foreground mb-1 block text-[11px] font-semibold">
-              {t('delivery.groupByPincode', { defaultValue: 'Group by PIN Code' })}
-            </span>
-            <div className="flex flex-wrap gap-1">
-              {board.byPincode.map((g) => (
-                <button
-                  key={g.groupKey}
-                  type="button"
-                  onClick={() =>
-                    setPincode(pincode === g.groupKey ? '' : g.groupKey)
-                  }
-                  className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
-                    pincode === g.groupKey
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'bg-card'
-                  }`}
-                >
-                  {g.label} ({g.orderCount})
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <span className="text-muted-foreground mb-1 block text-[11px] font-semibold">
-              {t('delivery.groupByLocality', { defaultValue: 'Nearby Localities' })}
-            </span>
-            <div className="flex flex-wrap gap-1">
-              {board.byLocality.map((g) => (
-                <span
-                  key={g.groupKey}
-                  className="bg-card rounded-md border px-2 py-0.5 text-[11px]"
-                >
-                  {g.label} ({g.orderCount})
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <span className="text-muted-foreground mb-1 block text-[11px] font-semibold">
-              {t('delivery.groupByPerson', {
-                defaultValue: 'By Delivery Person',
-              })}
-            </span>
-            <div className="flex flex-wrap gap-1">
-              {board.byAssignee.map((g) => (
-                <button
-                  key={g.groupKey}
-                  type="button"
-                  onClick={() =>
-                    setAssigneeId(assigneeId === g.groupKey ? '' : g.groupKey)
-                  }
-                  className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
-                    assigneeId === g.groupKey
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'bg-card'
-                  }`}
-                >
-                  {g.label} ({g.orderCount})
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Delivery Orders Table / Cards */}
-      {board && board.orders.length === 0 ? (
-        <p className="text-muted-foreground py-4 text-center text-xs">
-          {t('delivery.noBoardOrders', {
-            defaultValue: 'No delivery orders match the selected filters.',
-          })}
-        </p>
-      ) : (
-        <div className="space-y-2.5">
-          {(board?.orders ?? []).map((item) => {
-            const canAssignOrReassign =
-              item.orderStatus === 'PACKED' || item.orderStatus === 'OUT_FOR_DELIVERY'
-            const canReturnToStore = item.attemptStatus === 'FAILED'
-            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-              `${item.deliveryAddress} ${item.deliveryPincode}`,
-            )}`
-
-            return (
-              <div
-                key={String(item.orderId)}
-                className="border-border bg-card flex flex-wrap items-start justify-between gap-3 rounded-xl border p-3 text-xs"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-display text-sm font-extrabold">
-                      #{item.orderId}
-                    </span>
-                    <Badge variant="outline">{translateDeliveryStatus(item.deliveryStage, t)}</Badge>
-                    <Badge
-                      variant={item.paymentStatus === 'PAID' ? 'success' : 'warning'}
-                    >
-                      {translatePaymentMethod(item.paymentMethod, t)} • {translatePaymentStatus(item.paymentStatus, t)}
-                    </Badge>
-                    {item.otpVerified && (
-                      <Badge variant="success" className="gap-1">
-                        <ShieldCheck className="size-3" aria-hidden />
-                        {item.otpVerificationMethod === 'MANUAL_OVERRIDE'
-                          ? t('delivery.board.manualOverride')
-                          : t('delivery.otpVerifiedBadge')}
-                      </Badge>
-                    )}
-                    {item.hasProofPhoto && (
-                      <Badge variant="secondary" className="gap-1">
-                        <Camera className="size-3" aria-hidden />
-                        {t('delivery.podUploadedBadge')}
-                      </Badge>
-                    )}
-                  </div>
-
-                  <p className="font-semibold">
-                    {item.customerName}{' '}
-                    {item.customerPhone && (
-                      <a
-                        href={`tel:${item.customerPhone}`}
-                        className="text-primary ml-1.5 inline-flex items-center gap-0.5 font-normal underline"
-                      >
-                        <Phone className="size-3" aria-hidden />
-                        {item.customerPhone}
-                      </a>
-                    )}
-                  </p>
-
-                  <p className="text-muted-foreground">
-                    {formatAddressWithPincode(item.deliveryAddress, item.deliveryPincode)} •{' '}
-                    {item.locality}{' '}
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary ml-1 inline-flex items-center gap-0.5 underline"
-                    >
-                      <MapPin className="size-3" aria-hidden />
-                      Map
-                    </a>
-                  </p>
-
-                  {item.deliveryInstructions && (
-                    <p className="text-foreground font-medium">
-                      Note: {item.deliveryInstructions}
-                    </p>
-                  )}
-                  {item.failureReason && (
-                    <p className="text-destructive font-medium">
-                      Reason: {item.failureReason}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-col items-end gap-2">
-                  <div className="text-right">
-                    <span className="font-display text-sm font-extrabold">
-                      {formatMoney(item.orderAmount)}
-                    </span>
-                    <span className="text-muted-foreground block text-[11px]">
-                      {item.assignedDeliveryUserName
-                        ? t('delivery.board.assignedTo', { name: item.assignedDeliveryUserName })
-                        : t('delivery.status.UNASSIGNED')}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {canAssignOrReassign && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="h-7 px-2.5 text-xs"
-                        onClick={() => onRequestAssign(item.orderId)}
-                      >
-                        <UserCheck className="size-3.5" aria-hidden />
-                        {item.assignedDeliveryUserId
-                          ? t('delivery.reassignBtn', { defaultValue: 'Reassign' })
-                          : t('staff.orders.assign')}
-                      </Button>
-                    )}
-
-                    {item.assignedDeliveryUserId &&
-                      (item.deliveryStage === 'ASSIGNED' ||
-                        item.deliveryStage === 'OUT_FOR_DELIVERY') && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          className="h-7 px-2.5 text-xs"
-                          loading={unassignDelivery.isPending}
-                          onClick={() => handleUnassign(item.orderId)}
-                        >
-                          <UserX className="size-3.5" aria-hidden />
-                          Unassign
-                        </Button>
-                      )}
-
-                    {item.deliveryStage === 'OUT_FOR_DELIVERY' && !item.otpVerified && (
-                      <ApproveWithoutCode orderId={item.orderId} />
-                    )}
-
-                    {canReturnToStore && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="secondary"
-                        className="h-7 px-2.5 text-xs"
-                        loading={returnToStore.isPending}
-                        onClick={() => handleReturnToStore(item.orderId)}
-                      >
-                        <RotateCcw className="size-3.5" aria-hidden />
-                        {t('delivery.returnToStoreBtn', {
-                          defaultValue: 'Return to Store',
-                        })}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
+      <div className="border-border/70 mt-auto flex flex-wrap items-center gap-2 border-t pt-3">
+        <span className="text-muted-foreground mr-auto text-xs">
+          {item.assignedDeliveryUserName
+            ? t('delivery.board.assignedTo', { name: item.assignedDeliveryUserName })
+            : t('delivery.status.UNASSIGNED')}
+        </span>
+        {canUnassign && (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            loading={unassignDelivery.isPending}
+            onClick={handleUnassign}
+          >
+            <UserX aria-hidden />
+            {t('delivery.board.unassign')}
+          </Button>
+        )}
+        {canAssign && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => onRequestAssign(item.orderId)}
+          >
+            <UserCheck aria-hidden />
+            {item.assignedDeliveryUserId ? t('delivery.reassignBtn') : t('staff.orders.assign')}
+          </Button>
+        )}
+        {item.deliveryStage === 'OUT_FOR_DELIVERY' && !item.otpVerified && (
+          <ApproveWithoutCode orderId={item.orderId} />
+        )}
+        {item.attemptStatus === 'FAILED' && (
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            loading={returnToStore.isPending}
+            onClick={handleReturnToStore}
+          >
+            <RotateCcw aria-hidden />
+            {t('delivery.returnToStoreBtn')}
+          </Button>
+        )}
+      </div>
     </Card>
   )
 }

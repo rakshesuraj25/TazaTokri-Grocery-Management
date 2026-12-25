@@ -37,9 +37,7 @@ export function mapOrderItemsToCart(
     }
 
     const orderedQty = dec(line.quantity)
-    const exactOption = pricedOpts.find((o) =>
-      dec(o.quantityInBaseUnit).eq(orderedQty),
-    )
+    const exactOption = pricedOpts.find((o) => dec(o.quantityInBaseUnit).eq(orderedQty))
 
     if (exactOption) {
       matched.push({
@@ -91,7 +89,7 @@ export function mapOrderItemsToCart(
 
 /**
  * Computes the customer's "Your usual" vegetables ordered by frequency in recent orders,
- * keeping only vegetables currently present in the live public catalog.
+ * keeping only vegetables that can be bought right now: in stock and with a price.
  */
 export function buildUsualVegetables(
   orders: OrderResponse[],
@@ -111,6 +109,6 @@ export function buildUsualVegetables(
   return Array.from(counts.entries())
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => byId.get(id))
-    .filter((v): v is PublicVegetable => Boolean(v && v.inStock))
+    .filter((v): v is PublicVegetable => Boolean(v?.inStock && v.options.some((o) => o.price)))
     .slice(0, limit)
 }

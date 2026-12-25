@@ -11,8 +11,7 @@ import type {
   SupplierPayment,
 } from './types'
 
-export interface PurchaseListParams {
-  page?: number
+export interface PurchaseFilters {
   supplierId?: number | string
   from?: string
   to?: string
@@ -37,8 +36,7 @@ export const purchaseApi = {
   getSupplierDetail: (id: number | string) =>
     api.get<SupplierDetailResponse>(`/api/suppliers/${id}`),
 
-  createSupplier: (body: CreateSupplierRequest) =>
-    api.post<Supplier>('/api/suppliers', body),
+  createSupplier: (body: CreateSupplierRequest) => api.post<Supplier>('/api/suppliers', body),
 
   updateSupplier: (id: number | string, body: CreateSupplierRequest) =>
     api.put<Supplier>(`/api/suppliers/${id}`, body),
@@ -61,9 +59,7 @@ export const purchaseApi = {
     }),
 
   /** OWNER only */
-  listPurchases: (pageOrParams: number | PurchaseListParams = 0) => {
-    const p: PurchaseListParams =
-      typeof pageOrParams === 'number' ? { page: pageOrParams } : pageOrParams
+  listPurchases: (p: PurchaseFilters & { page?: number } = {}) => {
     const params = new URLSearchParams()
     params.set('page', String(p.page ?? 0))
     if (p.supplierId) params.set('supplierId', String(p.supplierId))
@@ -74,8 +70,7 @@ export const purchaseApi = {
     return api.get<PurchaseResponse[]>(`/api/purchases?${params.toString()}`)
   },
 
-  getPurchase: (id: number | string) =>
-    api.get<PurchaseResponse>(`/api/purchases/${id}`),
+  getPurchase: (id: number | string) => api.get<PurchaseResponse>(`/api/purchases/${id}`),
 
   cancelPurchase: (id: number | string, reason?: string) =>
     api.post<PurchaseResponse>(`/api/purchases/${id}/cancel`, { reason: reason || null }),

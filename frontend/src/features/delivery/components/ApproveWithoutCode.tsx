@@ -16,14 +16,8 @@ export function ApproveWithoutCode({ orderId }: { orderId: number | string }) {
 
   if (!open) {
     return (
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        className="h-7 px-2.5 text-xs"
-        onClick={() => setOpen(true)}
-      >
-        <ShieldCheck className="size-3.5" aria-hidden />
+      <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <ShieldCheck aria-hidden />
         {t('delivery.approveWithoutCode')}
       </Button>
     )
@@ -50,7 +44,7 @@ export function ApproveWithoutCode({ orderId }: { orderId: number | string }) {
         placeholder={t('delivery.approveReason')}
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        className="h-8 text-xs"
+        className="h-9 pointer-coarse:h-11"
       />
       <Button
         type="button"

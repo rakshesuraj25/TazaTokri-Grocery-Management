@@ -1,30 +1,33 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { Leaf, Plus, Scale, Trash2 } from 'lucide-react'
+import { useFieldArray, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { z } from '@/lib/zod'
+import { ErrorState } from '@/components/EmptyState'
+import { Field } from '@/components/Field'
+import { FormMessage } from '@/components/FormMessage'
+import { SELECT_CLASS } from '@/components/formStyles'
+import { PageShell } from '@/components/layout/PageShell'
+import { PageHeader } from '@/components/PageHeader'
+import { Panel } from '@/components/Panel'
+import { ListSkeleton } from '@/components/Skeletons'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { VegetableImage } from '@/components/VegetableImage'
-import { dec, isValidDecimal, toApiQty } from '@/lib/money'
 import { toApiError } from '@/lib/api'
 import { translateCategory, translateUnit } from '@/lib/i18nFormatters'
-import {
-  useCategories,
-  useCreateVegetable,
-  useUpdateVegetable,
-  useVegetable,
-} from '../hooks'
+import { dec, isValidDecimal, toApiQty } from '@/lib/money'
+import { cn } from '@/lib/utils'
+import { useCategories, useCreateVegetable, useUpdateVegetable, useVegetable } from '../hooks'
 import type { BaseUnit } from '../types'
 
+// The messages are translation keys.
 const unitRowSchema = z.object({
-  label: z.string().trim().min(1, 'Required').max(40),
+  label: z.string().trim().min(1, 'common.required').max(40),
   quantityInBaseUnit: z
     .string()
     .trim()
@@ -34,11 +37,11 @@ const unitRowSchema = z.object({
 
 const createVegSchema = z
   .object({
-    nameEn: z.string().trim().min(2, 'Required').max(80),
+    nameEn: z.string().trim().min(2, 'common.required').max(80),
     nameMr: z.string().trim().max(80).optional(),
     nameHi: z.string().trim().max(80).optional(),
     imageUrl: z.string().trim().max(500).optional(),
-    categoryId: z.coerce.number().int().positive('Required'),
+    categoryId: z.coerce.number().int().positive('common.required'),
     baseUnit: z.enum(['KG', 'PIECE', 'BUNCH']),
     units: z.array(unitRowSchema).min(1),
   })
@@ -117,216 +120,250 @@ export default function VegetableFormPage() {
 
   const onSubmit = (values: VegFormValues) => {
     setServerError(null)
-    if (isEdit) {
-      updateVeg.mutate(
-        {
-          nameEn: values.nameEn.trim(),
-          nameMr: values.nameMr?.trim() || undefined,
-          nameHi: values.nameHi?.trim() || undefined,
-          imageUrl: values.imageUrl?.trim() || undefined,
-          categoryId: Number(values.categoryId),
-        },
-        {
-          onSuccess: () => {
-            toast.success(t('staff.catalog.vegSaved'))
-            navigate('/staff/catalog')
-          },
-          onError: (err) => setServerError(toApiError(err).message),
-        },
-      )
-    } else {
-      createVeg.mutate(
-        {
-          nameEn: values.nameEn.trim(),
-          nameMr: values.nameMr?.trim() || undefined,
-          nameHi: values.nameHi?.trim() || undefined,
-          imageUrl: values.imageUrl?.trim() || undefined,
-          categoryId: Number(values.categoryId),
-          baseUnit: values.baseUnit as BaseUnit,
-          units: values.units.map((u) => ({
-            label: u.label.trim(),
-            quantityInBaseUnit: toApiQty(u.quantityInBaseUnit),
-            defaultOption: u.defaultOption,
-          })),
-        },
-        {
-          onSuccess: () => {
-            toast.success(t('staff.catalog.vegSaved'))
-            navigate('/staff/catalog')
-          },
-          onError: (err) => setServerError(toApiError(err).message),
-        },
-      )
+    const details = {
+      nameEn: values.nameEn.trim(),
+      nameMr: values.nameMr?.trim() || undefined,
+      nameHi: values.nameHi?.trim() || undefined,
+      imageUrl: values.imageUrl?.trim() || undefined,
+      categoryId: Number(values.categoryId),
     }
+    const callbacks = {
+      onSuccess: () => {
+        toast.success(t('staff.catalog.vegSaved'))
+        navigate('/staff/catalog')
+      },
+      onError: (err: unknown) => setServerError(toApiError(err).message),
+    }
+    if (isEdit) {
+      updateVeg.mutate(details, callbacks)
+      return
+    }
+    createVeg.mutate(
+      {
+        ...details,
+        baseUnit: values.baseUnit as BaseUnit,
+        units: values.units.map((u) => ({
+          label: u.label.trim(),
+          quantityInBaseUnit: toApiQty(u.quantityInBaseUnit),
+          defaultOption: u.defaultOption,
+        })),
+      },
+      callbacks,
+    )
   }
 
-  const isPending = createVeg.isPending || updateVeg.isPending
+  const errorText = (message?: string) =>
+    message ? t(message, { defaultValue: message }) : undefined
+  const sizeError =
+    errors.units?.root?.message ??
+    errors.units?.message ??
+    (Array.isArray(errors.units) && errors.units.some(Boolean)
+      ? 'staff.catalog.sizeRowError'
+      : undefined)
+  const title = isEdit ? t('staff.catalog.editVeg') : t('staff.catalog.addVeg')
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4">
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon">
-          <Link to="/staff/catalog" aria-label={t('common.back')}>
-            <ArrowLeft className="size-5" />
-          </Link>
-        </Button>
-        <h1 className="font-display text-2xl font-extrabold">
-          {isEdit ? t('staff.catalog.editVeg') : t('staff.catalog.addVeg')}
-        </h1>
-      </div>
+    <PageShell>
+      <PageHeader
+        title={title}
+        breadcrumbs={[{ label: t('staff.catalog.title'), to: '/staff/catalog' }, { label: title }]}
+      />
 
-      <Card className="p-5">
+      {isEdit && existing.isLoading ? (
+        <ListSkeleton rows={5} />
+      ) : isEdit && existing.isError ? (
+        <ErrorState onRetry={() => void existing.refetch()} />
+      ) : (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-          {serverError && (
-            <p role="alert" className="bg-tomato-light text-tomato rounded-lg p-3 text-sm">
-              {serverError}
-            </p>
-          )}
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="veg-en">{t('staff.catalog.nameEn')}</Label>
-              <Input id="veg-en" aria-invalid={!!errors.nameEn} {...register('nameEn')} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="veg-mr">{t('staff.catalog.nameMr')}</Label>
-              <Input id="veg-mr" {...register('nameMr')} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="veg-hi">{t('staff.catalog.nameHi')}</Label>
-              <Input id="veg-hi" {...register('nameHi')} />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="veg-cat">{t('staff.catalog.category')}</Label>
-              <select
-                id="veg-cat"
-                className="border-input bg-card flex h-11 w-full rounded-lg border px-3 text-base"
-                {...register('categoryId')}
-              >
-                <option value={0}>--</option>
-                {(categories.data ?? []).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {translateCategory(c.name, t)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="veg-base">{t('staff.catalog.baseUnit')}</Label>
-              <select
-                id="veg-base"
-                disabled={isEdit}
-                className="border-input bg-card flex h-11 w-full rounded-lg border px-3 text-base disabled:opacity-60"
-                {...register('baseUnit')}
-              >
-                <option value="KG">{translateUnit('KG', t)}</option>
-                <option value="PIECE">{translateUnit('PIECE', t)}</option>
-                <option value="BUNCH">{translateUnit('BUNCH', t)}</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="flex items-end gap-3">
-            <VegetableImage
-              nameEn={watch('nameEn') || 'Vegetable'}
-              imageUrl={watch('imageUrl')}
-              size="md"
-            />
-            <div className="flex-1 space-y-1.5">
-              <Label htmlFor="veg-img">{t('staff.catalog.imageUrl')}</Label>
-              <Input id="veg-img" type="url" placeholder="https://..." {...register('imageUrl')} />
-            </div>
-          </div>
-
-          {isEdit ? (
-            <div className="bg-secondary/60 space-y-2 rounded-xl p-3">
-              <p className="text-muted-foreground text-xs">{t('staff.catalog.unitsImmutable')}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {existing.data?.units.map((u) => (
-                  <Badge key={u.id} variant={u.defaultOption ? 'default' : 'outline'}>
-                    {u.label} ({u.quantityInBaseUnit})
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3 rounded-xl border p-3">
-              <div className="flex items-center justify-between">
-                <Label>{t('staff.catalog.sellingUnits')}</Label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    append({ label: '', quantityInBaseUnit: '1', defaultOption: false })
-                  }
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <Panel
+              title={t('staff.catalog.aboutVeg')}
+              icon={<Leaf className="text-primary" aria-hidden />}
+            >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Field
+                  id="veg-en"
+                  label={t('staff.catalog.nameEn')}
+                  error={errorText(errors.nameEn?.message)}
                 >
-                  <Plus className="size-4" />
-                  {t('staff.catalog.addUnitRow')}
-                </Button>
+                  <Input id="veg-en" aria-invalid={!!errors.nameEn} {...register('nameEn')} />
+                </Field>
+                <Field id="veg-mr" label={t('staff.catalog.nameMr')}>
+                  <Input id="veg-mr" {...register('nameMr')} />
+                </Field>
+                <Field id="veg-hi" label={t('staff.catalog.nameHi')}>
+                  <Input id="veg-hi" {...register('nameHi')} />
+                </Field>
               </div>
-
-              {fields.map((f, idx) => (
-                <div key={f.id} className="grid grid-cols-[1fr_110px_auto_auto] items-center gap-2">
-                  <Input
-                    placeholder={t('staff.catalog.unitLabel')}
-                    aria-label={t('staff.catalog.unitLabel')}
-                    {...register(`units.${idx}.label`)}
-                  />
-                  <Input
-                    type="number"
-                    step="0.05"
-                    min="0.001"
-                    placeholder="0.5"
-                    aria-label={t('staff.catalog.qtyInBase')}
-                    {...register(`units.${idx}.quantityInBaseUnit`)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => selectDefaultUnit(idx)}
-                    className={`touch-target rounded-lg px-2.5 text-xs font-bold ${
-                      unitsWatch[idx]?.defaultOption
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-secondary text-secondary-foreground'
-                    }`}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field
+                  id="veg-cat"
+                  label={t('staff.catalog.category')}
+                  error={errorText(errors.categoryId?.message)}
+                >
+                  <select
+                    id="veg-cat"
+                    aria-invalid={!!errors.categoryId}
+                    className={SELECT_CLASS}
+                    {...register('categoryId')}
                   >
-                    {t('staff.catalog.defaultOption')}
-                  </button>
-                  {fields.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => remove(idx)}
-                      aria-label={t('common.delete')}
-                      className="touch-target text-muted-foreground hover:text-destructive inline-flex items-center justify-center"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  )}
+                    <option value={0}>{t('staff.catalog.chooseCategory')}</option>
+                    {(categories.data ?? []).map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {translateCategory(c.name, t)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field id="veg-base" label={t('staff.catalog.baseUnit')}>
+                  <select
+                    id="veg-base"
+                    disabled={isEdit}
+                    className={SELECT_CLASS}
+                    {...register('baseUnit')}
+                  >
+                    <option value="KG">{translateUnit('KG', t)}</option>
+                    <option value="PIECE">{translateUnit('PIECE', t)}</option>
+                    <option value="BUNCH">{translateUnit('BUNCH', t)}</option>
+                  </select>
+                </Field>
+              </div>
+              <div className="flex items-start gap-3">
+                <VegetableImage
+                  nameEn={watch('nameEn') || 'Vegetable'}
+                  imageUrl={watch('imageUrl')}
+                  size="md"
+                />
+                <Field
+                  id="veg-img"
+                  label={t('staff.catalog.imageUrl')}
+                  hint={t('staff.catalog.imageUrlHint')}
+                  className="flex-1"
+                >
+                  <Input
+                    id="veg-img"
+                    type="url"
+                    placeholder="https://..."
+                    {...register('imageUrl')}
+                  />
+                </Field>
+              </div>
+            </Panel>
+
+            <Panel
+              title={t('staff.catalog.sellingUnits')}
+              description={
+                isEdit ? t('staff.catalog.unitsImmutable') : t('staff.catalog.sellingUnitsHint')
+              }
+              icon={<Scale className="text-primary" aria-hidden />}
+              action={
+                !isEdit && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      append({ label: '', quantityInBaseUnit: '1', defaultOption: false })
+                    }
+                  >
+                    <Plus aria-hidden />
+                    {t('staff.catalog.addUnitRow')}
+                  </Button>
+                )
+              }
+            >
+              {isEdit ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {existing.data?.units.map((u) => (
+                    <Badge key={u.id} variant={u.defaultOption ? 'default' : 'outline'}>
+                      {u.label} ({u.quantityInBaseUnit})
+                    </Badge>
+                  ))}
                 </div>
-              ))}
-
-              {errors.units?.root?.message && (
-                <p role="alert" className="text-destructive text-xs font-medium">
-                  {t(errors.units.root.message, { defaultValue: errors.units.root.message })}
-                </p>
+              ) : (
+                <>
+                  <div
+                    className="text-muted-foreground -mb-1 grid grid-cols-[minmax(0,1fr)_7rem] gap-2 text-xs sm:grid-cols-[minmax(0,1fr)_8rem_9.5rem]"
+                    aria-hidden
+                  >
+                    <span>{t('staff.catalog.unitLabel')}</span>
+                    <span>
+                      {t('staff.catalog.amountInUnit', {
+                        unit: translateUnit(watch('baseUnit'), t),
+                      })}
+                    </span>
+                  </div>
+                  <ul className="space-y-3 sm:space-y-2">
+                    {fields.map((f, idx) => (
+                      <li
+                        key={f.id}
+                        className="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_9.5rem]"
+                      >
+                        <Input
+                          aria-label={t('staff.catalog.unitLabel')}
+                          aria-invalid={!!errors.units?.[idx]?.label}
+                          {...register(`units.${idx}.label`)}
+                        />
+                        <Input
+                          type="number"
+                          inputMode="decimal"
+                          step="0.05"
+                          min="0.001"
+                          aria-label={t('staff.catalog.qtyInBase')}
+                          aria-invalid={!!errors.units?.[idx]?.quantityInBaseUnit}
+                          {...register(`units.${idx}.quantityInBaseUnit`)}
+                        />
+                        <div className="col-span-2 flex items-center justify-between gap-1 sm:col-span-1">
+                          <button
+                            type="button"
+                            aria-pressed={Boolean(unitsWatch[idx]?.defaultOption)}
+                            onClick={() => selectDefaultUnit(idx)}
+                            className={cn(
+                              'touch-target rounded-lg px-3 text-xs font-bold transition-colors',
+                              unitsWatch[idx]?.defaultOption
+                                ? 'bg-primary text-primary-foreground'
+                                : 'bg-secondary text-secondary-foreground hover:bg-secondary/70',
+                            )}
+                          >
+                            {t('staff.catalog.defaultOption')}
+                          </button>
+                          {fields.length > 1 && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={t('common.delete')}
+                              onClick={() => remove(idx)}
+                              className="text-muted-foreground hover:text-destructive"
+                            >
+                              <Trash2 aria-hidden />
+                            </Button>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <FormMessage tone="error">{errorText(sizeError)}</FormMessage>
+                </>
               )}
-            </div>
-          )}
+            </Panel>
+          </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button asChild variant="outline">
+          <FormMessage tone="error">{serverError}</FormMessage>
+          <div className="flex justify-end gap-2">
+            <Button asChild variant="outline" className="max-sm:flex-1">
               <Link to="/staff/catalog">{t('common.cancel')}</Link>
             </Button>
-            <Button type="submit" loading={isPending}>
+            <Button
+              type="submit"
+              loading={createVeg.isPending || updateVeg.isPending}
+              className="max-sm:flex-1"
+            >
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Card>
-    </div>
+      )}
+    </PageShell>
   )
 }

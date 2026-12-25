@@ -17,6 +17,8 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.tazatokri.common.BadRequestException;
@@ -59,13 +61,29 @@ class NotificationSystemTests {
         for (String name : List.of("providerStatus", "listRecentLogs", "retryNotification")) {
             Method m = switch (name) {
                 case "providerStatus" -> NotificationController.class.getMethod(name);
-                case "listRecentLogs" -> NotificationController.class.getMethod(name, NotificationStatus.class);
+                case "listRecentLogs" -> NotificationController.class.getMethod(name, NotificationStatus.class, int.class);
                 default -> NotificationController.class.getMethod(name, Long.class);
             };
             PreAuthorize ann = m.getAnnotation(PreAuthorize.class);
             assertNotNull(ann);
             assertEquals("hasRole('OWNER')", ann.value());
         }
+    }
+
+    @Test
+    void messageListComesInPartsOfFifty() {
+        List<Pageable> asked = new ArrayList<>();
+        NotificationLogRepository logRepo = proxy(NotificationLogRepository.class, (p, m, a) -> {
+            asked.add((Pageable) a[a.length - 1]);
+            return List.of();
+        });
+        NotificationService service = new NotificationService(null, logRepo, null, null, null, "9999999999");
+
+        service.listRecentLogs(null, 0);
+        service.listRecentLogs(NotificationStatus.FAILED, 2);
+        service.listRecentLogs(null, -5);
+
+        assertEquals(List.of(PageRequest.of(0, 50), PageRequest.of(2, 50), PageRequest.of(0, 50)), asked);
     }
 
     @Test

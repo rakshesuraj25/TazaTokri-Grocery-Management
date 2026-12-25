@@ -1,18 +1,30 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
+import { Plus, ReceiptText, ShoppingBag, Trash2, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card } from '@/components/ui/card'
+import { PageShell } from '@/components/layout/PageShell'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
+import { PageHeader } from '@/components/PageHeader'
+import { Panel } from '@/components/Panel'
 import { useVegetables } from '@/features/catalog/hooks'
-import { addMoney, dec, isValidDecimal, mulMoney, sumMoney, toApiMoney, toApiQty } from '@/lib/money'
+import { useVegetableName } from '@/hooks/useVegetableName'
+import {
+  addMoney,
+  dec,
+  formatMoney,
+  isValidDecimal,
+  mulMoney,
+  sumMoney,
+  toApiMoney,
+  toApiQty,
+} from '@/lib/money'
 import { todayIST } from '@/lib/dates'
 import { toApiError } from '@/lib/api'
 import { translateUnit } from '@/lib/i18nFormatters'
@@ -23,8 +35,11 @@ import {
   type VerifiedPurchaseDraftPayload,
 } from '../components/InvoiceScannerCard'
 
+const SELECT =
+  'border-input bg-card aria-invalid:border-destructive h-11 w-full min-w-0 rounded-lg border px-3 text-base sm:text-sm'
+
 const itemSchema = z.object({
-  vegetableId: z.coerce.number().int().positive('Required'),
+  vegetableId: z.coerce.number().int().positive('common.required'),
   quantity: z
     .string()
     .trim()
@@ -37,14 +52,12 @@ const itemSchema = z.object({
 
 const purchaseSchema = z
   .object({
-    supplierId: z.coerce.number().int().positive('Required'),
-    purchaseDate: z
-      .string()
-      .refine((d) => d <= todayIST(), 'staff.purchase.futureDateError'),
+    supplierId: z.coerce.number().int().positive('common.required'),
+    purchaseDate: z.string().refine((d) => d <= todayIST(), 'staff.purchase.futureDateError'),
     transportCost: z
       .string()
       .trim()
-      .refine((v) => isValidDecimal(v, 2) && dec(v).gte(0), 'Invalid'),
+      .refine((v) => isValidDecimal(v, 2) && dec(v).gte(0), 'purchases.transportInvalid'),
     invoiceNumber: z.string().trim().max(64).optional(),
     note: z.string().trim().max(200).optional(),
     items: z.array(itemSchema).min(1),
@@ -62,6 +75,7 @@ type PurchaseFormInput = z.input<typeof purchaseSchema>
 
 export default function NewPurchasePage() {
   const { t } = useTranslation()
+  const { name } = useVegetableName()
   const navigate = useNavigate()
   const location = useLocation()
   // Filled in when the owner taps "Start purchase" on the buy list.
@@ -122,7 +136,10 @@ export default function NewPurchasePage() {
     }
 
     // Merge duplicate vegetable lines so uk_purchase_veg constraint is respected
-    const mergedMap = new Map<number, { vegetableId: number; quantity: string; ratePerUnit: string }>()
+    const mergedMap = new Map<
+      number,
+      { vegetableId: number; quantity: string; ratePerUnit: string }
+    >()
     for (const item of payload.items) {
       const existing = mergedMap.get(item.vegetableId)
       if (existing) {
@@ -173,201 +190,259 @@ export default function NewPurchasePage() {
     )
   }
 
-  return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon">
-          <Link to="/staff/purchases" aria-label={t('common.back')}>
-            <ArrowLeft className="size-5" />
-          </Link>
-        </Button>
-        <h1 className="font-display text-2xl font-extrabold">{t('staff.purchase.newPurchase')}</h1>
-      </div>
+  // Sorted by the name on screen, so a vegetable is found by its first letter in every language.
+  const choices = useMemo(
+    () =>
+      (vegetables.data ?? [])
+        .map((v) => ({ id: v.id, unit: v.baseUnit, label: name(v) }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [vegetables.data, name],
+  )
+  const filledRows = itemsWatch.filter(
+    (i) => Number(i.vegetableId) > 0 && dec(i.quantity || 0).gt(0),
+  ).length
 
-      <InvoiceScannerCard
-        vegetables={vegetables.data ?? []}
-        onApplyToForm={handleApplyAiDraft}
+  return (
+    <PageShell>
+      <PageHeader
+        title={t('staff.purchase.newPurchase')}
+        breadcrumbs={[
+          { label: t('staff.purchase.purchasesTitle'), to: '/staff/purchases' },
+          { label: t('staff.purchase.newPurchase') },
+        ]}
       />
 
-      <Card className="p-5">
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      <InvoiceScannerCard vegetables={vegetables.data ?? []} onApplyToForm={handleApplyAiDraft} />
+
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]"
+      >
+        <div className="min-w-0 space-y-4">
+          <Panel
+            title={t('purchases.details')}
+            icon={<Truck className="text-primary" aria-hidden />}
+          >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="pur-supplier">{t('staff.purchase.supplier')}</Label>
+                <select
+                  id="pur-supplier"
+                  aria-invalid={!!errors.supplierId}
+                  className={SELECT}
+                  {...register('supplierId')}
+                >
+                  <option value={0}>{t('purchases.chooseSupplier')}</option>
+                  {(suppliers.data ?? []).map((s) => (
+                    <option key={String(s.id)} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                <FieldError message={errors.supplierId?.message} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="pur-date">{t('staff.purchase.purchaseDate')}</Label>
+                <Input
+                  id="pur-date"
+                  type="date"
+                  max={todayIST()}
+                  aria-invalid={!!errors.purchaseDate}
+                  {...register('purchaseDate')}
+                />
+                <FieldError message={errors.purchaseDate?.message} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="pur-invoice">{t('purchases.invoice')}</Label>
+                <Input
+                  id="pur-invoice"
+                  placeholder={t('purchases.invoiceExample')}
+                  {...register('invoiceNumber')}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="pur-transport">{t('staff.purchase.transportCost')}</Label>
+                <Input
+                  id="pur-transport"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  min="0"
+                  aria-invalid={!!errors.transportCost}
+                  {...register('transportCost')}
+                />
+                <FieldError message={errors.transportCost?.message} />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2 lg:col-span-4">
+                <Label htmlFor="pur-note">
+                  {t('staff.stock.note')} ({t('common.optional')})
+                </Label>
+                <Input id="pur-note" {...register('note')} />
+              </div>
+            </div>
+          </Panel>
+
+          <Panel
+            title={t('staff.purchase.items')}
+            icon={<ShoppingBag className="text-primary" aria-hidden />}
+          >
+            {/* Column names once on a wide screen; on a phone the boxes say it themselves. */}
+            <div className="text-muted-foreground hidden gap-2 px-2.5 text-xs font-semibold md:grid md:grid-cols-[minmax(0,1fr)_9rem_9rem_8rem_2.75rem]">
+              <span>{t('staff.purchase.vegetable')}</span>
+              <span>{t('staff.stock.quantity')}</span>
+              <span>{t('staff.purchase.ratePerUnit')}</span>
+              <span className="text-right">{t('staff.purchase.lineCost')}</span>
+            </div>
+
+            <div className="space-y-2">
+              {fields.map((field, idx) => {
+                const row = itemsWatch[idx]
+                const chosen = choices.find((v) => String(v.id) === String(row?.vegetableId))
+                const qtyOk = row?.quantity && dec(row.quantity).gt(0)
+                const rateOk = row?.ratePerUnit && dec(row.ratePerUnit).gt(0)
+                const lineSub = qtyOk && rateOk ? mulMoney(row.quantity, row.ratePerUnit) : dec(0)
+                const shareTransport =
+                  itemsSubtotal.gt(0) && lineSub.gt(0)
+                    ? transportNum.mul(lineSub).div(itemsSubtotal)
+                    : dec(0)
+                const landedCost =
+                  qtyOk && rateOk ? lineSub.plus(shareTransport).div(dec(row.quantity)) : null
+                const rowErrors = errors.items?.[idx]
+                const unit = chosen ? translateUnit(chosen.unit, t) : ''
+
+                return (
+                  <div
+                    key={field.id}
+                    className="hover:border-primary/30 rounded-lg border p-2.5 transition-colors"
+                  >
+                    <div className="grid grid-cols-2 items-center gap-2 md:grid-cols-[minmax(0,1fr)_9rem_9rem_8rem_2.75rem]">
+                      <select
+                        aria-label={t('staff.purchase.vegetable')}
+                        aria-invalid={!!rowErrors?.vegetableId}
+                        className={`${SELECT} max-md:col-span-2`}
+                        {...register(`items.${idx}.vegetableId`)}
+                      >
+                        <option value={0}>{t('purchases.chooseVegetable')}</option>
+                        {choices.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.label} ({translateUnit(v.unit, t)})
+                          </option>
+                        ))}
+                      </select>
+
+                      <Input
+                        type="number"
+                        inputMode="decimal"
+                        step="0.1"
+                        min="0.001"
+                        placeholder={
+                          unit
+                            ? `${t('staff.stock.quantity')} (${unit})`
+                            : t('staff.stock.quantity')
+                        }
+                        aria-label={t('staff.purchase.quantity')}
+                        aria-invalid={!!rowErrors?.quantity}
+                        {...register(`items.${idx}.quantity`)}
+                      />
+
+                      <Input
+                        type="number"
+                        inputMode="decimal"
+                        step="0.01"
+                        min="0.01"
+                        placeholder={unit ? `₹ / ${unit}` : t('staff.purchase.ratePerUnit')}
+                        aria-label={t('staff.purchase.ratePerUnit')}
+                        aria-invalid={!!rowErrors?.ratePerUnit}
+                        {...register(`items.${idx}.ratePerUnit`)}
+                      />
+
+                      <span className="money-num font-semibold md:text-right">
+                        {lineSub.gt(0) ? formatMoney(lineSub.toFixed(2)) : '—'}
+                      </span>
+
+                      {fields.length > 1 ? (
+                        <button
+                          type="button"
+                          onClick={() => remove(idx)}
+                          aria-label={t('common.delete')}
+                          title={t('common.delete')}
+                          className="touch-target text-muted-foreground hover:bg-tomato-light hover:text-tomato inline-flex items-center justify-center justify-self-end rounded-lg transition-colors"
+                        >
+                          <Trash2 className="size-4" aria-hidden />
+                        </button>
+                      ) : (
+                        <span aria-hidden />
+                      )}
+                    </div>
+                    <FieldError
+                      message={
+                        rowErrors?.vegetableId
+                          ? 'purchases.chooseVegetable'
+                          : (rowErrors?.quantity?.message ?? rowErrors?.ratePerUnit?.message)
+                      }
+                    />
+                    {landedCost && transportNum.gt(0) && (
+                      <p className="text-muted-foreground mt-1.5 text-xs">
+                        {t('staff.purchase.landedCostPreview')}{' '}
+                        <span className="money-num text-foreground font-semibold">
+                          {formatMoney(landedCost.toFixed(2))}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            <FieldError message={errors.items?.root?.message} />
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full border-dashed"
+              onClick={() => append({ vegetableId: 0, quantity: '', ratePerUnit: '' })}
+            >
+              <Plus aria-hidden />
+              {t('staff.purchase.addItem')}
+            </Button>
+          </Panel>
+        </div>
+
+        <Panel
+          title={t('purchases.summary')}
+          icon={<ReceiptText className="text-primary" aria-hidden />}
+          className="xl:sticky xl:top-18"
+        >
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">{t('orders.items')}</dt>
+              <dd className="money-num font-semibold">{filledRows}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">{t('purchases.vegetablesCost')}</dt>
+              <dd className="money-num">{formatMoney(itemsSubtotal.toFixed(2))}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">{t('purchases.transport')}</dt>
+              <dd className="money-num">{formatMoney(transportNum.toFixed(2))}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 border-t pt-2">
+              <dt className="font-semibold">{t('staff.purchase.totalCost')}</dt>
+              <dd>
+                <EstimatedAmount
+                  value={estimatedTotal.toFixed(2)}
+                  className="font-display text-primary text-xl font-extrabold"
+                />
+              </dd>
+            </div>
+          </dl>
           {serverError && (
             <p role="alert" className="bg-tomato-light text-tomato rounded-lg p-3 text-sm">
               {serverError}
             </p>
           )}
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="pur-supplier">{t('staff.purchase.supplier')}</Label>
-              <select
-                id="pur-supplier"
-                className="border-input bg-card flex h-11 w-full rounded-lg border px-3 text-sm"
-                {...register('supplierId')}
-              >
-                <option value={0}>--</option>
-                {(suppliers.data ?? []).map((s) => (
-                  <option key={String(s.id)} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="pur-date">{t('staff.purchase.purchaseDate')}</Label>
-              <Input
-                id="pur-date"
-                type="date"
-                max={todayIST()}
-                aria-invalid={!!errors.purchaseDate}
-                {...register('purchaseDate')}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="pur-invoice">Invoice / Ref #</Label>
-              <Input
-                id="pur-invoice"
-                placeholder="e.g. INV-101"
-                {...register('invoiceNumber')}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="pur-transport">{t('staff.purchase.transportCost')}</Label>
-              <Input
-                id="pur-transport"
-                type="number"
-                step="0.01"
-                min="0"
-                {...register('transportCost')}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="pur-note">
-              {t('staff.stock.note')} ({t('common.optional')})
-            </Label>
-            <Input id="pur-note" {...register('note')} />
-          </div>
-
-          <div className="space-y-3 rounded-xl border p-3">
-            <div className="flex items-center justify-between">
-              <Label>{t('staff.purchase.items')}</Label>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => append({ vegetableId: 0, quantity: '', ratePerUnit: '' })}
-              >
-                <Plus className="size-4" />
-                {t('staff.purchase.addItem')}
-              </Button>
-            </div>
-
-            {fields.map((field, idx) => {
-              const row = itemsWatch[idx]
-              const selectedVeg = (vegetables.data ?? []).find(
-                (v) => String(v.id) === String(row?.vegetableId),
-              )
-              const qtyOk = row?.quantity && dec(row.quantity).gt(0)
-              const rateOk = row?.ratePerUnit && dec(row.ratePerUnit).gt(0)
-              const lineSub = qtyOk && rateOk ? mulMoney(row.quantity, row.ratePerUnit) : dec(0)
-              const shareTransport =
-                itemsSubtotal.gt(0) && lineSub.gt(0)
-                  ? transportNum.mul(lineSub).div(itemsSubtotal)
-                  : dec(0)
-              const landedCost =
-                qtyOk && rateOk ? lineSub.plus(shareTransport).div(dec(row.quantity)) : null
-
-              return (
-                <div key={field.id} className="space-y-1.5 rounded-lg border p-2.5">
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_130px_130px_auto] sm:items-center">
-                    <select
-                      aria-label={t('staff.purchase.vegetable')}
-                      className="border-input bg-card flex h-11 w-full rounded-lg border px-3 text-sm"
-                      {...register(`items.${idx}.vegetableId`)}
-                    >
-                      <option value={0}>-- {t('staff.purchase.vegetable')} --</option>
-                      {(vegetables.data ?? []).map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.nameEn} ({translateUnit(v.baseUnit, t)})
-                        </option>
-                      ))}
-                    </select>
-
-                    <Input
-                      type="number"
-                      step="0.1"
-                      min="0.001"
-                      placeholder={
-                        selectedVeg
-                          ? `${t('staff.purchase.quantity')} (${translateUnit(selectedVeg.baseUnit, t)})`
-                          : t('staff.purchase.quantity')
-                      }
-                      aria-label={t('staff.purchase.quantity')}
-                      {...register(`items.${idx}.quantity`)}
-                    />
-
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      placeholder={t('staff.purchase.ratePerUnit')}
-                      aria-label={t('staff.purchase.ratePerUnit')}
-                      {...register(`items.${idx}.ratePerUnit`)}
-                    />
-
-                    {fields.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => remove(idx)}
-                        aria-label={t('common.delete')}
-                        className="touch-target text-muted-foreground hover:text-destructive inline-flex items-center justify-center"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    )}
-                  </div>
-                  {(lineSub.gt(0) || landedCost) && (
-                    <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
-                      {lineSub.gt(0) && (
-                        <span>
-                          {t('cart.subtotal')}: <EstimatedAmount value={lineSub.toFixed(2)} />
-                        </span>
-                      )}
-                      {landedCost && (
-                        <span>
-                          {t('staff.purchase.landedCostPreview', {
-                            defaultValue: 'Display-only landed cost:',
-                          })}{' '}
-                          <EstimatedAmount value={landedCost.toFixed(2)} />
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-
-            {errors.items?.root?.message && (
-              <p role="alert" className="text-destructive text-xs font-medium">
-                {t(errors.items.root.message, { defaultValue: errors.items.root.message })}
-              </p>
-            )}
-          </div>
-
-          <div className="bg-secondary/95 sticky bottom-3 z-10 flex items-center justify-between rounded-xl border px-4 py-3 shadow-md backdrop-blur">
-            <span className="text-sm font-semibold">{t('staff.purchase.totalCost')}</span>
-            <EstimatedAmount
-              value={estimatedTotal.toFixed(2)}
-              className="font-display text-primary text-lg font-extrabold"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <Button asChild variant="outline">
               <Link to="/staff/purchases">{t('common.cancel')}</Link>
             </Button>
@@ -375,8 +450,19 @@ export default function NewPurchasePage() {
               {t('common.save')}
             </Button>
           </div>
-        </form>
-      </Card>
-    </div>
+        </Panel>
+      </form>
+    </PageShell>
+  )
+}
+
+/** `message` is the name of a text, so the error follows the chosen language. */
+function FieldError({ message }: { message?: string }) {
+  const { t } = useTranslation()
+  if (!message) return null
+  return (
+    <p role="alert" className="text-destructive mt-1 text-xs font-medium">
+      {t(message)}
+    </p>
   )
 }

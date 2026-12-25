@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { FormMessage } from '@/components/FormMessage'
+import { Panel } from '@/components/Panel'
 import { toApiError } from '@/lib/api'
 import { fmtDateTime } from '@/lib/dates'
 import { useIssueDeliveryCode } from '../hooks'
@@ -23,39 +24,30 @@ export function DeliveryCodeCard({ orderId }: { orderId: number | string }) {
   }
 
   return (
-    <Card className="space-y-3 p-4">
-      <div className="flex items-center gap-2 font-semibold">
-        <KeyRound className="size-4" aria-hidden />
-        {t('orders.deliveryCodeTitle', { defaultValue: 'Delivery code' })}
-      </div>
-      <p className="text-muted-foreground text-sm">
-        {t('orders.deliveryCodeHint', {
-          defaultValue: 'Share this code with the rider only when your order reaches you.',
-        })}
-      </p>
+    <Panel
+      title={t('orders.deliveryCodeTitle')}
+      icon={<KeyRound className="text-primary" aria-hidden />}
+      description={t('orders.deliveryCodeHint')}
+    >
       {code && (
         <div>
           <p className="font-mono text-3xl font-bold tracking-[0.3em]" aria-live="polite">
             {code.otp}
           </p>
           <p className="text-muted-foreground text-xs">
-            {t('orders.deliveryCodeExpires', {
-              time: fmtDateTime(code.expiresAt),
-              defaultValue: `Valid until ${fmtDateTime(code.expiresAt)}`,
-            })}
+            {t('orders.deliveryCodeExpires', { time: fmtDateTime(code.expiresAt) })}
           </p>
         </div>
       )}
-      {error && (
-        <p role="alert" className="text-destructive text-sm">
-          {error}
-        </p>
-      )}
-      <Button variant="outline" onClick={reveal} loading={issue.isPending}>
-        {code
-          ? t('orders.deliveryCodeRefresh', { defaultValue: 'Get a new code' })
-          : t('orders.deliveryCodeShow', { defaultValue: 'Show delivery code' })}
+      {error && <FormMessage tone="error">{error}</FormMessage>}
+      <Button
+        variant={code ? 'outline' : 'default'}
+        className="self-start max-sm:w-full"
+        onClick={reveal}
+        loading={issue.isPending}
+      >
+        {code ? t('orders.deliveryCodeRefresh') : t('orders.deliveryCodeShow')}
       </Button>
-    </Card>
+    </Panel>
   )
 }

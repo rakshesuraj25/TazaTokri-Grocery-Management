@@ -1,12 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { catalogApi } from './api'
 import { seedDefaultCatalog } from './defaultCatalog'
-import type {
-  CreateVegetableRequest,
-  StaffCatalogItem,
-  UpdateVegetableRequest,
-} from './types'
+import type { CreateVegetableRequest, StaffCatalogItem, UpdateVegetableRequest } from './types'
 
 export const catalogKeys = {
   all: ['catalog'] as const,
@@ -19,22 +15,25 @@ export const catalogKeys = {
   together: (ids: number[]) => [...catalogKeys.all, 'together', ids.join(',')] as const,
 }
 
-export function usePublicVegetables() {
-  return useQuery({
-    queryKey: catalogKeys.publicList(),
-    queryFn: () => catalogApi.listPublicVegetables(),
-  })
+export const publicVegetablesQuery = queryOptions({
+  queryKey: catalogKeys.publicList(),
+  queryFn: () => catalogApi.listPublicVegetables(),
+})
+
+export function usePublicVegetables(enabled = true) {
+  return useQuery({ ...publicVegetablesQuery, enabled })
 }
 
 /** Phase 5.5: trending ids. The server re-reads sales at most every 30 minutes, so 10 is plenty here. */
+export const trendingQuery = queryOptions({
+  queryKey: catalogKeys.trending(),
+  queryFn: () => catalogApi.trending(),
+  staleTime: 10 * 60_000,
+  retry: false,
+})
+
 export function useTrendingIds() {
-  return useQuery({
-    queryKey: catalogKeys.trending(),
-    queryFn: () => catalogApi.trending(),
-    staleTime: 10 * 60_000,
-    refetchInterval: 10 * 60_000,
-    retry: false,
-  })
+  return useQuery({ ...trendingQuery, refetchInterval: 10 * 60_000 })
 }
 
 /** Phase 5.3: suggestions for the basket. Sorted ids, so the same basket shares one cached answer. */
@@ -123,7 +122,9 @@ export function useToggleAvailability() {
       if (prev) {
         qc.setQueryData<StaffCatalogItem[]>(
           catalogKeys.staffCatalog(),
-          prev.map((item) => (String(item.id) === String(id) ? { ...item, available: value } : item)),
+          prev.map((item) =>
+            String(item.id) === String(id) ? { ...item, available: value } : item,
+          ),
         )
       }
       return { prev }

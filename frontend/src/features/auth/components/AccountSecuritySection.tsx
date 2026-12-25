@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, Mail, Phone, Trash2 } from 'lucide-react'
+import { Mail, Phone, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Disclosure } from '@/components/Disclosure'
+import { Field } from '@/components/Field'
+import { FormMessage } from '@/components/FormMessage'
 import { toApiError } from '@/lib/api'
 import { accountApi } from '../api'
 import { useAuthStore } from '../store'
 import { normalizeRoles } from '../roles'
 
+/** Change phone, change email, delete account: three rows for a settings list. */
 export function AccountSecuritySection() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -215,33 +217,19 @@ export function AccountSecuritySection() {
   }
 
   return (
-    <div className="space-y-4">
-      {/* Change Mobile Number */}
-      <Card className="space-y-3 p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h3 className="flex items-center gap-1.5 text-sm font-bold">
-              <Phone className="size-4" aria-hidden />
-              {t('accountSecurity.changePhoneTitle')}
-            </h3>
-            <p className="text-muted-foreground text-xs">
-              {t('accountSecurity.currentMobile')} <strong>{user?.phone ?? '—'}</strong>
-            </p>
-          </div>
-        </div>
-
-        {phoneError && (
-          <p role="alert" className="text-destructive text-xs font-medium">
-            {phoneError}
-          </p>
-        )}
-
+    <>
+      <Disclosure
+        icon={<Phone />}
+        title={t('accountSecurity.changePhoneTitle')}
+        hint={
+          <>
+            {t('accountSecurity.currentMobile')} <strong>{user?.phone ?? '—'}</strong>
+          </>
+        }
+      >
         {phoneStep === 'request' ? (
-          <form onSubmit={handleRequestPhoneVerification} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <Label htmlFor="new-phone" className="text-xs">
-                {t('accountSecurity.newMobileLabel')}
-              </Label>
+          <form onSubmit={handleRequestPhoneVerification} className="space-y-3" noValidate>
+            <Field id="new-phone" label={t('accountSecurity.newMobileLabel')}>
               <Input
                 id="new-phone"
                 type="tel"
@@ -251,220 +239,163 @@ export function AccountSecuritySection() {
                 value={newPhone}
                 onChange={(e) => setNewPhone(e.target.value)}
               />
-            </div>
-            <div>
-              <Label htmlFor="phone-current-password" className="text-xs">
-                {t('auth.currentPassword')}
-              </Label>
+            </Field>
+            <Field id="phone-current-password" label={t('auth.currentPassword')}>
               <Input
                 id="phone-current-password"
                 type="password"
-                placeholder={t('accountSecurity.verifyPasswordPlaceholder')}
+                autoComplete="current-password"
                 value={phonePassword}
                 onChange={(e) => setPhonePassword(e.target.value)}
               />
-            </div>
-            <div className="flex items-end">
-              <Button type="submit" size="sm" className="w-full" loading={phoneLoading}>
-                {t('auth.sendVerificationCode')}
-              </Button>
-            </div>
+            </Field>
+            {phoneError && <FormMessage tone="error">{phoneError}</FormMessage>}
+            <Button type="submit" loading={phoneLoading}>
+              {t('auth.sendVerificationCode')}
+            </Button>
           </form>
         ) : (
-          <form onSubmit={handleConfirmPhoneChange} className="space-y-2.5">
+          <form onSubmit={handleConfirmPhoneChange} className="space-y-3" noValidate>
             {phoneDevOtp && (
-              <p className="text-muted-foreground text-xs font-mono">
+              <p className="text-muted-foreground font-mono text-xs">
                 {t('auth.devOtpLabel')}: <strong>{phoneDevOtp}</strong>
               </p>
             )}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="sm:col-span-2">
-                <Label htmlFor="phone-otp" className="text-xs">
-                  {t('accountSecurity.codeForTarget', { target: newPhone })}
-                </Label>
-                <Input
-                  id="phone-otp"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder={t('auth.enterSixDigitCode')}
-                  value={phoneOtp}
-                  onChange={(e) => setPhoneOtp(e.target.value)}
-                />
-              </div>
-              <div className="flex items-end gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className=""
-                  onClick={() => {
-                    setPhoneStep('request')
-                    setPhoneOtp('')
-                    setPhoneError(null)
-                  }}
-                >
-                  {t('common.cancel')}
-                </Button>
-                <Button type="submit" size="sm" className="flex-1" loading={phoneLoading}>
-                  {t('accountSecurity.verifyAndUpdateBtn')}
-                </Button>
-              </div>
+            <Field id="phone-otp" label={t('accountSecurity.codeForTarget', { target: newPhone })}>
+              <Input
+                id="phone-otp"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder={t('auth.enterSixDigitCode')}
+                value={phoneOtp}
+                onChange={(e) => setPhoneOtp(e.target.value)}
+              />
+            </Field>
+            {phoneError && <FormMessage tone="error">{phoneError}</FormMessage>}
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" loading={phoneLoading}>
+                {t('accountSecurity.verifyAndUpdateBtn')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setPhoneStep('request')
+                  setPhoneOtp('')
+                  setPhoneError(null)
+                }}
+              >
+                {t('common.cancel')}
+              </Button>
             </div>
           </form>
         )}
-      </Card>
+      </Disclosure>
 
-      {/* Change Email */}
-      <Card className="space-y-3 p-4 sm:p-5">
-        <div>
-          <h3 className="flex items-center gap-1.5 text-sm font-bold">
-            <Mail className="size-4" aria-hidden />
-            {t('accountSecurity.changeEmailTitle')}
-          </h3>
-          <p className="text-muted-foreground text-xs">
+      <Disclosure
+        icon={<Mail />}
+        title={t('accountSecurity.changeEmailTitle')}
+        hint={
+          <>
             {t('accountSecurity.currentEmail')}{' '}
             <strong>{currentEmail ?? t('accountSecurity.notSet')}</strong>
-          </p>
-        </div>
-
-        {emailError && (
-          <p role="alert" className="text-destructive text-xs font-medium">
-            {emailError}
-          </p>
-        )}
-
+          </>
+        }
+      >
         {emailStep === 'request' ? (
-          <form onSubmit={handleRequestEmailVerification} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <Label htmlFor="new-email" className="text-xs">
-                {t('accountSecurity.newEmailLabel')}
-              </Label>
+          <form onSubmit={handleRequestEmailVerification} className="space-y-3" noValidate>
+            <Field id="new-email" label={t('accountSecurity.newEmailLabel')}>
               <Input
                 id="new-email"
                 type="email"
+                autoComplete="email"
                 placeholder="name@example.com"
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
               />
-            </div>
-            <div>
-              <Label htmlFor="email-current-password" className="text-xs">
-                {t('auth.currentPassword')}
-              </Label>
+            </Field>
+            <Field id="email-current-password" label={t('auth.currentPassword')}>
               <Input
                 id="email-current-password"
                 type="password"
-                placeholder={t('accountSecurity.verifyPasswordPlaceholder')}
+                autoComplete="current-password"
                 value={emailPassword}
                 onChange={(e) => setEmailPassword(e.target.value)}
               />
-            </div>
-            <div className="flex items-end">
-              <Button type="submit" size="sm" className="w-full" loading={emailLoading}>
-                {t('auth.sendVerificationCode')}
-              </Button>
-            </div>
+            </Field>
+            {emailError && <FormMessage tone="error">{emailError}</FormMessage>}
+            <Button type="submit" loading={emailLoading}>
+              {t('auth.sendVerificationCode')}
+            </Button>
           </form>
         ) : (
-          <form onSubmit={handleConfirmEmailChange} className="space-y-2.5">
+          <form onSubmit={handleConfirmEmailChange} className="space-y-3" noValidate>
             {emailDevOtp && (
-              <p className="text-muted-foreground text-xs font-mono">
+              <p className="text-muted-foreground font-mono text-xs">
                 {t('auth.devOtpLabel')}: <strong>{emailDevOtp}</strong>
               </p>
             )}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="sm:col-span-2">
-                <Label htmlFor="email-otp" className="text-xs">
-                  {t('accountSecurity.codeForTarget', { target: newEmail })}
-                </Label>
-                <Input
-                  id="email-otp"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder={t('auth.enterSixDigitCode')}
-                  value={emailOtp}
-                  onChange={(e) => setEmailOtp(e.target.value)}
-                />
-              </div>
-              <div className="flex items-end gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className=""
-                  onClick={() => {
-                    setEmailStep('request')
-                    setEmailOtp('')
-                    setEmailError(null)
-                  }}
-                >
-                  {t('common.cancel')}
-                </Button>
-                <Button type="submit" size="sm" className="flex-1" loading={emailLoading}>
-                  {t('accountSecurity.verifyAndUpdateBtn')}
-                </Button>
-              </div>
+            <Field id="email-otp" label={t('accountSecurity.codeForTarget', { target: newEmail })}>
+              <Input
+                id="email-otp"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder={t('auth.enterSixDigitCode')}
+                value={emailOtp}
+                onChange={(e) => setEmailOtp(e.target.value)}
+              />
+            </Field>
+            {emailError && <FormMessage tone="error">{emailError}</FormMessage>}
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" loading={emailLoading}>
+                {t('accountSecurity.verifyAndUpdateBtn')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setEmailStep('request')
+                  setEmailOtp('')
+                  setEmailError(null)
+                }}
+              >
+                {t('common.cancel')}
+              </Button>
             </div>
           </form>
         )}
-      </Card>
+      </Disclosure>
 
-      {/* Delete Account */}
-      <Card className="border-destructive/40 space-y-3 p-4 sm:p-5">
-        <div className="flex items-start gap-2">
-          <AlertTriangle className="text-destructive mt-0.5 size-4 shrink-0" aria-hidden />
-          <div>
-            <h3 className="text-destructive text-sm font-bold">
-              {t('accountSecurity.deleteTitle')}
-            </h3>
-            <p className="text-muted-foreground text-xs">{t('accountSecurity.deleteDesc')}</p>
-          </div>
-        </div>
-
-        {deleteError && (
-          <p role="alert" className="text-destructive text-xs font-medium">
-            {deleteError}
-          </p>
-        )}
-
-        <form onSubmit={handleDeleteAccount} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
-            <Label htmlFor="delete-password" className="text-xs">
-              {t('auth.currentPassword')}
-            </Label>
+      <Disclosure danger icon={<Trash2 />} title={t('accountSecurity.deleteTitle')}>
+        <p className="text-muted-foreground text-sm">{t('accountSecurity.deleteDesc')}</p>
+        <form onSubmit={handleDeleteAccount} className="space-y-3" noValidate>
+          <Field id="delete-password" label={t('auth.currentPassword')}>
             <Input
               id="delete-password"
               type="password"
-              placeholder={t('accountSecurity.enterPasswordPlaceholder')}
+              autoComplete="current-password"
               value={deletePassword}
               onChange={(e) => setDeletePassword(e.target.value)}
             />
-          </div>
-          <div>
-            <Label htmlFor="delete-confirm" className="text-xs">
-              {t('accountSecurity.typeDeleteLabel')}
-            </Label>
+          </Field>
+          <Field id="delete-confirm" label={t('accountSecurity.typeDeleteLabel')}>
             <Input
               id="delete-confirm"
+              autoComplete="off"
               placeholder="DELETE"
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
             />
-          </div>
-          <div className="flex items-end">
-            <Button
-              type="submit"
-              size="sm"
-              variant="destructive"
-              className="w-full"
-              loading={deleteLoading}
-            >
-              <Trash2 className="size-3.5" aria-hidden />
-              {t('accountSecurity.deleteTitle')}
-            </Button>
-          </div>
+          </Field>
+          {deleteError && <FormMessage tone="error">{deleteError}</FormMessage>}
+          <Button type="submit" variant="destructive" loading={deleteLoading}>
+            <Trash2 className="size-4" aria-hidden />
+            {t('accountSecurity.deleteTitle')}
+          </Button>
         </form>
-      </Card>
-    </div>
+      </Disclosure>
+    </>
   )
 }

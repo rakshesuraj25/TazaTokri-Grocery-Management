@@ -1,21 +1,25 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Package, RotateCcw } from 'lucide-react'
+import { ArrowRight, ChevronRight, Package, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { FilterChips } from '@/components/Filters'
+import { CardGrid, PageShell, StickyBar } from '@/components/layout/PageShell'
+import { LoadMore } from '@/components/LoadMore'
 import { EstimatedAmount, MoneyDisplay } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
 import { ListSkeleton } from '@/components/Skeletons'
 import { StatusBadge } from '@/components/StatusBadge'
 import { useCartStore } from '@/features/cart/store'
 import { usePublicVegetables } from '@/features/catalog/hooks'
+import { useVegetableName } from '@/hooks/useVegetableName'
 import { fmtDate } from '@/lib/dates'
 import { OrderStatusStepper } from '../components/OrderStatusStepper'
-import { useCustomerOrders } from '../hooks'
+import { useCustomerOrderHistory } from '../hooks'
 import { customerDeliveryLabel, customerPaymentLabel } from '../customerStatusLabels'
 import { mapOrderItemsToCart } from '../orderAgain'
 import type { OrderResponse } from '../types'
@@ -30,60 +34,136 @@ const ACTIVE_STATUSES = new Set([
   'OUT_FOR_DELIVERY',
 ])
 
+const MATCHES: Record<OrderFilterTab, (order: OrderResponse) => boolean> = {
+  ALL: () => true,
+  ACTIVE: (order) => ACTIVE_STATUSES.has(order.status),
+  DELIVERED: (order) => order.status === 'DELIVERED',
+  CANCELLED: (order) => order.status === 'CANCELLED',
+}
+
+/** Vegetable names shown on a card before "+3 more". */
+const NAMES_SHOWN = 5
+
+function OrderCard({ order, onOrderAgain }: { order: OrderResponse; onOrderAgain?: () => void }) {
+  const { t } = useTranslation()
+  const { name } = useVegetableName()
+  const labels = [customerPaymentLabel(order, t), customerDeliveryLabel(order, t)].filter(
+    (label) => label !== null,
+  )
+  const names = order.items.map((item) => name({ nameEn: item.vegetableName }))
+  const more = names.length - NAMES_SHOWN
+
+  return (
+    <Card className="flex flex-col gap-3 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-lg leading-tight font-extrabold">#{order.id}</h2>
+            <StatusBadge kind="order" status={order.status} />
+          </div>
+          <p className="text-muted-foreground text-sm">
+            {t('orders.deliveryDate', { date: fmtDate(order.deliveryDate) })}
+          </p>
+        </div>
+        {order.finalTotal !== null ? (
+          <MoneyDisplay
+            trimZeroPaise
+            value={order.finalTotal}
+            className="font-display shrink-0 text-lg leading-tight font-extrabold"
+          />
+        ) : (
+          <EstimatedAmount
+            trimZeroPaise
+            value={order.estimatedTotal}
+            className="font-display shrink-0 text-lg leading-tight font-extrabold"
+          />
+        )}
+      </div>
+
+      {names.length > 0 && (
+        <p className="line-clamp-2 text-sm break-words">
+          {names.slice(0, NAMES_SHOWN).join(', ')}
+          {more > 0 && (
+            <span className="text-muted-foreground"> {t('orders.moreItems', { count: more })}</span>
+          )}
+        </p>
+      )}
+
+      {ACTIVE_STATUSES.has(order.status) && <OrderStatusStepper status={order.status} />}
+
+      <div className="border-border/70 mt-auto flex flex-wrap items-center gap-2 border-t pt-3">
+        {labels.map((label) => (
+          <Badge key={label} variant="outline">
+            {label}
+          </Badge>
+        ))}
+        <div className="ml-auto flex items-center gap-2">
+          {onOrderAgain && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="pointer-coarse:h-11"
+              onClick={onOrderAgain}
+            >
+              <RotateCcw className="size-3.5" aria-hidden />
+              {t('orders.orderAgain')}
+            </Button>
+          )}
+          <Button asChild size="sm" variant="secondary" className="pointer-coarse:h-11">
+            <Link to={`/shop/orders/${order.id}`}>
+              {t('orders.viewDetails')}
+              <ChevronRight className="size-3.5" aria-hidden />
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </Card>
+  )
+}
+
 export default function CustomerOrdersPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [page, setPage] = useState(0)
   const [tab, setTab] = useState<OrderFilterTab>('ALL')
-  const orders = useCustomerOrders(page)
+  const orders = useCustomerOrderHistory()
   const catalog = usePublicVegetables()
   const addItem = useCartStore((s) => s.addItem)
 
-  const list = useMemo(() => orders.data ?? [], [orders.data])
-
-  const filtered = useMemo(() => {
-    if (tab === 'ALL') return list
-    if (tab === 'ACTIVE') return list.filter((o) => ACTIVE_STATUSES.has(o.status))
-    if (tab === 'DELIVERED') return list.filter((o) => o.status === 'DELIVERED')
-    return list.filter((o) => o.status === 'CANCELLED')
-  }, [list, tab])
+  const list = useMemo(() => orders.data?.pages.flat() ?? [], [orders.data])
+  const filtered = useMemo(() => list.filter(MATCHES[tab]), [list, tab])
 
   const handleOrderAgain = (order: OrderResponse) => {
     if (!catalog.data) return
     const { matched, skipped } = mapOrderItemsToCart(order.items, catalog.data)
     for (const item of matched) addItem(item)
     if (skipped.length > 0) {
-      toast.info(
-        t('orders.orderAgainPartial', {
-          items: skipped.join(', '),
-          defaultValue: `Added ${matched.length} item(s). Skipped unavailable: ${skipped.join(', ')}`,
-        }),
-      )
+      toast.info(t('orders.orderAgainPartial', { items: skipped.join(', ') }))
     } else if (matched.length > 0) {
-      toast.success(
-        t('orders.orderAgainAdded', {
-          defaultValue: 'Added items to your cart',
-        }),
-      )
+      toast.success(t('orders.orderAgainAdded'))
     }
     if (matched.length > 0) navigate('/shop')
   }
 
-  if (orders.isPending || orders.isLoading) {
+  if (orders.isPending) {
     return (
-      <div className="mx-auto max-w-4xl p-4">
+      <PageShell>
         <ListSkeleton rows={4} />
-      </div>
+      </PageShell>
     )
   }
 
-  if (orders.isError) {
-    return <ErrorState onRetry={() => void orders.refetch()} />
+  if (orders.isError && list.length === 0) {
+    return (
+      <PageShell>
+        <ErrorState onRetry={() => void orders.refetch()} />
+      </PageShell>
+    )
   }
 
-  if (list.length === 0 && page === 0) {
+  if (list.length === 0) {
     return (
-      <div className="mx-auto max-w-4xl p-4">
+      <PageShell>
         <EmptyState
           icon={<Package className="size-8" aria-hidden />}
           headingLevel="h1"
@@ -92,35 +172,21 @@ export default function CustomerOrdersPage() {
           actionLabel={t('nav.shop')}
           actionTo="/shop"
         />
-      </div>
+      </PageShell>
     )
   }
 
-  const tabs: [OrderFilterTab, string][] = [
-    ['ALL', `${t('common.all')} (${list.length})`],
-    [
-      'ACTIVE',
-      `${t('orders.filterActive', { defaultValue: 'Active' })} (${list.filter((o) => ACTIVE_STATUSES.has(o.status)).length})`,
-    ],
-    [
-      'DELIVERED',
-      `${t('orders.status.DELIVERED')} (${list.filter((o) => o.status === 'DELIVERED').length})`,
-    ],
-    [
-      'CANCELLED',
-      `${t('orders.status.CANCELLED')} (${list.filter((o) => o.status === 'CANCELLED').length})`,
-    ],
-  ]
+  // While older orders are still on the server the counts would be too low, so they stay hidden.
+  const count = (key: OrderFilterTab) =>
+    orders.hasNextPage ? undefined : list.filter(MATCHES[key]).length
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 px-3 py-4 min-[390px]:px-4 sm:px-6 sm:py-6">
+    <PageShell>
       <PageHeader
         title={t('orders.title')}
-        count={list.length}
         serif
-        weave
         actions={
-          <Button asChild variant="outline" size="sm" className="">
+          <Button asChild variant="outline" size="sm" className="pointer-coarse:h-11">
             <Link to="/shop">
               {t('nav.shop')}
               <ArrowRight className="size-3.5" aria-hidden />
@@ -129,116 +195,47 @@ export default function CustomerOrdersPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-2">
-        {tabs.map(([key, label]) => (
-          <Button
-            key={key}
-            type="button"
-            size="sm"
-            variant={tab === key ? 'default' : 'outline'}
-            onClick={() => setTab(key)}
-            className="rounded-full"
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <StickyBar>
+        <FilterChips
+          label={t('orders.title')}
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'ALL', label: t('common.all'), count: count('ALL') },
+            { value: 'ACTIVE', label: t('orders.filterActive'), count: count('ACTIVE') },
+            { value: 'DELIVERED', label: t('orders.status.DELIVERED'), count: count('DELIVERED') },
+            { value: 'CANCELLED', label: t('orders.status.CANCELLED'), count: count('CANCELLED') },
+          ]}
+        />
+      </StickyBar>
 
-      {filtered.length === 0 ? (
+      {filtered.length === 0 && !orders.hasNextPage ? (
         <EmptyState
           title={t('common.noResults')}
-          actionLabel={t('common.resetFilters', { defaultValue: 'Show all' })}
+          actionLabel={t('common.resetFilters')}
           onAction={() => setTab('ALL')}
         />
       ) : (
-        <div className="space-y-4">
+        <CardGrid min="22rem">
           {filtered.map((order) => (
-            <Card key={String(order.id)} className="space-y-4 p-4 sm:p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <Link to={`/shop/orders/${order.id}`} className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-lg font-extrabold">#{order.id}</h2>
-                    <StatusBadge kind="order" status={order.status} />
-                    {[customerPaymentLabel(order, t), customerDeliveryLabel(order, t)]
-                      .filter((label) => label !== null)
-                      .map((label) => (
-                        <Badge key={label} variant="outline" className="text-[11px]">
-                          {label}
-                        </Badge>
-                      ))}
-                  </div>
-                  <p className="text-muted-foreground text-xs">
-                    {t('orders.deliveryDate', { date: fmtDate(order.deliveryDate) })}
-                    {order.items.length > 0 && ` · ${order.items.length} ${t('orders.items')}`}
-                  </p>
-                </Link>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="text-right">
-                    {order.finalTotal !== null ? (
-                      <MoneyDisplay trimZeroPaise
-                        value={order.finalTotal}
-                        className="font-display text-primary text-xl font-extrabold"
-                      />
-                    ) : (
-                      <EstimatedAmount trimZeroPaise
-                        value={order.estimatedTotal}
-                        className="font-display text-primary text-base font-extrabold"
-                      />
-                    )}
-                  </div>
-
-                  {catalog.data && order.items.length > 0 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className=""
-                      onClick={() => handleOrderAgain(order)}
-                    >
-                      <RotateCcw className="size-3.5" aria-hidden />
-                      {t('orders.orderAgain', { defaultValue: 'Order again' })}
-                    </Button>
-                  )}
-
-                  <Button asChild size="sm" variant="secondary" className="">
-                    <Link to={`/shop/orders/${order.id}`}>
-                      {t('orders.viewDetails', { defaultValue: 'Details' })}
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-
-              {ACTIVE_STATUSES.has(order.status) && (
-                <div className="border-border/70 border-t pt-3">
-                  <OrderStatusStepper status={order.status} />
-                </div>
-              )}
-            </Card>
+            <OrderCard
+              key={String(order.id)}
+              order={order}
+              onOrderAgain={
+                catalog.data && order.items.length > 0 ? () => handleOrderAgain(order) : undefined
+              }
+            />
           ))}
-        </div>
+        </CardGrid>
       )}
 
-      <div className="flex justify-between pt-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className=""
-          disabled={page === 0}
-          onClick={() => setPage((p) => Math.max(0, p - 1))}
-        >
-          {t('common.back')}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className=""
-          disabled={list.length === 0}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          {t('common.next')}
-        </Button>
-      </div>
-    </div>
+      <LoadMore
+        shown={filtered.length}
+        hasMore={orders.hasNextPage}
+        onMore={() => void orders.fetchNextPage()}
+        loading={orders.isFetchingNextPage}
+        failed={orders.isFetchNextPageError}
+      />
+    </PageShell>
   )
 }

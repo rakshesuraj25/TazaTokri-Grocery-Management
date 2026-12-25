@@ -142,7 +142,9 @@ describe('Complete Application Localization (EN / MR / HI)', () => {
       let m: RegExpExecArray | null
       while ((m = re.exec(content)) !== null) {
         const key = m[1]
-        if (!(key in fEn) && !key.includes('{{')) {
+        // Texts with a count come as a pair: key_one and key_other.
+        const isPlural = `${key}_one` in fEn && `${key}_other` in fEn
+        if (!(key in fEn) && !isPlural && !key.includes('{{')) {
           missingInSource.push(`${key} (${path.relative(srcRoot, file)})`)
         }
       }
@@ -176,7 +178,7 @@ describe('Complete Application Localization (EN / MR / HI)', () => {
     expect(screen.getByText('Order Overview (Today)')).toBeInTheDocument()
     expect(screen.getByText('Financial Overview')).toBeInTheDocument()
     expect(screen.getByText('Manage Orders')).toBeInTheDocument()
-    expect(screen.getByText('Sales Booked Today')).toBeInTheDocument()
+    expect(screen.getByText('Sales today')).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
 
     // 2. Switch to Marathi -> no mixed English dashboard strings remain
@@ -188,11 +190,11 @@ describe('Complete Application Localization (EN / MR / HI)', () => {
     expect(screen.getByText('ऑर्डरचा आढावा (आज)')).toBeInTheDocument()
     expect(screen.getByText('आर्थिक आढावा')).toBeInTheDocument()
     expect(screen.getByText('ऑर्डर व्यवस्थापित करा')).toBeInTheDocument()
-    expect(screen.getByText('आज नोंदवलेली विक्री')).toBeInTheDocument()
+    expect(screen.getByText('आजची विक्री')).toBeInTheDocument()
     expect(screen.queryByText('Business Overview')).not.toBeInTheDocument()
     expect(screen.queryByText('Quick Actions')).not.toBeInTheDocument()
     expect(screen.queryByText('Financial Overview')).not.toBeInTheDocument()
-    expect(screen.queryByText('Sales Booked Today')).not.toBeInTheDocument()
+    expect(screen.queryByText('Sales today')).not.toBeInTheDocument()
     expect(localStorage.getItem('tazatokri-lang')).toBe('mr')
     expect(document.documentElement.lang).toBe('mr')
 
@@ -205,7 +207,7 @@ describe('Complete Application Localization (EN / MR / HI)', () => {
     expect(screen.getByText('ऑर्डर का अवलोकन (आज)')).toBeInTheDocument()
     expect(screen.getByText('वित्तीय अवलोकन')).toBeInTheDocument()
     expect(screen.getByText('ऑर्डर प्रबंधित करें')).toBeInTheDocument()
-    expect(screen.getByText('आज दर्ज बिक्री')).toBeInTheDocument()
+    expect(screen.getByText('आज की बिक्री')).toBeInTheDocument()
     expect(localStorage.getItem('tazatokri-lang')).toBe('hi')
     expect(document.documentElement.lang).toBe('hi')
   })
@@ -326,9 +328,9 @@ describe('Complete Application Localization (EN / MR / HI)', () => {
     )
 
     await waitFor(() => {
-      expect(screen.getByText('एकूण पुरवठादार')).toBeInTheDocument()
+      expect(screen.getByText('सक्रिय पुरवठादार')).toBeInTheDocument()
     })
-    expect(screen.queryByText('Total Suppliers')).not.toBeInTheDocument()
+    expect(screen.queryByText('Active Suppliers')).not.toBeInTheDocument()
     expect(screen.queryByText('Outstanding Payable')).not.toBeInTheDocument()
     expect(screen.queryByText('Add Supplier')).not.toBeInTheDocument()
     expect(screen.queryByText(/Pay: REFUNDED/)).not.toBeInTheDocument()
@@ -337,9 +339,9 @@ describe('Complete Application Localization (EN / MR / HI)', () => {
 
     await i18n.changeLanguage('hi')
     await waitFor(() => {
-      expect(screen.getByText('कुल आपूर्तिकर्ता')).toBeInTheDocument()
+      expect(screen.getByText('सक्रिय आपूर्तिकर्ता')).toBeInTheDocument()
     })
-    expect(screen.queryByText('Total Suppliers')).not.toBeInTheDocument()
+    expect(screen.queryByText('Active Suppliers')).not.toBeInTheDocument()
     expect(screen.queryByText(/Token #7/)).not.toBeInTheDocument()
   })
 })

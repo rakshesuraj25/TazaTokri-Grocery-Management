@@ -201,8 +201,9 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
     const card = screen.getByTestId('quick-sale-card-36')
     expect(card).toHaveAttribute('aria-disabled', 'false')
     const thumbWrapper = screen.getByRole('img', { name: /Sweet Corn/i }).closest('[data-vegetable-slug]')
-    expect(thumbWrapper?.className).toContain('!size-20')
-    expect(thumbWrapper?.className).toContain('sm:!size-[90px]')
+    // The photo follows the card's own width, not the screen's
+    expect(thumbWrapper?.className).toContain('!size-16')
+    expect(thumbWrapper?.className).toContain('@[17rem]:!size-20')
     expect(screen.getByRole('button', { name: /1 piece/i })).toHaveAttribute('aria-pressed', 'true')
 
     rerender(
