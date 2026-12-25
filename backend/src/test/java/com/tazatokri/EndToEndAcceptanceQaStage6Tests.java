@@ -106,6 +106,7 @@ class EndToEndAcceptanceQaStage6Tests {
         Vegetable tomato = new Vegetable();
         tomato.setId(1L);
         tomato.setNameEn("Tomato");
+        tomato.setBaseUnit(com.tazatokri.catalog.UnitType.KG);
         tomato.setActive(true);
         tomato.setAvailable(true);
         VegetableUnit kg1 = new VegetableUnit();
