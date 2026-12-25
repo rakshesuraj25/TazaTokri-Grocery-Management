@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 
 /** Contract: phone ^[6-9][0-9]{9}$, password 8-64 chars. Messages are i18n keys. */
 export const phoneSchema = z
@@ -6,7 +6,10 @@ export const phoneSchema = z
   .trim()
   .regex(/^[6-9][0-9]{9}$/, 'auth.invalidPhone')
 
-export const passwordSchema = z.string().min(8, 'auth.passwordLength').max(64, 'auth.passwordLength')
+export const passwordSchema = z
+  .string()
+  .min(8, 'auth.passwordLength')
+  .max(64, 'auth.passwordLength')
 
 export const loginSchema = z.object({
   phone: phoneSchema,

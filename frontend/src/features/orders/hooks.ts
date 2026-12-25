@@ -1,6 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { catalogKeys } from '@/features/catalog/hooks'
 import { inventoryKeys } from '@/features/inventory/hooks'
+import { nextPageOf } from '@/lib/paging'
 import { ordersApi } from './api'
 import type {
   OrderStatus,
@@ -12,19 +19,31 @@ import type {
 export const ordersKeys = {
   all: ['orders'] as const,
   customerList: (page = 0) => [...ordersKeys.all, 'customer', page] as const,
+  customerAll: () => [...ordersKeys.all, 'customer', 'all'] as const,
   customerDetail: (id: number | string) =>
     [...ordersKeys.all, 'customer', 'detail', String(id)] as const,
   staffList: (date?: string, status?: OrderStatus) =>
     [...ordersKeys.all, 'staff', date ?? '', status ?? ''] as const,
-  staffDetail: (id: number | string) =>
-    [...ordersKeys.all, 'staff', 'detail', String(id)] as const,
+  staffDetail: (id: number | string) => [...ordersKeys.all, 'staff', 'detail', String(id)] as const,
 }
 
-export function useCustomerOrders(page = 0, enabled = true) {
-  return useQuery({
+export const customerOrdersQuery = (page: number) =>
+  queryOptions({
     queryKey: ordersKeys.customerList(page),
     queryFn: () => ordersApi.listCustomerOrders(page),
-    enabled,
+  })
+
+export function useCustomerOrders(page = 0, enabled = true) {
+  return useQuery({ ...customerOrdersQuery(page), enabled, refetchOnWindowFocus: false })
+}
+
+/** The customer's whole order history, newest first, loaded in parts of 20 while scrolling. */
+export function useCustomerOrderHistory() {
+  return useInfiniteQuery({
+    queryKey: ordersKeys.customerAll(),
+    queryFn: ({ pageParam }) => ordersApi.listCustomerOrders(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: nextPageOf(20),
     refetchOnWindowFocus: false,
   })
 }

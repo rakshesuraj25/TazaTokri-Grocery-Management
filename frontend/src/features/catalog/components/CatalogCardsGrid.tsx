@@ -1,28 +1,28 @@
+import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Check, Edit2 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
-import { MoneyDisplay } from '@/components/MoneyDisplay'
+import { CardGrid } from '@/components/layout/PageShell'
 import { StockMeter } from '@/components/StockMeter'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { getLowStockThreshold } from '@/lib/businessRules'
-import { translateCategory } from '@/lib/i18nFormatters'
+import { getCategoryTheme } from '@/lib/categoryTheme'
+import { translateCategory, translatePackLabel, translateUnit } from '@/lib/i18nFormatters'
 import { dec } from '@/lib/money'
-import { vegetableSlug } from '../vegetableImages'
-import type { PhotoAvailability } from '../usePhotoAvailability'
+import { cn } from '@/lib/utils'
 import type { StaffCatalogItem, VegetableResponse } from '../types'
 import { deriveProductVisibility } from '../visibility'
+import { PriceLine } from './PriceLine'
 import { VisibilityStatusBlock } from './VisibilityStatusBadge'
 import type { QuickPriceTarget } from './QuickPriceDialog'
 
 interface CatalogCardsGridProps {
   items: VegetableResponse[]
   staffByVegId: Map<string, StaffCatalogItem>
-  photoStatuses: Record<string, PhotoAvailability>
   isOwner: boolean
   onToggleAvail: (id: string | number, value: boolean) => void
   onToggleActive: (id: string | number, value: boolean) => void
@@ -32,7 +32,6 @@ interface CatalogCardsGridProps {
 export function CatalogCardsGrid({
   items,
   staffByVegId,
-  photoStatuses,
   isOwner,
   onToggleAvail,
   onToggleActive,
@@ -42,174 +41,134 @@ export function CatalogCardsGrid({
   const { name, subtitle } = useVegetableName()
 
   return (
-    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+    <CardGrid min="18.5rem">
       {items.map((veg) => {
         const staffItem = staffByVegId.get(String(veg.id))
         const pricePerUnit = staffItem?.pricePerUnit ?? null
-        const stockVal = staffItem?.stock ?? '0'
-        const unitLabel = t(`units.${veg.baseUnit}`, { defaultValue: veg.baseUnit })
-        const sortedUnits = [...veg.units].sort((a, b) =>
+        const stock = staffItem?.stock ?? '0'
+        const unitLabel = translateUnit(veg.baseUnit, t)
+        const packs = [...veg.units].sort((a, b) =>
           dec(a.quantityInBaseUnit).cmp(dec(b.quantityInBaseUnit)),
         )
-        const hasPhoto = photoStatuses[vegetableSlug(veg.nameEn)] === 'photo'
         const visibility = deriveProductVisibility({
           active: veg.active,
           available: veg.available,
           pricePerUnit,
-          stock: stockVal,
+          stock,
         })
 
         return (
           <Card
             key={veg.id}
-            className="flex h-full flex-col justify-between gap-3 p-3.5 sm:p-4"
+            className="hover:border-primary/40 flex flex-col gap-3 p-3.5 transition-colors"
           >
-            <div className="space-y-3">
-              {/* Compact horizontal header on mobile, edge-free wash + thumb */}
-              <div className="flex items-start gap-3 sm:block sm:space-y-3">
-                <div className="relative w-20 shrink-0 sm:w-full">
-                  <VegetableImage
-                    nameEn={veg.nameEn}
-                    nameMr={veg.nameMr}
-                    nameHi={veg.nameHi}
-                    imageUrl={veg.imageUrl ?? staffItem?.imageUrl}
-                    category={veg.categoryName}
-                    alt={name(veg)}
-                    size="card"
-                  />
-                  {isOwner && (
-                    <div className="bg-card/90 absolute top-2 left-2 hidden rounded-full backdrop-blur-xs sm:block">
-                      <Badge variant={hasPhoto ? 'success' : 'secondary'}>
-                        {hasPhoto
-                          ? t('staff.catalog.photoStatusPhoto', { defaultValue: 'Photo' })
-                          : t('staff.catalog.photoStatusIllustration', {
-                              defaultValue: 'Illustration only',
-                            })}
-                      </Badge>
-                    </div>
-                  )}
+            <div className="flex items-start gap-3">
+              <VegetableImage
+                nameEn={veg.nameEn}
+                nameMr={veg.nameMr}
+                nameHi={veg.nameHi}
+                imageUrl={veg.imageUrl ?? staffItem?.imageUrl}
+                category={veg.categoryName}
+                alt={name(veg)}
+                size="lg"
+                className="!size-20 rounded-xl"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-1">
+                  <h2 className="font-display line-clamp-2 min-w-0 text-base leading-snug font-bold break-words">
+                    {name(veg)}
+                  </h2>
                   <Button
                     asChild
-                    variant="secondary"
+                    variant="ghost"
                     size="icon"
-                    className="touch-target bg-card/90 absolute top-2 right-2 hidden rounded-full shadow-xs backdrop-blur-xs sm:inline-flex"
+                    className="text-muted-foreground -mt-2 -mr-2 size-9 shrink-0 pointer-coarse:size-11"
                   >
                     <Link
                       to={`/staff/catalog/${veg.id}`}
                       aria-label={`${t('common.edit')} ${veg.nameEn}`}
                     >
-                      <Edit2 className="size-4" />
+                      <Pencil aria-hidden />
                     </Link>
                   </Button>
                 </div>
-
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h2 className="font-display break-words text-base leading-snug font-bold sm:text-lg">
-                        {name(veg)}
-                      </h2>
-                      {subtitle(veg) && (
-                        <p className="text-muted-foreground break-words text-xs">
-                          {subtitle(veg)}
-                        </p>
-                      )}
-                    </div>
-                    <Button
-                      asChild
-                      variant="ghost"
-                      size="icon"
-                      className="touch-target shrink-0 sm:hidden"
-                    >
-                      <Link
-                        to={`/staff/catalog/${veg.id}`}
-                        aria-label={`${t('common.edit')} ${veg.nameEn}`}
-                      >
-                        <Edit2 className="size-4" />
-                      </Link>
-                    </Button>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge variant="outline" className="shrink-0 whitespace-nowrap">
-                      {translateCategory(veg.categoryName, t)}
-                    </Badge>
-                    {pricePerUnit !== null ? (
-                      <span className="font-display text-primary text-sm font-extrabold">
-                        <MoneyDisplay value={pricePerUnit} /> / {unitLabel}
-                      </span>
-                    ) : (
-                      <Link
-                        to="/staff/pricing"
-                        className="text-turmeric-foreground bg-turmeric-light inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold hover:underline"
-                      >
-                        {t('staff.sale.noPriceBadge')} · {t('staff.sale.setPriceLink')}
-                      </Link>
+                {subtitle(veg) && (
+                  <p className="text-muted-foreground line-clamp-1 text-xs break-words">
+                    {subtitle(veg)}
+                  </p>
+                )}
+                <PriceLine
+                  name={name(veg)}
+                  price={pricePerUnit}
+                  unitLabel={unitLabel}
+                  onEdit={
+                    isOwner && onQuickPrice
+                      ? () =>
+                          onQuickPrice({
+                            id: veg.id,
+                            name: name(veg),
+                            baseUnit: veg.baseUnit,
+                            currentPrice: pricePerUnit,
+                          })
+                      : undefined
+                  }
+                />
+                <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'size-2 shrink-0 rounded-full',
+                      getCategoryTheme(veg.categoryName).barClass,
                     )}
-                  </div>
-                </div>
-              </div>
-
-              <StockMeter
-                quantity={stockVal}
-                unitLabel={unitLabel}
-                lowThreshold={getLowStockThreshold(veg.baseUnit)}
-              />
-
-              <VisibilityStatusBlock
-                visibility={visibility}
-                onQuickPrice={
-                  onQuickPrice
-                    ? () =>
-                        onQuickPrice({
-                          id: veg.id,
-                          name: name(veg),
-                          baseUnit: veg.baseUnit,
-                          currentPrice: pricePerUnit,
-                        })
-                    : undefined
-                }
-                onQuickEnableAvailable={() => onToggleAvail(veg.id, true)}
-              />
-
-              <div className="flex flex-wrap gap-1">
-                {sortedUnits.map((u) => (
-                  <Badge
-                    key={u.id}
-                    variant={u.defaultOption ? 'default' : 'outline'}
-                    className="inline-flex items-center gap-1 whitespace-nowrap"
-                  >
-                    {u.defaultOption && <Check className="size-3 shrink-0" aria-hidden />}
-                    <span>{u.label}</span>
-                  </Badge>
-                ))}
+                  />
+                  {translateCategory(veg.categoryName, t)}
+                </p>
+                <p className="text-muted-foreground mt-0.5 text-xs">
+                  {packs.map((pack, i) => (
+                    <Fragment key={pack.id}>
+                      {i > 0 && ' · '}
+                      <span
+                        className={pack.defaultOption ? 'text-foreground font-semibold' : undefined}
+                      >
+                        {translatePackLabel(pack.label, t)}
+                      </span>
+                    </Fragment>
+                  ))}
+                </p>
               </div>
             </div>
 
-            <div className="border-border/70 flex flex-wrap items-center justify-between gap-3 border-t pt-2.5 text-xs">
-              <label className="flex items-center gap-2 font-medium">
+            <StockMeter
+              quantity={stock}
+              unitLabel={unitLabel}
+              lowThreshold={getLowStockThreshold(veg.baseUnit)}
+            />
+
+            <VisibilityStatusBlock visibility={visibility} />
+
+            <div className="border-border/70 mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3 text-xs">
+              <label className="flex items-center gap-2 font-medium pointer-coarse:min-h-11">
                 <Switch
                   checked={veg.available}
                   onCheckedChange={(v) => onToggleAvail(veg.id, v)}
                   aria-label={`${veg.nameEn} ${t('staff.catalog.availableToggle')}`}
                 />
-                <span>{t('staff.catalog.availableToggle')}</span>
+                {t('staff.catalog.availableToggle')}
               </label>
-
               {isOwner && (
-                <label className="flex items-center gap-2 font-medium">
+                <label className="flex items-center gap-2 font-medium pointer-coarse:min-h-11">
                   <Switch
                     checked={veg.active}
                     onCheckedChange={(v) => onToggleActive(veg.id, v)}
                     aria-label={`${veg.nameEn} ${t('staff.catalog.activeToggle')}`}
                   />
-                  <span>{t('staff.catalog.activeToggle')}</span>
+                  {t('staff.catalog.activeToggle')}
                 </label>
               )}
             </div>
           </Card>
         )
       })}
-    </div>
+    </CardGrid>
   )
 }

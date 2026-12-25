@@ -1,52 +1,93 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Image as ImageIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { FilterChips, SearchBox } from '@/components/Filters'
+import { CardGrid, PageShell, StickyBar } from '@/components/layout/PageShell'
+import { LoadMore } from '@/components/LoadMore'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
+import { ListSkeleton } from '@/components/Skeletons'
+import { useShowMore } from '@/hooks/useShowMore'
+import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { fmtDate, fmtTime } from '@/lib/dates'
-import { complaintsApi, type Complaint, type ComplaintStatus } from '../api'
+import { complaintsApi, type Complaint } from '../api'
 import { useComplaints, useResolveComplaint } from '../hooks'
+
+type Filter = 'OPEN' | 'ALL'
 
 export default function StaffComplaintsPage() {
   const { t } = useTranslation()
-  const [filter, setFilter] = useState<ComplaintStatus | undefined>('OPEN')
-  const list = useComplaints(filter)
+  const [filter, setFilter] = useState<Filter>('OPEN')
+  const [search, setSearch] = useState('')
+  const list = useComplaints(filter === 'OPEN' ? 'OPEN' : undefined)
+
+  const words = search.trim().toLowerCase()
+  const found = (list.data ?? []).filter(
+    (c) =>
+      !words ||
+      [String(c.orderId), c.customerName, c.customerPhone].some((text) =>
+        text?.toLowerCase().includes(words),
+      ),
+  )
+  const more = useShowMore(found, 18, `${filter}|${words}`)
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-5">
-      <PageHeader title={t('nav.complaints')} breadcrumbs={[{ label: t('nav.complaints') }]} />
-      <div className="flex gap-2" role="group" aria-label={t('complaints.filter')}>
-        {(['OPEN', undefined] as const).map((f) => (
-          <Button
-            key={f ?? 'ALL'}
-            size="sm"
-            variant={filter === f ? 'default' : 'outline'}
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-          >
-            {f ? t('complaints.status.OPEN') : t('complaints.all')}
-          </Button>
-        ))}
-      </div>
+    <PageShell>
+      <PageHeader
+        title={t('nav.complaints')}
+        count={list.data?.length}
+        breadcrumbs={[{ label: t('nav.complaints') }]}
+      />
+      <StickyBar
+        search={
+          <SearchBox value={search} onChange={setSearch} placeholder={t('complaints.search')} />
+        }
+      >
+        <FilterChips<Filter>
+          label={t('complaints.filter')}
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: 'OPEN', label: t('complaints.status.OPEN') },
+            { value: 'ALL', label: t('complaints.all') },
+          ]}
+        />
+      </StickyBar>
       {list.isError ? (
         <ErrorState onRetry={() => void list.refetch()} />
-      ) : list.data && list.data.length === 0 ? (
-        <EmptyState title={t('complaints.none')} />
+      ) : !list.data ? (
+        <ListSkeleton rows={4} />
+      ) : found.length === 0 ? (
+        <EmptyState title={words ? t('common.noResults') : t('complaints.none')} />
       ) : (
-        list.data?.map((c) => <ComplaintCard key={c.id} complaint={c} />)
+        <>
+          <CardGrid min="22rem">
+            {more.visible.map((c) => (
+              <ComplaintCard key={c.id} complaint={c} />
+            ))}
+          </CardGrid>
+          <LoadMore
+            shown={more.shown}
+            total={more.total}
+            hasMore={more.hasMore}
+            onMore={more.showMore}
+          />
+        </>
       )}
-    </div>
+    </PageShell>
   )
 }
 
 function ComplaintCard({ complaint: c }: { complaint: Complaint }) {
   const { t } = useTranslation()
+  const { name } = useVegetableName()
   const { approve, reject } = useResolveComplaint()
   const [photo, setPhoto] = useState<string | null>(null)
   const [amount, setAmount] = useState(String(c.requestedAmount))
@@ -57,39 +98,53 @@ function ComplaintCard({ complaint: c }: { complaint: Complaint }) {
   const showPhoto = () => complaintsApi.shopPhotoUrl(c.id).then(setPhoto).catch(fail)
 
   return (
-    <Card className="space-y-3 p-4 text-sm" data-testid={`complaint-${c.id}`}>
+    <Card className="flex flex-col gap-3 p-4 text-sm" data-testid={`complaint-${c.id}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-base font-extrabold">
           {t('complaints.orderNo', { id: c.orderId })}
         </h2>
-        <Badge variant={c.status === 'OPEN' ? 'warning' : c.status === 'APPROVED' ? 'success' : 'secondary'}>
+        <Badge
+          variant={
+            c.status === 'OPEN' ? 'warning' : c.status === 'APPROVED' ? 'success' : 'secondary'
+          }
+        >
           {t(`complaints.status.${c.status}`)}
         </Badge>
       </div>
       <p className="text-muted-foreground text-xs">
         {c.customerName} · {c.customerPhone} · {fmtDate(c.createdAt)} {fmtTime(c.createdAt)}
       </p>
-      <ul className="list-disc pl-5">
+      <ul className="divide-border/70 divide-y">
         {c.items.map((i) => (
-          <li key={i.vegetableId}>
-            {i.vegetable} · <MoneyDisplay value={i.lineTotal} />
+          <li key={i.vegetableId} className="flex items-baseline justify-between gap-3 py-1.5">
+            <span className="min-w-0 break-words">{name({ nameEn: i.vegetable })}</span>
+            <MoneyDisplay value={i.lineTotal} className="shrink-0 font-semibold" />
           </li>
         ))}
       </ul>
-      <p className="whitespace-pre-wrap">{c.description}</p>
+      <p className="bg-surface-subtle rounded-lg px-3 py-2 break-words whitespace-pre-wrap">
+        {c.description}
+      </p>
       {photo ? (
-        <img src={photo} alt={t('complaints.photoAlt', { id: c.orderId })} className="max-h-80 rounded-lg" />
+        <img
+          src={photo}
+          alt={t('complaints.photoAlt', { id: c.orderId })}
+          className="max-h-80 w-full rounded-lg object-contain"
+        />
       ) : (
-        <Button size="sm" variant="outline" onClick={showPhoto}>
+        <Button size="sm" variant="outline" className="touch-target self-start" onClick={showPhoto}>
+          <ImageIcon aria-hidden />
           {t('complaints.viewPhoto')}
         </Button>
       )}
 
       {c.status !== 'OPEN' ? (
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground mt-auto border-t pt-3">
           {c.status === 'APPROVED' && c.approvedAmount != null && (
             <>
-              {t(c.refundMethod === 'RAZORPAY' ? 'complaints.refundOnline' : 'complaints.refundUpi')}{' '}
+              {t(
+                c.refundMethod === 'RAZORPAY' ? 'complaints.refundOnline' : 'complaints.refundUpi',
+              )}{' '}
               <MoneyDisplay value={c.approvedAmount} />
               {c.upiReference ? ` · ${c.upiReference}` : ''}
               {' · '}
@@ -98,8 +153,8 @@ function ComplaintCard({ complaint: c }: { complaint: Complaint }) {
           {c.resolutionNote}
         </p>
       ) : (
-        <div className="space-y-2 border-t pt-3">
-          <p className="text-xs">
+        <div className="mt-auto space-y-2 border-t pt-3">
+          <p className="text-muted-foreground text-xs">
             {c.paidOnline ? t('complaints.onlineHint') : t('complaints.upiHint')}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -128,9 +183,10 @@ function ComplaintCard({ complaint: c }: { complaint: Complaint }) {
               className="min-w-40 flex-1"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
+              className="touch-target"
               loading={approve.isPending}
               onClick={() =>
                 approve.mutate(
@@ -144,6 +200,7 @@ function ComplaintCard({ complaint: c }: { complaint: Complaint }) {
             <Button
               size="sm"
               variant="outline"
+              className="touch-target"
               loading={reject.isPending}
               onClick={() =>
                 reject.mutate(

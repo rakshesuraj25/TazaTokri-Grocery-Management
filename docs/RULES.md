@@ -71,6 +71,9 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
   the new key in the same change. Marathi and Hindi use everyday shop words.
 - Customer prices show whole rupees (`₹15`); bills, receipts, reports and cash closing show paise
   (`₹15.00`). Use `MoneyDisplay` / `PriceTag`, never hand-formatted numbers.
+- Import `z` from `@/lib/zod`, not from `zod` (ESLint checks this).
+- Lists that can grow long never draw everything at once: `useShowMore` or `useInfiniteQuery` + `nextPageOf`,
+  with `<LoadMore>` at the end.
 - Units are translated (`kg`, `जुडी`, `नग`), never raw codes like `BUNCH`.
 
 ## 6. Responsive UI
@@ -87,6 +90,8 @@ Every screen must work on all of these, in English, Marathi and Hindi:
 
 - Design for the phone first, then add `sm:` / `lg:` / `xl:` for bigger screens.
 - **No page may scroll sideways.** Wide tables sit in `DataTable` (it scrolls inside its own card).
+- Build a page from `PageShell`, `PageHeader`, `StatGrid` and `StickyBar` (search and filters). The window is the
+  only thing that scrolls up and down; use `<DataTable stacked>` for a table that becomes a list on phones.
 - A responsive grid always names its phone column: `grid grid-cols-1 lg:grid-cols-2`, not
   `grid lg:grid-cols-2`. Without `grid-cols-1` a wide table stretches the whole page.
 - Text never hides behind buttons: let names wrap (`line-clamp-2 break-words`) instead of cutting them

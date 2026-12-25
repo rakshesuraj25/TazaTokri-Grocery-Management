@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Card } from '@/components/ui/card'
+import { ShoppingBasket } from 'lucide-react'
+import { Panel } from '@/components/Panel'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { useBoughtTogetherPairs } from '@/features/report/hooks'
 
@@ -15,13 +16,13 @@ export function BoughtTogetherIdeas() {
   const { pairs, windowDays, basketsCounted } = query.data
 
   return (
-    <Card className="space-y-3 p-4" data-testid="together-ideas">
-      <div>
-        <h2 className="text-base font-semibold">{t('together.ideasTitle')}</h2>
-        <p className="text-muted-foreground text-sm">
-          {t('together.ideasHint', { days: windowDays, count: basketsCounted })}
-        </p>
-      </div>
+    <Panel
+      title={t('together.ideasTitle')}
+      description={t('together.ideasHint', { days: windowDays, count: basketsCounted })}
+      icon={<ShoppingBasket className="text-primary" aria-hidden />}
+      className="xl:sticky xl:top-18"
+      data-testid="together-ideas"
+    >
       {pairs.length === 0 ? (
         <p className="text-muted-foreground text-sm" data-testid="together-ideas-empty">
           {t('together.ideasEmpty')}
@@ -45,6 +46,6 @@ export function BoughtTogetherIdeas() {
           ))}
         </ol>
       )}
-    </Card>
+    </Panel>
   )
 }

@@ -1,425 +1,408 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { History, LayoutGrid, Monitor, Search, Sparkles, Table2, Tag, X } from 'lucide-react'
+import {
+  CircleCheck,
+  CircleDashed,
+  History,
+  LayoutGrid,
+  Lightbulb,
+  Monitor,
+  Table2,
+  Tag,
+} from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
+import { DataTable } from '@/components/DataTable'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
-import { MoneyDisplay } from '@/components/MoneyDisplay'
+import { CategoryChips, SearchBox } from '@/components/Filters'
+import { CardGrid, PageShell, StickyBar } from '@/components/layout/PageShell'
+import { LoadMore } from '@/components/LoadMore'
 import { PageHeader } from '@/components/PageHeader'
-import { Stat } from '@/components/Stat'
-import { StatusBadge } from '@/components/StatusBadge'
+import { StatGridSkeleton } from '@/components/Skeletons'
+import { Stat, StatGrid } from '@/components/Stat'
 import { VegetableImage } from '@/components/VegetableImage'
-import { useVegetableName } from '@/hooks/useVegetableName'
-import { getCategoryTheme } from '@/lib/categoryTheme'
-import { translateCategory } from '@/lib/i18nFormatters'
-import { useStaffCatalog } from '@/features/catalog/hooks'
+import { ViewSwitch } from '@/components/ViewSwitch'
 import { ProductsTabs } from '@/features/catalog/components/ProductsTabs'
+import { PriceLine } from '@/features/catalog/components/PriceLine'
+import { useStaffCatalog } from '@/features/catalog/hooks'
 import { matchesVegetableSearch } from '@/features/catalog/shopHelpers'
 import type { StaffCatalogItem } from '@/features/catalog/types'
-import { toast } from 'sonner'
+import { useShowMore } from '@/hooks/useShowMore'
+import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
-import { useSetPrice } from '../hooks'
+import { translateUnit } from '@/lib/i18nFormatters'
+import { cn } from '@/lib/utils'
 import {
   PriceHistorySheet,
   PriceSuggestionDialog,
   SetPriceDialog,
 } from '../components/PricingDialogs'
+import { useSetPrice } from '../hooks'
+
+type PriceFilter = 'all' | 'set' | 'unset'
+
+const hasPrice = (item: StaffCatalogItem) => item.pricePerUnit !== null && item.pricePerUnit !== ''
 
 export default function PricingPage() {
   const { t } = useTranslation()
-  const { name, subtitle } = useVegetableName()
   const catalog = useStaffCatalog()
 
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState<string>('ALL')
+  const [category, setCategory] = useState('ALL')
+  const [priceFilter, setPriceFilter] = useState<PriceFilter>('all')
   const [view, setView] = useState<'cards' | 'table'>('cards')
-  const [denseTable, setDenseTable] = useState(false)
-  const [inlineDrafts, setInlineDrafts] = useState<Record<string, string>>({})
-  const setPrice = useSetPrice()
   const [editTarget, setEditTarget] = useState<StaffCatalogItem | null>(null)
   const [suggestTarget, setSuggestTarget] = useState<StaffCatalogItem | null>(null)
   const [historyTarget, setHistoryTarget] = useState<StaffCatalogItem | null>(null)
 
-  const categories = useMemo(() => {
-    const set = new Set<string>()
-    for (const item of catalog.data ?? []) set.add(item.category)
-    return ['ALL', ...Array.from(set)]
-  }, [catalog.data])
+  const items = useMemo(() => catalog.data ?? [], [catalog.data])
+  const categories = useMemo(() => Array.from(new Set(items.map((item) => item.category))), [items])
+  const priced = useMemo(() => items.filter(hasPrice).length, [items])
+  const unpriced = items.length - priced
 
-  const filtered = useMemo(() => {
-    return (catalog.data ?? []).filter((v) => {
-      if (category !== 'ALL' && v.category !== category) return false
-      return matchesVegetableSearch(v, search)
-    })
-  }, [catalog.data, category, search])
+  const filtered = useMemo(
+    () =>
+      items.filter((item) => {
+        if (category !== 'ALL' && item.category !== category) return false
+        if (priceFilter !== 'all' && hasPrice(item) !== (priceFilter === 'set')) return false
+        return matchesVegetableSearch(item, search)
+      }),
+    [items, category, priceFilter, search],
+  )
+  const list = useShowMore(filtered, 24, `${search}|${category}|${priceFilter}`)
 
-  const priceSummary = useMemo(() => {
-    const items = catalog.data ?? []
-    const priced = items.filter((v) => v.pricePerUnit !== null && v.pricePerUnit !== '').length
-    const unpriced = items.length - priced
-    const available = items.filter((v) => v.available).length
-    return { total: items.length, priced, unpriced, available }
-  }, [catalog.data])
+  const togglePriceFilter = (value: PriceFilter) =>
+    setPriceFilter((now) => (now === value ? 'all' : value))
+  const actions = {
+    onSetPrice: setEditTarget,
+    onSuggest: setSuggestTarget,
+    onHistory: setHistoryTarget,
+  }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-3.5 py-4 sm:px-6 sm:py-6">
+    <PageShell>
       <PageHeader
-        serif
         title={t('staff.pricing.title')}
-        count={catalog.data?.length}
         breadcrumbs={[
-          { label: t('staff.groups.products', { defaultValue: 'Products' }), to: '/staff/catalog' },
+          { label: t('staff.groups.products'), to: '/staff/catalog' },
           { label: t('staff.pricing.title') },
         ]}
+        tabs={<ProductsTabs />}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="bg-muted inline-flex rounded-full p-0.5">
-              <Button
-                type="button"
-                size="sm"
-                variant={view === 'cards' ? 'default' : 'ghost'}
-                onClick={() => setView('cards')}
-                className="rounded-full"
-              >
-                <LayoutGrid className="size-4" />
-                {t('common.cardsView', { defaultValue: 'Cards' })}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={view === 'table' ? 'default' : 'ghost'}
-                onClick={() => setView('table')}
-                className="rounded-full"
-              >
-                <Table2 className="size-4" />
-                {t('common.tableView', { defaultValue: 'Table' })}
-              </Button>
-            </div>
-            {view === 'table' && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className=""
-                onClick={() => setDenseTable((v) => !v)}
-              >
-                {denseTable ? 'Comfortable' : 'Compact'}
-              </Button>
-            )}
-            <Button variant="outline" size="sm" asChild className="">
-              <Link to="/display/prices">
-                <Monitor className="size-4" />
-                {t('staff.pricing.chalkboardBoard', { defaultValue: 'Chalkboard board' })}
-              </Link>
-            </Button>
-          </div>
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/display/prices">
+              <Monitor aria-hidden />
+              {t('staff.pricing.chalkboardBoard')}
+            </Link>
+          </Button>
         }
       />
 
-      <ProductsTabs />
-
-      {(catalog.data ?? []).length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Stat
-            label={t('staff.stock.totalProducts', { defaultValue: 'Total products' })}
-            value={priceSummary.total}
-            tone="neutral"
-            icon={<Tag className="size-5" />}
-          />
-          <Stat
-            label={t('pricing.priceSet')}
-            value={priceSummary.priced}
-            tone="positive"
-            icon={<Sparkles className="size-5" />}
-          />
-          <Stat
-            label={t('pricing.priceNotSet')}
-            value={priceSummary.unpriced}
-            tone={priceSummary.unpriced > 0 ? 'danger' : 'neutral'}
-            icon={<Tag className="size-5" />}
-          />
-        </div>
+      {catalog.isLoading ? (
+        <StatGridSkeleton count={3} />
+      ) : (
+        items.length > 0 && (
+          <StatGrid>
+            <Stat
+              label={t('staff.stock.totalProducts')}
+              value={items.length}
+              icon={<Tag />}
+              active={priceFilter === 'all'}
+              onClick={() => setPriceFilter('all')}
+            />
+            <Stat
+              label={t('pricing.priceSet')}
+              value={priced}
+              tone="positive"
+              icon={<CircleCheck />}
+              active={priceFilter === 'set'}
+              onClick={() => togglePriceFilter('set')}
+            />
+            <Stat
+              label={t('pricing.priceNotSet')}
+              value={unpriced}
+              tone={unpriced > 0 ? 'danger' : 'neutral'}
+              icon={<CircleDashed />}
+              active={priceFilter === 'unset'}
+              onClick={() => togglePriceFilter('unset')}
+            />
+          </StatGrid>
+        )
       )}
 
-      <div className="space-y-2.5">
-        <div className="relative">
-          <Search className="text-muted-foreground pointer-events-none absolute top-3.5 left-3 size-4" />
-          <Input
-            type="search"
-            autoComplete="off"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('staff.sale.searchVeg')}
-            aria-label={t('staff.sale.searchVeg')}
-            className="pr-10 pl-9"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              aria-label={t('common.clear', { defaultValue: 'Clear' })}
-              className="touch-target text-muted-foreground hover:text-foreground absolute top-0.5 right-0.5 inline-flex items-center justify-center rounded-lg"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+      <StickyBar
+        search={
+          <SearchBox value={search} onChange={setSearch} placeholder={t('staff.sale.searchVeg')} />
+        }
+      >
+        <CategoryChips
+          categories={categories}
+          value={category}
+          onChange={setCategory}
+          className="xl:flex-1"
+        />
+        <ViewSwitch
+          label={t('common.view')}
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'cards', label: t('common.cardsView'), icon: LayoutGrid },
+            { value: 'table', label: t('common.tableView'), icon: Table2 },
+          ]}
+        />
+      </StickyBar>
 
-        <div className="flex gap-1.5 overflow-x-auto pb-1">
-          {categories.map((cat) => {
-            const theme = cat === 'ALL' ? null : getCategoryTheme(cat)
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`touch-target inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                  category === cat
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                }`}
-              >
-                {theme && (
-                  <span
-                    aria-hidden
-                    className={`size-2 rounded-full ${
-                      category === cat ? 'bg-primary-foreground' : theme.barClass
-                    }`}
-                  />
-                )}
-                <span>{cat === 'ALL' ? t('common.all') : translateCategory(cat, t)}</span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {catalog.isPending || catalog.isLoading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="skeleton h-32 rounded-2xl" />
+      {catalog.isLoading ? (
+        <CardGrid min="18rem">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <div key={i} className="skeleton h-36 rounded-xl" />
           ))}
-        </div>
+        </CardGrid>
       ) : catalog.isError ? (
         <ErrorState onRetry={() => void catalog.refetch()} />
       ) : filtered.length === 0 ? (
         <EmptyState
           title={t('common.noResults')}
-          action={
-            search || category !== 'ALL' ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setSearch('')
-                  setCategory('ALL')
-                }}
-              >
-                {t('common.resetFilters', { defaultValue: 'Clear filters' })}
-              </Button>
-            ) : undefined
+          actionLabel={
+            search || category !== 'ALL' || priceFilter !== 'all'
+              ? t('common.resetFilters')
+              : undefined
           }
+          onAction={() => {
+            setSearch('')
+            setCategory('ALL')
+            setPriceFilter('all')
+          }}
         />
-      ) : view === 'table' ? (
-        <div className="bg-card overflow-x-auto rounded-xl border">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-muted/50 text-xs uppercase">
-              <tr>
-                <th className="px-3 py-2.5">{t('staff.catalog.nameEn', { defaultValue: 'Vegetable' })}</th>
-                <th className="px-3 py-2.5">{t('staff.pricing.todayPrice', { defaultValue: 'Price' })}</th>
-                <th className="px-3 py-2.5 text-right">{t('common.actions', { defaultValue: 'Actions' })}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {filtered.map((item) => {
-                const unitLabel = t(`units.${item.baseUnit}`, { defaultValue: item.baseUnit })
-                return (
-                  <tr key={String(item.id)}>
-                    <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-2.5">
-                        <VegetableImage
-                          nameEn={item.nameEn}
-                          imageUrl={item.imageUrl}
-                          category={item.category}
-                          alt={name(item)}
-                          size="xs"
-                        />
-                        <div className="min-w-0">
-                          <p className="font-semibold">{name(item)}</p>
-                          {subtitle(item) && (
-                            <p className="text-muted-foreground text-xs">{subtitle(item)}</p>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td className={`px-3 ${denseTable ? 'py-1.5' : 'py-2.5'}`}>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {item.pricePerUnit !== null ? (
-                          <span className="font-display font-bold">
-                            <MoneyDisplay value={item.pricePerUnit} /> / {unitLabel}
-                          </span>
-                        ) : (
-                          <StatusBadge kind="price" status="NOT_SET" />
-                        )}
-                        <div className="flex items-center gap-1">
-                          <Input
-                            type="number"
-                            step="0.01"
-                            min="0.01"
-                            aria-label={`Inline price for ${name(item)}`}
-                            placeholder={item.pricePerUnit !== null ? String(item.pricePerUnit) : '0.00'}
-                            value={inlineDrafts[String(item.id)] ?? ''}
-                            onChange={(e) =>
-                              setInlineDrafts((prev) => ({
-                                ...prev,
-                                [String(item.id)]: e.target.value,
-                              }))
-                            }
-                            className="h-8 w-24 text-xs"
-                          />
-                          {inlineDrafts[String(item.id)] !== undefined &&
-                            inlineDrafts[String(item.id)] !== '' && (
-                              <Button
-                                type="button"
-                                size="sm"
-                                className="h-8 px-2.5 text-xs"
-                                disabled={setPrice.isPending}
-                                onClick={() => {
-                                  const raw = (inlineDrafts[String(item.id)] ?? '').trim()
-                                  const num = Number(raw)
-                                  if (!Number.isFinite(num) || num <= 0) {
-                                    toast.error(
-                                      t('pricing.invalidPrice', {
-                                        defaultValue: 'Enter a valid price greater than 0',
-                                      }),
-                                    )
-                                    return
-                                  }
-                                  setPrice.mutate(
-                                    { vegId: item.id, body: { pricePerUnit: num.toFixed(2) } },
-                                    {
-                                      onSuccess: () => {
-                                        toast.success(`${name(item)} updated`)
-                                        setInlineDrafts((prev) => {
-                                          const next = { ...prev }
-                                          delete next[String(item.id)]
-                                          return next
-                                        })
-                                      },
-                                      onError: (err) => toast.error(toApiError(err).message),
-                                    },
-                                  )
-                                }}
-                              >
-                                {t('common.save', { defaultValue: 'Save' })}
-                              </Button>
-                            )}
-                        </div>
-                      </div>
-                    </td>
-                    <td className={`px-3 text-right ${denseTable ? 'py-1.5' : 'py-2.5'}`}>
-                      <div className="inline-flex gap-1">
-                        <Button size="sm" onClick={() => setEditTarget(item)}>
-                          {t('staff.pricing.setPrice')}
-                        </Button>
-                        <Button variant="secondary" size="sm" onClick={() => setSuggestTarget(item)}>
-                          {t('staff.pricing.suggest')}
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={() => setHistoryTarget(item)}>
-                          <History className="size-3.5" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          {filtered.map((item) => {
-            const unitLabel = t(`units.${item.baseUnit}`, { defaultValue: item.baseUnit })
-            return (
-              <Card
-                key={String(item.id)}
-                className={`flex flex-col justify-between gap-3 p-4 ${
-                  item.pricePerUnit === null ? 'border-turmeric/60 bg-turmeric-light/15' : ''
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                    <VegetableImage
-                      nameEn={item.nameEn}
-                      imageUrl={item.imageUrl}
-                      category={item.category}
-                      alt={name(item)}
-                      size="md"
-                    />
-                    <div className="min-w-0 space-y-1">
-                      <h2 className="font-display break-words text-lg leading-snug font-bold">
-                        {name(item)}
-                      </h2>
-                      {subtitle(item) && (
-                        <p className="text-muted-foreground break-words text-xs">{subtitle(item)}</p>
-                      )}
-                      <div>
-                        {item.pricePerUnit !== null ? (
-                          <span className="font-display inline-flex items-baseline gap-1 rounded-lg bg-[#122017] px-3 py-1 text-base font-extrabold text-amber-200 dark:bg-slate-800">
-                            <MoneyDisplay value={item.pricePerUnit} />
-                            <span className="text-xs font-medium text-amber-100/80">
-                              / {unitLabel}
-                            </span>
-                          </span>
-                        ) : (
-                          <Badge variant="warning">{t('staff.sale.noPriceBadge')}</Badge>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 border-t pt-2">
-                  <Button size="sm" onClick={() => setEditTarget(item)}>
-                    <Tag className="size-3.5" />
-                    {t('staff.pricing.setPrice')}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setSuggestTarget(item)}
-                  >
-                    <Sparkles className="size-3.5" />
-                    {t('staff.pricing.suggest')}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="ml-auto"
-                    onClick={() => setHistoryTarget(item)}
-                  >
-                    <History className="size-3.5" />
-                    {t('staff.pricing.priceHistory')}
-                  </Button>
-                </div>
-              </Card>
-            )
-          })}
-        </div>
+        <>
+          {view === 'table' ? (
+            <PriceTable items={list.visible} {...actions} />
+          ) : (
+            <CardGrid min="18rem">
+              {list.visible.map((item) => (
+                <PriceCard key={String(item.id)} item={item} {...actions} />
+              ))}
+            </CardGrid>
+          )}
+          <LoadMore
+            shown={list.shown}
+            total={list.total}
+            hasMore={list.hasMore}
+            onMore={list.showMore}
+          />
+        </>
       )}
 
       <SetPriceDialog vegetable={editTarget} onClose={() => setEditTarget(null)} />
-      <PriceSuggestionDialog
-        vegetable={suggestTarget}
-        onClose={() => setSuggestTarget(null)}
+      <PriceSuggestionDialog vegetable={suggestTarget} onClose={() => setSuggestTarget(null)} />
+      <PriceHistorySheet vegetable={historyTarget} onClose={() => setHistoryTarget(null)} />
+    </PageShell>
+  )
+}
+
+interface PriceActions {
+  onSetPrice: (item: StaffCatalogItem) => void
+  onSuggest: (item: StaffCatalogItem) => void
+  onHistory: (item: StaffCatalogItem) => void
+}
+
+function PriceCard({
+  item,
+  onSetPrice,
+  onSuggest,
+  onHistory,
+}: { item: StaffCatalogItem } & PriceActions) {
+  const { t } = useTranslation()
+  const { name, subtitle } = useVegetableName()
+  const label = name(item)
+  return (
+    <Card className={cn('flex flex-col gap-3 p-3', !hasPrice(item) && 'border-turmeric/60')}>
+      <div className="flex items-center gap-3">
+        <VegetableImage
+          nameEn={item.nameEn}
+          imageUrl={item.imageUrl}
+          category={item.category}
+          alt={label}
+          size="sm"
+        />
+        <div className="min-w-0 flex-1">
+          <h2 className="line-clamp-2 text-base leading-snug font-semibold break-words">{label}</h2>
+          {subtitle(item) && (
+            <p className="text-muted-foreground truncate text-xs">{subtitle(item)}</p>
+          )}
+          <div className="mt-0.5">
+            <PriceLine
+              name={label}
+              price={hasPrice(item) ? item.pricePerUnit : null}
+              unitLabel={translateUnit(item.baseUnit, t)}
+            />
+          </div>
+        </div>
+      </div>
+      <div className="mt-auto flex items-center gap-2">
+        <Button size="sm" className="flex-1" onClick={() => onSetPrice(item)}>
+          <Tag aria-hidden />
+          {t('staff.pricing.setPrice')}
+        </Button>
+        <Button variant="secondary" size="sm" className="flex-1" onClick={() => onSuggest(item)}>
+          <Lightbulb aria-hidden />
+          {t('staff.pricing.suggest')}
+        </Button>
+        <HistoryButton item={item} onHistory={onHistory} />
+      </div>
+    </Card>
+  )
+}
+
+function HistoryButton({
+  item,
+  onHistory,
+}: {
+  item: StaffCatalogItem
+  onHistory: PriceActions['onHistory']
+}) {
+  const { t } = useTranslation()
+  const { name } = useVegetableName()
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="shrink-0 px-2.5 pointer-coarse:size-11"
+      onClick={() => onHistory(item)}
+      aria-label={`${t('staff.pricing.priceHistory')}: ${name(item)}`}
+      title={t('staff.pricing.priceHistory')}
+    >
+      <History aria-hidden />
+    </Button>
+  )
+}
+
+/** The quickest way to change many prices: type the new price in the row and press Enter. */
+function PriceTable({
+  items,
+  onSetPrice,
+  onSuggest,
+  onHistory,
+}: { items: StaffCatalogItem[] } & PriceActions) {
+  const { t } = useTranslation()
+  const { name, subtitle } = useVegetableName()
+  return (
+    <DataTable stacked belowStickyBar aria-label={t('staff.pricing.title')}>
+      <thead>
+        <tr>
+          <th className="text-left">{t('staff.purchase.vegetable')}</th>
+          <th className="text-right">{t('staff.pricing.currentPrice')}</th>
+          <th className="text-left">{t('pricing.newPrice')}</th>
+          <th className="text-right">{t('common.actions')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((item) => (
+          <tr key={String(item.id)}>
+            <td>
+              <div className="flex items-center gap-2.5">
+                <VegetableImage
+                  nameEn={item.nameEn}
+                  imageUrl={item.imageUrl}
+                  category={item.category}
+                  alt=""
+                  size="xs"
+                />
+                <div className="min-w-0">
+                  <p className="font-semibold break-words">{name(item)}</p>
+                  {subtitle(item) && (
+                    <p className="text-muted-foreground text-xs">{subtitle(item)}</p>
+                  )}
+                </div>
+              </div>
+            </td>
+            <td data-main="" className="text-right whitespace-nowrap">
+              <PriceLine
+                name={name(item)}
+                price={hasPrice(item) ? item.pricePerUnit : null}
+                unitLabel={translateUnit(item.baseUnit, t)}
+              />
+            </td>
+            <td data-wide="">
+              <InlinePrice item={item} />
+            </td>
+            <td data-wide="">
+              <div className="flex items-center gap-1 md:justify-end">
+                <Button variant="outline" size="sm" onClick={() => onSetPrice(item)}>
+                  {t('staff.pricing.setPrice')}
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => onSuggest(item)}>
+                  <Lightbulb aria-hidden />
+                  {t('staff.pricing.suggest')}
+                </Button>
+                <HistoryButton item={item} onHistory={onHistory} />
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </DataTable>
+  )
+}
+
+function InlinePrice({ item }: { item: StaffCatalogItem }) {
+  const { t } = useTranslation()
+  const { name } = useVegetableName()
+  const setPrice = useSetPrice()
+  const [draft, setDraft] = useState('')
+
+  const save = () => {
+    const price = Number(draft)
+    if (!Number.isFinite(price) || price <= 0) {
+      toast.error(t('pricing.invalidPrice'))
+      return
+    }
+    setPrice.mutate(
+      { vegId: item.id, body: { pricePerUnit: price.toFixed(2) } },
+      {
+        onSuccess: () => {
+          toast.success(t('pricing.quickUpdated', { name: name(item) }))
+          setDraft('')
+        },
+        onError: (err) => toast.error(toApiError(err).message),
+      },
+    )
+  }
+
+  return (
+    <form
+      noValidate
+      className="flex items-center gap-1.5"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (draft.trim() && !setPrice.isPending) save()
+      }}
+    >
+      <span className="text-muted-foreground text-sm" aria-hidden>
+        ₹
+      </span>
+      <input
+        type="number"
+        inputMode="decimal"
+        step="0.01"
+        min="0.01"
+        aria-label={t('pricing.newPriceFor', { name: name(item) })}
+        placeholder={hasPrice(item) ? String(item.pricePerUnit) : '0.00'}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        className="border-input bg-card hover:border-primary/40 focus-visible:border-primary focus-visible:ring-ring/25 h-9 w-24 rounded-lg border px-2.5 text-base transition-colors focus-visible:ring-3 focus-visible:outline-none sm:text-sm pointer-coarse:h-11"
       />
-      <PriceHistorySheet
-        vegetable={historyTarget}
-        onClose={() => setHistoryTarget(null)}
-      />
-    </div>
+      <Button
+        type="submit"
+        size="sm"
+        loading={setPrice.isPending}
+        className={cn(!draft.trim() && 'invisible')}
+      >
+        {t('common.save')}
+      </Button>
+    </form>
   )
 }

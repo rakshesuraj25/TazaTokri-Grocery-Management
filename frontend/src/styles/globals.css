@@ -1,7 +1,31 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Class-based dark mode */
+/* Drawn until the web fonts arrive: fonts every PC and iPhone has, at the web font's width, so lines do not
+   wrap differently (and push the page down) a moment later. */
+@font-face {
+  font-family: 'Jakarta Stand-in';
+  font-weight: 400 500;
+  src: local('Arial');
+  size-adjust: 106%;
+}
+@font-face {
+  font-family: 'Jakarta Stand-in';
+  font-weight: 600 800;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 101%;
+}
+@font-face {
+  font-family: 'Fraunces Stand-in';
+  font-weight: 500 700;
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  size-adjust: 92%;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Screens with enough height for bars that stay in view (not a phone held sideways) */
+@custom-variant tall (@media (min-height: 36rem));
 
 /*
  * TazaTokri design tokens (Phase B Brand Palette).
@@ -12,86 +36,90 @@
  * All foreground/background text pairs meet WCAG AA (>= 4.5:1).
  */
 :root {
-  --background: #FAF8F2;          /* cream background */
-  --foreground: #202820;          /* main text */
-  --card: #FFFFFF;
+  --background: #faf8f2; /* cream background */
+  --foreground: #202820; /* main text */
+  --card: #ffffff;
   --card-foreground: #202820;
-  --popover: #FFFFFF;
+  --popover: #ffffff;
   --popover-foreground: #202820;
-  --surface-subtle: #F3EFE4;      /* elevated neutral inset surface */
-  --primary: #245C3B;             /* primary deep green */
-  --primary-foreground: #FFFFFF;
-  --deep-green: #36764D;          /* secondary green */
-  --sage: #EAF2E7;                /* light sage */
-  --cream: #FAF8F2;               /* cream canvas token */
-  --secondary: #EAF2E7;           /* sage surface */
-  --secondary-foreground: #245C3B;/* deep green on sage */
-  --muted: #E9E1D4;               /* warm beige */
-  --muted-foreground: #545F57;    /* WCAG AA muted copy on cream & warm beige */
-  --brand-muted: #68736A;         /* brand muted text token */
-  --accent: #EAF2E7;
-  --accent-foreground: #245C3B;
-  --destructive: #D95C45;         /* tomato accent */
-  --destructive-foreground: #FFFFFF;
-  --tomato: #D95C45;
-  --tomato-light: #FDECE9;
-  --turmeric: #E9A21A;            /* turmeric accent */
-  --turmeric-light: #FDF1D1;
-  --turmeric-foreground: #593E00;
-  --brinjal: #5B3A6B;
-  --brinjal-light: #F3ECF6;
-  --brinjal-foreground: #3E244B;
-  --soil: #866344;                /* soil brown */
-  --soil-light: #F4EBE2;
-  --soil-foreground: #4B331C;
-  --success: #15803D;
-  --warning: #A16207;
-  --border: #E9E1D4;              /* warm beige hairline */
-  --input: #D6CEBF;
-  --ring: #245C3B;
-  --radius: 0.75rem;              /* 12px cards; buttons and inputs use radius-md (10px) */
+  --surface-subtle: #f3efe4; /* elevated neutral inset surface */
+  --primary: #245c3b; /* primary deep green */
+  --primary-foreground: #ffffff;
+  --deep-green: #36764d; /* secondary green */
+  --sage: #eaf2e7; /* light sage */
+  --cream: #faf8f2; /* cream canvas token */
+  --secondary: #eaf2e7; /* sage surface */
+  --secondary-foreground: #245c3b; /* deep green on sage */
+  --muted: #e9e1d4; /* warm beige */
+  --muted-foreground: #545f57; /* WCAG AA muted copy on cream & warm beige */
+  --brand-muted: #68736a; /* brand muted text token */
+  --accent: #eaf2e7;
+  --accent-foreground: #245c3b;
+  --destructive: #d95c45; /* tomato accent */
+  --destructive-foreground: #ffffff;
+  --tomato: #d95c45;
+  --tomato-light: #fdece9;
+  --turmeric: #e9a21a; /* turmeric accent */
+  --turmeric-light: #fdf1d1;
+  --turmeric-foreground: #593e00;
+  --brinjal: #5b3a6b;
+  --brinjal-light: #f3ecf6;
+  --brinjal-foreground: #3e244b;
+  --soil: #866344; /* soil brown */
+  --soil-light: #f4ebe2;
+  --soil-foreground: #4b331c;
+  --success: #15803d;
+  --warning: #a16207;
+  --border: #e9e1d4; /* warm beige hairline */
+  --input: #d6cebf;
+  --ring: #245c3b;
+  --radius: 0.75rem; /* 12px; page cards use radius-xl (16px), buttons and inputs radius-md (10px) */
+  --chart-1: #2e6f40; /* chart bars; pair checked for colour-blind readers */
+  --chart-2: #c98a3e;
   --shadow-card: 0 1px 2px rgba(30, 36, 32, 0.04), 0 6px 18px -6px rgba(30, 36, 32, 0.07);
   --shadow-floating: 0 12px 32px -8px rgba(30, 36, 32, 0.16);
 }
 
 .dark {
-  --background: #0F1A12;
-  --foreground: #F0FDF4;
-  --card: #1A2D1F;
-  --card-foreground: #F0FDF4;
-  --popover: #1A2D1F;
-  --popover-foreground: #F0FDF4;
+  --background: #0f1a12;
+  --foreground: #f0fdf4;
+  --card: #1a2d1f;
+  --card-foreground: #f0fdf4;
+  --popover: #1a2d1f;
+  --popover-foreground: #f0fdf4;
   --surface-subtle: #152419;
-  --primary: #4CAF7A;
-  --primary-foreground: #0B1A10;
-  --deep-green: #1F4A30;
-  --sage: #1F3A28;
+  --primary: #4caf7a;
+  --primary-foreground: #0b1a10;
+  --deep-green: #1f4a30;
+  --sage: #1f3a28;
   --cream: #152419;
-  --secondary: #1F3A28;
-  --secondary-foreground: #C8ECD6;
+  --secondary: #1f3a28;
+  --secondary-foreground: #c8ecd6;
   --muted: #213827;
-  --muted-foreground: #A3BCAB;
-  --brand-muted: #8FA395;
-  --accent: #1F3A28;
-  --accent-foreground: #C8ECD6;
-  --destructive: #EF6B5E;
-  --destructive-foreground: #1A0A08;
-  --tomato: #EF6B5E;
-  --tomato-light: #3A1A17;
-  --turmeric: #F2C14E;
-  --turmeric-light: #3A2E0F;
-  --turmeric-foreground: #F8E2A6;
-  --brinjal: #B088C5;
-  --brinjal-light: #2D1F36;
-  --brinjal-foreground: #EBDDF2;
-  --soil: #C28561;
-  --soil-light: #2C1E16;
-  --soil-foreground: #F2DFD2;
-  --success: #4ADE80;
-  --warning: #FACC15;
-  --border: #2F4A37;
-  --input: #3A5944;
-  --ring: #4CAF7A;
+  --muted-foreground: #a3bcab;
+  --brand-muted: #8fa395;
+  --accent: #1f3a28;
+  --accent-foreground: #c8ecd6;
+  --destructive: #ef6b5e;
+  --destructive-foreground: #1a0a08;
+  --tomato: #ef6b5e;
+  --tomato-light: #3a1a17;
+  --turmeric: #f2c14e;
+  --turmeric-light: #3a2e0f;
+  --turmeric-foreground: #f8e2a6;
+  --brinjal: #b088c5;
+  --brinjal-light: #2d1f36;
+  --brinjal-foreground: #ebddf2;
+  --soil: #c28561;
+  --soil-light: #2c1e16;
+  --soil-foreground: #f2dfd2;
+  --success: #4ade80;
+  --warning: #facc15;
+  --border: #2f4a37;
+  --input: #3a5944;
+  --ring: #4caf7a;
+  --chart-1: #4caf7a;
+  --chart-2: #d0762f;
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
   --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
@@ -99,85 +127,90 @@
 /* Scoped customer storefront, Owner/Admin & Delivery palette & typography (leaves Public UIs untouched) */
 .storefront-theme,
 .admin-theme,
-.delivery-theme {
-  --background: #FAF8F5;
-  --foreground: #22201E;
-  --card: #FFFFFF;
-  --card-foreground: #22201E;
-  --popover: #FFFFFF;
-  --popover-foreground: #22201E;
-  --surface-subtle: #F3EDE3;
-  --primary: #2E6F40;
-  --primary-foreground: #FFFFFF;
+.delivery-theme,
+/* Pop-ups (dialogs, sheets, menus) are drawn directly in <body>: give them the colours of the page behind. */
+body:has(.storefront-theme, .admin-theme, .delivery-theme) {
+  --background: #faf8f5;
+  --foreground: #22201e;
+  --card: #ffffff;
+  --card-foreground: #22201e;
+  --popover: #ffffff;
+  --popover-foreground: #22201e;
+  --surface-subtle: #f3ede3;
+  --primary: #2e6f40;
+  --primary-foreground: #ffffff;
   --deep-green: #235832;
-  --sage: #E9F2EB;
-  --cream: #FAF8F5;
-  --secondary: #F3EDE3;
+  --sage: #e9f2eb;
+  --cream: #faf8f5;
+  --secondary: #f3ede3;
   --secondary-foreground: #235832;
-  --muted: #EFE7DA;
-  --muted-foreground: #6A635B;
-  --brand-muted: #6A635B;
-  --accent: #E9F2EB;
+  --muted: #efe7da;
+  --muted-foreground: #6a635b;
+  --brand-muted: #6a635b;
+  --accent: #e9f2eb;
   --accent-foreground: #235832;
-  --destructive: #C86D3B;
-  --destructive-foreground: #FFFFFF;
-  --tomato: #C86D3B;
-  --tomato-light: #FAEDE5;
-  --turmeric: #DDA15E;
-  --turmeric-light: #F9EFE0;
-  --turmeric-foreground: #4A2C0A;
-  --border: #E6DFD3;
-  --input: #D8CFC0;
-  --ring: #2E6F40;
+  --destructive: #c86d3b;
+  --destructive-foreground: #ffffff;
+  --tomato: #c86d3b;
+  --tomato-light: #faede5;
+  --turmeric: #dda15e;
+  --turmeric-light: #f9efe0;
+  --turmeric-foreground: #4a2c0a;
+  --border: #e6dfd3;
+  --input: #d8cfc0;
+  --ring: #2e6f40;
   --shadow-card: 0 1px 2px rgba(34, 32, 30, 0.04), 0 6px 16px -6px rgba(34, 32, 30, 0.07);
   --shadow-floating: 0 12px 28px -8px rgba(34, 32, 30, 0.14);
-  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-organic: 'Fraunces', 'Noto Sans Devanagari', Georgia, serif;
+  --font-sans:
+    'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-display:
+    'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-organic: 'Fraunces', 'Fraunces Stand-in', 'Noto Sans Devanagari', Georgia, serif;
   font-family: var(--font-sans);
 }
 
 /* Dark mode inside the scoped storefront/admin/delivery themes (their light tokens would otherwise win). */
 .dark .storefront-theme,
 .dark .admin-theme,
-.dark .delivery-theme {
-  --background: #0F1A12;
-  --foreground: #F0FDF4;
-  --card: #1A2D1F;
-  --card-foreground: #F0FDF4;
-  --popover: #1A2D1F;
-  --popover-foreground: #F0FDF4;
+.dark .delivery-theme,
+.dark body:has(.storefront-theme, .admin-theme, .delivery-theme) {
+  --background: #0f1a12;
+  --foreground: #f0fdf4;
+  --card: #1a2d1f;
+  --card-foreground: #f0fdf4;
+  --popover: #1a2d1f;
+  --popover-foreground: #f0fdf4;
   --surface-subtle: #152419;
-  --primary: #4CAF7A;
-  --primary-foreground: #0B1A10;
-  --deep-green: #1F4A30;
-  --sage: #1F3A28;
+  --primary: #4caf7a;
+  --primary-foreground: #0b1a10;
+  --deep-green: #1f4a30;
+  --sage: #1f3a28;
   --cream: #152419;
-  --secondary: #1F3A28;
-  --secondary-foreground: #C8ECD6;
+  --secondary: #1f3a28;
+  --secondary-foreground: #c8ecd6;
   --muted: #213827;
-  --muted-foreground: #A3BCAB;
-  --brand-muted: #8FA395;
-  --accent: #1F3A28;
-  --accent-foreground: #C8ECD6;
-  --destructive: #EF6B5E;
-  --destructive-foreground: #1A0A08;
-  --tomato: #EF6B5E;
-  --tomato-light: #3A1A17;
-  --turmeric: #F2C14E;
-  --turmeric-light: #3A2E0F;
-  --turmeric-foreground: #F8E2A6;
-  --brinjal: #B088C5;
-  --brinjal-light: #2D1F36;
-  --brinjal-foreground: #EBDDF2;
-  --soil: #C28561;
-  --soil-light: #2C1E16;
-  --soil-foreground: #F2DFD2;
-  --success: #4ADE80;
-  --warning: #FACC15;
-  --border: #2F4A37;
-  --input: #3A5944;
-  --ring: #4CAF7A;
+  --muted-foreground: #a3bcab;
+  --brand-muted: #8fa395;
+  --accent: #1f3a28;
+  --accent-foreground: #c8ecd6;
+  --destructive: #ef6b5e;
+  --destructive-foreground: #1a0a08;
+  --tomato: #ef6b5e;
+  --tomato-light: #3a1a17;
+  --turmeric: #f2c14e;
+  --turmeric-light: #3a2e0f;
+  --turmeric-foreground: #f8e2a6;
+  --brinjal: #b088c5;
+  --brinjal-light: #2d1f36;
+  --brinjal-foreground: #ebddf2;
+  --soil: #c28561;
+  --soil-light: #2c1e16;
+  --soil-foreground: #f2dfd2;
+  --success: #4ade80;
+  --warning: #facc15;
+  --border: #2f4a37;
+  --input: #3a5944;
+  --ring: #4caf7a;
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
   --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
@@ -207,6 +240,8 @@
   --color-tomato: var(--tomato);
   --color-tomato-light: var(--tomato-light);
   --color-turmeric: var(--turmeric);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
   --color-turmeric-light: var(--turmeric-light);
   --color-turmeric-foreground: var(--turmeric-foreground);
   --color-brinjal: var(--brinjal);
@@ -227,20 +262,31 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   /* Only these fonts are loaded (index.html); Inter/Nunito were never loaded and fell back to system fonts. */
-  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-organic: 'Fraunces', 'Noto Sans Devanagari', Georgia, serif;
+  --font-sans:
+    'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-display:
+    'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-organic: 'Fraunces', 'Fraunces Stand-in', 'Noto Sans Devanagari', Georgia, serif;
 
   --animate-bump: bump 0.25s ease-in-out;
   --animate-shimmer: shimmer 1.5s infinite linear;
 
   @keyframes bump {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.18); }
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.18);
+    }
   }
   @keyframes shimmer {
-    0% { background-position: -400px 0; }
-    100% { background-position: 400px 0; }
+    0% {
+      background-position: -400px 0;
+    }
+    100% {
+      background-position: 400px 0;
+    }
   }
 }
 
@@ -261,13 +307,17 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.01em;
   }
   /* Devanagari needs extra vertical breathing room and zero negative tracking */
-  :lang(mr), :lang(hi) {
+  :lang(mr),
+  :lang(hi) {
     line-height: 1.65;
     letter-spacing: 0;
   }
@@ -276,7 +326,9 @@
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
@@ -286,7 +338,12 @@
 
 /* Utility: skeleton shimmer for loaders */
 @utility skeleton {
-  background: linear-gradient(90deg, var(--color-muted) 25%, var(--color-card) 50%, var(--color-muted) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--color-muted) 25%,
+    var(--color-card) 50%,
+    var(--color-muted) 75%
+  );
   background-size: 400px 100%;
   animation: var(--animate-shimmer);
   border-radius: var(--radius-md);
@@ -296,6 +353,23 @@
 @utility touch-target {
   min-height: 44px;
   min-width: 44px;
+}
+
+/* Utility: a card that can be pressed lifts a little under the pointer. Not used on cards that do nothing. */
+@utility card-press {
+  transition:
+    border-color 150ms,
+    box-shadow 150ms,
+    translate 150ms;
+  &:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+    box-shadow: var(--shadow-floating);
+  }
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -2px;
+    }
+  }
 }
 
 /* Utility: tabular numerals for currency & quantities */
@@ -308,12 +382,80 @@
   font-family: var(--font-organic);
 }
 
+/*
+ * A table marked .stack-table becomes a list on a phone, so nothing has to be slid sideways. The first
+ * cell is the title, a cell with data-main sits at its right, and the other cells follow in small print
+ * with their column name (data-label) in front. Not in a @layer: it has to win over the table's own classes.
+ */
+@media screen and (max-width: 47.99rem) {
+  .stack-table,
+  .stack-table tbody {
+    display: block;
+  }
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.125rem 0.875rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .stack-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .stack-table tbody td {
+    order: 2;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    font-size: 0.8125rem;
+    text-align: start;
+    white-space: normal;
+  }
+  .stack-table tbody td:first-child {
+    order: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 0.9375rem;
+  }
+  /* Ends the first line, so the small print always starts on the next one. */
+  .stack-table tbody tr::after {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+  }
+  .stack-table tbody td[data-main] {
+    order: 1;
+    max-width: 50%;
+    font-size: 0.9375rem;
+    text-align: end;
+  }
+  .stack-table tbody td[data-wide] {
+    flex-basis: 100%;
+  }
+  .stack-table tbody td[data-label]::before {
+    content: attr(data-label) ' ';
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+  .stack-table tbody td:empty {
+    display: none;
+  }
+}
+
 @media print {
   .no-print,
   header,
   nav,
   aside {
     display: none !important;
+  }
+  /* Nothing sticks to the top of the paper. */
+  .sticky {
+    position: static !important;
   }
   /* When a printable receipt modal is open, hide the background app so only the receipt prints */
   body:has(.printable-receipt-dialog) #root,

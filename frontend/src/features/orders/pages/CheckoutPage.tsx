@@ -1,18 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ShoppingBasket } from 'lucide-react'
+import { ShoppingBasket } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/EmptyState'
+import { PageShell } from '@/components/layout/PageShell'
+import { PageHeader } from '@/components/PageHeader'
 import { useCartStore } from '@/features/cart/store'
 import { useCustomerAddresses } from '@/features/users/hooks'
 import { AddAddressDialog } from '@/features/users/components/AddAddressDialog'
-import {
-  estimateDeliveryFee,
-  isMinimumOrderMet,
-  isPincodeServiceable,
-} from '@/lib/businessRules'
+import { estimateDeliveryFee, isMinimumOrderMet, isPincodeServiceable } from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { useMyLoyalty } from '@/features/loyalty/api'
 import { retentionApi, type PromoPreview } from '@/features/retention/api'
@@ -23,8 +20,9 @@ import { usePlaceOrder } from '../hooks'
 import type { OrderPaymentMethod } from '../types'
 import {
   CheckoutAddressStep,
+  CheckoutBillCard,
+  CheckoutItemsCard,
   CheckoutPaymentStep,
-  CheckoutSummaryCard,
   type CheckoutStep,
 } from '../components/CheckoutSteps'
 
@@ -82,13 +80,13 @@ export default function CheckoutPage() {
   const redeemError =
     redeemPoints > 0 && loyalty?.enabled
       ? redeemPoints < loyalty.minRedeemPoints
-        ? `Minimum ${loyalty.minRedeemPoints} points required to redeem.`
+        ? t('checkout.points.errorMin', { count: loyalty.minRedeemPoints })
         : redeemPoints > loyalty.balance
-          ? `Insufficient points balance (${loyalty.balance} pts available).`
+          ? t('checkout.points.errorBalance', { count: loyalty.balance })
           : redeemPoints > loyalty.maxRedeemPointsPerOrder
-            ? `Maximum ${loyalty.maxRedeemPointsPerOrder} points allowed per order.`
+            ? t('checkout.points.errorMax', { count: loyalty.maxRedeemPointsPerOrder })
             : redeemPoints > maxAllowedRedeem
-              ? 'Redemption discount cannot exceed items subtotal.'
+              ? t('checkout.points.errorSubtotal')
               : null
       : null
   const loyaltyDiscount =
@@ -135,12 +133,11 @@ export default function CheckoutPage() {
     setPromoError(null)
   }
   const selectedAddress = (addresses.data ?? []).find((a) => String(a.id) === selectedAddressId)
-  const selectedPinServiceable =
-    !selectedAddress || isPincodeServiceable(selectedAddress.pincode)
+  const selectedPinServiceable = !selectedAddress || isPincodeServiceable(selectedAddress.pincode)
 
   if (items.length === 0 && combos.length === 0) {
     return (
-      <div className="p-4">
+      <PageShell>
         <EmptyState
           icon={<ShoppingBasket className="size-8" aria-hidden />}
           headingLevel="h1"
@@ -149,7 +146,7 @@ export default function CheckoutPage() {
           actionLabel={t('nav.shop')}
           actionTo="/shop"
         />
-      </div>
+      </PageShell>
     )
   }
 
@@ -195,11 +192,7 @@ export default function CheckoutPage() {
           ) {
             setOnlineDisabled(true)
             setPaymentMethod('COD')
-            setServerError(
-              t('checkout.onlineUnavailableNow', {
-                defaultValue: 'Online payment is not available right now',
-              }),
-            )
+            setServerError(t('checkout.onlineUnavailableNow'))
             return
           }
           setServerError(apiErr.message)
@@ -208,51 +201,39 @@ export default function CheckoutPage() {
     )
   }
 
+  const warning = 'rounded-xl border p-3.5 text-sm font-medium'
+
   return (
-    <div className="mx-auto max-w-4xl space-y-5 p-4">
-      <div className="flex items-center gap-2">
-        <Button asChild variant="ghost" size="icon">
-          <Link to="/shop" aria-label={t('common.back')}>
-            <ArrowLeft className="size-5" />
-          </Link>
-        </Button>
-        <h1 className="font-organic text-2xl font-bold">{t('checkout.title')}</h1>
-      </div>
+    <PageShell>
+      <PageHeader serif backTo="/shop" title={t('checkout.title')} />
 
       {!settings.storeOpen && (
-        <div
+        <p
           role="alert"
-          className="bg-turmeric-light text-turmeric-foreground rounded-2xl border border-amber-300/70 p-3.5 text-sm font-medium"
+          className={`bg-turmeric-light text-turmeric-foreground border-turmeric/40 ${warning}`}
         >
-          {t('shop.storePausedBanner', {
-            defaultValue:
-              'Store is currently paused for new online orders. Existing orders are not affected.',
-          })}
-        </div>
+          {t('shop.storePausedBanner')}
+        </p>
       )}
 
       {selectedAddress && !selectedPinServiceable && (
-        <div
-          role="alert"
-          className="bg-tomato-light text-tomato rounded-2xl border border-red-200/70 p-3.5 text-sm font-medium"
-        >
-          {t('addresses.invalidPincode', {
-            defaultValue: 'Enter a valid 6-digit pincode',
-          })}
-        </div>
+        <p role="alert" className={`bg-tomato-light text-tomato border-tomato/30 ${warning}`}>
+          {t('addresses.invalidPincode')}
+        </p>
       )}
 
       {serverError && (
-        <div
+        <p
           role="alert"
           aria-live="assertive"
-          className="bg-tomato-light text-tomato rounded-2xl border border-red-200/70 p-3.5 text-sm font-medium"
+          className={`bg-tomato-light text-tomato border-tomato/30 ${warning}`}
         >
           {serverError}
-        </div>
+        </p>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      {/* Phone: one under the other. Tablet and up: the bill beside the steps. Big screens: three columns. */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_25rem]">
         <div className="space-y-4">
           <CheckoutAddressStep
             activeStep={step === 1}
@@ -276,38 +257,39 @@ export default function CheckoutPage() {
           />
         </div>
 
-        <CheckoutSummaryCard
-          activeStep={step === 3}
-          items={items}
-          combos={combos}
-          subtotal={subtotal}
-          deliveryFee={deliveryFee}
-          estimatedTotal={estimatedTotal}
-          rules={settings}
-          loyalty={loyalty}
-          redeemPointsInput={redeemPointsInput}
-          onRedeemPointsChange={setRedeemPointsInput}
-          maxRedeemPoints={maxAllowedRedeem}
-          redeemError={redeemError}
-          loyaltyDiscount={loyaltyDiscount}
-          estimatedPointsEarned={estimatedPointsEarned}
-          promoInput={promoInput}
-          onPromoInputChange={setPromoInput}
-          appliedPromo={appliedPromo}
-          promoError={promoError}
-          promoLoading={promoLoading}
-          onApplyPromo={() => void handleApplyPromo()}
-          onRemovePromo={handleRemovePromo}
-          canPlace={
-            Boolean(selectedAddressId) &&
-            settings.storeOpen &&
-            selectedPinServiceable &&
-            !redeemError &&
-            isMinimumOrderMet(subtotal, settings)
-          }
-          isPending={placeOrder.isPending}
-          onPlaceOrder={handlePlaceOrder}
-        />
+        <CheckoutItemsCard activeStep={step === 3} items={items} combos={combos} rules={settings} />
+
+        <div className="lg:sticky lg:top-18 lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3 xl:row-span-1">
+          <CheckoutBillCard
+            subtotal={subtotal}
+            deliveryFee={deliveryFee}
+            estimatedTotal={estimatedTotal}
+            rules={settings}
+            loyalty={loyalty}
+            redeemPointsInput={redeemPointsInput}
+            onRedeemPointsChange={setRedeemPointsInput}
+            maxRedeemPoints={maxAllowedRedeem}
+            redeemError={redeemError}
+            loyaltyDiscount={loyaltyDiscount}
+            estimatedPointsEarned={estimatedPointsEarned}
+            promoInput={promoInput}
+            onPromoInputChange={setPromoInput}
+            appliedPromo={appliedPromo}
+            promoError={promoError}
+            promoLoading={promoLoading}
+            onApplyPromo={() => void handleApplyPromo()}
+            onRemovePromo={handleRemovePromo}
+            canPlace={
+              Boolean(selectedAddressId) &&
+              settings.storeOpen &&
+              selectedPinServiceable &&
+              !redeemError &&
+              isMinimumOrderMet(subtotal, settings)
+            }
+            isPending={placeOrder.isPending}
+            onPlaceOrder={handlePlaceOrder}
+          />
+        </div>
       </div>
 
       <AddAddressDialog
@@ -318,6 +300,6 @@ export default function CheckoutPage() {
           setStep(2)
         }}
       />
-    </div>
+    </PageShell>
   )
 }

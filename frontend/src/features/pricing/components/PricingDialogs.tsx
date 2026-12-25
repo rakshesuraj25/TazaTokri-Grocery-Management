@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Sparkles } from 'lucide-react'
+import { AlertTriangle, Lightbulb } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   Dialog,
@@ -90,7 +90,7 @@ export function SetPriceDialog({ vegetable, onClose }: SetPriceDialogProps) {
       },
       {
         onSuccess: () => {
-          toast.success(t('common.save'))
+          toast.success(t('pricing.quickUpdated', { name: name(vegetable) }))
           close()
         },
         onError: (err) => setServerError(toApiError(err).message),
@@ -105,7 +105,8 @@ export function SetPriceDialog({ vegetable, onClose }: SetPriceDialogProps) {
           <>
             <DialogHeader>
               <DialogTitle>
-                {t('staff.pricing.setPrice')} — {name(vegetable)} ({translateUnit(vegetable.baseUnit, t)})
+                {t('staff.pricing.setPrice')} — {name(vegetable)} (
+                {translateUnit(vegetable.baseUnit, t)})
               </DialogTitle>
             </DialogHeader>
 
@@ -180,7 +181,7 @@ export function PriceSuggestionDialog({ vegetable, onClose }: PriceSuggestionDia
     if (!vegetable) return
     applySuggestion.mutate(vegetable.id, {
       onSuccess: () => {
-        toast.success(t('common.save'))
+        toast.success(t('pricing.quickUpdated', { name: name(vegetable) }))
         onClose()
       },
       onError: (err) => toast.error(toApiError(err).message),
@@ -194,7 +195,7 @@ export function PriceSuggestionDialog({ vegetable, onClose }: PriceSuggestionDia
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Sparkles className="text-primary size-5" />
+                <Lightbulb className="text-primary size-5" aria-hidden />
                 {t('staff.pricing.suggestion')} — {name(vegetable)}
               </DialogTitle>
             </DialogHeader>

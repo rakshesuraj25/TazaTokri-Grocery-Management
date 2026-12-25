@@ -55,3 +55,8 @@ Every vegetable image must be self-hosted at `public/vegetables/<slug>.jpg` (**s
 
 - **Status:** `illustration` (placeholder shown) or `photo` (JPEG file present at `public/vegetables/<slug>.jpg`).
 - **Source:** `own`, `Studio Render (image-generator)`, `Wikimedia Commons`, `Pexels`, `Unsplash`, or `Pixabay` (or `-` when `illustration`).
+
+## Phone-size copies
+
+`public/vegetables/small/` holds a 400 px copy of every photo, so phones download less. After adding or
+replacing a photo run `npm run images:small`; `npm run check:images` reports a missing copy.

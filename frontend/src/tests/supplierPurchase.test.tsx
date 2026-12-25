@@ -83,7 +83,9 @@ describe('Supplier Management & Purchase Tracking', () => {
     expect(await screen.findByText('Ganesh Mandi')).toBeInTheDocument()
     expect(screen.getAllByText('₹700.00').length).toBeGreaterThanOrEqual(1)
 
-    // Validation error when name is empty
+    // The form opens in its own window; saving without a name explains what is missing
+    await user.click(screen.getByRole('button', { name: /add supplier/i }))
+    await screen.findByRole('dialog')
     await user.click(screen.getByRole('button', { name: /add supplier/i }))
     expect(await screen.findByText(/name is required/i)).toBeInTheDocument()
 

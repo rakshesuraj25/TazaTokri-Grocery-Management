@@ -6,7 +6,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ErrorState } from '@/components/EmptyState'
+import { PageShell } from '@/components/layout/PageShell'
 import { PageHeader } from '@/components/PageHeader'
+import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
@@ -65,13 +67,14 @@ export default function MandiPricesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-5">
+    <PageShell>
       <PageHeader
         title={t('mandi.title')}
         subtitle={t('mandi.subtitle')}
         breadcrumbs={[{ label: t('staff.groups.money') }, { label: t('mandi.title') }]}
       />
 
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]">
       <Card className="space-y-3 p-4" data-testid="mandi-load">
         <h2 className="text-base font-semibold">{t('mandi.loadTitle')}</h2>
         <p className="text-muted-foreground text-sm">{t('mandi.loadHint')}</p>
@@ -108,7 +111,7 @@ export default function MandiPricesPage() {
           {t('mandi.empty')}
         </Card>
       ) : (
-        <Card className="space-y-3 p-4" data-testid="mandi-compare">
+        <Card className="@container space-y-3 p-4" data-testid="mandi-compare">
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label={t('mandi.dateLabel')}
@@ -143,7 +146,7 @@ export default function MandiPricesPage() {
           {data.lines.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t('mandi.noMatches')}</p>
           ) : (
-            <ul className="divide-border divide-y">
+            <ul className="grid grid-cols-1 gap-x-10 @4xl:grid-cols-2">
               {data.lines.map((l) => (
                 <MandiRow key={l.commodity} line={l} />
               ))}
@@ -157,7 +160,8 @@ export default function MandiPricesPage() {
           )}
         </Card>
       )}
-    </div>
+      </div>
+    </PageShell>
   )
 }
 
@@ -170,15 +174,21 @@ function MandiRow({ line }: { line: MandiLine }) {
       : ''
 
   return (
-    <li className="flex min-w-0 flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4" data-testid={`mandi-${line.vegetableId}`}>
-      <div className="min-w-0">
-        <p className="font-medium break-words">
-          {name(line)} <span className="text-muted-foreground text-xs">({line.commodity})</span>
-        </p>
-        <p className="text-muted-foreground text-xs">
-          {t('mandi.mandiPrice', { price: formatPrice(line.mandiModalPerKg) })}
-          {range && ` · ${range}`}
-        </p>
+    <li
+      className="border-border/70 flex min-w-0 flex-col gap-1 border-b py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+      data-testid={`mandi-${line.vegetableId}`}
+    >
+      <div className="flex min-w-0 items-center gap-2.5">
+        <VegetableImage nameEn={line.nameEn} size="xs" />
+        <div className="min-w-0">
+          <p className="font-medium break-words">
+            {name(line)} <span className="text-muted-foreground text-xs">({line.commodity})</span>
+          </p>
+          <p className="text-muted-foreground text-xs">
+            {t('mandi.mandiPrice', { price: formatPrice(line.mandiModalPerKg) })}
+            {range && ` · ${range}`}
+          </p>
+        </div>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm">
         {line.ourPrice && line.flag !== 'NOT_PER_KG' && (

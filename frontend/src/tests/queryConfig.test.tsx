@@ -60,7 +60,7 @@ describe('React Query cache and window-focus configuration', () => {
 
   it('preserves window-focus refresh for inventory, stock movement, and catalog queries', () => {
     renderHook(() => useStock(undefined), { wrapper })
-    renderHook(() => useStockMovements(undefined, 0), { wrapper })
+    renderHook(() => useStockMovements(undefined), { wrapper })
     renderHook(() => usePublicVegetables(), { wrapper })
     renderHook(() => useStaffCatalog(), { wrapper })
     renderHook(() => usePublicStoreSettings(), { wrapper })

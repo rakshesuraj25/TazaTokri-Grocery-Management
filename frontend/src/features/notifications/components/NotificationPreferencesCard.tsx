@@ -1,16 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { MessageCircle, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
+import { Panel } from '@/components/Panel'
 import { fmtDateTime } from '@/lib/dates'
 import { toApiError } from '@/lib/api'
-import {
-  useNotificationPreferences,
-  useUpdateNotificationPreferences,
-} from '../hooks'
+import { useNotificationPreferences, useUpdateNotificationPreferences } from '../hooks'
 import type { NotificationLanguage } from '../types'
 
 const LANGUAGES: Array<{ code: NotificationLanguage; label: string }> = [
@@ -71,69 +67,26 @@ export function NotificationPreferencesCard() {
   }
 
   return (
-    <Card className="space-y-4 p-5" data-testid="notification-preferences-card">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <MessageCircle className="text-primary size-5" aria-hidden />
-            <h2 className="font-display text-lg font-bold">
-              {t('notifications.title', { defaultValue: 'WhatsApp Order Notifications' })}
-            </h2>
-            <Badge variant={optIn ? 'default' : 'secondary'}>
-              {optIn
-                ? t('notifications.optedInBadge', { defaultValue: 'Opted in' })
-                : t('notifications.optedOutBadge', { defaultValue: 'Opted out' })}
-            </Badge>
-          </div>
-          <p className="text-muted-foreground text-xs leading-relaxed">
-            {t('notifications.description', {
-              defaultValue:
-                'Receive order confirmation, packing, and delivery updates on WhatsApp. You can opt out anytime.',
-            })}
-          </p>
-        </div>
-
-        <label className="flex items-center gap-2.5 text-sm font-semibold">
-          <span>
-            {optIn
-              ? t('notifications.enabled', { defaultValue: 'Enabled' })
-              : t('notifications.disabled', { defaultValue: 'Disabled' })}
-          </span>
-          <Switch
-            checked={optIn}
-            disabled={updatePrefs.isPending}
-            onCheckedChange={handleToggleOptIn}
-            aria-label={t('notifications.toggleAria', {
-              defaultValue: 'Enable WhatsApp notifications',
-            })}
-          />
-        </label>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-        <div className="space-y-1">
-          <p className="text-xs font-semibold">
-            {t('notifications.preferredLanguage', {
-              defaultValue: 'Preferred message language',
-            })}
-          </p>
-          {prefs?.consentTimestamp && (
-            <p className="text-muted-foreground flex items-center gap-1 text-[11px]">
-              <ShieldCheck className="size-3.5" aria-hidden />
-              {t('notifications.consentRecordedAt', {
-                date: fmtDateTime(prefs.consentTimestamp),
-                defaultValue: `Consent updated: ${fmtDateTime(prefs.consentTimestamp)}`,
-              })}
-            </p>
-          )}
-        </div>
-
+    <Panel
+      title={t('notifications.title')}
+      icon={<MessageCircle className="text-primary" aria-hidden />}
+      description={t('notifications.description')}
+      action={
+        <Switch
+          checked={optIn}
+          disabled={updatePrefs.isPending}
+          onCheckedChange={handleToggleOptIn}
+          aria-label={t('notifications.toggleAria')}
+        />
+      }
+      data-testid="notification-preferences-card"
+    >
+      <div className="border-border/70 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3">
+        <p className="text-sm font-semibold">{t('notifications.preferredLanguage')}</p>
         <div
           className="flex flex-wrap gap-1.5"
           role="radiogroup"
-          aria-label={t('notifications.preferredLanguage', {
-            defaultValue: 'Preferred message language',
-          })}
+          aria-label={t('notifications.preferredLanguage')}
         >
           {LANGUAGES.map((l) => {
             const active = currentLang === l.code
@@ -147,7 +100,7 @@ export function NotificationPreferencesCard() {
                 variant={active ? 'default' : 'outline'}
                 disabled={updatePrefs.isPending}
                 onClick={() => handleSelectLanguage(l.code)}
-                className="rounded-full"
+                className="rounded-full pointer-coarse:h-11"
               >
                 {l.label}
               </Button>
@@ -155,6 +108,12 @@ export function NotificationPreferencesCard() {
           })}
         </div>
       </div>
-    </Card>
+      {prefs?.consentTimestamp && (
+        <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+          <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
+          {t('notifications.consentRecordedAt', { date: fmtDateTime(prefs.consentTimestamp) })}
+        </p>
+      )}
+    </Panel>
   )
 }
