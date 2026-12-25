@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { api } from '@/lib/api'
 
 export type CustomerSegment = 'NEW' | 'REPEAT' | 'HIGH_VALUE' | 'INACTIVE' | 'ACTIVE'
@@ -134,20 +140,22 @@ export const retentionApi = {
     ),
 }
 
+/** The customers come in parts of 20. Every part repeats the totals, so the first one also fills the cards. */
 export function useRetentionInsights(params: {
   from: string
   to: string
-  inactiveDays?: number
   segment?: CustomerSegment
   search?: string
   sortBy?: string
-  page?: number
-  size?: number
 }) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: retentionKeys.insights(params),
-    queryFn: () => retentionApi.getInsights(params),
-    enabled: Boolean(params.from && params.to),
+    queryFn: ({ pageParam }) => retentionApi.getInsights({ ...params, page: pageParam, size: 20 }),
+    initialPageParam: 0,
+    getNextPageParam: (last) =>
+      (last.page + 1) * last.size < last.totalMatchingCustomers ? last.page + 1 : undefined,
+    // Keeps the old rows on screen while the next filter loads, so the page does not jump.
+    placeholderData: keepPreviousData,
   })
 }
 

@@ -27,12 +27,8 @@ export function CatalogImportDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Import 36 Default Vegetables</DialogTitle>
-          <DialogDescription>
-            This creates the 3 categories, 36 vegetable names (English, Marathi &amp; Hindi), base
-            units, and selling sizes. It never creates stock, prices, or ledger entries. Set real
-            selling prices on the Pricing page afterwards.
-          </DialogDescription>
+          <DialogTitle>{t('staff.catalog.importTitle')}</DialogTitle>
+          <DialogDescription>{t('staff.catalog.importDesc')}</DialogDescription>
         </DialogHeader>
 
         <DialogFooter>
@@ -45,7 +41,7 @@ export function CatalogImportDialog({
             {t('common.cancel')}
           </Button>
           <Button type="button" loading={isPending} onClick={onConfirm}>
-            Confirm Import
+            {t('staff.catalog.importConfirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

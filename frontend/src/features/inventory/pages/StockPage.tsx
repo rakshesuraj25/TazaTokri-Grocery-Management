@@ -7,6 +7,7 @@ import {
   ClipboardList,
   LayoutGrid,
   MessageCircle,
+  MoreHorizontal,
   PackageX,
   Printer,
   Settings2,
@@ -23,11 +24,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { CardGrid, PageShell } from '@/components/layout/PageShell'
+import { LoadMore } from '@/components/LoadMore'
 import { PageHeader } from '@/components/PageHeader'
-import { Stat } from '@/components/Stat'
+import { Stat, StatGrid } from '@/components/Stat'
+import { ViewSwitch } from '@/components/ViewSwitch'
+import { useShowMore } from '@/hooks/useShowMore'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { useAuthStore } from '@/features/auth/store'
 import { useStaffCatalog, useToggleAvailability } from '@/features/catalog/hooks'
@@ -51,7 +62,10 @@ import { StockListView } from '../components/StockListView'
 import { WastageReportPanel } from '../components/WastageReportPanel'
 import { BusinessIntelligencePanel } from '@/features/report/components/BusinessIntelligencePanel'
 import { buildWhatsAppRestockText } from '../restockHelpers'
-import { QuickPriceDialog, type QuickPriceTarget } from '@/features/catalog/components/QuickPriceDialog'
+import {
+  QuickPriceDialog,
+  type QuickPriceTarget,
+} from '@/features/catalog/components/QuickPriceDialog'
 import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 
 function safeStockDec(value: string | number | null | undefined) {
@@ -88,10 +102,7 @@ export default function StockPage() {
   const [movementsTarget, setMovementsTarget] = useState<StaffCatalogItem | null>(null)
   const [priceTarget, setPriceTarget] = useState<QuickPriceTarget | null>(null)
 
-  const rawItems = useMemo(
-    () => (Array.isArray(catalog.data) ? catalog.data : []),
-    [catalog.data],
-  )
+  const rawItems = useMemo(() => (Array.isArray(catalog.data) ? catalog.data : []), [catalog.data])
 
   const categories = useMemo(() => {
     const set = new Set<string>()
@@ -146,10 +157,10 @@ export default function StockPage() {
     })
   }, [rawItems, category, search, filter, sort, name, thresholds])
 
-  const restockText = useMemo(
-    () => buildWhatsAppRestockText(rawItems, todayIST()),
-    [rawItems],
-  )
+  const list = useShowMore(filtered, 24, `${search}|${category}|${filter}|${sort}`)
+  const needRestock = [...outItems, ...lowItems]
+
+  const restockText = useMemo(() => buildWhatsAppRestockText(rawItems, todayIST()), [rawItems])
 
   const handleSaveThresholds = () => {
     const next = setLowStockThresholds(draftThresholds)
@@ -195,188 +206,140 @@ export default function StockPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-3.5 py-4 sm:px-6 sm:py-6">
+    <PageShell>
       <PageHeader
-        serif
         title={t('staff.stock.title')}
         count={rawItems.length}
         breadcrumbs={[
-          { label: t('staff.groups.products', { defaultValue: 'Products' }), to: '/staff/catalog' },
+          { label: t('staff.groups.products'), to: '/staff/catalog' },
           { label: t('staff.stock.title') },
         ]}
+        tabs={<ProductsTabs />}
         actions={
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <>
             <Button
               type="button"
               variant={showWastageReport ? 'default' : 'outline'}
               size="sm"
+              aria-pressed={showWastageReport}
               onClick={() => setShowWastageReport((v) => !v)}
-              className="rounded-full"
             >
-              <ClipboardList className="size-4" />
-              {t('staff.stock.wastageReportTitle', { defaultValue: 'Wastage Report' })}
+              <ClipboardList aria-hidden />
+              {t('staff.stock.wastageReportTitle')}
             </Button>
-            <Button
-              type="button"
-              variant={showBiPanel ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setShowBiPanel((v) => !v)}
-              className="rounded-full"
-            >
-              <Boxes className="size-4" />
-              {t('bi.freshnessAndValuationBtn', {
-                defaultValue: 'Freshness & Valuation',
-              })}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setDraftThresholds(thresholds)
-                setThresholdDialogOpen(true)
-              }}
-              className="rounded-full"
-            >
-              <Settings2 className="size-4" />
-              {t('staff.stock.thresholdsBtn', { defaultValue: 'Thresholds' })}
-            </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => window.print()} className="rounded-full">
-              <Printer className="size-4" />
-              {t('common.print', { defaultValue: 'Print' })}
-            </Button>
-            <Button variant="outline" size="sm" asChild className="">
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(restockText)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <MessageCircle className="size-4" />
-                {t('staff.stock.whatsappRestock', { defaultValue: 'WhatsApp restock list' })}
-              </a>
-            </Button>
-            <div className="bg-muted inline-flex rounded-full p-0.5">
-              <Button
-                type="button"
-                size="sm"
-                variant={view === 'cards' ? 'default' : 'ghost'}
-                onClick={() => setView('cards')}
-                aria-label={t('purchases.cardsView')}
-                className="rounded-full"
-              >
-                <LayoutGrid className="size-4" />
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={view === 'table' ? 'default' : 'ghost'}
-                onClick={() => setView('table')}
-                aria-label={t('purchases.tableView')}
-                className="rounded-full"
-              >
-                <Table2 className="size-4" />
-              </Button>
-            </div>
-          </div>
+            <ViewSwitch
+              label={t('staff.sale.viewLabel')}
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'cards', label: t('common.cardsView'), icon: LayoutGrid },
+                { value: 'table', label: t('common.tableView'), icon: Table2 },
+              ]}
+            />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant={showBiPanel ? 'default' : 'outline'}
+                  size="sm"
+                  className="px-2.5 pointer-coarse:h-11"
+                  aria-label={t('common.more')}
+                >
+                  <MoreHorizontal aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onSelect={() => setShowBiPanel((v) => !v)}>
+                  {showBiPanel ? <CheckCircle2 aria-hidden /> : <Boxes aria-hidden />}
+                  {t('bi.freshnessAndValuationBtn')}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => {
+                    setDraftThresholds(thresholds)
+                    setThresholdDialogOpen(true)
+                  }}
+                >
+                  <Settings2 aria-hidden />
+                  {t('staff.stock.thresholdsBtn')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => window.print()}>
+                  <Printer aria-hidden />
+                  {t('common.print')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
         }
       />
 
-      <div className="print:hidden">
-        <ProductsTabs />
-      </div>
-
-      {/* Inventory overview metrics */}
       {rawItems.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 print:hidden">
+        <StatGrid className="print:hidden">
           <Stat
-            label={t('staff.stock.totalProducts', { defaultValue: 'Total products' })}
+            label={t('staff.stock.totalProducts')}
             value={summary.total}
-            tone="neutral"
-            icon={<Boxes className="size-5" />}
+            icon={<Boxes />}
+            active={filter === 'all'}
+            onClick={() => setFilter('all')}
           />
           <Stat
             label={t('common.inStock')}
             value={summary.inStock}
             tone="positive"
-            icon={<CheckCircle2 className="size-5" />}
+            icon={<CheckCircle2 />}
+            active={filter === 'in_stock'}
+            onClick={() => setFilter('in_stock')}
           />
           <Stat
             label={t('staff.stock.lowStock')}
             value={summary.low}
             tone={summary.low > 0 ? 'warning' : 'neutral'}
-            icon={<AlertTriangle className="size-5" />}
+            icon={<AlertTriangle />}
+            active={filter === 'low'}
+            onClick={() => setFilter('low')}
           />
           <Stat
             label={t('common.outOfStock')}
             value={summary.out}
             tone={summary.out > 0 ? 'danger' : 'neutral'}
-            icon={<PackageX className="size-5" />}
+            icon={<PackageX />}
+            active={filter === 'out'}
+            onClick={() => setFilter('out')}
           />
-        </div>
+        </StatGrid>
       )}
 
-      {/* Actionable Restock Alert Banner when products are Out of Stock or Low Stock */}
-      {(outItems.length > 0 || lowItems.length > 0) && (
+      {needRestock.length > 0 && (
         <div
           role="region"
-          aria-label={t('staff.dashboard.stockAlertsTitle', {
-            defaultValue: 'Low & out-of-stock alerts',
-          })}
+          aria-label={t('staff.stock.restockNeededTitle')}
           data-testid="restock-alert-banner"
-          className="bg-turmeric-light/40 border-turmeric/50 space-y-2.5 rounded-2xl border p-4 print:hidden"
+          className="bg-turmeric-light/40 border-turmeric/50 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border py-2 pr-2 pl-3.5 print:hidden"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="text-warning size-4 shrink-0" aria-hidden />
-              <p className="font-display text-sm font-bold">
-                {t('staff.stock.restockNeededTitle', {
-                  defaultValue: 'Restock attention needed',
-                })}
-                :{' '}
-                <span className="font-normal">
-                  {outItems.length} {t('common.outOfStock').toLowerCase()}, {lowItems.length}{' '}
-                  {t('staff.stock.lowStock').toLowerCase()}
-                </span>
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {outItems.length > 0 && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={filter === 'out' ? 'default' : 'outline'}
-                  onClick={() => setFilter(filter === 'out' ? 'all' : 'out')}
-                  className="h-7 rounded-full text-xs"
-                >
-                  {t('common.outOfStock')} ({outItems.length})
-                </Button>
-              )}
-              {lowItems.length > 0 && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={filter === 'low' ? 'default' : 'outline'}
-                  onClick={() => setFilter(filter === 'low' ? 'all' : 'low')}
-                  className="h-7 rounded-full text-xs"
-                >
-                  {t('staff.stock.lowStock')} ({lowItems.length})
-                </Button>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {outItems.slice(0, 6).map((v) => (
-              <Badge key={`alert-out-${v.id}`} variant="destructive">
-                {name(v)} ({formatQtyWithUnit(0, v.baseUnit, t)})
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <AlertTriangle className="text-warning size-4 shrink-0" aria-hidden />
+            {t('staff.stock.restockNeededTitle')}
+          </p>
+          <div className="flex min-w-0 flex-1 basis-72 flex-wrap items-center gap-1.5">
+            {needRestock.slice(0, 8).map((v, i) => (
+              <Badge key={String(v.id)} variant={i < outItems.length ? 'destructive' : 'warning'}>
+                {name(v)} ({formatQtyWithUnit(i < outItems.length ? 0 : v.stock, v.baseUnit, t)})
               </Badge>
             ))}
-            {lowItems.slice(0, 6).map((v) => (
-              <Badge key={`alert-low-${v.id}`} variant="warning">
-                {name(v)} ({formatQtyWithUnit(v.stock, v.baseUnit, t)})
-              </Badge>
-            ))}
+            {needRestock.length > 8 && (
+              <span className="text-muted-foreground text-xs font-medium">
+                {t('staff.stock.restockMore', { count: needRestock.length - 8 })}
+              </span>
+            )}
           </div>
+          <Button asChild variant="outline" size="sm" className="pointer-coarse:h-11">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(restockText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle aria-hidden />
+              {t('staff.stock.whatsappRestock')}
+            </a>
+          </Button>
         </div>
       )}
 
@@ -405,10 +368,12 @@ export default function StockPage() {
       />
 
       {catalog.isPending || catalog.isLoading ? (
-        <div data-testid="stock-loading" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="skeleton h-32 rounded-2xl" />
-          ))}
+        <div data-testid="stock-loading">
+          <CardGrid min="19.5rem">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} className="skeleton h-60 rounded-xl" />
+            ))}
+          </CardGrid>
         </div>
       ) : catalog.isError ? (
         <ErrorState onRetry={() => void catalog.refetch()} />
@@ -421,7 +386,9 @@ export default function StockPage() {
       ) : filtered.length === 0 ? (
         <EmptyState
           title={t('common.noResults')}
-          actionLabel={search || filter !== 'all' || category !== 'ALL' ? t('common.resetFilters') : undefined}
+          actionLabel={
+            search || filter !== 'all' || category !== 'ALL' ? t('common.resetFilters') : undefined
+          }
           onAction={() => {
             setSearch('')
             setFilter('all')
@@ -429,26 +396,31 @@ export default function StockPage() {
           }}
         />
       ) : (
-        <StockListView
-          items={filtered}
-          view={view}
-          isOwner={isOwner}
-          thresholds={thresholds}
-          onToggleAvail={handleToggleAvail}
-          onWastage={setWastageTarget}
-          onAdjust={setAdjustTarget}
-          onMovements={setMovementsTarget}
-          onQuickPrice={setPriceTarget}
-        />
+        <>
+          <StockListView
+            items={list.visible}
+            view={view}
+            isOwner={isOwner}
+            thresholds={thresholds}
+            onToggleAvail={handleToggleAvail}
+            onWastage={setWastageTarget}
+            onAdjust={setAdjustTarget}
+            onMovements={setMovementsTarget}
+            onQuickPrice={setPriceTarget}
+          />
+          <LoadMore
+            shown={list.shown}
+            total={list.total}
+            hasMore={list.hasMore}
+            onMore={list.showMore}
+          />
+        </>
       )}
 
       <QuickPriceDialog target={priceTarget} onClose={() => setPriceTarget(null)} />
       <WastageDialog vegetable={wastageTarget} onClose={() => setWastageTarget(null)} />
       <AdjustmentDialog vegetable={adjustTarget} onClose={() => setAdjustTarget(null)} />
-      <StockMovementsSheet
-        vegetable={movementsTarget}
-        onClose={() => setMovementsTarget(null)}
-      />
+      <StockMovementsSheet vegetable={movementsTarget} onClose={() => setMovementsTarget(null)} />
 
       <Dialog open={thresholdDialogOpen} onOpenChange={setThresholdDialogOpen}>
         <DialogContent>
@@ -468,7 +440,9 @@ export default function StockPage() {
 
           <div className="grid grid-cols-1 gap-3 py-2 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="threshold-kg">{t('staff.stock.unitThreshold', { unit: t('units.KG') })}</Label>
+              <Label htmlFor="threshold-kg">
+                {t('staff.stock.unitThreshold', { unit: t('units.KG') })}
+              </Label>
               <Input
                 id="threshold-kg"
                 type="number"
@@ -485,7 +459,9 @@ export default function StockPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="threshold-bunch">{t('staff.stock.unitThreshold', { unit: t('units.BUNCH') })}</Label>
+              <Label htmlFor="threshold-bunch">
+                {t('staff.stock.unitThreshold', { unit: t('units.BUNCH') })}
+              </Label>
               <Input
                 id="threshold-bunch"
                 type="number"
@@ -495,14 +471,19 @@ export default function StockPage() {
                 onChange={(e) =>
                   setDraftThresholds((prev) => ({
                     ...prev,
-                    BUNCH: Math.max(1, Number(e.target.value) || DEFAULT_LOW_STOCK_THRESHOLDS.BUNCH),
+                    BUNCH: Math.max(
+                      1,
+                      Number(e.target.value) || DEFAULT_LOW_STOCK_THRESHOLDS.BUNCH,
+                    ),
                   }))
                 }
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="threshold-piece">{t('staff.stock.unitThreshold', { unit: t('units.PIECE') })}</Label>
+              <Label htmlFor="threshold-piece">
+                {t('staff.stock.unitThreshold', { unit: t('units.PIECE') })}
+              </Label>
               <Input
                 id="threshold-piece"
                 type="number"
@@ -512,7 +493,10 @@ export default function StockPage() {
                 onChange={(e) =>
                   setDraftThresholds((prev) => ({
                     ...prev,
-                    PIECE: Math.max(1, Number(e.target.value) || DEFAULT_LOW_STOCK_THRESHOLDS.PIECE),
+                    PIECE: Math.max(
+                      1,
+                      Number(e.target.value) || DEFAULT_LOW_STOCK_THRESHOLDS.PIECE,
+                    ),
                   }))
                 }
               />
@@ -532,6 +516,6 @@ export default function StockPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageShell>
   )
 }

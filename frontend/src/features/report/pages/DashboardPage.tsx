@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
-  Banknote,
   Calculator,
   ClipboardList,
+  History,
   Package,
   Plus,
   RefreshCw,
@@ -16,18 +16,20 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { PageShell } from '@/components/layout/PageShell'
 import { PageHeader } from '@/components/PageHeader'
-import { Stat } from '@/components/Stat'
-import { DashboardGlance } from '../components/DashboardGlance'
-import { DaySummaryCard } from '../components/DaySummaryCard'
+import { Panel, Tile } from '@/components/Panel'
 import { StatGridSkeleton } from '@/components/Skeletons'
 import { toApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
 import { translateUnit, formatDays } from '@/lib/i18nFormatters'
 import { formatMoney, formatQty } from '@/lib/money'
-import { MoneyTodayCards } from '../components/MoneyTodayCards'
+import { cn } from '@/lib/utils'
+import { DashboardGlance, NeedsAttentionPanel } from '../components/DashboardGlance'
+import { DaySummaryCard } from '../components/DaySummaryCard'
+import { MoneyReceivedPanel } from '../components/MoneyReceivedPanel'
 import { useBusinessOverview, type InventoryAlertItem } from '../overviewApi'
 
 function alertBadgeVariant(
@@ -57,18 +59,15 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-3.5 py-4 sm:px-6 sm:py-6">
+    <PageShell>
       <PageHeader
         title={t('overview.title')}
         serif
-        breadcrumbs={[
-          { label: t('overview.ownerBreadcrumb') },
-          { label: t('overview.title') },
-        ]}
+        breadcrumbs={[{ label: t('overview.ownerBreadcrumb') }, { label: t('overview.title') }]}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <>
             {data?.kpis.date && (
-              <Badge variant="outline" className="rounded-full px-3 py-1 text-xs">
+              <Badge variant="outline" className="px-3 py-1">
                 {t('overview.todayBadge', { date: fmtDate(data.kpis.date) })}
               </Badge>
             )}
@@ -76,21 +75,20 @@ export default function DashboardPage() {
               type="button"
               size="sm"
               variant="outline"
-              className=""
               onClick={() => void overview.refetch()}
               disabled={overview.isFetching}
             >
-              <RefreshCw className={`size-4 ${overview.isFetching ? 'animate-spin' : ''}`} />
+              <RefreshCw className={cn(overview.isFetching && 'animate-spin')} aria-hidden />
               {t('common.refresh')}
             </Button>
-          </div>
+          </>
         }
       />
 
       {overview.isLoading ? (
         <div className="space-y-4">
-          <StatGridSkeleton count={6} />
-          <Card className="rounded-3xl p-6 text-center text-sm text-muted-foreground">
+          <StatGridSkeleton count={4} />
+          <Card className="text-muted-foreground p-6 text-center text-sm">
             {t('overview.loading')}
           </Card>
         </div>
@@ -101,309 +99,268 @@ export default function DashboardPage() {
         />
       ) : (
         <>
-          {/* 0. The day at a glance: 4 numbers and what needs doing now */}
           <DashboardGlance data={data} />
+          <QuickActions />
 
-          {/* 0b. Today in short: plain sentences and warnings (Phase 4.3) */}
-          <DaySummaryCard />
-
-          {/* 1. Money today, then order counts */}
-          <MoneyTodayCards data={data} />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <Stat label={t('overview.todaysOrders')} value={data.kpis.todayOrders} />
-            <Stat
-              label={t('overview.pendingOrders')}
-              value={data.kpis.pendingOrders}
-              tone={data.kpis.pendingOrders > 0 ? 'warning' : undefined}
-            />
-            <Stat
-              label={t('overview.completedOrders')}
-              value={data.kpis.completedOrders}
-              tone="positive"
-            />
-            <Stat
-              label={t('overview.cancelledOrders')}
-              value={data.kpis.cancelledOrders}
-              tone={data.kpis.cancelledOrders > 0 ? 'danger' : undefined}
-            />
-            <Stat
-              label={t('overview.avgOrderValue')}
-              value={formatMoney(data.kpis.averageOrderValue)}
-            />
+          <div className={THREE_ACROSS}>
+            <NeedsAttentionPanel data={data} />
+            <DaySummaryCard />
           </div>
 
-          {/* 2. Quick Actions */}
-          <Card className="border-border rounded-2xl border p-4 shadow-[var(--shadow-card)]">
-            <h2 className="mb-3 text-sm font-bold">{t('overview.quickActions')}</h2>
-            <div className="flex flex-wrap gap-2">
-              <Button asChild size="sm" className="">
-                <Link to="/staff/catalog/new">
-                  <Plus className="size-4" /> {t('overview.addVegetable')}
-                </Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="">
-                <Link to="/staff/purchases/new">
-                  <ShoppingBag className="size-4" /> {t('overview.createPurchase')}
-                </Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="">
-                <Link to="/staff/orders">
-                  <ClipboardList className="size-4" /> {t('overview.viewOrders')}
-                </Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="">
-                <Link to="/staff/stock">
-                  <Warehouse className="size-4" /> {t('overview.manageInventory')}
-                </Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="">
-                <Link to="/staff/cash-closing">
-                  <Calculator className="size-4" /> {t('nav.cashClosing')}
-                </Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="">
-                <Link to="/staff/suppliers">
-                  <Truck className="size-4" /> {t('nav.suppliers')}
-                </Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="">
-                <Link to="/staff/users">
-                  <Users className="size-4" /> {t('overview.customerManagement')}
-                </Link>
-              </Button>
-            </div>
-          </Card>
-
-          {/* 3. Order Status Overview & Financial Overview */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card className="border-border rounded-2xl border shadow-[var(--shadow-card)]">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Package className="size-4" /> {t('overview.orderOverviewToday')}
-                </CardTitle>
-                <Button asChild variant="ghost" size="sm" className="text-xs">
-                  <Link to="/staff/orders">{t('overview.manageOrders')}</Link>
-                </Button>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                {[
-                  { key: 'pendingConfirmation', label: t('overview.pendingConfirmation'), count: data.orderStatus.pendingConfirmation },
-                  { key: 'confirmed', label: t('overview.confirmed'), count: data.orderStatus.confirmed },
-                  { key: 'preparing', label: t('overview.preparing'), count: data.orderStatus.preparing },
-                  { key: 'outForDelivery', label: t('overview.outForDelivery'), count: data.orderStatus.outForDelivery },
-                  { key: 'delivered', label: t('overview.delivered'), count: data.orderStatus.delivered },
-                  { key: 'cancelled', label: t('overview.cancelled'), count: data.orderStatus.cancelled },
-                ].map((s) => (
-                  <Link
-                    key={s.key}
+          <div className={THREE_ACROSS}>
+            <MoneyReceivedPanel data={data} />
+            <Panel
+              title={t('overview.orderOverviewToday')}
+              icon={<Package className="text-primary" aria-hidden />}
+              action={<PanelLink to="/staff/orders">{t('overview.manageOrders')}</PanelLink>}
+            >
+              <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                <Fact label={t('overview.todaysOrders')} value={data.kpis.todayOrders} />
+                <Fact
+                  label={t('overview.avgOrderValue')}
+                  value={formatMoney(data.kpis.averageOrderValue)}
+                />
+              </dl>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {(
+                  [
+                    ['pendingConfirmation', 'warning'],
+                    ['confirmed', 'neutral'],
+                    ['preparing', 'neutral'],
+                    ['outForDelivery', 'neutral'],
+                    ['delivered', 'positive'],
+                    ['cancelled', 'danger'],
+                  ] as const
+                ).map(([key, tone]) => (
+                  <Tile
+                    key={key}
                     to="/staff/orders"
-                    className="hover:bg-muted/60 rounded-2xl border p-3 transition-colors"
-                  >
-                    <span className="text-muted-foreground block text-xs">{s.label}</span>
-                    <span className="font-display text-lg font-bold">{s.count}</span>
-                  </Link>
+                    label={t(`overview.${key}`)}
+                    value={data.orderStatus[key]}
+                    tone={data.orderStatus[key] > 0 ? tone : 'neutral'}
+                  />
                 ))}
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-3xl border">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Banknote className="size-4" /> {t('overview.financialOverview')}
-                </CardTitle>
-                <Button asChild variant="ghost" size="sm" className="text-xs">
-                  <Link to="/staff/cash-closing">{t('nav.cashClosing')}</Link>
-                </Button>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                <div className="rounded-2xl border p-3">
-                  <span className="text-muted-foreground block text-xs">
-                    {t('overview.todaysCashSales')}
-                  </span>
-                  <span className="font-display text-base font-bold">
-                    {formatMoney(data.financials.todayCashSales)}
-                  </span>
-                </div>
-                <div className="rounded-2xl border p-3">
-                  <span className="text-muted-foreground block text-xs">
-                    {t('overview.digitalSales')}
-                  </span>
-                  <span className="font-display text-base font-bold">
-                    {formatMoney(data.financials.todayDigitalSales)}
-                  </span>
-                </div>
-                <div className="rounded-2xl border p-3">
-                  <span className="text-muted-foreground block text-xs">
-                    {t('overview.codCollected')}
-                  </span>
-                  <span className="font-display text-base font-bold">
-                    {formatMoney(data.financials.codCollected)}
-                  </span>
-                </div>
-                <div className="rounded-2xl border p-3">
-                  <span className="text-muted-foreground block text-xs">
-                    {t('overview.codSettledToShop')}
-                  </span>
-                  <span className="font-display text-base font-bold text-emerald-700">
-                    {formatMoney(data.financials.codSettledToShop)}
-                  </span>
-                </div>
-                <div className="rounded-2xl border p-3">
-                  <span className="text-muted-foreground block text-xs">
-                    {t('overview.pendingCod')}
-                  </span>
-                  <span className="font-display text-base font-bold text-amber-700">
-                    {formatMoney(data.financials.codPendingSettlement)}
-                  </span>
-                </div>
-                <Link
+              </div>
+            </Panel>
+            <Panel
+              title={t('overview.financialOverview')}
+              icon={<Calculator className="text-primary" aria-hidden />}
+              action={<PanelLink to="/staff/cash-closing">{t('nav.cashClosing')}</PanelLink>}
+            >
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                <Tile
+                  label={t('overview.todaysCashSales')}
+                  value={formatMoney(data.financials.todayCashSales)}
+                />
+                <Tile
+                  label={t('overview.digitalSales')}
+                  value={formatMoney(data.financials.todayDigitalSales)}
+                />
+                <Tile
+                  label={t('overview.codCollected')}
+                  value={formatMoney(data.financials.codCollected)}
+                />
+                <Tile
+                  label={t('overview.codSettledToShop')}
+                  value={formatMoney(data.financials.codSettledToShop)}
+                  tone="positive"
+                />
+                <Tile
+                  to="/staff/riders"
+                  label={t('overview.pendingCod')}
+                  value={formatMoney(data.financials.codPendingSettlement)}
+                  tone="warning"
+                />
+                <Tile
                   to="/staff/suppliers"
-                  className="hover:bg-muted/60 rounded-2xl border p-3 transition-colors"
-                >
-                  <span className="text-muted-foreground block text-xs">
-                    {t('overview.supplierPayable')}
-                  </span>
-                  <span className="font-display text-base font-bold text-rose-700">
-                    {formatMoney(data.financials.supplierOutstandingPayable)}
-                  </span>
-                </Link>
-              </CardContent>
-            </Card>
+                  label={t('overview.supplierPayable')}
+                  value={formatMoney(data.financials.supplierOutstandingPayable)}
+                  tone="danger"
+                />
+              </div>
+            </Panel>
           </div>
 
-          {/* 4. Inventory Alerts & Top-Selling Products */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card className="rounded-3xl border">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <AlertTriangle className="size-4 text-amber-600" /> {t('overview.inventoryAlerts')}
-                </CardTitle>
-                <Button asChild variant="ghost" size="sm" className="text-xs">
-                  <Link to="/staff/inventory-insights">{t('nav.demandInsights')}</Link>
-                </Button>
-              </CardHeader>
-              <CardContent>
-                {data.inventoryAlerts.length === 0 ? (
-                  <EmptyState
-                    title={t('overview.noInventoryAlerts')}
-                    description={t('overview.healthyStockDesc')}
-                  />
-                ) : (
-                  <div className="space-y-2">
-                    {data.inventoryAlerts.map((alert) => (
-                      <div
-                        key={alert.vegetableId}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-3 text-xs"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold">{alert.name}</span>
-                            <Badge variant={alertBadgeVariant(alert.alertType)}>
-                              {alertLabel(alert.alertType)}
-                            </Badge>
-                          </div>
-                          <p className="text-muted-foreground mt-0.5">
-                            {t('overview.stockLabel')}: {formatQty(alert.currentStock)}{' '}
-                            {translateUnit(alert.unit, t)}
-                            {alert.daysRemaining !== null
-                              ? ` · ${t('overview.daysLeft', { days: formatDays(alert.daysRemaining) })}`
-                              : ''}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button asChild size="sm" variant="outline" className="h-7 text-xs">
-                            <Link to="/staff/purchases/new">{t('overview.purchaseBtn')}</Link>
-                          </Button>
-                          <Button asChild size="sm" variant="ghost" className="h-7 text-xs">
-                            <Link to="/staff/stock">{t('overview.stockBtn')}</Link>
-                          </Button>
-                        </div>
+          <div className={THREE_ACROSS}>
+            <Panel
+              title={t('overview.inventoryAlerts')}
+              icon={<AlertTriangle className="text-tomato" aria-hidden />}
+              action={
+                <PanelLink to="/staff/inventory-insights">{t('nav.demandInsights')}</PanelLink>
+              }
+            >
+              {data.inventoryAlerts.length === 0 ? (
+                <EmptyState
+                  compact
+                  title={t('overview.noInventoryAlerts')}
+                  description={t('overview.healthyStockDesc')}
+                />
+              ) : (
+                <ul className="divide-border -my-2 divide-y">
+                  {data.inventoryAlerts.map((alert) => (
+                    <li
+                      key={alert.vegetableId}
+                      className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                    >
+                      <div className="min-w-0">
+                        <p className="flex flex-wrap items-center gap-2 font-semibold">
+                          {alert.name}
+                          <Badge variant={alertBadgeVariant(alert.alertType)}>
+                            {alertLabel(alert.alertType)}
+                          </Badge>
+                        </p>
+                        <p className="text-muted-foreground mt-0.5 text-xs">
+                          {t('overview.stockLabel')}: {formatQty(alert.currentStock)}{' '}
+                          {translateUnit(alert.unit, t)}
+                          {alert.daysRemaining !== null
+                            ? ` · ${t('overview.daysLeft', { days: formatDays(alert.daysRemaining) })}`
+                            : ''}
+                        </p>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-3xl border">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <TrendingUp className="size-4 text-emerald-700" /> {t('overview.topSellingToday')}
-                </CardTitle>
-                <Button asChild variant="ghost" size="sm" className="text-xs">
-                  <Link to="/staff/reports">{t('overview.fullReports')}</Link>
-                </Button>
-              </CardHeader>
-              <CardContent>
-                {data.topSellingToday.length === 0 ? (
-                  <EmptyState
-                    title={t('overview.noSalesToday')}
-                    description={t('overview.topSellingEmptyDesc')}
-                  />
-                ) : (
-                  <div className="space-y-2">
-                    {data.topSellingToday.map((item, idx) => (
-                      <div
-                        key={item.vegetableId}
-                        className="flex items-center justify-between rounded-2xl border p-3 text-xs"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <span className="bg-muted flex size-6 items-center justify-center rounded-full font-bold">
-                            {idx + 1}
-                          </span>
-                          <div>
-                            <span className="font-bold">{item.name}</span>
-                            <p className="text-muted-foreground">
-                              {t('overview.qtySold', {
-                                qty: formatQty(item.quantitySold),
-                                unit: translateUnit(item.unit, t),
-                              })}
-                            </p>
-                          </div>
-                        </div>
-                        <span className="font-semibold">{formatMoney(item.revenue)}</span>
+                      <div className="flex items-center gap-1">
+                        <Button asChild size="sm" variant="outline">
+                          <Link to="/staff/purchases/new">{t('overview.purchaseBtn')}</Link>
+                        </Button>
+                        <Button asChild size="sm" variant="ghost">
+                          <Link to="/staff/stock">{t('overview.stockBtn')}</Link>
+                        </Button>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
 
-          {/* 5. Recent Activity */}
-          <Card className="rounded-3xl border">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">{t('overview.recentActivity')}</CardTitle>
-            </CardHeader>
-            <CardContent>
+            <Panel
+              title={t('overview.topSellingToday')}
+              icon={<TrendingUp className="text-primary" aria-hidden />}
+              action={<PanelLink to="/staff/reports">{t('overview.fullReports')}</PanelLink>}
+            >
+              {data.topSellingToday.length === 0 ? (
+                <EmptyState
+                  compact
+                  title={t('overview.noSalesToday')}
+                  description={t('overview.topSellingEmptyDesc')}
+                />
+              ) : (
+                <ol className="divide-border -my-2 divide-y">
+                  {data.topSellingToday.map((item, index) => (
+                    <li key={item.vegetableId} className="flex items-center gap-3 py-2.5 text-sm">
+                      <span className="bg-sage text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+                        {index + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold break-words">{item.name}</p>
+                        <p className="text-muted-foreground text-xs">
+                          {t('overview.qtySold', {
+                            qty: formatQty(item.quantitySold),
+                            unit: translateUnit(item.unit, t),
+                          })}
+                        </p>
+                      </div>
+                      <span className="money-num font-semibold">{formatMoney(item.revenue)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Panel>
+
+            <Panel
+              title={t('overview.recentActivity')}
+              icon={<History className="text-primary" aria-hidden />}
+            >
               {data.recentActivity.length === 0 ? (
                 <EmptyState
+                  compact
                   title={t('overview.noRecentActivity')}
                   description={t('overview.recentActivityEmptyDesc')}
                 />
               ) : (
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <ul className="divide-border -my-2 divide-y">
                   {data.recentActivity.map((act, i) => (
-                    <Link
-                      key={`${act.type}-${i}`}
-                      to={act.link}
-                      className="hover:bg-muted/60 flex items-center justify-between rounded-2xl border p-3 text-xs transition-colors"
-                    >
-                      <div>
-                        <span className="font-bold">{act.title}</span>
-                        <p className="text-muted-foreground">{act.subtitle}</p>
-                      </div>
-                      {act.amount !== null && (
-                        <span className="font-semibold">{formatMoney(act.amount)}</span>
-                      )}
-                    </Link>
+                    <li key={`${act.type}-${i}`}>
+                      <Link
+                        to={act.link}
+                        className="hover:bg-secondary -mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm transition-colors"
+                      >
+                        <span className="min-w-0">
+                          <span className="block font-semibold break-words">{act.title}</span>
+                          <span className="text-muted-foreground block text-xs break-words">
+                            {act.subtitle}
+                          </span>
+                        </span>
+                        {act.amount !== null && (
+                          <span className="money-num shrink-0 font-semibold">
+                            {formatMoney(act.amount)}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
-            </CardContent>
-          </Card>
+            </Panel>
+          </div>
         </>
       )}
+    </PageShell>
+  )
+}
+
+/** Three panels in a row on a big PC, two on a laptop with the third below them, one on a phone. */
+const THREE_ACROSS =
+  'grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3 lg:max-2xl:[&>*:nth-child(3)]:col-span-2 lg:[&>*:only-child]:col-span-full'
+
+function Fact({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="flex items-baseline gap-1.5">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="money-num font-bold">{value}</dd>
     </div>
+  )
+}
+
+function PanelLink({ to, children }: { to: string; children: string }) {
+  return (
+    <Button asChild variant="ghost" size="sm" className="-my-1 -mr-2">
+      <Link to={to}>{children}</Link>
+    </Button>
+  )
+}
+
+function QuickActions() {
+  const { t } = useTranslation()
+  const actions = [
+    { to: '/staff/catalog/new', icon: Plus, label: t('overview.addVegetable') },
+    { to: '/staff/purchases/new', icon: ShoppingBag, label: t('overview.createPurchase') },
+    { to: '/staff/orders', icon: ClipboardList, label: t('overview.viewOrders') },
+    { to: '/staff/stock', icon: Warehouse, label: t('overview.manageInventory') },
+    { to: '/staff/cash-closing', icon: Calculator, label: t('nav.cashClosing') },
+    { to: '/staff/suppliers', icon: Truck, label: t('nav.suppliers') },
+    { to: '/staff/users', icon: Users, label: t('overview.customerManagement') },
+  ]
+  return (
+    <section
+      aria-labelledby="quick-actions"
+      className="no-scrollbar -mx-3 flex items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0"
+    >
+      <h2 id="quick-actions" className="text-muted-foreground shrink-0 pr-1 text-sm font-semibold">
+        {t('overview.quickActions')}
+      </h2>
+      {actions.map(({ to, icon: Icon, label }) => (
+        <Button
+          key={to}
+          asChild
+          size="sm"
+          variant="outline"
+          className="shrink-0 pointer-coarse:h-11"
+        >
+          <Link to={to}>
+            <Icon aria-hidden />
+            {label}
+          </Link>
+        </Button>
+      ))}
+    </section>
   )
 }

@@ -56,7 +56,7 @@ describe('Profit by vegetable (4.2)', () => {
 
     const tomato = screen.getByTestId('veg-profit-1')
     expect(within(tomato).queryByText('Losing money')).not.toBeInTheDocument()
-    expect(within(tomato).getByText('37.5% margin')).toBeInTheDocument()
+    expect(within(tomato).getByText('37.5%')).toBeInTheDocument()
     expect(screen.getByTestId('veg-profit-net-1')).toHaveTextContent('₹350')
 
     expect(within(screen.getByTestId('veg-profit-3')).getByText(/profit is unknown/i)).toBeInTheDocument()

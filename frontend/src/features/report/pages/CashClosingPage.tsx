@@ -6,8 +6,6 @@ import {
   Banknote,
   Calculator,
   CheckCircle2,
-  Clock,
-  CreditCard,
   Lock,
   Smartphone,
   Truck,
@@ -15,21 +13,23 @@ import {
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { DataTable } from '@/components/DataTable'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { PageShell } from '@/components/layout/PageShell'
+import { LoadMore } from '@/components/LoadMore'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
+import { MoneyRow } from '@/components/MoneyRow'
 import { PageHeader } from '@/components/PageHeader'
-import { Stat } from '@/components/Stat'
+import { Panel } from '@/components/Panel'
+import { StatGridSkeleton } from '@/components/Skeletons'
+import { Stat, StatGrid } from '@/components/Stat'
+import { useShowMore } from '@/hooks/useShowMore'
 import { toApiError } from '@/lib/api'
 import { fmtDate, fmtTime, todayIST } from '@/lib/dates'
 import { formatMoney } from '@/lib/money'
-import {
-  useCashClosingHistory,
-  useCloseCashDay,
-  useDailyCashTally,
-} from '../cashClosingApi'
+import { useCashClosingHistory, useCloseCashDay, useDailyCashTally } from '../cashClosingApi'
 
 export default function CashClosingPage() {
   const { t } = useTranslation()
@@ -67,6 +67,15 @@ export default function CashClosingPage() {
   }, [tallyQuery.data])
 
   const tally = tallyQuery.data
+  const closed = tally?.status === 'CLOSED'
+  const history = historyQuery.data ?? []
+  const closings = useShowMore(history, 15)
+
+  /** The day opens at the top of the page, so go there from the list at the bottom. */
+  const showDay = (date: string) => {
+    setBusinessDate(date)
+    window.scrollTo?.({ top: 0, behavior: 'smooth' })
+  }
 
   const liveCalc = useMemo(() => {
     if (!tally) return null
@@ -157,16 +166,18 @@ export default function CashClosingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5">
+    <PageShell>
       <PageHeader
         title={t('cashClosing.title')}
-        breadcrumbs={[
-          { label: t('reports.moneyBreadcrumb') },
-          { label: t('nav.cashClosing') },
-        ]}
+        breadcrumbs={[{ label: t('reports.moneyBreadcrumb') }, { label: t('nav.cashClosing') }]}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Label htmlFor="closing-date" className="text-xs font-semibold">
+          <>
+            {tally && (
+              <Badge variant={closed ? 'success' : 'warning'}>
+                {closed ? t('cashClosing.closed') : t('cashClosing.open')}
+              </Badge>
+            )}
+            <Label htmlFor="closing-date" className="text-sm">
               {t('cashClosing.businessDate')}
             </Label>
             <Input
@@ -177,47 +188,46 @@ export default function CashClosingPage() {
               onChange={(e) => {
                 if (e.target.value) setBusinessDate(e.target.value)
               }}
-              className="w-auto"
+              className="h-9 w-40 pointer-coarse:h-11"
             />
-            {tally && (
-              <Badge variant={tally.status === 'CLOSED' ? 'success' : 'warning'}>
-                {tally.status === 'CLOSED' ? t('cashClosing.closed') : t('cashClosing.open')}
-              </Badge>
-            )}
-          </div>
+          </>
         }
       />
 
       {tallyQuery.isLoading ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="skeleton h-24 rounded-2xl" />
-          ))}
-        </div>
+        <>
+          <StatGridSkeleton count={4} />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="skeleton h-72 rounded-xl" />
+            ))}
+          </div>
+        </>
       ) : tallyQuery.isError || !tally || !liveCalc ? (
         <ErrorState onRetry={() => void tallyQuery.refetch()} />
       ) : (
         <>
           {!tally.hasTransactions && (
             <EmptyState
+              compact
               icon={<Calculator className="size-7" aria-hidden />}
               title={t('cashClosing.noTxTitle', { date: fmtDate(tally.date) })}
               description={t('cashClosing.noTxDesc')}
             />
           )}
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGrid>
             <Stat
               label={t('cashClosing.expectedDrawerCash')}
               value={formatMoney(liveCalc.expected)}
-              icon={<Banknote className="size-5" />}
+              icon={<Banknote />}
               tone="positive"
             />
             <Stat
               label={t('cashClosing.shopCashSales')}
               value={formatMoney(tally.shopCashSales)}
               hint={t('cashClosing.billsCount', { count: tally.shopCashBills })}
-              icon={<Calculator className="size-5" />}
+              icon={<Calculator />}
             />
             <Stat
               label={t('overview.codSettledToShop')}
@@ -225,335 +235,314 @@ export default function CashClosingPage() {
               hint={t('cashClosing.pendingRidersHint', {
                 amount: formatMoney(tally.codCashPendingSettlement),
               })}
-              icon={<Truck className="size-5" />}
+              icon={<Truck />}
               tone={tally.codCashPendingSettlement > 0 ? 'warning' : 'neutral'}
             />
             <Stat
               label={t('cashClosing.digitalUpiTotal')}
               value={formatMoney(liveCalc.digitalTotal)}
               hint={t('cashClosing.notInDrawer')}
-              icon={<Smartphone className="size-5" />}
+              icon={<Smartphone />}
             />
-          </div>
+          </StatGrid>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]">
-            {/* Breakdown */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">{t('cashClosing.breakdownTitle')}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4 text-sm">
-                <div className="space-y-2 rounded-xl border p-3.5">
-                  <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
-                    {t('cashClosing.drawerFlowHeading')}
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_24rem]">
+            {/* Counting is the job on this page: first on a phone, always in view on a PC. */}
+            <Panel
+              title={
+                closed ? t('cashClosing.closingSummaryTitle') : t('cashClosing.countAndCloseTitle')
+              }
+              icon={
+                closed ? (
+                  <Lock className="text-primary" aria-hidden />
+                ) : (
+                  <Calculator className="text-primary" aria-hidden />
+                )
+              }
+              className="lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:sticky xl:top-18 xl:col-start-3"
+            >
+              {closed ? (
+                <div className="space-y-3 text-sm">
+                  <p className="text-primary flex items-center gap-2 font-bold">
+                    <CheckCircle2 className="size-4 shrink-0" aria-hidden />
+                    {t('cashClosing.dayClosedFor', { date: fmtDate(tally.date) })}
                   </p>
-                  <div className="flex justify-between">
-                    <span>{t('cashClosing.openingBalance')}</span>
-                    <MoneyDisplay
-                      value={tally.status === 'CLOSED' ? tally.openingCash : Number(openingCash || 0)}
+                  {tally.closedAt && (
+                    <p className="text-muted-foreground">
+                      {t('cashClosing.closedByOn', {
+                        name: tally.closedBy,
+                        date: fmtDate(tally.closedAt),
+                        time: fmtTime(tally.closedAt),
+                      })}
+                    </p>
+                  )}
+                  <dl className="space-y-2">
+                    <MoneyRow label={t('cashClosing.expectedCash')} value={tally.expectedCash} />
+                    <MoneyRow
+                      label={t('cashClosing.actualCashCounted')}
+                      value={tally.actualCashCounted ?? 0}
                     />
-                  </div>
-                  <div className="flex justify-between">
-                    <span>{t('cashClosing.plusPosCash')}</span>
-                    <MoneyDisplay value={tally.shopCashSales} />
-                  </div>
-                  <div className="flex justify-between">
-                    <span>{t('cashClosing.plusCodSettled')}</span>
-                    <MoneyDisplay value={tally.codCashSettledToShop} />
-                  </div>
-                  <div className="flex justify-between text-destructive">
-                    <span>{t('cashClosing.minusExpenses')}</span>
-                    <MoneyDisplay
-                      value={
-                        tally.status === 'CLOSED' ? tally.cashExpenses : Number(cashExpenses || 0)
-                      }
-                    />
-                  </div>
-                  <div className="flex justify-between text-destructive">
-                    <span>{t('cashClosing.minusRefunds')}</span>
-                    <MoneyDisplay value={tally.cashRefunds} />
-                  </div>
-                  <div className="flex justify-between border-t pt-2 font-bold">
-                    <span>{t('cashClosing.expectedCashInDrawer')}</span>
-                    <MoneyDisplay
-                      value={liveCalc.expected}
-                      className="text-primary text-base font-extrabold"
-                    />
-                  </div>
+                    <DifferenceRow diff={tally.difference ?? 0} />
+                  </dl>
+                  {tally.expenseNote && (
+                    <p className="text-muted-foreground break-words">
+                      {t('cashClosing.expenseNoteLabel')}: {tally.expenseNote}
+                    </p>
+                  )}
+                  {tally.note && (
+                    <p className="text-muted-foreground break-words">
+                      {t('cashClosing.closingNoteLabel')}: {tally.note}
+                    </p>
+                  )}
                 </div>
-
-                <div className="space-y-2 rounded-xl border p-3.5">
-                  <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
-                    {t('cashClosing.codStatusHeading')}
-                  </p>
-                  <div className="flex justify-between">
-                    <span>
-                      {t('cashClosing.codCollectedByRiders', { date: fmtDate(tally.date) })}
-                    </span>
-                    <MoneyDisplay value={tally.codCashCollected} />
-                  </div>
-                  <div className="flex justify-between">
-                    <span>
-                      {t('cashClosing.codSettledOnDate', { date: fmtDate(tally.date) })}
-                    </span>
-                    <MoneyDisplay value={tally.codCashSettledToShop} />
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">{t('cashClosing.unsettledWithDelivery')}</span>
-                    <div className="flex items-center gap-2">
-                      <MoneyDisplay value={tally.codCashPendingSettlement} className="font-bold" />
-                      {tally.codCashPendingSettlement > 0 && (
-                        <Button asChild size="sm" variant="outline" className="h-7 text-xs">
-                          <Link to="/staff/payments">{t('cashClosing.settleBtn')}</Link>
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2 rounded-xl border p-3.5">
-                  <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
-                    {t('cashClosing.digitalHeading')}
-                  </p>
-                  <div className="flex justify-between">
-                    <span>{t('cashClosing.posUpiBills', { count: tally.posUpiBills })}</span>
-                    <MoneyDisplay value={tally.posUpiSales} />
-                  </div>
-                  <div className="flex justify-between">
-                    <span>{t('cashClosing.deliveryUpiQr')}</span>
-                    <MoneyDisplay value={tally.deliveryUpiCollections} />
-                  </div>
-                  <div className="flex justify-between">
-                    <span>{t('cashClosing.razorpayCollections')}</span>
-                    <MoneyDisplay value={tally.razorpayCollections} />
-                  </div>
-                  {tally.digitalRefunds > 0 && (
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>{t('cashClosing.razorpayRefunds')}</span>
-                      <MoneyDisplay value={tally.digitalRefunds} />
+              ) : (
+                <form onSubmit={handleCloseDay} noValidate className="space-y-4">
+                  {formError && (
+                    <div
+                      role="alert"
+                      className="bg-tomato-light text-tomato rounded-lg p-3 text-sm font-medium"
+                    >
+                      {formError}
                     </div>
                   )}
-                  <div className="flex justify-between border-t pt-2 text-muted-foreground">
-                    <span>{t('cashClosing.purchaseSpendRef')}</span>
-                    <MoneyDisplay value={tally.purchaseSpend} />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
 
-            {/* Count & Close */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  {tally.status === 'CLOSED' ? (
-                    <>
-                      <Lock className="text-primary size-4" aria-hidden />
-                      {t('cashClosing.closingSummaryTitle')}
-                    </>
-                  ) : (
-                    <>
-                      <CreditCard className="text-primary size-4" aria-hidden />
-                      {t('cashClosing.countAndCloseTitle')}
-                    </>
-                  )}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {tally.status === 'CLOSED' ? (
-                  <div className="space-y-4">
-                    <div className="bg-secondary/50 space-y-2 rounded-xl border p-4 text-sm">
-                      <div className="flex items-center gap-2 font-bold text-primary">
-                        <CheckCircle2 className="size-4" aria-hidden />
-                        <span>{t('cashClosing.dayClosedFor', { date: fmtDate(tally.date) })}</span>
-                      </div>
-                      {tally.closedAt && (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="opening-cash">{t('cashClosing.openingCashInput')}</Label>
+                      <Input
+                        id="opening-cash"
+                        type="number"
+                        inputMode="decimal"
+                        min="0"
+                        step="0.01"
+                        value={openingCash}
+                        onChange={(e) => setOpeningCash(e.target.value)}
+                      />
+                      {tally.suggestedOpeningCash > 0 && (
                         <p className="text-muted-foreground text-xs">
-                          {t('cashClosing.closedByOn', {
-                            name: tally.closedBy,
-                            date: fmtDate(tally.closedAt),
-                            time: fmtTime(tally.closedAt),
+                          {t('cashClosing.carriedFromPrev', {
+                            amount: formatMoney(tally.suggestedOpeningCash),
                           })}
                         </p>
                       )}
-                      <div className="space-y-1.5 border-t pt-2.5">
-                        <div className="flex justify-between">
-                          <span>{t('cashClosing.expectedCash')}</span>
-                          <MoneyDisplay value={tally.expectedCash} />
-                        </div>
-                        <div className="flex justify-between font-semibold">
-                          <span>{t('cashClosing.actualCashCounted')}</span>
-                          <MoneyDisplay value={tally.actualCashCounted ?? 0} />
-                        </div>
-                        <DifferenceRow diff={tally.difference ?? 0} />
-                      </div>
-                      {tally.expenseNote && (
-                        <p className="text-muted-foreground pt-1 text-xs">
-                          {t('cashClosing.expenseNoteLabel')}: {tally.expenseNote}
-                        </p>
-                      )}
-                      {tally.note && (
-                        <p className="text-muted-foreground text-xs">
-                          {t('cashClosing.closingNoteLabel')}: {tally.note}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <form onSubmit={handleCloseDay} noValidate className="space-y-4">
-                    {formError && (
-                      <div
-                        role="alert"
-                        className="bg-tomato-light text-tomato rounded-xl border border-red-200/70 p-3 text-sm font-medium"
-                      >
-                        {formError}
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="space-y-1.5">
-                        <Label htmlFor="opening-cash">{t('cashClosing.openingCashInput')}</Label>
-                        <Input
-                          id="opening-cash"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={openingCash}
-                          onChange={(e) => setOpeningCash(e.target.value)}
-                        />
-                        {tally.suggestedOpeningCash > 0 && (
-                          <p className="text-muted-foreground text-[11px]">
-                            {t('cashClosing.carriedFromPrev', {
-                              amount: formatMoney(tally.suggestedOpeningCash),
-                            })}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <Label htmlFor="cash-expenses">{t('cashClosing.expensesInput')}</Label>
-                        <Input
-                          id="cash-expenses"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={cashExpenses}
-                          onChange={(e) => setCashExpenses(e.target.value)}
-                        />
-                      </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="expense-note">{t('cashClosing.expenseNoteOptional')}</Label>
+                      <Label htmlFor="cash-expenses">{t('cashClosing.expensesInput')}</Label>
                       <Input
-                        id="expense-note"
-                        placeholder={t('cashClosing.expenseNotePlaceholder')}
-                        value={expenseNote}
-                        onChange={(e) => setExpenseNote(e.target.value)}
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label htmlFor="actual-counted">{t('cashClosing.actualCountedInput')}</Label>
-                      <Input
-                        id="actual-counted"
+                        id="cash-expenses"
                         type="number"
+                        inputMode="decimal"
                         min="0"
                         step="0.01"
-                        placeholder={t('cashClosing.actualCountedPlaceholder')}
-                        value={actualCounted}
-                        onChange={(e) => setActualCounted(e.target.value)}
+                        value={cashExpenses}
+                        onChange={(e) => setCashExpenses(e.target.value)}
                       />
                     </div>
+                  </div>
 
-                    <div className="space-y-1.5 rounded-xl border p-3 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">{t('cashClosing.expectedCash')}</span>
-                        <MoneyDisplay value={liveCalc.expected} className="font-bold" />
-                      </div>
-                      {liveCalc.diff !== null && <DifferenceRow diff={liveCalc.diff} />}
-                    </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="expense-note">{t('cashClosing.expenseNoteOptional')}</Label>
+                    <Input
+                      id="expense-note"
+                      placeholder={t('cashClosing.expenseNotePlaceholder')}
+                      value={expenseNote}
+                      onChange={(e) => setExpenseNote(e.target.value)}
+                    />
+                  </div>
 
-                    <div className="space-y-1.5">
-                      <Label htmlFor="closing-note">{t('cashClosing.closingNoteOptional')}</Label>
-                      <Input
-                        id="closing-note"
-                        placeholder={t('cashClosing.closingNotePlaceholder')}
-                        value={closingNote}
-                        onChange={(e) => setClosingNote(e.target.value)}
-                      />
-                    </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="actual-counted">{t('cashClosing.actualCountedInput')}</Label>
+                    <Input
+                      id="actual-counted"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.01"
+                      placeholder={t('cashClosing.actualCountedPlaceholder')}
+                      value={actualCounted}
+                      onChange={(e) => setActualCounted(e.target.value)}
+                    />
+                  </div>
 
-                    <Button
-                      type="submit"
-                      size="lg"
-                      className="w-full"
-                      loading={closeMutation.isPending}
-                      disabled={closeMutation.isPending}
-                    >
-                      {t('cashClosing.completeClosingBtn')}
-                    </Button>
-                  </form>
-                )}
-              </CardContent>
-            </Card>
+                  <dl className="bg-surface-subtle space-y-2 rounded-lg p-3 text-sm">
+                    <MoneyRow label={t('cashClosing.expectedCash')} value={liveCalc.expected} />
+                    {liveCalc.diff !== null && <DifferenceRow diff={liveCalc.diff} />}
+                  </dl>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="closing-note">{t('cashClosing.closingNoteOptional')}</Label>
+                    <Input
+                      id="closing-note"
+                      placeholder={t('cashClosing.closingNotePlaceholder')}
+                      value={closingNote}
+                      onChange={(e) => setClosingNote(e.target.value)}
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-full"
+                    loading={closeMutation.isPending}
+                  >
+                    {t('cashClosing.completeClosingBtn')}
+                  </Button>
+                </form>
+              )}
+            </Panel>
+
+            <Panel
+              title={t('cashClosing.drawerFlowHeading')}
+              icon={<Banknote className="text-primary" aria-hidden />}
+              className="xl:col-start-1 xl:row-start-1"
+            >
+              <dl className="space-y-2 text-sm">
+                <MoneyRow
+                  label={t('cashClosing.openingBalance')}
+                  value={closed ? tally.openingCash : Number(openingCash || 0)}
+                />
+                <MoneyRow label={t('cashClosing.plusPosCash')} value={tally.shopCashSales} />
+                <MoneyRow
+                  label={t('cashClosing.plusCodSettled')}
+                  value={tally.codCashSettledToShop}
+                />
+                <MoneyRow
+                  label={t('cashClosing.minusExpenses')}
+                  value={closed ? tally.cashExpenses : Number(cashExpenses || 0)}
+                  className="text-destructive"
+                />
+                <MoneyRow
+                  label={t('cashClosing.minusRefunds')}
+                  value={tally.cashRefunds}
+                  className="text-destructive"
+                />
+                <MoneyRow
+                  total
+                  label={t('cashClosing.expectedCashInDrawer')}
+                  value={liveCalc.expected}
+                  className="text-primary text-base"
+                />
+              </dl>
+            </Panel>
+
+            <div className="space-y-4 xl:col-start-2 xl:row-start-1">
+              <Panel
+                title={t('cashClosing.codStatusHeading')}
+                icon={<Truck className="text-primary" aria-hidden />}
+              >
+                <dl className="space-y-2 text-sm">
+                  <MoneyRow
+                    label={t('cashClosing.codCollectedByRiders', { date: fmtDate(tally.date) })}
+                    value={tally.codCashCollected}
+                  />
+                  <MoneyRow
+                    label={t('cashClosing.codSettledOnDate', { date: fmtDate(tally.date) })}
+                    value={tally.codCashSettledToShop}
+                  />
+                  <MoneyRow
+                    total
+                    label={t('cashClosing.unsettledWithDelivery')}
+                    value={tally.codCashPendingSettlement}
+                    action={
+                      tally.codCashPendingSettlement > 0 && (
+                        <Button asChild size="sm" variant="outline">
+                          <Link to="/staff/payments">{t('cashClosing.settleBtn')}</Link>
+                        </Button>
+                      )
+                    }
+                  />
+                </dl>
+              </Panel>
+
+              <Panel
+                title={t('cashClosing.digitalHeading')}
+                icon={<Smartphone className="text-primary" aria-hidden />}
+              >
+                <dl className="space-y-2 text-sm">
+                  <MoneyRow
+                    label={t('cashClosing.posUpiBills', { count: tally.posUpiBills })}
+                    value={tally.posUpiSales}
+                  />
+                  <MoneyRow
+                    label={t('cashClosing.deliveryUpiQr')}
+                    value={tally.deliveryUpiCollections}
+                  />
+                  <MoneyRow
+                    label={t('cashClosing.razorpayCollections')}
+                    value={tally.razorpayCollections}
+                  />
+                  {tally.digitalRefunds > 0 && (
+                    <MoneyRow
+                      label={t('cashClosing.razorpayRefunds')}
+                      value={tally.digitalRefunds}
+                    />
+                  )}
+                  <MoneyRow
+                    label={t('cashClosing.purchaseSpendRef')}
+                    value={tally.purchaseSpend}
+                    className="text-muted-foreground border-border/70 border-t pt-2"
+                  />
+                </dl>
+              </Panel>
+            </div>
           </div>
 
-          {/* Closing History */}
-          {historyQuery.data && historyQuery.data.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Clock className="text-primary size-4" aria-hidden />
-                  {t('cashClosing.recentClosingsTitle')}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[540px] text-left text-sm">
-                    <thead className="bg-muted/50 text-xs uppercase">
-                      <tr>
-                        <th className="px-3 py-2">{t('cashClosing.colDate')}</th>
-                        <th className="px-3 py-2">{t('cashClosing.colExpected')}</th>
-                        <th className="px-3 py-2">{t('cashClosing.colCounted')}</th>
-                        <th className="px-3 py-2">{t('cashClosing.colDifference')}</th>
-                        <th className="px-3 py-2">{t('cashClosing.colClosedBy')}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      {historyQuery.data.map((row) => (
-                        <tr key={row.date} className="hover:bg-muted/30">
-                          <td className="px-3 py-2 font-medium">
-                            <button
-                              type="button"
-                              onClick={() => setBusinessDate(row.date)}
-                              className="text-primary hover:underline"
-                            >
-                              {fmtDate(row.date)}
-                            </button>
-                          </td>
-                          <td className="px-3 py-2">
-                            <MoneyDisplay value={row.expectedCash} />
-                          </td>
-                          <td className="px-3 py-2">
-                            <MoneyDisplay value={row.actualCashCounted} />
-                          </td>
-                          <td className="px-3 py-2">
-                            <DifferenceBadge diff={row.difference} />
-                          </td>
-                          <td className="text-muted-foreground px-3 py-2 text-xs">
-                            {row.closedBy}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
+          {history.length > 0 && (
+            <section className="space-y-2">
+              <h2 className="text-base font-bold">{t('cashClosing.recentClosingsTitle')}</h2>
+              <DataTable compact stacked aria-label={t('cashClosing.recentClosingsTitle')}>
+                <thead>
+                  <tr>
+                    <th className="text-left">{t('cashClosing.colDate')}</th>
+                    <th className="text-right">{t('cashClosing.colExpected')}</th>
+                    <th className="text-right">{t('cashClosing.colCounted')}</th>
+                    <th className="text-right">{t('cashClosing.colDifference')}</th>
+                    <th className="text-left">{t('cashClosing.colClosedBy')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {closings.visible.map((row) => (
+                    <tr key={row.date}>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => showDay(row.date)}
+                          className="text-primary font-semibold hover:underline pointer-coarse:min-h-11"
+                        >
+                          {fmtDate(row.date)}
+                        </button>
+                      </td>
+                      <td data-label={t('cashClosing.colExpected')} className="text-right">
+                        <MoneyDisplay value={row.expectedCash} />
+                      </td>
+                      <td data-label={t('cashClosing.colCounted')} className="text-right">
+                        <MoneyDisplay value={row.actualCashCounted} />
+                      </td>
+                      <td data-main="" className="text-right">
+                        <DifferenceBadge diff={row.difference} />
+                      </td>
+                      <td
+                        data-label={t('cashClosing.colClosedBy')}
+                        className="text-muted-foreground"
+                      >
+                        {row.closedBy}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </DataTable>
+              <LoadMore
+                shown={closings.shown}
+                total={closings.total}
+                hasMore={closings.hasMore}
+                onMore={closings.showMore}
+              />
+            </section>
           )}
         </>
       )}
-    </div>
+    </PageShell>
   )
 }
 
@@ -561,12 +550,14 @@ function DifferenceRow({ diff }: { diff: number }) {
   const { t } = useTranslation()
   const isShort = diff < -0.005
   return (
-    <div className="flex items-center justify-between border-t pt-2 font-bold">
-      <span className="flex items-center gap-1.5">
+    <div className="border-border/70 flex items-center justify-between gap-3 border-t pt-2 font-bold">
+      <dt className="flex items-center gap-1.5">
         {isShort && <AlertTriangle className="text-destructive size-4" aria-hidden />}
-        <span>{t('cashClosing.difference')}</span>
-      </span>
-      <DifferenceBadge diff={diff} />
+        {t('cashClosing.difference')}
+      </dt>
+      <dd>
+        <DifferenceBadge diff={diff} />
+      </dd>
     </div>
   )
 }
@@ -584,8 +575,6 @@ function DifferenceBadge({ diff }: { diff: number }) {
     )
   }
   return (
-    <Badge variant="warning">
-      {t('cashClosing.excessBadge', { amount: formatMoney(diff) })}
-    </Badge>
+    <Badge variant="warning">{t('cashClosing.excessBadge', { amount: formatMoney(diff) })}</Badge>
   )
 }

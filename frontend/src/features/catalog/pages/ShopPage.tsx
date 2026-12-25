@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ClipboardList, LayoutGrid, List, Plus, Search, ShoppingBag, Sprout } from 'lucide-react'
+import { LayoutGrid, List, Plus, Search, ShoppingBag, Sprout } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { FilterSelect } from '@/components/Filters'
+import { PageShell } from '@/components/layout/PageShell'
+import { LoadMore } from '@/components/LoadMore'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
-import { SectionHeader } from '@/components/SectionHeader'
 import { ProductGridSkeleton } from '@/components/Skeletons'
+import { ViewSwitch } from '@/components/ViewSwitch'
 import { useCartStore } from '@/features/cart/store'
 import { pruneCartWithCatalog } from '@/features/cart/pruneCart'
 import { CartDrawer } from '@/features/cart/components/CartDrawer'
@@ -16,29 +19,48 @@ import { usePublicCombos } from '@/features/combos/hooks'
 import { ShopCombosSection } from '@/features/combos/components/ShopCombosSection'
 import { SaveCurrentBasketDialog } from '@/features/baskets/components/SaveCurrentBasketDialog'
 import { SavedBasketsSection } from '@/features/baskets/components/SavedBasketsSection'
+import { useSavedBaskets } from '@/features/baskets/hooks'
 import { useCustomerOrders } from '@/features/orders/hooks'
 import { buildUsualVegetables } from '@/features/orders/orderAgain'
+import { useShowMore } from '@/hooks/useShowMore'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { estimateDeliveryFee } from '@/lib/businessRules'
+import { translateCategory } from '@/lib/i18nFormatters'
 import { addMoney, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
-import { usePublicVegetables } from '../hooks'
-import { TrendingSection } from '../components/TrendingSection'
+import { cn } from '@/lib/utils'
+import { usePublicVegetables, useTrendingIds } from '../hooks'
 import { useFavouritesStore } from '../favouritesStore'
+import { SHOP_GRID } from '../shopGrid'
 import {
   filterVegetablesBySearch,
   sortPublicOptions,
   sortPublicVegetables,
   type ShopSortOption,
 } from '../shopHelpers'
-import { VegetableCard } from '../components/VegetableCard'
-import { ShopHero } from '../components/ShopHero'
+import { ListToBasketDialog } from '../components/ListToBasketDialog'
+import { ProductShelf } from '../components/ProductShelf'
 import { ShopFeaturedCategories } from '../components/ShopFeaturedCategories'
+import { ShopHero } from '../components/ShopHero'
 import { ShopToolbar } from '../components/ShopToolbar'
 import { ShopTrustFooter } from '../components/ShopTrustFooter'
-import { ListToBasketDialog } from '../components/ListToBasketDialog'
+import { TrendingSection } from '../components/TrendingSection'
+import { VegetableCard } from '../components/VegetableCard'
 
 const SHOP_VIEW_KEY = 'tazatokri-shop-view'
+type ShopView = 'card' | 'row'
+
+/** True until a request has answered, or failed, for the first time. */
+const isFirstTry = (request: { isLoading: boolean; failureCount: number }) =>
+  request.isLoading && request.failureCount === 0
+
+function savedView(): ShopView {
+  try {
+    return localStorage.getItem(SHOP_VIEW_KEY) === 'row' ? 'row' : 'card'
+  } catch {
+    return 'card'
+  }
+}
 
 export default function ShopPage() {
   const { t } = useTranslation()
@@ -51,6 +73,8 @@ export default function ShopPage() {
   const { settings } = usePublicStoreSettings()
   // Only customers have order history; owner/staff browsing the shop would just get 403s.
   const pastOrders = useCustomerOrders(0, Boolean(user?.roles.includes('CUSTOMER')))
+  const trending = useTrendingIds()
+  const savedBaskets = useSavedBaskets(Boolean(user))
   const items = useCartStore((s) => s.items)
   const combos = useCartStore((s) => s.combos)
   const addItem = useCartStore((s) => s.addItem)
@@ -61,25 +85,20 @@ export default function ShopPage() {
   const [sortBy, setSortBy] = useState<ShopSortOption>('name')
   const [category, setCategory] = useState<string>('ALL')
   const [inStockOnly, setInStockOnly] = useState(false)
+  const [view, setView] = useState<ShopView>(savedView)
   const [cartOpen, setCartOpen] = useState(false)
-  const [shopView, setShopView] = useState<'card' | 'row'>(() => {
-    try {
-      return localStorage.getItem(SHOP_VIEW_KEY) === 'row' ? 'row' : 'card'
-    } catch {
-      return 'card'
-    }
-  })
-  const changeShopView = (next: 'card' | 'row') => {
-    setShopView(next)
+  const [saveBasketOpen, setSaveBasketOpen] = useState(false)
+  const [listOpen, setListOpen] = useState(false)
+  const [prunedNames, setPrunedNames] = useState<string[]>([])
+
+  const changeView = (next: ShopView) => {
+    setView(next)
     try {
       localStorage.setItem(SHOP_VIEW_KEY, next)
     } catch {
       /* ignore */
     }
   }
-  const [saveBasketOpen, setSaveBasketOpen] = useState(false)
-  const [listOpen, setListOpen] = useState(false)
-  const [prunedNames, setPrunedNames] = useState<string[]>([])
 
   useEffect(() => {
     const onOpenCart = () => setCartOpen(true)
@@ -98,19 +117,18 @@ export default function ShopPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [catalog.data])
 
-  const categories = useMemo(() => {
-    const set = new Set<string>()
-    for (const v of catalog.data ?? []) set.add(v.category)
-    return ['ALL', ...Array.from(set)]
-  }, [catalog.data])
-
+  const vegetables = useMemo(() => catalog.data ?? [], [catalog.data])
+  const categories = useMemo(
+    () => Array.from(new Set(vegetables.map((v) => v.category))),
+    [vegetables],
+  )
   const usualVegetables = useMemo(
-    () => buildUsualVegetables(pastOrders.data ?? [], catalog.data ?? [], 4),
-    [pastOrders.data, catalog.data],
+    () => buildUsualVegetables(pastOrders.data ?? [], vegetables, 4),
+    [pastOrders.data, vegetables],
   )
 
   const filtered = useMemo(() => {
-    const byCategoryAndStock = (catalog.data ?? []).filter((v) => {
+    const byCategoryAndStock = vegetables.filter((v) => {
       if (inStockOnly && !v.inStock) return false
       if (category === 'FAVOURITES' && !favouriteIds.includes(String(v.id))) return false
       if (category !== 'ALL' && category !== 'FAVOURITES' && v.category !== category) return false
@@ -118,28 +136,32 @@ export default function ShopPage() {
     })
     const matches = filterVegetablesBySearch(byCategoryAndStock, search)
     return sortPublicVegetables(matches, sortBy, (veg) => name(veg))
-  }, [catalog.data, category, favouriteIds, inStockOnly, name, search, sortBy])
+  }, [vegetables, category, favouriteIds, inStockOnly, name, search, sortBy])
 
-  const itemsSubtotal = useMemo(
-    () => sumMoney(items.map((i) => mulMoney(i.pricePerUnit, i.count))),
-    [items],
-  )
-  const combosSubtotal = useMemo(
-    () => sumMoney(combos.map((c) => mulMoney(c.sellingPrice, c.count))),
-    [combos],
-  )
+  const list = useShowMore(filtered, 24, `${category}|${inStockOnly}|${search}|${sortBy}|${view}`)
+  const hasCatalogData = vegetables.length > 0
+  const query = search.trim()
+  /** Somebody who searches or filters wants the vegetables, not the welcome and the offers above them. */
+  const onlyResults = query !== '' || category !== 'ALL' || inStockOnly
+  /** The parts above the list have their own requests. They appear together, so nothing jumps while reading. */
+  const isOpening =
+    catalog.isPending ||
+    (!onlyResults && [trending, publicCombos, pastOrders, savedBaskets].some(isFirstTry))
+
   const subtotal = useMemo(
-    () => addMoney(itemsSubtotal, combosSubtotal),
-    [itemsSubtotal, combosSubtotal],
+    () =>
+      addMoney(
+        sumMoney(items.map((i) => mulMoney(i.pricePerUnit, i.count))),
+        sumMoney(combos.map((c) => mulMoney(c.sellingPrice, c.count))),
+      ),
+    [items, combos],
   )
   const estimatedTotal = useMemo(
     () => addMoney(subtotal, estimateDeliveryFee(subtotal, settings)),
     [subtotal, settings],
   )
   const totalCartLines =
-    items.reduce((acc, i) => acc + i.count, 0) +
-    combos.reduce((acc, c) => acc + c.count, 0)
-  const hasCatalogData = (catalog.data ?? []).length > 0
+    items.reduce((acc, i) => acc + i.count, 0) + combos.reduce((acc, c) => acc + c.count, 0)
 
   const handleCheckout = () => {
     setCartOpen(false)
@@ -187,61 +209,35 @@ export default function ShopPage() {
       })
       added += 1
     }
-    if (added > 0) {
-      toast.success(
-        t('orders.orderAgainAdded', { defaultValue: 'Added items to your cart' }),
-      )
-    }
+    if (added > 0) toast.success(t('orders.orderAgainAdded'))
   }
 
+  const clearFilters = () => {
+    setSearch('')
+    setCategory('ALL')
+    setInStockOnly(false)
+  }
+
+  const openCategory = (next: string) => {
+    setCategory(next)
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  const listTitle = query
+    ? t('shop.resultsFor', { text: query })
+    : category === 'FAVOURITES'
+      ? t('shop.favourites')
+      : category !== 'ALL'
+        ? translateCategory(category, t)
+        : t('shop.catalogHeading')
+  const ListHeading = onlyResults ? 'h1' : 'h2'
+
   return (
-    <div className="space-y-7 px-3 py-4 pb-28 min-[390px]:px-4 sm:px-6 sm:py-6 lg:space-y-10 lg:px-8 lg:pb-12">
-      {!settings.storeOpen && (
-        <div
-          role="status"
-          className="bg-turmeric-light text-turmeric-foreground rounded-[12px] border border-amber-300/70 px-4 py-3 text-sm font-medium"
-        >
-          {t('shop.storePausedBanner', {
-            defaultValue:
-              'Store is currently paused for new online orders. You can still browse items; existing orders are unaffected.',
-          })}
-        </div>
-      )}
-
-      <div
-        data-testid="shop-delivery-strip"
-        className="bg-secondary/80 border-border/80 text-foreground flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-[13px] font-medium"
-      >
-        <span>
-          {t('shop.deliveryStripSummary', {
-            min: formatPrice(settings.minOrder),
-            free: formatPrice(settings.freeDeliveryAbove),
-            fee: formatPrice(settings.deliveryFee),
-            defaultValue: `Min order ${formatPrice(settings.minOrder)} • Free delivery ≥ ${formatPrice(settings.freeDeliveryAbove)} (${formatPrice(settings.deliveryFee)} fee below)`,
-          })}
-        </span>
-      </div>
-
-      {hasCatalogData && (
-        <button
-          type="button"
-          onClick={handleOpenList}
-          data-testid="shop-list-open"
-          className="border-primary/30 bg-primary/5 hover:bg-primary/10 flex min-h-12 w-full items-center gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-left"
-        >
-          <ClipboardList className="text-primary size-5 shrink-0" aria-hidden />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold">{t('shopList.open')}</span>
-            <span className="text-muted-foreground block text-xs">{t('shopList.openHint')}</span>
-          </span>
-        </button>
-      )}
-
+    // Room at the end on phones, so the cart bar never covers the last lines.
+    <PageShell className={cn('space-y-6', totalCartLines > 0 && 'max-lg:pb-24')}>
       <ShopToolbar
         search={search}
         onSearchChange={setSearch}
-        sortBy={sortBy}
-        onSortChange={setSortBy}
         category={category}
         onCategoryChange={setCategory}
         inStockOnly={inStockOnly}
@@ -250,171 +246,198 @@ export default function ShopPage() {
         favouritesCount={favouriteIds.length}
       />
 
-      {usualVegetables.length > 0 && category === 'ALL' && !search.trim() && (
-        <section className="space-y-3" data-testid="shop-your-usual-section">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <SectionHeader
-              title={t('shop.yourUsual', { defaultValue: 'Your usual' })}
-              count={usualVegetables.length}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleAddAllUsuals}
-              className="rounded-[10px]"
-            >
-              <Plus className="size-3.5" aria-hidden />
-              {t('shop.addAllUsuals', { defaultValue: 'Add all usuals' })}
-            </Button>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-            {usualVegetables.map((veg, idx) => (
-              <VegetableCard key={`usual-${veg.id}`} vegetable={veg} priority={idx < 4} />
-            ))}
-          </div>
-        </section>
+      {!settings.storeOpen && (
+        <p
+          role="status"
+          className="bg-turmeric-light text-turmeric-foreground border-turmeric/40 rounded-xl border px-4 py-3 text-sm font-medium"
+        >
+          {t('shop.storePausedBanner')}
+        </p>
       )}
 
-      {category === 'ALL' && !search.trim() && <TrendingSection catalog={catalog.data ?? []} />}
-
-      <ShopHero featuredVegetables={catalog.data ?? []} />
-
-      {Boolean(user) && category === 'ALL' && !search.trim() && (
-        <SavedBasketsSection compact />
+      {!onlyResults && (
+        <ShopHero onOpenList={catalog.isPending || hasCatalogData ? handleOpenList : undefined} />
       )}
 
-      {category === 'ALL' && !search.trim() && (publicCombos.data ?? []).length > 0 && (
-        <ShopCombosSection
-          combos={publicCombos.data ?? []}
-          usualVegetables={usualVegetables}
-        />
-      )}
-
-      <ShopFeaturedCategories
-        categories={categories}
-        vegetables={catalog.data ?? []}
-        selectedCategory={category}
-        onSelectCategory={setCategory}
-      />
-
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-organic text-foreground text-[26px] font-normal sm:text-[32px]">
-            {t('shop.catalogHeading', { defaultValue: 'Fresh Vegetables' })}
-          </h2>
-          {hasCatalogData && (
-            <div className="flex items-center gap-2">
-              <span className="text-brand-muted money-num text-xs font-medium">
-                {filtered.length} {t('shop.itemsCountLabel', { defaultValue: 'items' })}
-              </span>
-              <div
-                role="radiogroup"
-                aria-label={t('shop.viewLabel')}
-                className="border-border bg-card flex rounded-md border p-0.5"
-              >
-                {(
-                  [
-                    ['card', LayoutGrid, t('shop.viewCards')],
-                    ['row', List, t('shop.viewList')],
-                  ] as const
-                ).map(([key, Icon, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="radio"
-                    aria-checked={shopView === key}
-                    aria-label={label}
-                    title={label}
-                    data-testid={`shop-view-${key}`}
-                    onClick={() => changeShopView(key)}
-                    className={`inline-flex size-9 items-center justify-center rounded-sm transition-colors ${
-                      shopView === key
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <Icon className="size-4" aria-hidden />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+      {isOpening ? (
+        <div className="@container">
+          <ProductGridSkeleton count={12} className={SHOP_GRID} />
         </div>
+      ) : (
+        <>
+          {!onlyResults && (
+            <>
+              {/* Side by side on a PC; when there is only one of the two it gets the full width. */}
+              <div className="grid gap-6 empty:hidden max-xl:grid-cols-1 xl:auto-cols-fr xl:grid-flow-col">
+                {usualVegetables.length > 0 && (
+                  <ProductShelf
+                    data-testid="shop-your-usual-section"
+                    title={t('shop.yourUsual')}
+                    vegetables={usualVegetables}
+                    priority
+                    action={
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleAddAllUsuals}
+                        className="pointer-coarse:h-11"
+                      >
+                        <Plus aria-hidden />
+                        {t('shop.addAllUsuals')}
+                      </Button>
+                    }
+                  />
+                )}
+                <TrendingSection catalog={vegetables} />
+              </div>
 
-        {catalog.isPending || catalog.isLoading ? (
-          <ProductGridSkeleton count={8} />
-        ) : catalog.isError ? (
-          <ErrorState onRetry={() => void catalog.refetch()} />
-        ) : !hasCatalogData ? (
-          <EmptyState
-            icon={<Sprout className="size-8" aria-hidden />}
-            title={t('shop.emptyCatalog')}
-            actionLabel={t('common.retry')}
-            onAction={() => void catalog.refetch()}
-          />
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            icon={<Search className="size-8" aria-hidden />}
-            title={t('common.noResults')}
-            description={t('shop.noSearchMatchHint')}
-            actionLabel={t('shop.clearFilters')}
-            onAction={() => {
-              setSearch('')
-              setCategory('ALL')
-              setInStockOnly(false)
-            }}
-          />
-        ) : (
-          <div
-            id="shop-catalog"
-            className={
-              shopView === 'row'
-                ? 'grid gap-2 lg:grid-cols-2'
-                : 'grid grid-cols-2 gap-2.5 min-[390px]:gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5'
-            }
-          >
-            {filtered.map((veg, idx) => (
-              <VegetableCard key={veg.id} vegetable={veg} priority={idx < 4} layout={shopView} />
-            ))}
-          </div>
-        )}
-      </div>
+              {user && <SavedBasketsSection compact />}
+
+              <ShopCombosSection
+                combos={publicCombos.data ?? []}
+                usualVegetables={usualVegetables}
+              />
+
+              <ShopFeaturedCategories
+                categories={categories}
+                vegetables={vegetables}
+                onSelectCategory={openCategory}
+              />
+            </>
+          )}
+
+          <section className="@container space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <div className="flex min-w-0 items-baseline gap-2.5">
+                <ListHeading className="font-organic text-foreground min-w-0 text-2xl leading-tight font-semibold break-words">
+                  {listTitle}
+                </ListHeading>
+                {hasCatalogData && (
+                  <span className="text-muted-foreground money-num shrink-0 text-sm" role="status">
+                    {t('shop.categoryCount', { count: filtered.length })}
+                  </span>
+                )}
+              </div>
+              {hasCatalogData && (
+                <div className="ml-auto flex items-center gap-2">
+                  <FilterSelect
+                    label={t('common.sort')}
+                    value={sortBy}
+                    onChange={setSortBy}
+                    options={[
+                      { value: 'name', label: t('shop.sortName') },
+                      { value: 'priceAsc', label: t('shop.sortPriceAsc') },
+                      { value: 'priceDesc', label: t('shop.sortPriceDesc') },
+                    ]}
+                  />
+                  <ViewSwitch
+                    label={t('shop.viewLabel')}
+                    value={view}
+                    onChange={changeView}
+                    options={[
+                      {
+                        value: 'card',
+                        label: t('shop.viewCards'),
+                        icon: LayoutGrid,
+                        testId: 'shop-view-card',
+                      },
+                      {
+                        value: 'row',
+                        label: t('shop.viewList'),
+                        icon: List,
+                        testId: 'shop-view-row',
+                      },
+                    ]}
+                  />
+                </div>
+              )}
+            </div>
+
+            {catalog.isError ? (
+              <ErrorState onRetry={() => void catalog.refetch()} />
+            ) : !hasCatalogData ? (
+              <EmptyState
+                icon={<Sprout className="size-8" aria-hidden />}
+                title={t('shop.emptyCatalog')}
+                actionLabel={t('common.retry')}
+                onAction={() => void catalog.refetch()}
+              />
+            ) : filtered.length === 0 ? (
+              <EmptyState
+                icon={<Search className="size-8" aria-hidden />}
+                title={t('common.noResults')}
+                description={t('shop.noSearchMatchHint')}
+                actionLabel={t('shop.clearFilters')}
+                onAction={clearFilters}
+              />
+            ) : (
+              <>
+                <div
+                  id="shop-catalog"
+                  className={
+                    view === 'row'
+                      ? 'grid grid-cols-1 gap-2 @4xl:grid-cols-2 @min-[84rem]:grid-cols-3'
+                      : SHOP_GRID
+                  }
+                >
+                  {list.visible.map((veg, idx) => (
+                    <VegetableCard
+                      key={veg.id}
+                      vegetable={veg}
+                      priority={onlyResults && idx < 4}
+                      layout={view}
+                    />
+                  ))}
+                </div>
+                <LoadMore
+                  shown={list.shown}
+                  total={list.total}
+                  hasMore={list.hasMore}
+                  onMore={list.showMore}
+                />
+              </>
+            )}
+          </section>
+        </>
+      )}
 
       <ShopTrustFooter />
 
-      {/* Mobile sticky cart summary bar with free-delivery progress */}
+      {/* Phones: the cart stays in reach, with how much is missing for free delivery. */}
       {(totalCartLines > 0 || prunedNames.length > 0) && (
-        <div className="fixed inset-x-0 bottom-16 z-30 mx-auto max-w-xl px-4 lg:hidden">
-          <div className="bg-primary text-primary-foreground rounded-[12px] p-2 shadow-lg">
-            {subtotal.gt(0) && (
-              <p className="px-2 pb-1 text-[11px] font-medium text-white/90">
-                {subtotal.lt(settings.minOrder)
-                  ? t('shop.minOrderHint', {
-                      amount: formatPrice(subMoney(settings.minOrder, subtotal)),
-                    })
-                  : subtotal.lt(settings.freeDeliveryAbove)
-                    ? t('shop.freeDeliveryHint', {
-                        amount: formatPrice(subMoney(settings.freeDeliveryAbove, subtotal)),
-                      })
-                    : t('shop.freeDeliveryMet')}
-              </p>
-            )}
-            <Button
-              size="lg"
-              className="bg-primary hover:bg-[#245C42] flex w-full items-center justify-between rounded-[10px] px-3"
-              onClick={() => setCartOpen(true)}
-            >
-              <span className="inline-flex items-center gap-2">
-                <ShoppingBag className="size-5" aria-hidden />
+        <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-3 pb-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="bg-primary text-primary-foreground hover:bg-deep-green flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-2 text-left shadow-[var(--shadow-floating)] transition-colors"
+          >
+            <ShoppingBag className="size-5 shrink-0" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold">
                 {t('shop.viewCart')} ({totalCartLines})
               </span>
-              <EstimatedAmount trimZeroPaise
-                value={subtotal.gt(0) ? estimatedTotal.toFixed(2) : '0.00'}
-                className="font-display text-base font-extrabold text-white [&_*]:text-white/90"
-              />
-            </Button>
-          </div>
+              {subtotal.gt(0) && (
+                <span className="block text-xs leading-snug opacity-90">
+                  {subtotal.lt(settings.minOrder)
+                    ? t('shop.minOrderHint', {
+                        amount: formatPrice(subMoney(settings.minOrder, subtotal)),
+                        min: formatPrice(settings.minOrder),
+                      })
+                    : subtotal.lt(settings.freeDeliveryAbove)
+                      ? t('shop.freeDeliveryHint', {
+                          amount: formatPrice(subMoney(settings.freeDeliveryAbove, subtotal)),
+                        })
+                      : t('shop.freeDeliveryMet')}
+                </span>
+              )}
+            </span>
+            <EstimatedAmount
+              trimZeroPaise
+              value={subtotal.gt(0) ? estimatedTotal.toFixed(2) : '0.00'}
+              className="font-display shrink-0 text-base font-extrabold [&>span:last-child]:text-current [&>span:last-child]:opacity-90"
+            />
+          </button>
         </div>
       )}
 
@@ -427,12 +450,12 @@ export default function ShopPage() {
         onDismissPruned={() => setPrunedNames([])}
       />
 
-      <ListToBasketDialog open={listOpen} onOpenChange={setListOpen} catalog={catalog.data ?? []} />
+      <ListToBasketDialog open={listOpen} onOpenChange={setListOpen} catalog={vegetables} />
       <SaveCurrentBasketDialog
         open={saveBasketOpen}
         items={items}
         onClose={() => setSaveBasketOpen(false)}
       />
-    </div>
+    </PageShell>
   )
 }

@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
-import { resolveVegetableImage, vegetableSlug } from '@/features/catalog/vegetableImages'
+import {
+  resolveVegetableImage,
+  vegetableImageSizes,
+  vegetableSlug,
+} from '@/features/catalog/vegetableImages'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { getCategoryTheme } from '@/lib/categoryTheme'
 import { VegetablePlaceholder } from './VegetablePlaceholder'
@@ -29,6 +33,15 @@ const SIZE_CLASSES: Record<VegetableImageSize, string> = {
   md: 'size-16 aspect-square rounded-xl',
   lg: 'size-24 aspect-square rounded-2xl',
   card: 'aspect-square w-full rounded-xl',
+}
+
+/** How wide the photo is on screen, so the browser can choose between the small and the big file. */
+const SHOWN_WIDTH: Record<VegetableImageSize, string> = {
+  xs: '40px',
+  sm: '48px',
+  md: '64px',
+  lg: '96px',
+  card: '(min-width: 48rem) 15rem, 45vw',
 }
 
 /**
@@ -78,6 +91,9 @@ export function VegetableImage({
     >
       {!hasError ? (
         <img
+          // `sizes` and `srcSet` come before `src`: Safari starts loading as soon as it sees `src`.
+          sizes={SHOWN_WIDTH[size]}
+          srcSet={vegetableImageSizes(activeUrl)}
           src={activeUrl}
           alt={finalAlt}
           width={intrinsicSize}
@@ -93,12 +109,7 @@ export function VegetableImage({
           className="h-full w-full object-cover object-center transition-transform duration-200"
         />
       ) : (
-        <VegetablePlaceholder
-          nameEn={nameEn}
-          category={category}
-          label={finalAlt}
-          size={size}
-        />
+        <VegetablePlaceholder nameEn={nameEn} category={category} label={finalAlt} size={size} />
       )}
     </div>
   )

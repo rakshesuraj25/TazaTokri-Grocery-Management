@@ -1,9 +1,8 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { LoadMore } from '@/components/LoadMore'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { fmtDateTime } from '@/lib/dates'
 import { dec, formatQty } from '@/lib/money'
@@ -20,19 +19,15 @@ interface StockMovementsSheetProps {
 export function StockMovementsSheet({ vegetable, onClose }: StockMovementsSheetProps) {
   const { t } = useTranslation()
   const { name } = useVegetableName()
-  const [page, setPage] = useState(0)
 
-  const movements = useStockMovements(vegetable?.id, page)
-  const list = movements.data ?? []
+  const movements = useStockMovements(vegetable?.id)
+  const list = movements.data?.pages.flat() ?? []
 
   return (
     <Sheet
       open={Boolean(vegetable)}
       onOpenChange={(open) => {
-        if (!open) {
-          setPage(0)
-          onClose()
-        }
+        if (!open) onClose()
       }}
     >
       <SheetContent side="right">
@@ -54,7 +49,7 @@ export function StockMovementsSheet({ vegetable, onClose }: StockMovementsSheetP
                   <div key={i} className="skeleton h-16" />
                 ))}
               </div>
-            ) : movements.isError ? (
+            ) : movements.isError && list.length === 0 ? (
               <ErrorState onRetry={() => void movements.refetch()} />
             ) : list.length === 0 ? (
               <EmptyState title={t('staff.stock.noMovements')} />
@@ -70,7 +65,9 @@ export function StockMovementsSheet({ vegetable, onClose }: StockMovementsSheetP
                             {t(`staff.stock.movementTypes.${m.type}`, { defaultValue: m.type })}
                           </Badge>
                           {m.note && <p className="text-xs font-medium">{m.note}</p>}
-                          <p className="text-muted-foreground text-xs">{fmtDateTime(m.createdAt)}</p>
+                          <p className="text-muted-foreground text-xs">
+                            {fmtDateTime(m.createdAt)}
+                          </p>
                         </div>
                         <span
                           className={`font-display text-sm font-extrabold ${
@@ -85,24 +82,13 @@ export function StockMovementsSheet({ vegetable, onClose }: StockMovementsSheetP
                   })}
                 </ul>
 
-                <div className="flex items-center justify-between gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={page === 0}
-                    onClick={() => setPage((p) => Math.max(0, p - 1))}
-                  >
-                    {t('common.back')}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={list.length === 0}
-                    onClick={() => setPage((p) => p + 1)}
-                  >
-                    {t('staff.stock.loadMore')}
-                  </Button>
-                </div>
+                <LoadMore
+                  shown={list.length}
+                  hasMore={movements.hasNextPage}
+                  loading={movements.isFetchingNextPage}
+                  failed={movements.isFetchNextPageError}
+                  onMore={() => void movements.fetchNextPage()}
+                />
               </div>
             )}
           </>

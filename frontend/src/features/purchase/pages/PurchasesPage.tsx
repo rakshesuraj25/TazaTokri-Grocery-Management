@@ -1,331 +1,315 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import {
-  LayoutGrid,
-  Package,
-  Plus,
-  Search,
-  ShoppingBag,
-  Table2,
-  TrendingDown,
-  Truck,
-  X,
-} from 'lucide-react'
+import { IndianRupee, LayoutGrid, Plus, ShoppingBag, Table2, Truck, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { DataTable } from '@/components/DataTable'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
+import { FilterSelect, SearchBox } from '@/components/Filters'
+import { CardGrid, PageShell, StickyBar } from '@/components/layout/PageShell'
+import { LoadMore } from '@/components/LoadMore'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
-import { Stat } from '@/components/Stat'
+import { ListSkeleton, StatGridSkeleton } from '@/components/Skeletons'
+import { Stat, StatGrid } from '@/components/Stat'
+import { ViewSwitch } from '@/components/ViewSwitch'
 import { useAuthStore } from '@/features/auth/store'
-import { fmtDate } from '@/lib/dates'
-import { formatMoney, formatQty, sumMoney } from '@/lib/money'
-import { usePurchases } from '../hooks'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { useVegetableName } from '@/hooks/useVegetableName'
+import { fmtDate, todayIST } from '@/lib/dates'
+import { formatMoney, formatQty } from '@/lib/money'
+import { PurchaseStatusBadge } from '../components/PurchaseStatusBadge'
+import { usePurchases, useSupplierDashboard } from '../hooks'
+import type { PurchaseResponse } from '../types'
+
+type StatusFilter = 'ALL' | 'COMPLETED' | 'CANCELLED'
 
 export default function PurchasesPage() {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const isOwner = Boolean(user?.roles.includes('OWNER'))
-  const [page, setPage] = useState(0)
   const [search, setSearch] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
-  const [statusFilter, setStatusFilter] = useState<'' | 'COMPLETED' | 'CANCELLED'>('')
+  const [status, setStatus] = useState<StatusFilter>('ALL')
   const [view, setView] = useState<'cards' | 'table'>('cards')
+  // The server searches every purchase, not only the ones already on screen.
+  const words = useDebouncedValue(search.trim())
 
   const purchases = usePurchases(
-    { page, from: fromDate || undefined, to: toDate || undefined, status: statusFilter || undefined },
+    {
+      q: words || undefined,
+      from: fromDate || undefined,
+      to: toDate || undefined,
+      status: status === 'ALL' ? undefined : status,
+    },
     isOwner,
   )
-  const list = useMemo(() => purchases.data ?? [], [purchases.data])
+  const list = useMemo(() => purchases.data?.pages.flat() ?? [], [purchases.data])
+  const filtered = Boolean(words || fromDate || toDate || status !== 'ALL')
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return list
-    return list.filter(
-      (p) =>
-        p.supplierName.toLowerCase().includes(q) ||
-        p.purchaseDate.includes(q) ||
-        (p.invoiceNumber ?? '').toLowerCase().includes(q) ||
-        p.items.some((item) => item.vegetableName.toLowerCase().includes(q)),
-    )
-  }, [list, search])
+  // Totals of all purchases ever, so they do not change while the list is still loading.
+  const totals = useSupplierDashboard(undefined, undefined, isOwner).data
+  const purchaseCount = (totals?.suppliers ?? []).reduce(
+    (sum, supplier) => sum + supplier.purchaseCount,
+    0,
+  )
 
-  const metrics = useMemo(() => {
-    const active = list.filter((p) => p.status !== 'CANCELLED')
-    const totalSpend = sumMoney(active.map((p) => p.totalCost))
-    const uniqueSuppliers = new Set(active.map((p) => String(p.supplierId))).size
-    const totalItems = active.reduce((sum, p) => sum + p.items.length, 0)
-    return { totalSpend, uniqueSuppliers, totalItems }
-  }, [list])
+  const resetFilters = () => {
+    setSearch('')
+    setFromDate('')
+    setToDate('')
+    setStatus('ALL')
+  }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5">
+    <PageShell>
       <PageHeader
         title={t('staff.purchase.purchasesTitle')}
-        count={isOwner ? list.length : undefined}
         breadcrumbs={[
-          { label: t('staff.groups.buy', { defaultValue: 'Buy' }) },
+          { label: t('staff.groups.buy') },
           { label: t('staff.purchase.purchasesTitle') },
         ]}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="">
+          <>
+            <Button asChild variant="outline" size="sm">
               <Link to="/staff/suppliers">
-                <Truck className="size-4" aria-hidden />
+                <Truck aria-hidden />
                 {t('staff.purchase.suppliersTitle')}
               </Link>
             </Button>
-            <Button asChild size="sm" className="">
+            <Button asChild size="sm">
               <Link to="/staff/purchases/new">
-                <Plus className="size-4" aria-hidden />
+                <Plus aria-hidden />
                 {t('staff.purchase.newPurchase')}
               </Link>
             </Button>
-            {isOwner && (
-              <div className="bg-muted inline-flex rounded-full p-0.5">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={view === 'cards' ? 'default' : 'ghost'}
-                  onClick={() => setView('cards')}
-                  aria-label={t('purchases.cardsView')}
-                  className="rounded-full"
-                >
-                  <LayoutGrid className="size-4" />
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={view === 'table' ? 'default' : 'ghost'}
-                  onClick={() => setView('table')}
-                  aria-label={t('purchases.tableView')}
-                  className="rounded-full"
-                >
-                  <Table2 className="size-4" />
-                </Button>
-              </div>
-            )}
-          </div>
+          </>
         }
       />
 
       {!isOwner ? (
         <EmptyState
           title={t('staff.purchase.ownerListHint')}
-          action={
-            <Button asChild className="">
-              <Link to="/staff/purchases/new">{t('staff.purchase.newPurchase')}</Link>
-            </Button>
-          }
+          actionLabel={t('staff.purchase.newPurchase')}
+          actionTo="/staff/purchases/new"
         />
-      ) : purchases.isPending || purchases.isLoading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="skeleton h-20 rounded-2xl" />
-          ))}
-        </div>
-      ) : purchases.isError ? (
-        <ErrorState onRetry={() => void purchases.refetch()} />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat
-              label={t('staff.purchase.purchasesTitle')}
-              value={list.length}
-              tone="neutral"
-              icon={<ShoppingBag className="size-5" />}
-            />
-            <Stat
-              label={t('staff.purchase.totalCost')}
-              value={formatMoney(metrics.totalSpend)}
-              tone="danger"
-              icon={<TrendingDown className="size-5" />}
-            />
-            <Stat
-              label={t('staff.purchase.suppliersTitle')}
-              value={metrics.uniqueSuppliers}
-              tone="positive"
-              icon={<Truck className="size-5" />}
-            />
-            <Stat
-              label={t('orders.items')}
-              value={metrics.totalItems}
-              tone="warning"
-              icon={<Package className="size-5" />}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[200px] flex-1">
-              <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
-              <Input
-                type="search"
-                autoComplete="off"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t('staff.purchase.searchHint', {
-                  defaultValue: 'Search supplier, invoice, or vegetable...',
-                })}
-                aria-label={t('common.search')}
-                className="bg-card pr-10 pl-10"
+          {totals ? (
+            <StatGrid>
+              <Stat
+                label={t('suppliers.purchaseCount')}
+                value={purchaseCount}
+                hint={t('purchases.cancelledNotCounted')}
+                icon={<ShoppingBag />}
               />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch('')}
-                  aria-label={t('common.clear', { defaultValue: 'Clear' })}
-                  className="touch-target text-muted-foreground hover:text-foreground absolute top-1/2 right-1 inline-flex -translate-y-1/2 items-center justify-center rounded-full"
-                >
-                  <X className="size-4" />
-                </button>
-              )}
-            </div>
+              <Stat
+                label={t('staff.purchase.totalCost')}
+                value={formatMoney(totals.totalPurchases)}
+                icon={<IndianRupee />}
+              />
+              <Stat
+                label={t('suppliers.outstandingPayable')}
+                value={formatMoney(totals.totalOutstandingPayable)}
+                tone={Number(totals.totalOutstandingPayable) > 0 ? 'warning' : 'positive'}
+                icon={<Wallet />}
+                to="/staff/suppliers"
+              />
+              <Stat
+                label={t('suppliers.activeSuppliers')}
+                value={totals.activeSuppliers}
+                icon={<Truck />}
+              />
+            </StatGrid>
+          ) : (
+            <StatGridSkeleton count={4} />
+          )}
+
+          <StickyBar
+            search={
+              <SearchBox
+                value={search}
+                onChange={setSearch}
+                placeholder={t('staff.purchase.searchHint')}
+              />
+            }
+          >
             <Input
               type="date"
               aria-label={t('purchases.fromDate')}
+              title={t('purchases.fromDate')}
               value={fromDate}
+              max={toDate || todayIST()}
               onChange={(e) => setFromDate(e.target.value)}
-              className="w-auto"
+              className="w-38 shrink-0"
             />
+            <span className="text-muted-foreground shrink-0 text-sm">
+              {t('reports.toSeparator')}
+            </span>
             <Input
               type="date"
               aria-label={t('purchases.toDate')}
+              title={t('purchases.toDate')}
               value={toDate}
+              min={fromDate}
+              max={todayIST()}
               onChange={(e) => setToDate(e.target.value)}
-              className="w-auto"
+              className="w-38 shrink-0"
             />
-            <select
-              aria-label={t('purchases.filterStatus')}
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as '' | 'COMPLETED' | 'CANCELLED')}
-              className="border-input bg-card h-10 rounded-lg border px-3 text-sm"
-            >
-              <option value="">{t('purchases.allStatus')}</option>
-              <option value="COMPLETED">{t('purchases.statusCompleted')}</option>
-              <option value="CANCELLED">{t('purchases.statusCancelled')}</option>
-            </select>
-          </div>
+            <FilterSelect<StatusFilter>
+              label={t('purchases.filterStatus')}
+              value={status}
+              onChange={setStatus}
+              options={[
+                { value: 'ALL', label: t('purchases.allStatus') },
+                { value: 'COMPLETED', label: t('purchases.statusCompleted') },
+                { value: 'CANCELLED', label: t('purchases.statusCancelled') },
+              ]}
+            />
+            <ViewSwitch
+              className="xl:ml-auto"
+              label={t('common.view')}
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'cards', label: t('purchases.cardsView'), icon: LayoutGrid },
+                { value: 'table', label: t('purchases.tableView'), icon: Table2 },
+              ]}
+            />
+          </StickyBar>
 
-          {list.length === 0 ? (
-            <EmptyState
-              title={t('common.noData')}
-              action={
-                <Button asChild className="">
-                  <Link to="/staff/purchases/new">{t('staff.purchase.newPurchase')}</Link>
-                </Button>
-              }
-            />
-          ) : filtered.length === 0 ? (
-            <EmptyState
-              title={t('common.noResults')}
-              actionLabel={t('common.resetFilters')}
-              onAction={() => setSearch('')}
-            />
-          ) : view === 'table' ? (
-            <DataTable aria-label={t('staff.purchase.purchasesTitle')}>
-              <thead className="bg-muted/50 text-left text-xs uppercase">
-                <tr>
-                  <th className="px-4 py-3">{t('staff.purchase.supplier')}</th>
-                  <th className="px-4 py-3">{t('staff.purchase.purchaseDate')}</th>
-                  <th className="px-4 py-3">{t('orders.items')}</th>
-                  <th className="px-4 py-3">{t('staff.purchase.transportCost')}</th>
-                  <th className="px-4 py-3 text-right">{t('staff.purchase.totalCost')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {filtered.map((p) => (
-                  <tr key={String(p.id)} className="hover:bg-muted/20">
-                    <td className="px-4 py-3 font-display font-bold">
-                      <Link to={`/staff/purchases/${p.id}`} className="text-primary hover:underline">
-                        {p.supplierName}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">{fmtDate(p.purchaseDate)}</td>
-                    <td className="text-muted-foreground px-4 py-3 text-xs">
-                      {p.items.map((item) => `${item.vegetableName} (${formatQty(item.quantity)})`).join(', ') ||
-                        `${p.items.length} ${t('orders.items')}`}
-                    </td>
-                    <td className="money-num px-4 py-3">{formatMoney(p.transportCost)}</td>
-                    <td className="px-4 py-3 text-right font-display font-extrabold">
-                      <MoneyDisplay value={p.totalCost} className="text-primary" />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
+          {purchases.isPending ? (
+            <ListSkeleton rows={5} />
+          ) : purchases.isError && !purchases.data ? (
+            <ErrorState onRetry={() => void purchases.refetch()} />
+          ) : list.length === 0 ? (
+            filtered ? (
+              <EmptyState
+                title={t('common.noResults')}
+                actionLabel={t('common.resetFilters')}
+                onAction={resetFilters}
+              />
+            ) : (
+              <EmptyState
+                title={t('common.noData')}
+                actionLabel={t('staff.purchase.newPurchase')}
+                actionTo="/staff/purchases/new"
+              />
+            )
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {filtered.map((p) => (
-                <Card key={String(p.id)} asChild>
-                  <Link
-                    to={`/staff/purchases/${p.id}`}
-                    className="hover:border-primary/50 flex flex-col justify-between gap-3 p-4 transition-colors sm:p-5"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="font-display text-lg font-bold">{p.supplierName}</h2>
-                          <Badge variant="outline">{fmtDate(p.purchaseDate)}</Badge>
-                        </div>
-                        <p className="text-muted-foreground text-xs">
-                          {p.items.length} {t('orders.items')}
-                          {Number(p.transportCost) > 0 &&
-                            ` · ${t('staff.purchase.transportCost')}: ${formatMoney(p.transportCost)}`}
-                        </p>
-                      </div>
-                      <MoneyDisplay
-                        value={p.totalCost}
-                        className="font-display text-primary shrink-0 text-xl font-extrabold"
-                      />
-                    </div>
-
-                    {p.items.length > 0 && (
-                      <div className="bg-surface-subtle/75 flex flex-wrap gap-1.5 rounded-xl px-3 py-2 text-xs">
-                        {p.items.slice(0, 3).map((item) => (
-                          <Badge key={String(item.vegetableId)} variant="secondary" className="rounded-full">
-                            {item.vegetableName} · {formatQty(item.quantity)}
-                          </Badge>
-                        ))}
-                        {p.items.length > 3 && (
-                          <Badge variant="outline" className="rounded-full">
-                            +{p.items.length - 3}
-                          </Badge>
-                        )}
-                      </div>
-                    )}
-                  </Link>
-                </Card>
-              ))}
-            </div>
+            <>
+              {view === 'table' ? (
+                <PurchaseTable purchases={list} />
+              ) : (
+                <CardGrid min="20rem">
+                  {list.map((p) => (
+                    <PurchaseCard key={String(p.id)} purchase={p} />
+                  ))}
+                </CardGrid>
+              )}
+              <LoadMore
+                shown={list.length}
+                hasMore={purchases.hasNextPage}
+                onMore={() => void purchases.fetchNextPage()}
+                loading={purchases.isFetchingNextPage}
+                failed={purchases.isFetchNextPageError}
+              />
+            </>
           )}
-
-          <div className="flex justify-between pt-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className=""
-              disabled={page === 0}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-            >
-              {t('common.back')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className=""
-              disabled={list.length === 0}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              {t('common.next')}
-            </Button>
-          </div>
         </>
       )}
-    </div>
+    </PageShell>
+  )
+}
+
+function PurchaseCard({ purchase: p }: { purchase: PurchaseResponse }) {
+  const { t } = useTranslation()
+  const { name } = useVegetableName()
+  return (
+    <Card asChild className="card-press">
+      <Link to={`/staff/purchases/${p.id}`} className="flex flex-col gap-3 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-base leading-snug font-bold break-words">{p.supplierName}</h2>
+            <p className="text-muted-foreground text-xs">
+              {fmtDate(p.purchaseDate)}
+              {p.invoiceNumber && ` · ${p.invoiceNumber}`}
+            </p>
+          </div>
+          <MoneyDisplay value={p.totalCost} className="text-primary shrink-0 text-lg font-bold" />
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {p.items.slice(0, 3).map((item) => (
+            <Badge key={String(item.vegetableId)} variant="secondary" className="max-w-full">
+              <span className="truncate">{name({ nameEn: item.vegetableName })}</span>{' '}
+              {formatQty(item.quantity)}
+            </Badge>
+          ))}
+          {p.items.length > 3 && <Badge variant="outline">+{p.items.length - 3}</Badge>}
+        </div>
+        <div className="mt-auto flex items-center justify-between gap-2">
+          <span className="text-muted-foreground text-xs">
+            {t('suppliers.itemsCount', { count: p.items.length })}
+            {Number(p.transportCost) > 0 &&
+              ` · ${t('purchases.transport')} ${formatMoney(p.transportCost)}`}
+          </span>
+          <PurchaseStatusBadge purchase={p} />
+        </div>
+      </Link>
+    </Card>
+  )
+}
+
+function PurchaseTable({ purchases }: { purchases: PurchaseResponse[] }) {
+  const { t } = useTranslation()
+  const { name } = useVegetableName()
+  return (
+    <DataTable stacked belowStickyBar aria-label={t('staff.purchase.purchasesTitle')}>
+      <thead>
+        <tr>
+          <th className="text-left">{t('staff.purchase.supplier')}</th>
+          <th className="text-left">{t('staff.purchase.purchaseDate')}</th>
+          <th className="text-left">{t('orders.items')}</th>
+          <th className="text-right">{t('purchases.transport')}</th>
+          <th className="text-left">{t('common.status')}</th>
+          <th className="text-right">{t('staff.purchase.totalCost')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {purchases.map((p) => (
+          <tr key={String(p.id)}>
+            <td className="font-semibold">
+              <Link to={`/staff/purchases/${p.id}`} className="text-primary hover:underline">
+                {p.supplierName}
+              </Link>
+            </td>
+            <td className="whitespace-nowrap">{fmtDate(p.purchaseDate)}</td>
+            <td data-wide="" className="text-muted-foreground max-w-xl">
+              <span className="line-clamp-2">
+                {p.items
+                  .map(
+                    (item) =>
+                      `${name({ nameEn: item.vegetableName })} (${formatQty(item.quantity)})`,
+                  )
+                  .join(', ')}
+              </span>
+            </td>
+            <td data-label={t('purchases.transport')} className="money-num text-right">
+              {formatMoney(p.transportCost)}
+            </td>
+            <td>
+              <PurchaseStatusBadge purchase={p} />
+            </td>
+            <td data-main="" className="text-right font-bold">
+              <MoneyDisplay value={p.totalCost} className="text-primary" />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </DataTable>
   )
 }

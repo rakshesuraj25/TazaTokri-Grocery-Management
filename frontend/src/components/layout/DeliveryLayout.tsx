@@ -1,14 +1,14 @@
 import { Outlet, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Bike, LogOut } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { AssistantButton } from '@/features/assistant/components/AssistantButton'
-import { AssistantPanel } from '@/features/assistant/components/AssistantPanel'
-import { ThemeSwitcher } from '@/components/ThemeSwitcher'
+import { Logo } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
+import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Button } from '@/components/ui/button'
-import { useAuthStore } from '@/features/auth/store'
+import { AssistantButton, AssistantHost } from '@/features/assistant/components/AssistantButton'
 import { useLogout } from '@/features/auth/hooks'
+import { useAuthStore } from '@/features/auth/store'
 
 export function DeliveryLayout() {
   const { t } = useTranslation()
@@ -17,26 +17,23 @@ export function DeliveryLayout() {
   const displayIdentity = user?.fullName || user?.phone
 
   return (
-    <div className="delivery-theme bg-background text-foreground min-h-screen">
-      <header className="bg-card/90 border-border sticky top-0 z-40 border-b backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-4 py-2">
-          <Link
-            to="/delivery"
-            className="touch-target font-display text-primary flex items-center gap-2 text-lg font-extrabold"
-          >
-            <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg">
-              <Bike className="size-4" aria-hidden />
-            </span>
-            <span>{t('delivery.title')}</span>
+    <div className="delivery-theme bg-background text-foreground min-h-dvh">
+      <header className="bg-card border-border sticky top-0 z-40 border-b">
+        <div className="mx-auto flex h-14 max-w-[120rem] items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 2xl:px-6">
+          <Link to="/delivery" className="touch-target flex shrink-0 items-center">
+            <Logo size="sm" className="sm:hidden" wordmarkClassName="sr-only" />
+            <Logo size="sm" className="hidden sm:inline-flex" />
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <RoleSwitcher />
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="hidden lg:inline-flex">
+              <RoleSwitcher />
+            </div>
             <AssistantButton />
             <ThemeSwitcher />
             <LanguageSwitcher />
             {displayIdentity && (
-              <span className="text-muted-foreground hidden text-xs font-medium sm:inline">
+              <span className="text-muted-foreground hidden max-w-40 truncate text-sm font-medium md:inline">
                 {displayIdentity}
               </span>
             )}
@@ -45,18 +42,26 @@ export function DeliveryLayout() {
               variant="ghost"
               size="sm"
               onClick={logout}
+              title={t('common.logout')}
               className="touch-target text-muted-foreground hover:text-tomato px-2"
             >
               <LogOut className="size-4" aria-hidden />
-              <span className="sr-only sm:not-sr-only">{t('common.logout')}</span>
+              <span className="sr-only lg:not-sr-only">{t('common.logout')}</span>
             </Button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-2xl px-3.5 py-4 pb-10 sm:px-6">
+
+      {user && user.roles.length > 1 && (
+        <div className="border-border/60 bg-surface-subtle flex justify-center border-b px-3 py-1 lg:hidden">
+          <RoleSwitcher />
+        </div>
+      )}
+
+      <main>
         <Outlet />
       </main>
-      <AssistantPanel />
+      <AssistantHost />
     </div>
   )
 }

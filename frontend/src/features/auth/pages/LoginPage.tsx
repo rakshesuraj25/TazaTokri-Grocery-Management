@@ -51,15 +51,15 @@ export default function LoginPage() {
   const serverError = login.error ? toApiError(login.error) : null
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-5xl items-center px-4 py-8">
-      <div className="grid grid-cols-1 w-full items-stretch gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+    <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-5xl items-center px-4 py-6">
+      <div className="grid w-full grid-cols-1 items-stretch gap-6 lg:grid-cols-[1.05fr_0.95fr]">
         <AuthBrandPanel />
 
         <div className="mx-auto flex w-full max-w-md flex-col justify-center">
           {expired && (
             <div
               role="alert"
-              className="bg-turmeric-light text-turmeric-foreground mb-4 flex items-center gap-2 rounded-xl border border-amber-300/60 p-3 text-sm font-medium"
+              className="bg-turmeric-light text-turmeric-foreground mb-4 flex items-center gap-2 rounded-xl p-3 text-sm font-medium"
             >
               <AlertCircle className="size-5 shrink-0" aria-hidden />
               <span>{t('auth.sessionExpired')}</span>
@@ -71,7 +71,9 @@ export default function LoginPage() {
               <div className="bg-secondary mb-1 flex size-14 items-center justify-center rounded-full">
                 <LogoMark size="md" decorative />
               </div>
-              <CardTitle as="h1" className="font-organic text-2xl">{t('auth.login')}</CardTitle>
+              <CardTitle as="h1" className="font-organic text-2xl">
+                {t('auth.login')}
+              </CardTitle>
               <CardDescription>{t('auth.loginSubtitle')}</CardDescription>
             </CardHeader>
 
@@ -104,7 +106,11 @@ export default function LoginPage() {
                     {...register('phone')}
                   />
                   {errors.phone?.message && (
-                    <p id="login-phone-error" role="alert" className="text-destructive text-xs font-medium">
+                    <p
+                      id="login-phone-error"
+                      role="alert"
+                      className="text-destructive text-xs font-medium"
+                    >
                       {t(errors.phone.message, { defaultValue: errors.phone.message })}
                     </p>
                   )}
@@ -133,7 +139,11 @@ export default function LoginPage() {
                     </button>
                   </div>
                   {errors.password?.message && (
-                    <p id="login-password-error" role="alert" className="text-destructive text-xs font-medium">
+                    <p
+                      id="login-password-error"
+                      role="alert"
+                      className="text-destructive text-xs font-medium"
+                    >
                       {t(errors.password.message, { defaultValue: errors.password.message })}
                     </p>
                   )}
@@ -146,16 +156,19 @@ export default function LoginPage() {
                 <div className="text-right">
                   <Link
                     to="/forgot-password"
-                    className="text-primary text-xs font-semibold underline-offset-4 hover:underline"
+                    className="text-primary inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline"
                   >
                     {t('auth.forgotPassword', { defaultValue: 'Forgot password?' })}
                   </Link>
                 </div>
               </form>
 
-              <p className="text-muted-foreground mt-5 text-center text-sm">
+              <p className="text-muted-foreground mt-3 text-center text-sm">
                 {t('auth.noAccount')}{' '}
-                <Link to="/signup" className="text-primary font-semibold underline-offset-4 hover:underline">
+                <Link
+                  to="/signup"
+                  className="text-primary font-semibold underline-offset-4 hover:underline"
+                >
                   {t('auth.signup')}
                 </Link>
               </p>
