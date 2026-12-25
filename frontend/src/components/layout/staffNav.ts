@@ -11,6 +11,7 @@ import {
   DatabaseBackup,
   FolderTree,
   ImageIcon,
+  IndianRupee,
   LayoutDashboard,
   Megaphone,
   MessageSquareWarning,
@@ -92,6 +93,13 @@ const GROUPS: GroupDef[] = [
         icon: Tag,
         labelKey: 'nav.pricing',
         words: 'pricing prices rates bhav dar daam kimat margin किंमत दर भाव दाम रेट',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/price-suggestions',
+        icon: IndianRupee,
+        labelKey: 'nav.dailyPrices',
+        words: 'suggest suggestion daily today ai city market price rate bhav सुचवा सुझाव आजचे भाव शहर',
         ownerOnly: true,
       },
       {
