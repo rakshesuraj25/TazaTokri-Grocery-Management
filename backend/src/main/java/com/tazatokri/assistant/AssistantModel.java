@@ -15,4 +15,7 @@ public interface AssistantModel {
 
 	/** Sends one Gemini generateContent request body to the named model and returns the raw response. */
 	JsonNode generate(String name, Map<String, Object> request);
+
+	/** One vector per text, for searching by meaning. */
+	List<float[]> embed(List<String> texts);
 }

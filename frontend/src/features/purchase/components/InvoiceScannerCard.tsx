@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, CheckCircle2, ScanText, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -10,14 +10,19 @@ import { TEXTAREA_CLASS } from '@/components/formStyles'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAiStatus, useExtractPurchaseInvoice } from '@/features/ai/hooks'
+import { assistantErrorText } from '@/features/assistant/errorText'
 import type { PurchaseInvoiceDraftDto, PurchaseInvoiceDraftLineDto } from '@/features/ai/types'
 import type { VegetableResponse } from '@/features/catalog/types'
 import { useVegetableName } from '@/hooks/useVegetableName'
-import { toApiError } from '@/lib/api'
+import { cropPhoto, type CropBox } from '@/lib/cropPhoto'
 import { fmtDate } from '@/lib/dates'
 import { translateUnit } from '@/lib/i18nFormatters'
 import { formatInr } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { PhotoCropper } from './PhotoCropper'
+
+/** Starts on the middle of the bill: the name, phone and bank details are usually at the top and bottom. */
+const FIRST_BOX: CropBox = { left: 0.05, top: 0.25, right: 0.95, bottom: 0.8 }
 
 export interface VerifiedPurchaseDraftPayload {
   matchedSupplierId: number | null
@@ -45,27 +50,48 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
 
   const [expanded, setExpanded] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [box, setBox] = useState<CropBox>(FIRST_BOX)
+  const [boxChecked, setBoxChecked] = useState(false)
+  const imageRef = useRef<HTMLImageElement>(null)
   const [rawText, setRawText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState<PurchaseInvoiceDraftDto | null>(null)
   const [editableLines, setEditableLines] = useState<PurchaseInvoiceDraftLineDto[]>([])
 
-  const handleExtract = () => {
+  const handleExtract = async () => {
     setError(null)
     if (!selectedFile && !rawText.trim()) {
       setError(t('ai.invoiceInputRequired'))
       return
     }
 
+    let photo: Blob | undefined
+    if (selectedFile) {
+      try {
+        if (!imageRef.current?.naturalWidth) throw new Error('photo not loaded')
+        photo = await cropPhoto(imageRef.current, box)
+      } catch {
+        setError(t('ai.photoUnreadable'))
+        return
+      }
+    }
+
     extractInvoice.mutate(
-      { file: selectedFile, rawText },
+      { photo, rawText },
       {
         onSuccess: (res) => {
           setDraft(res)
-          setEditableLines(res.items)
+          // An amount that could not be read stays empty, so it is never taken for a real 0.
+          setEditableLines(
+            res.items.map((l) => ({
+              ...l,
+              quantity: Number(l.quantity) > 0 ? l.quantity : '',
+              ratePerUnit: Number(l.ratePerUnit) > 0 ? l.ratePerUnit : '',
+            })),
+          )
         },
         onError: (err) => {
-          setError(toApiError(err).message)
+          setError(assistantErrorText(t, err))
         },
       },
     )
@@ -94,7 +120,7 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
     setEditableLines((prev) =>
       prev.map((line, i) => {
         if (i !== idx) return line
-        const next = { ...line, [field]: val }
+        const next = { ...line, [field]: val, unclear: false }
         const q = Number(next.quantity) || 0
         const r = Number(next.ratePerUnit) || 0
         next.calculatedLineTotal = (q * r).toFixed(2)
@@ -141,7 +167,8 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
     toast.success(t('ai.draftLoadedIntoForm'))
   }
 
-  const readsPhotos = aiStatus.data?.configured !== false
+  const readsPhotos = aiStatus.data?.billPhotos === true
+  const toCheck = editableLines.filter((l) => l.unclear).length
 
   return (
     <Card data-testid="ai-invoice-scanner-card" className="space-y-4 p-4">
@@ -175,9 +202,14 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
               <Input
                 id="ai-invoice-file"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,application/pdf"
+                accept="image/jpeg,image/png,image/webp"
                 disabled={!readsPhotos}
-                onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                  setSelectedFile(e.target.files?.[0] ?? null)
+                  setBox(FIRST_BOX)
+                  setBoxChecked(false)
+                  setError(null)
+                }}
               />
               {!readsPhotos && <p className="text-muted-foreground text-sm">{t('ai.photosOff')}</p>}
             </div>
@@ -196,8 +228,37 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
             </div>
           </div>
 
-          <Button type="button" loading={extractInvoice.isPending} onClick={handleExtract}>
-            <AiSpark />
+          {selectedFile && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium" id="crop-help">
+                {t('ai.cropHelp')}
+              </p>
+              <PhotoCropper
+                file={selectedFile}
+                box={box}
+                onChange={setBox}
+                imageRef={imageRef}
+                onUnreadable={() => setError(t('ai.photoUnreadable'))}
+              />
+              <label className="flex min-h-11 items-center gap-2.5 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  checked={boxChecked}
+                  onChange={(e) => setBoxChecked(e.target.checked)}
+                  className="accent-primary size-5 shrink-0"
+                />
+                {t('ai.boxChecked')}
+              </label>
+            </div>
+          )}
+
+          <Button
+            type="button"
+            loading={extractInvoice.isPending}
+            disabled={!!selectedFile && !boxChecked}
+            onClick={() => void handleExtract()}
+          >
+            {selectedFile ? <AiSpark /> : <ScanText aria-hidden />}
             {t('ai.extractDraftBtn')}
           </Button>
 
@@ -212,17 +273,22 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
 
           {draft && (
             <div data-testid="ai-invoice-draft-review" className="space-y-3 border-t pt-4">
-              {draft.warnings.length > 0 && (
+              {(toCheck > 0 || draft.totalMismatch) && (
                 <div
                   role="alert"
                   className="bg-turmeric-light text-turmeric-foreground space-y-1 rounded-lg p-3 text-sm"
                 >
-                  {draft.warnings.map((w) => (
-                    <p key={w} className="flex items-start gap-1.5 font-medium">
-                      <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-                      <span>{w}</span>
-                    </p>
-                  ))}
+                  {[
+                    toCheck > 0 && t('ai.linesToCheck', { count: toCheck }),
+                    draft.totalMismatch && t('ai.totalsDiffer'),
+                  ]
+                    .filter((w): w is string => Boolean(w))
+                    .map((w) => (
+                      <p key={w} className="flex items-start gap-1.5 font-medium">
+                        <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                        <span>{w}</span>
+                      </p>
+                    ))}
                 </div>
               )}
 
@@ -255,7 +321,7 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
                     key={`${line.rawItemName}-${idx}`}
                     className={cn(
                       'grid grid-cols-[1fr_1fr_auto] items-center gap-2 rounded-lg border p-2.5 md:grid-cols-[1fr_1.2fr_7rem_7rem_2.75rem]',
-                      !line.matched && 'border-turmeric bg-turmeric-light/30',
+                      (!line.matched || line.unclear) && 'border-turmeric bg-turmeric-light/30',
                     )}
                   >
                     <div className="min-w-0 max-md:col-span-3">
@@ -266,6 +332,11 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
                       {!line.matched && (
                         <Badge variant="warning" className="ml-1.5">
                           {t('ai.notMatched')}
+                        </Badge>
+                      )}
+                      {line.unclear && (
+                        <Badge variant="warning" className="ml-1.5">
+                          {t('ai.checkLine')}
                         </Badge>
                       )}
                     </div>
@@ -310,9 +381,6 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
                     >
                       <Trash2 className="size-4" aria-hidden />
                     </button>
-                    {line.note && (
-                      <p className="text-muted-foreground col-span-full text-xs">{line.note}</p>
-                    )}
                   </div>
                 ))}
               </div>
