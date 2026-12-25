@@ -111,7 +111,7 @@ class BuyListTests {
 
 	@Test
 	void onlyTheOwnerCanSeeTheBuyList() throws NoSuchMethodException {
-		PreAuthorize rule = BuyListController.class.getMethod("buyList", int.class).getAnnotation(PreAuthorize.class);
+		PreAuthorize rule = BuyListController.class.getMethod("buyList", int.class, int.class).getAnnotation(PreAuthorize.class);
 		assertEquals("hasRole('OWNER')", rule.value());
 	}
 }

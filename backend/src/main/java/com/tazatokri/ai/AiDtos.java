@@ -11,14 +11,23 @@ public final class AiDtos {
 	private AiDtos() {
 	}
 
-	/** Whether bill photos may be read now, and how large one may be. */
-	public record AiStatusResponse(boolean billPhotos, long maxUploadBytes) {
+	/** Whether bill photos may be read now, how large one may be, and how well the last ones were read. */
+	public record AiStatusResponse(boolean billPhotos, long maxUploadBytes, PhotoScore photoScore) {
+	}
+
+	/** Lines on the last checked bills, and how many of them the photo reader had right. */
+	public record PhotoScore(int bills, int lines, int right) {
+	}
+
+	public record PhotoCheckedRequest(int lines, int right) {
 	}
 
 	public record RawTextExtractRequest(String rawText) {
 	}
 
+	/** {@code readId} is set for a photo, so the app can say later how many lines were right. */
 	public record PurchaseInvoiceDraftDto(
+			Long readId,
 			String supplierName,
 			Long matchedSupplierId,
 			LocalDate invoiceDate,

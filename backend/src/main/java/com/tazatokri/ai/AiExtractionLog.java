@@ -56,6 +56,13 @@ public class AiExtractionLog {
 	@Column(name = "matched_lines_count", nullable = false)
 	private int matchedLinesCount;
 
+	/** Filled in when the purchase is saved: lines on the bill, and lines the photo reader had right. */
+	@Column(name = "lines_checked")
+	private Integer linesChecked;
+
+	@Column(name = "lines_right")
+	private Integer linesRight;
+
 	@Column(name = "warning_message", length = 500)
 	private String warningMessage;
 

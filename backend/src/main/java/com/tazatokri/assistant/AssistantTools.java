@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.tazatokri.ai.CustomerListService;
@@ -22,6 +23,7 @@ import com.tazatokri.delivery.DeliveryOrderResponse;
 import com.tazatokri.delivery.DeliveryRules;
 import com.tazatokri.delivery.DeliveryService;
 import com.tazatokri.inventory.BuyListService;
+import com.tazatokri.pricing.PriceEffectService;
 import com.tazatokri.mandi.MandiPriceService;
 import com.tazatokri.order.OrderFlowService;
 import com.tazatokri.order.OrderResponse;
@@ -75,6 +77,7 @@ public class AssistantTools {
 	private final CustomerListService listReader;
 	private final GuideService guide;
 	private final Clock clock;
+	private PriceEffectService priceEffect;
 
 	public AssistantTools(DaySummaryService daySummary, MissedSalesService missedSales, ReportService reports,
 			BuyListService buyList, TrendingService trending, BoughtTogetherService together,
@@ -101,6 +104,11 @@ public class AssistantTools {
 		this.clock = clock;
 	}
 
+	@Autowired(required = false)
+	void setPriceEffect(PriceEffectService priceEffect) {
+		this.priceEffect = priceEffect;
+	}
+
 	private static Map<String, Object> noParams() {
 		return Map.of("type", "object", "properties", Map.of());
 	}
@@ -121,7 +129,8 @@ public class AssistantTools {
 			new Tool("today_summary", "Today's sales so far vs yesterday, counter bills, online orders, top seller, most wasted, wastage cost, profit after wastage, and warnings (cash difference, cancelled bills, sold below cost, slow movers, negative stock).", noParams(), OWNER),
 			new Tool("missed_sales", "Sales missed in a month: packed short, not packed, cancelled by shop or customer, payment ran out of time, days a vegetable was switched off, complaints. Per vegetable in rupees.", params("month", "string", "Month as YYYY-MM. Leave empty for this month."), OWNER),
 			new Tool("vegetable_profit", "Per vegetable for the last N days: quantity sold, revenue, estimated cost, gross profit, margin, wastage and net profit; loss-making items marked.", params("days", "integer", "7 or 30. Default 7."), OWNER),
-			new Tool("buy_list", "Tomorrow's suggested purchase list grouped by the cheapest supplier, from expected demand and current stock.", noParams(), OWNER),
+			new Tool("buy_list", "Tomorrow's suggested purchase list grouped by the cheapest supplier, from expected demand and current stock. Also the festivals and fasting days of the next 10 days with the vegetables people usually buy for them.", noParams(), OWNER),
+			new Tool("price_effect", "Per vegetable, its cheaper days against its dearer days in the last 90 days: price, amount sold per day and what was left after the buying cost. Say that it shows what went together, not a proven cause. Vegetables with too few days are only counted.", noParams(), OWNER),
 			new Tool("trending", "Vegetables selling clearly more this week than in the three weeks before.", noParams(), SHOP),
 			new Tool("bought_together", "Pairs of vegetables most often bought in the same order in the last 90 days.", noParams(), OWNER),
 			new Tool("quiet_regulars", "How many regular customers are overdue compared with their own usual gap between orders. Names and phones are not given; the owner sees them on the Marketing page.", noParams(), OWNER),
@@ -151,6 +160,7 @@ public class AssistantTools {
 			case "missed_sales" -> missedSalesFor(text(args, "month"));
 			case "vegetable_profit" -> vegetableProfit(number(args, "days", 7));
 			case "buy_list" -> buyList.tomorrow(1);
+			case "price_effect" -> priceEffect == null ? Map.of("error", "not available") : priceEffect.report();
 			case "trending" -> trendingNow();
 			case "bought_together" -> together.topPairs();
 			case "quiet_regulars" -> quietCount();

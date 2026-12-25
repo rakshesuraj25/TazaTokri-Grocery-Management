@@ -6,6 +6,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.tazatokri.ai.AiDtos.AiStatusResponse;
+import com.tazatokri.ai.AiDtos.PhotoCheckedRequest;
 import com.tazatokri.ai.AiDtos.PurchaseInvoiceDraftDto;
 import com.tazatokri.ai.AiDtos.QuickSaleDraftDto;
 import com.tazatokri.ai.AiDtos.RawTextExtractRequest;
@@ -39,6 +41,11 @@ public class AiAssistantController {
 	@PostMapping(value = "/bill-photo/read", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public PurchaseInvoiceDraftDto readBillPhoto(@RequestParam("photo") MultipartFile photo, Authentication auth) {
 		return service.readBillPhoto(readFileBytes(photo), photo.getContentType(), actor(auth));
+	}
+
+	@PostMapping("/bill-photo/{readId}/checked")
+	public void billPhotoChecked(@PathVariable Long readId, @RequestBody PhotoCheckedRequest req, Authentication auth) {
+		service.photoChecked(readId, req.lines(), req.right(), actor(auth));
 	}
 
 	@PostMapping(value = "/purchase-invoice/extract-text", consumes = MediaType.APPLICATION_JSON_VALUE)

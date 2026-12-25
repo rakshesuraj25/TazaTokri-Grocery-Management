@@ -1,5 +1,7 @@
 package com.tazatokri.pricing;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +17,18 @@ public interface VegetablePriceRepository extends JpaRepository<VegetablePrice, 
     Optional<VegetablePrice> findFirstByVegetableIdOrderByIdDesc(Long vegetableId);
 
     Page<VegetablePrice> findByVegetableId(Long vegetableId, Pageable pageable);
+
+    interface PriceSet {
+        Long getVegetableId();
+        BigDecimal getPrice();
+        LocalDateTime getSetAt();
+    }
+
+    @Query("""
+           select p.vegetable.id as vegetableId, p.pricePerUnit as price, p.createdAt as setAt
+           from VegetablePrice p where p.createdAt < :to order by p.id
+           """)
+    List<PriceSet> allSetBefore(@Param("to") LocalDateTime to);
 
     // newest row per vegetable; ids only grow, so max(id) = latest
     @Query("""
