@@ -72,9 +72,13 @@ class CustomerOrdersAndBasketRegressionTests {
 
     @Test
     void customerOrderRepositoryUsesTwoPhasePaginationWithoutEntityGraphOnPageable() throws Exception {
-        Method findIds = CustomerOrderRepository.class.getMethod("findIdsByCustomerId", Long.class, Pageable.class);
-        assertNull(findIds.getAnnotation(EntityGraph.class),
-                "Paginated ID query must not attach @EntityGraph to avoid Hibernate 7 TiDB derived-table alias SQL");
+        for (Method findIds : List.of(
+                CustomerOrderRepository.class.getMethod("findIdsByCustomerId", Long.class, Pageable.class),
+                CustomerOrderRepository.class.getMethod("findIdsWithVegetables", Long.class, Collection.class, Pageable.class),
+                CustomerOrderRepository.class.getMethod("findIdsByNumberLike", Long.class, String.class, Pageable.class))) {
+            assertNull(findIds.getAnnotation(EntityGraph.class),
+                    "Paginated ID query must not attach @EntityGraph to avoid Hibernate 7 TiDB derived-table alias SQL");
+        }
 
         Method findDetails = CustomerOrderRepository.class.getMethod("findWithDetailsByIdIn", Collection.class);
         EntityGraph eg = findDetails.getAnnotation(EntityGraph.class);

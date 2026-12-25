@@ -16,7 +16,7 @@ import { useAuthStore } from '@/features/auth/store'
 import { addMoney, dec, formatPrice, mulMoney, sumMoney } from '@/lib/money'
 import { toApiError } from '@/lib/api'
 import { useCashLimit, usePlaceOrder } from '../hooks'
-import type { IfUnavailable, OrderPaymentMethod } from '../types'
+import { DEFAULT_IF_UNAVAILABLE, type OrderPaymentMethod } from '../types'
 import {
   CheckoutAddressStep,
   CheckoutBillCard,
@@ -33,6 +33,8 @@ export default function CheckoutPage() {
   const items = useCartStore((s) => s.items)
   const combos = useCartStore((s) => s.combos)
   const clientRef = useCartStore((s) => s.clientRef)
+  const ifUnavailable = useCartStore((s) => s.ifUnavailable)
+  const setIfUnavailable = useCartStore((s) => s.setIfUnavailable)
   const clearCart = useCartStore((s) => s.clearCart)
 
   const addresses = useCustomerAddresses()
@@ -45,7 +47,6 @@ export default function CheckoutPage() {
   const [step, setStep] = useState<CheckoutStep>(1)
   const [selectedAddressId, setSelectedAddressId] = useState<string>('')
   const [paymentMethod, setPaymentMethod] = useState<OrderPaymentMethod>('COD')
-  const [ifUnavailable, setIfUnavailable] = useState<IfUnavailable>('REMOVE')
   const [onlineDisabled, setOnlineDisabled] = useState(false)
   const [addAddrOpen, setAddAddrOpen] = useState(false)
   const [redeemPointsInput, setRedeemPointsInput] = useState<string>('')
@@ -183,7 +184,7 @@ export default function CheckoutPage() {
           : {}),
         ...(redeemPoints > 0 && !redeemError ? { redeemPoints } : {}),
         ...(appliedPromo ? { promoCode: appliedPromo.code } : {}),
-        ifUnavailable,
+        ifUnavailable: ifUnavailable ?? DEFAULT_IF_UNAVAILABLE,
       },
       {
         onSuccess: (order) => {

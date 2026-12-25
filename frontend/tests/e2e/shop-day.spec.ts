@@ -23,7 +23,11 @@ const TOMATO = {
   ],
 }
 
-async function signIn(page: Page, role: 'OWNER' | 'STAFF', answers: Record<string, unknown> = {}) {
+async function signIn(
+  page: Page,
+  role: 'OWNER' | 'STAFF' | 'CUSTOMER',
+  answers: Record<string, unknown> = {},
+) {
   // Anything a test does not care about gets an empty answer instead of a real server.
   await page.route(/\/api\//, (route) => json(route, []))
   await page.route('**/api/assistant/status*', (route) =>
@@ -48,7 +52,7 @@ async function signIn(page: Page, role: 'OWNER' | 'STAFF', answers: Record<strin
   await page.getByRole('textbox', { name: /phone/i }).fill('9000000001')
   await page.getByLabel(/^password$/i).fill('sample-password')
   await page.getByRole('button', { name: /log in/i }).click()
-  await expect(page).toHaveURL(/\/staff\//)
+  await expect(page).toHaveURL(role === 'CUSTOMER' ? /\/shop/ : /\/staff\//)
 }
 
 const saved = (id: number) => ({
@@ -163,6 +167,66 @@ test('staff cannot open the pages with the shop’s profit', async ({ page }) =>
     await page.goto(path)
     await expect(page).toHaveURL(/\/403/)
   }
+})
+
+test('a customer says in the cart what to do when a vegetable runs out, and finds an old order', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  const placed: { ifUnavailable: string }[] = []
+  const past = (id: number, vegetableName: string) => ({
+    id,
+    status: 'DELIVERED',
+    paymentMethod: 'COD',
+    deliveryDate: '2026-12-01',
+    estimatedTotal: '80.00',
+    finalTotal: '80.00',
+    createdAt: '2026-12-01T09:00:00',
+    items: [{ vegetableId: id, vegetableName, quantity: '1.000' }],
+  })
+  await signIn(page, 'CUSTOMER', {
+    '/api/public/vegetables': [TOMATO],
+    '/api/public/store-settings': {
+      storeOpen: true,
+      cutoffTime: '18:00',
+      minOrder: 0,
+      deliveryFee: 30,
+      freeDeliveryAbove: 300,
+      pincodes: ['411026'],
+    },
+    '/api/customer/addresses': [
+      { id: 1, label: 'Home', line1: 'Test Lane 1', pincode: '411026', defaultAddress: true },
+    ],
+    '/api/customer/orders/cash-limit': { left: null },
+    '/api/my/loyalty': { enabled: false, balance: 0 },
+  })
+  await page.route(/\/api\/customer\/orders(\?.*)?$/, (route) => {
+    if (route.request().method() === 'POST') {
+      placed.push(route.request().postDataJSON())
+      return json(route, past(503, 'Tomato'), 201)
+    }
+    const words = new URL(route.request().url()).searchParams.get('q')
+    return json(route, words === 'भेंडी' ? [past(501, 'Okra')] : [past(502, 'Tomato')])
+  })
+  const choices = page.getByRole('radiogroup', { name: 'If a vegetable runs out' })
+
+  await page.goto('/shop')
+  await page.getByRole('button', { name: /^add/i }).first().click()
+  await page.locator('[data-cart-target]:visible').first().click()
+  await choices.getByRole('radio', { name: /^Call me/ }).click()
+  await page.getByRole('button', { name: 'Proceed to checkout' }).click()
+
+  await expect(page).toHaveURL(/\/shop\/checkout/)
+  await expect(choices.getByRole('radio')).toHaveCount(1)
+  await expect(choices.getByRole('radio', { name: /^Call me/ })).toBeChecked()
+  await page.getByRole('button', { name: /place order/i }).click()
+  await expect.poll(() => placed.map((order) => order.ifUnavailable)).toEqual(['CALL'])
+
+  await page.goto('/shop/orders')
+  await expect(page.getByRole('heading', { name: '#502' })).toBeVisible()
+  await page.getByRole('searchbox').fill('भेंडी')
+  await expect(page.getByRole('heading', { name: '#501' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '#502' })).toBeHidden()
 })
 
 test('customer pages fit a small phone in all three languages', async ({ page }) => {
