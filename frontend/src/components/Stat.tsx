@@ -1,31 +1,22 @@
-import { Children, type ReactNode } from 'react'
+import { Children, createContext, useContext, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
+import type { SectionTone } from '@/lib/sectionTone'
 import { cn } from '@/lib/utils'
 import { STAT_GRID_COLS } from './statGridCols'
 
 export type StatTone = 'neutral' | 'positive' | 'warning' | 'danger'
 
-const TONE_ACCENT: Record<StatTone, string> = {
-  neutral: 'text-foreground',
-  positive: 'text-primary',
-  warning: 'text-turmeric-foreground',
-  danger: 'text-tomato',
+/** Green, yellow and orange always mean good, watch out and act now. */
+const MEANING: Record<Exclude<StatTone, 'neutral'>, SectionTone> = {
+  positive: 'leaf',
+  warning: 'turmeric',
+  danger: 'tomato',
 }
 
-const TONE_EDGE: Record<StatTone, string> = {
-  neutral: 'before:bg-border',
-  positive: 'before:bg-primary',
-  warning: 'before:bg-turmeric',
-  danger: 'before:bg-tomato',
-}
-
-const ICON_BG: Record<StatTone, string> = {
-  neutral: 'bg-muted text-muted-foreground',
-  positive: 'bg-sage text-primary',
-  warning: 'bg-turmeric-light text-turmeric-foreground',
-  danger: 'bg-tomato-light text-tomato',
-}
+/** Cards without a meaning take turns through the other colours, so a row is easy to tell apart. */
+const PLAIN_HUES: SectionTone[] = ['water', 'brinjal', 'soil']
+const PlainHue = createContext<SectionTone>('water')
 
 export interface StatProps {
   label: string
@@ -42,8 +33,9 @@ export interface StatProps {
 }
 
 /**
- * One key number in a frame. All cards in a StatGrid have the same height, and the number shrinks with
- * the card so large amounts stay on one line. Only cards that can be pressed react to the pointer.
+ * One key number: a low coloured card with the icon beside it. All cards in a StatGrid have the same
+ * height, and the number shrinks with the card so large amounts stay on one line. Only cards that can
+ * be pressed react to the pointer.
  */
 export function Stat({
   label,
@@ -56,73 +48,61 @@ export function Stat({
   to,
   className,
 }: StatProps) {
+  const plainHue = useContext(PlainHue)
+  const hue = tone === 'neutral' ? plainHue : MEANING[tone]
   const pressable = Boolean(onClick || to)
   const frame = cn(
-    'bg-card text-card-foreground border-border/80 @container relative flex h-full w-full overflow-hidden rounded-xl border text-left shadow-[var(--shadow-card)]',
-    'before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-r-full before:content-[""]',
-    TONE_EDGE[tone],
+    'bg-tone-light text-tone-ink border-tone/30 @container relative flex h-full w-full overflow-hidden rounded-xl border text-left',
     pressable && 'card-press',
-    active && 'border-primary bg-sage/50 ring-primary/20 ring-2',
+    active && 'border-tone ring-tone/40 ring-2',
     className,
   )
 
   const several = Array.isArray(value)
   const content = (
-    <div className="flex w-full min-w-0 flex-col gap-1 py-3 pr-3 pl-4 @[13rem]:py-3.5 @[13rem]:pr-4 @[13rem]:pl-5">
-      <div className="flex min-h-9 items-start justify-between gap-2">
-        <p className="text-muted-foreground line-clamp-2 min-w-0 self-center text-xs leading-snug font-semibold break-words">
+    <div className="flex w-full min-w-0 items-center gap-3 px-3 py-2.5">
+      {icon && (
+        <span
+          aria-hidden
+          className="bg-card text-tone hidden size-9 shrink-0 items-center justify-center rounded-lg @[12.5rem]:flex [&_svg]:size-4.5"
+        >
+          {icon}
+        </span>
+      )}
+      <div className={cn('min-w-0 flex-1', to && 'pr-4')}>
+        <p className="line-clamp-2 text-xs leading-snug font-semibold break-words">
+          {icon && (
+            <span
+              aria-hidden
+              className="text-tone mr-1.5 inline-block align-[-0.15em] @[12.5rem]:hidden [&_svg]:size-3.5"
+            >
+              {icon}
+            </span>
+          )}
           {label}
         </p>
-        {icon && (
-          <span
-            aria-hidden
-            className={cn(
-              'hidden size-9 shrink-0 items-center justify-center rounded-lg @[10rem]:flex [&_svg]:size-4.5',
-              ICON_BG[tone],
-            )}
-          >
-            {icon}
-          </span>
+        {several ? (
+          <ul className="money-num font-display text-foreground text-sm leading-tight font-bold @[13rem]:text-base">
+            {value.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="money-num font-display text-foreground text-base leading-tight font-extrabold break-words @[10rem]:text-lg @[13rem]:text-xl">
+            {value}
+          </p>
         )}
+        {hint && <div className="mt-0.5 text-xs leading-snug break-words">{hint}</div>}
       </div>
-      {several ? (
-        <ul
-          className={cn(
-            'money-num font-display space-y-0.5 text-base leading-tight font-bold @[13rem]:text-lg',
-            TONE_ACCENT[tone],
-          )}
-        >
-          {value.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      ) : (
-        <p
-          className={cn(
-            'money-num font-display text-lg leading-tight font-extrabold break-words @[11rem]:text-xl @[14rem]:text-2xl',
-            TONE_ACCENT[tone],
-          )}
-        >
-          {value}
-        </p>
-      )}
-      {hint && (
-        <div className={cn('text-muted-foreground text-xs leading-snug break-words', to && 'pr-5')}>
-          {hint}
-        </div>
-      )}
       {to && (
-        <ChevronRight
-          className="text-muted-foreground/70 absolute right-3 bottom-3 size-4"
-          aria-hidden
-        />
+        <ChevronRight className="absolute top-1/2 right-2 size-4 -translate-y-1/2" aria-hidden />
       )}
     </div>
   )
 
   if (to) {
     return (
-      <Link to={to} data-testid="stat-card" className={frame}>
+      <Link to={to} data-testid="stat-card" data-tone={hue} className={frame}>
         {content}
       </Link>
     )
@@ -132,6 +112,7 @@ export function Stat({
       <button
         type="button"
         data-testid="stat-card"
+        data-tone={hue}
         onClick={onClick}
         aria-pressed={active}
         className={frame}
@@ -141,7 +122,7 @@ export function Stat({
     )
   }
   return (
-    <div data-testid="stat-card" className={frame}>
+    <div data-testid="stat-card" data-tone={hue} className={frame}>
       {content}
     </div>
   )
@@ -149,7 +130,8 @@ export function Stat({
 
 /** Lines up Stat cards: same width, same height, and an odd last card fills the row on phones. */
 export function StatGrid({ children, className }: { children: ReactNode; className?: string }) {
-  const count = Children.toArray(children).length
+  const cards = Children.toArray(children)
+  const count = cards.length
   return (
     <div
       data-testid="stat-grid"
@@ -160,7 +142,11 @@ export function StatGrid({ children, className }: { children: ReactNode; classNa
         className,
       )}
     >
-      {children}
+      {cards.map((card, i) => (
+        <PlainHue.Provider key={i} value={PLAIN_HUES[i % PLAIN_HUES.length]}>
+          {card}
+        </PlainHue.Provider>
+      ))}
     </div>
   )
 }

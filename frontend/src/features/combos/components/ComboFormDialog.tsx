@@ -144,7 +144,7 @@ export function ComboFormDialog({
                 id="combo-name-en"
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value)}
-                placeholder="Daily Cooking Combo"
+                placeholder={t('combos.nameExample')}
               />
             </Field>
             <Field id="combo-name-mr" label={t('staff.catalog.nameMr')}>

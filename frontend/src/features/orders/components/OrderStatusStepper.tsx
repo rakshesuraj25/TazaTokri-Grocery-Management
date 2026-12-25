@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Check, Clock, XCircle } from 'lucide-react'
+import { Bike, Check, Clock, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { OrderStatus } from '../types'
 
@@ -57,13 +57,24 @@ export function OrderStatusStepper({ status }: { status: OrderStatus }) {
                   )}
                 />
               )}
+              {step === 'DELIVERED' && status === 'OUT_FOR_DELIVERY' && (
+                <span
+                  aria-hidden
+                  data-testid="order-on-the-way"
+                  className="absolute -top-2 right-1/2 h-5 w-full px-3.5 motion-reduce:hidden"
+                >
+                  <span className="relative block h-full">
+                    <Bike className="animate-ride text-primary absolute top-0 size-5" />
+                  </span>
+                </span>
+              )}
               <span
                 className={cn(
                   'relative z-1 flex size-6.5 items-center justify-center rounded-full border text-xs font-bold',
                   completed
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'bg-card text-muted-foreground border-border',
-                  current && 'ring-primary/25 ring-4',
+                  current && (status === 'DELIVERED' ? 'ring-primary/25 ring-4' : 'animate-halo'),
                 )}
               >
                 {completed ? <Check className="size-3.5" aria-hidden /> : idx + 1}

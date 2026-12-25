@@ -16,6 +16,7 @@ import { useShopContact } from '@/features/shop-contact/hooks'
 import { pickName } from '@/hooks/useVegetableName'
 import { todayIST } from '@/lib/dates'
 import { formatPrice } from '@/lib/money'
+import { cn } from '@/lib/utils'
 import { drawPoster, POSTER_MAX_ITEMS } from '../drawPoster'
 
 const LANGUAGES = [
@@ -34,7 +35,14 @@ function sellable(list: PublicVegetable[] | undefined) {
     .sort((a, b) => Number(b.arrivedToday ?? false) - Number(a.arrivedToday ?? false))
 }
 
-/** Today's prices as one picture for WhatsApp Status. */
+/** As few pictures as possible, about equally full: 30 vegetables make two of 15, not 24 and 6. */
+function intoPictures<T>(items: T[]): T[][] {
+  const pictures = Math.ceil(items.length / POSTER_MAX_ITEMS)
+  const size = Math.ceil(items.length / Math.max(1, pictures))
+  return Array.from({ length: pictures }, (_, i) => items.slice(i * size, (i + 1) * size))
+}
+
+/** Today's prices as pictures for WhatsApp Status: one for up to 24 vegetables, more when there are more. */
 export default function PricePosterPage() {
   const { t, i18n } = useTranslation()
   const vegetables = usePublicVegetables()
@@ -43,85 +51,90 @@ export default function PricePosterPage() {
   const [language, setLanguage] = useState<PosterLanguage>(
     () => LANGUAGES.find((l) => i18n.language.startsWith(l.value))?.value ?? 'en',
   )
-  /** Null until the owner changes something: then the first ones that fit. */
+  /** Null until the owner changes something: every vegetable in stock. */
   const [picked, setPicked] = useState<number[] | null>(null)
-  const [poster, setPoster] = useState<{ blob: Blob; url: string } | null>(null)
+  const [posters, setPosters] = useState<{ blob: Blob; url: string }[]>([])
   const [failed, setFailed] = useState(false)
 
-  const chosen = useMemo(
-    () => picked ?? list.slice(0, POSTER_MAX_ITEMS).map((v) => v.id),
-    [picked, list],
-  )
+  const chosen = useMemo(() => picked ?? list.map((v) => v.id), [picked, list])
   const items = useMemo(() => list.filter((v) => chosen.includes(v.id)), [list, chosen])
   const whatsapp = contact?.whatsapp || contact?.phone || null
 
   useEffect(() => {
     if (items.length === 0) return
     let current = true
-    let url = ''
+    let urls: string[] = []
     const draw = async () => {
       await i18n.loadLanguages(language)
       const say = i18n.getFixedT(language)
-      const blob = await drawPoster(
-        items.map((v) => ({
-          name: pickName(v, language),
-          price: `${formatPrice(v.pricePerUnit)} / ${say(`units.${v.baseUnit}`)}`,
-          photo: resolveVegetableImage(v.nameEn, v.imageUrl) || undefined,
-        })),
-        {
-          shop: say('app.name'),
-          title: say('pricePoster.heading'),
-          date: new Intl.DateTimeFormat(DATE_TAG[language], {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          }).format(new Date(`${todayIST()}T12:00:00`)),
-          footer: [
-            say('pricePoster.orderAt', { site: window.location.host }),
-            ...(whatsapp ? [`WhatsApp: ${whatsapp}`] : []),
-          ],
-        },
-      )
-      if (!current) return
-      url = URL.createObjectURL(blob)
-      setPoster({ blob, url })
+      const date = new Intl.DateTimeFormat(DATE_TAG[language], {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }).format(new Date(`${todayIST()}T12:00:00`))
+      const pictures = intoPictures(items)
+      const blobs: Blob[] = []
+      for (const [i, part] of pictures.entries()) {
+        blobs.push(
+          await drawPoster(
+            part.map((v) => ({
+              name: pickName(v, language),
+              price: `${formatPrice(v.pricePerUnit)} / ${say(`units.${v.baseUnit}`)}`,
+              photo: resolveVegetableImage(v.nameEn, v.imageUrl) || undefined,
+            })),
+            {
+              shop: say('app.name'),
+              title: say('pricePoster.heading'),
+              date: pictures.length > 1 ? `${date} · ${i + 1}/${pictures.length}` : date,
+              footer: [
+                say('pricePoster.orderAt', { site: window.location.host }),
+                ...(whatsapp ? [`WhatsApp: ${whatsapp}`] : []),
+              ],
+            },
+          ),
+        )
+        if (!current) return
+      }
+      urls = blobs.map((blob) => URL.createObjectURL(blob))
+      setPosters(blobs.map((blob, i) => ({ blob, url: urls[i] })))
       setFailed(false)
     }
     draw().catch(() => current && setFailed(true))
     return () => {
       current = false
-      if (url) URL.revokeObjectURL(url)
+      urls.forEach((url) => URL.revokeObjectURL(url))
     }
   }, [items, language, whatsapp, i18n])
 
-  const fileName = `tazatokri-${todayIST()}.jpg`
   const share = async () => {
-    if (!poster) return
-    const file = new File([poster.blob], fileName, { type: 'image/jpeg' })
-    if (navigator.canShare?.({ files: [file] })) {
+    if (posters.length === 0) return
+    const files = posters.map(
+      ({ blob }, i) =>
+        new File([blob], `tazatokri-${todayIST()}${posters.length > 1 ? `-${i + 1}` : ''}.jpg`, {
+          type: 'image/jpeg',
+        }),
+    )
+    if (navigator.canShare?.({ files })) {
       try {
-        await navigator.share({ files: [file] })
+        await navigator.share({ files })
       } catch (err) {
         if ((err as Error).name !== 'AbortError') toast.error(t('pricePoster.failed'))
       }
       return
     }
-    const link = document.createElement('a')
-    link.href = poster.url
-    link.download = fileName
-    link.click()
+    posters.forEach(({ url }, i) => {
+      const link = document.createElement('a')
+      link.href = url
+      link.download = files[i].name
+      link.click()
+    })
     toast.success(t('pricePoster.saved'))
   }
   const canShare = typeof navigator.canShare === 'function'
 
-  const toggle = (id: number) => {
-    if (chosen.includes(id)) return setPicked(chosen.filter((x) => x !== id))
-    if (chosen.length >= POSTER_MAX_ITEMS) {
-      toast.info(t('pricePoster.full', { max: POSTER_MAX_ITEMS }))
-      return
-    }
-    setPicked([...chosen, id])
-  }
+  const toggle = (id: number) =>
+    setPicked(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id])
+  const fresh = list.filter((v) => v.arrivedToday)
 
   return (
     <PageShell>
@@ -152,17 +165,40 @@ export default function PricePosterPage() {
               <ErrorState title={t('pricePoster.failed')} />
             ) : items.length === 0 ? (
               <EmptyState compact title={t('pricePoster.chooseOne')} />
-            ) : poster ? (
-              <img
-                src={poster.url}
-                alt={t('pricePoster.preview')}
-                className="border-border mx-auto aspect-[9/16] w-full max-w-72 rounded-xl border"
-                data-testid="poster-image"
-              />
+            ) : posters.length > 0 ? (
+              <ul className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto">
+                {posters.map(({ url }, i) => {
+                  const label = t('pricePoster.picture', { n: i + 1, total: posters.length })
+                  return (
+                    <li
+                      key={url}
+                      className={cn(
+                        'mx-auto w-full max-w-72 shrink-0 snap-center',
+                        posters.length > 1 && 'w-[88%]',
+                      )}
+                    >
+                      {posters.length > 1 && (
+                        <p className="text-muted-foreground mb-1 text-center text-xs font-semibold">
+                          {label}
+                        </p>
+                      )}
+                      <img
+                        src={url}
+                        alt={posters.length > 1 ? label : t('pricePoster.preview')}
+                        className="border-border aspect-[9/16] w-full rounded-xl border"
+                        data-testid="poster-image"
+                      />
+                    </li>
+                  )
+                })}
+              </ul>
             ) : (
               <div className="skeleton mx-auto aspect-[9/16] w-full max-w-72 rounded-xl" />
             )}
-            <Button onClick={() => void share()} disabled={!poster || items.length === 0 || failed}>
+            <Button
+              onClick={() => void share()}
+              disabled={posters.length === 0 || items.length === 0 || failed}
+            >
               {canShare ? <Share2 aria-hidden /> : <Download aria-hidden />}
               {t(canShare ? 'pricePoster.share' : 'pricePoster.download')}
             </Button>
@@ -173,10 +209,28 @@ export default function PricePosterPage() {
             title={t('pricePoster.choose')}
             description={t('pricePoster.chooseHint', {
               count: items.length,
+              pictures: Math.ceil(items.length / POSTER_MAX_ITEMS),
               max: POSTER_MAX_ITEMS,
             })}
             icon={<ListChecks className="text-primary" aria-hidden />}
           >
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={() => setPicked(null)}>
+                {t('pricePoster.selectAll')} ({list.length})
+              </Button>
+              {fresh.length > 0 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setPicked(fresh.map((v) => v.id))}
+                >
+                  {t('pricePoster.fresh')} ({fresh.length})
+                </Button>
+              )}
+              <Button size="sm" variant="outline" onClick={() => setPicked([])}>
+                {t('pricePoster.selectNone')}
+              </Button>
+            </div>
             <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 md:max-lg:grid-cols-1">
               {list.map((v) => (
                 <label

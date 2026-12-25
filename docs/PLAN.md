@@ -55,7 +55,8 @@ Never send passwords or keys in chat. You type them into the website yourself.
 - [x] 7.3 Crash alerts through Sentry's free plan
 - [x] 7.4 Privacy, terms, refund and contact pages in three languages
 - [x] 7.5 Other websites cannot embed ours
-- [ ] 7.6 Health check set in Render, for safer releases (one setting; done at the release, with your yes)
+- [x] 7.6 Health check in Render is `/actuator/health/liveness` (was `/actuator/health`, which also asks the database: a
+  short database problem would have restarted the app)
 
 **Phase 8: Correct stock**
 

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { getOfflineBills } from '@/features/sales/offlineBills'
 import { authApi } from './api'
+import { greetingFor } from './greeting'
 import { normalizeRoles, postLoginPath } from './roles'
 import { useAuthStore } from './store'
 import type { ChangePasswordRequest, LoginRequest, MeResponse, SignupRequest } from './types'
@@ -42,7 +43,7 @@ export function useLogin(next?: string | null) {
         phone: vars.phone,
         roles,
       })
-      toast.success(t('auth.loginSuccess'))
+      toast.success(greetingFor(t, res.fullName))
       navigate(postLoginPath(roles, next), { replace: true })
     },
   })

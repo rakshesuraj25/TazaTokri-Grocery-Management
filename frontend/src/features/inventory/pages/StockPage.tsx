@@ -210,10 +210,7 @@ export default function StockPage() {
       <PageHeader
         title={t('staff.stock.title')}
         count={rawItems.length}
-        breadcrumbs={[
-          { label: t('staff.groups.products'), to: '/staff/catalog' },
-          { label: t('staff.stock.title') },
-        ]}
+        breadcrumbs={[{ label: t('staff.groups.stock') }, { label: t('staff.stock.title') }]}
         tabs={<ProductsTabs />}
         actions={
           <>

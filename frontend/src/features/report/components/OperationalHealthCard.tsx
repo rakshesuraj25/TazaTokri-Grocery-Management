@@ -8,6 +8,7 @@ export function OperationalHealthCard() {
   const { t } = useTranslation()
   const healthQuery = useOperationalHealth()
   const health = healthQuery.data
+  const onOff = (name: string, on: boolean) => t(on ? 'ops.on' : 'ops.off', { name })
 
   if (!health) {
     return null
@@ -75,25 +76,25 @@ export function OperationalHealthCard() {
             </span>
             <div className="mt-0.5 flex flex-wrap gap-1">
               <Badge variant="outline" className="text-[10px]">
-                POD: {health.providers.proofStorageProvider}
+                {t('ops.photos', { place: health.providers.proofStorageProvider })}
               </Badge>
               <Badge
                 variant={health.providers.whatsappCloudConfigured ? 'success' : 'secondary'}
                 className="text-[10px]"
               >
-                WA Cloud: {health.providers.whatsappCloudConfigured ? 'ON' : 'OFF'}
+                {onOff('WhatsApp', health.providers.whatsappCloudConfigured)}
               </Badge>
               <Badge
                 variant={health.providers.geminiAiConfigured ? 'success' : 'secondary'}
                 className="text-[10px]"
               >
-                Gemini: {health.providers.geminiAiConfigured ? 'ON' : 'LOCAL'}
+                {onOff('Gemini', health.providers.geminiAiConfigured)}
               </Badge>
               <Badge
                 variant={health.providers.sentryConfigured ? 'success' : 'secondary'}
                 className="text-[10px]"
               >
-                Sentry: {health.providers.sentryConfigured ? 'ON' : 'OFF'}
+                {onOff(t('ops.crashAlerts'), health.providers.sentryConfigured)}
               </Badge>
             </div>
           </div>

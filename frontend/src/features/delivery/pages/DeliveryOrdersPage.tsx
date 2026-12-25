@@ -19,6 +19,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Panel } from '@/components/Panel'
 import { ListSkeleton } from '@/components/Skeletons'
 import { Stat, StatGrid } from '@/components/Stat'
+import { GreetingLine } from '@/features/auth/components/Greeting'
 import { fmtTime } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { toApiError } from '@/lib/api'
@@ -134,6 +135,7 @@ export default function DeliveryOrdersPage() {
 
         <PageHeader
           serif
+          eyebrow={<GreetingLine>{t('greeting.rider')}</GreetingLine>}
           title={t('delivery.title')}
           subtitle={
             orders.dataUpdatedAt > 0
