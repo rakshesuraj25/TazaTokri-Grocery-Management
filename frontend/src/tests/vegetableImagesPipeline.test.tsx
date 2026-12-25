@@ -8,6 +8,7 @@ import { MemoryRouter } from 'react-router-dom'
 import i18n from '@/i18n'
 import { VegetableImage } from '@/components/VegetableImage'
 import { VegetablePlaceholder } from '@/components/VegetablePlaceholder'
+import { PHOTO_CREDITS } from '@/features/legal/photoCredits'
 import {
   EXPECTED_VEGETABLE_IMAGES,
   resolveVegetableImage,
@@ -45,8 +46,8 @@ describe('Vegetable image & per-slug illustration pipeline', () => {
     })
   })
 
-  it('has a distinct 120x120 SVG line illustration for every one of the 36 expected vegetables', () => {
-    expect(EXPECTED_VEGETABLE_IMAGES).toHaveLength(36)
+  it('has a distinct 120x120 SVG line illustration for every one of the expected vegetables', () => {
+    expect(EXPECTED_VEGETABLE_IMAGES).toHaveLength(76)
 
     const seenSignatures = new Set<string>()
     for (const item of EXPECTED_VEGETABLE_IMAGES) {
@@ -162,13 +163,13 @@ describe('Vegetable image & per-slug illustration pipeline', () => {
       fs.mkdirSync(vegDir, { recursive: true })
       fs.writeFileSync(docsPath, baseDocs, 'utf8')
 
-      // 1) All missing (0/36 present) exits 0
+      // 1) All missing (0/76 present) exits 0
       const cleanOut = execFileSync(
         process.execPath,
         [scriptPath, `--veg-dir=${vegDir}`, `--docs=${docsPath}`],
         { encoding: 'utf8' },
       )
-      expect(cleanOut).toContain('(0/36 present)')
+      expect(cleanOut).toContain('(0/76 present)')
 
       // 2) Present 600x600 square JPEG without Source/Licence in IMAGES.md must exit 1
       fs.writeFileSync(path.join(vegDir, 'tomato.jpg'), makeMinimalJpeg(600, 600))
@@ -198,7 +199,7 @@ describe('Vegetable image & per-slug illustration pipeline', () => {
         [scriptPath, `--veg-dir=${vegDir}`, `--docs=${docsPath}`],
         { encoding: 'utf8' },
       )
-      expect(validOut).toContain('(1/36 present)')
+      expect(validOut).toContain('(1/76 present)')
 
       // 4) Non-square 600x400 JPEG must exit 1 even when Source & Licence exist
       fs.writeFileSync(path.join(vegDir, 'tomato.jpg'), makeMinimalJpeg(600, 400))
@@ -229,5 +230,28 @@ describe('Vegetable image & per-slug illustration pipeline', () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }
+  })
+})
+
+describe('photos made by others', () => {
+  const root = path.resolve(__dirname, '../..')
+
+  it('names the photographer, licence and original of every one of them, in the docs and in the app', () => {
+    const docs = fs.readFileSync(path.join(root, 'docs/IMAGES.md'), 'utf8').split('\n')
+    const borrowed = docs.filter((row) => row.includes('| Wikimedia Commons'))
+    expect(borrowed).toHaveLength(PHOTO_CREDITS.length)
+    for (const { nameEn, author, licence, source } of PHOTO_CREDITS) {
+      expect(author.trim(), nameEn).not.toBe('')
+      expect(licence, nameEn).toMatch(/^(CC0|CC BY(-SA)? \d\.\d|Public domain)$/)
+      const row = borrowed.find((line) => line.includes(`| ${nameEn} |`))
+      expect(row, nameEn).toContain(source)
+      expect(row, nameEn).toContain(`| ${licence} |`)
+      expect(fs.existsSync(path.join(root, 'public', resolveVegetableImage(nameEn))), nameEn).toBe(true)
+    }
+  })
+
+  it('has a phone-size copy of every photo', () => {
+    const photos = fs.readdirSync(path.join(root, 'public/vegetables')).filter((f) => f.endsWith('.jpg'))
+    expect(fs.readdirSync(path.join(root, 'public/vegetables/small'))).toEqual(photos)
   })
 })

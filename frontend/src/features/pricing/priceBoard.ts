@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react'
 import { formatInTimeZone } from 'date-fns-tz'
 import type { PublicVegetable } from '@/features/catalog/types'
+import { resolveCategoryTone, type CategoryTone } from '@/lib/categoryTheme'
 import { formatMoney } from '@/lib/money'
+
+/** Category colours that stay clear on the dark board. */
+const BOARD_COLOUR: Record<CategoryTone, string> = {
+  leafy: 'bg-emerald-400',
+  everyday: 'bg-amber-400',
+  roots: 'bg-orange-400',
+  neutral: 'bg-white/60',
+}
+export const boardColour = (category: string) => BOARD_COLOUR[resolveCategoryTone(category)]
 
 /** How long each page stays on the TV. */
 export const PAGE_MS = 12_000
@@ -16,12 +26,15 @@ export interface BoardPage {
   items: PublicVegetable[]
 }
 
-/** Only what customers can buy now: priced and in stock, grouped by category. */
+/** Every vegetable with a price, by category. What is sold out stays on the board, at the end of its group. */
 export function groupForBoard(items: PublicVegetable[]): Array<[string, PublicVegetable[]]> {
   const groups = new Map<string, PublicVegetable[]>()
-  for (const veg of items) {
-    if (!veg.inStock || veg.pricePerUnit === null || veg.pricePerUnit === undefined) continue
-    groups.set(veg.category, [...(groups.get(veg.category) ?? []), veg])
+  for (const inStock of [true, false]) {
+    for (const veg of items) {
+      if (veg.pricePerUnit === null || veg.pricePerUnit === undefined) continue
+      if (Boolean(veg.inStock) !== inStock) continue
+      groups.set(veg.category, [...(groups.get(veg.category) ?? []), veg])
+    }
   }
   return Array.from(groups)
 }
@@ -67,6 +80,31 @@ export function tvLayoutFor(width: number, height: number): TvLayout | null {
   }
   if (width < 700) return null
   return { columns: 2, rows: 10, unit: Math.min(width / 1080, height / 1920) }
+}
+
+const VIEW_KEY = 'tazatokri.board.view'
+export type BoardView = 'pages' | 'list'
+
+/** Pages that change by themselves, or one list with a search box. This screen remembers the choice. */
+export function useBoardView(): [BoardView, (view: BoardView) => void] {
+  const [view, setView] = useState<BoardView>(() => {
+    try {
+      return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'pages'
+    } catch {
+      return 'pages'
+    }
+  })
+  return [
+    view,
+    (next) => {
+      setView(next)
+      try {
+        localStorage.setItem(VIEW_KEY, next)
+      } catch {
+        // Private window: the choice lasts until the page is closed.
+      }
+    },
+  ]
 }
 
 export function useTvLayout(): TvLayout | null {

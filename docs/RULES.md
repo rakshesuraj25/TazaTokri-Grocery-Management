@@ -105,6 +105,11 @@ Every screen must work on all of these, in English, Marathi and Hindi:
   to a few letters.
 - Buttons and links people tap are at least 44 × 44 px (`touch-target`).
 - Dark mode works on every screen (`ThemeSwitcher`).
+- Each part of the staff menu has one colour (`staffNav.ts`, `data-tone`). Use `bg-tone`, `bg-tone-light` and
+  `text-tone-ink` instead of picking a new colour, so a page always matches its part of the menu.
+- Movement is short, helps to understand what happened, and stops for `prefers-reduced-motion`.
+- A photo that is not ours needs a free licence, a row in `frontend/docs/IMAGES.md` and a credit in
+  `features/legal/photoCredits.ts` (a test compares the two).
 
 ## 7. Definition of done
 

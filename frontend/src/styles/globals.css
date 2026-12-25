@@ -68,6 +68,9 @@
   --soil: #866344; /* soil brown */
   --soil-light: #f4ebe2;
   --soil-foreground: #4b331c;
+  --water: #2f6f86; /* cool blue-green for orders */
+  --water-light: #e3eff3;
+  --water-foreground: #1d4c5e;
   --success: #15803d;
   --warning: #a16207;
   --border: #e9e1d4; /* warm beige hairline */
@@ -113,6 +116,9 @@
   --soil: #c28561;
   --soil-light: #2c1e16;
   --soil-foreground: #f2dfd2;
+  --water: #74b9d2;
+  --water-light: #14313c;
+  --water-foreground: #cde9f3;
   --success: #4ade80;
   --warning: #facc15;
   --border: #2f4a37;
@@ -130,23 +136,23 @@
 .delivery-theme,
 /* Pop-ups (dialogs, sheets, menus) are drawn directly in <body>: give them the colours of the page behind. */
 body:has(.storefront-theme, .admin-theme, .delivery-theme) {
-  --background: #faf8f5;
+  --background: #f5f0e6; /* one step darker than the white cards, so they stand out while scrolling */
   --foreground: #22201e;
   --card: #ffffff;
   --card-foreground: #22201e;
   --popover: #ffffff;
   --popover-foreground: #22201e;
-  --surface-subtle: #f3ede3;
+  --surface-subtle: #efe8da;
   --primary: #2e6f40;
   --primary-foreground: #ffffff;
   --deep-green: #235832;
   --sage: #e9f2eb;
-  --cream: #faf8f5;
-  --secondary: #f3ede3;
+  --cream: #f5f0e6;
+  --secondary: #efe7d8;
   --secondary-foreground: #235832;
-  --muted: #efe7da;
-  --muted-foreground: #6a635b;
-  --brand-muted: #6a635b;
+  --muted: #ebe2d2;
+  --muted-foreground: #5f5850;
+  --brand-muted: #5f5850;
   --accent: #e9f2eb;
   --accent-foreground: #235832;
   --destructive: #c86d3b;
@@ -156,7 +162,7 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
   --turmeric: #dda15e;
   --turmeric-light: #f9efe0;
   --turmeric-foreground: #4a2c0a;
-  --border: #e6dfd3;
+  --border: #e0d6c5;
   --input: #d8cfc0;
   --ring: #2e6f40;
   --shadow-card: 0 1px 2px rgba(34, 32, 30, 0.04), 0 6px 16px -6px rgba(34, 32, 30, 0.07);
@@ -215,7 +221,53 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
   --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
+/*
+ * Section colours. Anything inside data-tone="..." can use bg-tone, bg-tone-light, text-tone-ink and
+ * border-tone: the side menu, page titles and number cards take the colour of their part of the shop.
+ * `ink` is dark enough to read on `light` in both themes.
+ */
+:root,
+[data-tone] {
+  --tone: var(--primary);
+  --tone-light: var(--sage);
+  --tone-ink: var(--accent-foreground);
+}
+[data-tone='turmeric'] {
+  --tone: var(--turmeric);
+  --tone-light: var(--turmeric-light);
+  --tone-ink: var(--turmeric-foreground);
+}
+[data-tone='tomato'] {
+  --tone: var(--tomato);
+  --tone-light: var(--tomato-light);
+  --tone-ink: #7d3a15;
+}
+[data-tone='brinjal'] {
+  --tone: var(--brinjal);
+  --tone-light: var(--brinjal-light);
+  --tone-ink: var(--brinjal-foreground);
+}
+[data-tone='water'] {
+  --tone: var(--water);
+  --tone-light: var(--water-light);
+  --tone-ink: var(--water-foreground);
+}
+[data-tone='soil'] {
+  --tone: var(--soil);
+  --tone-light: var(--soil-light);
+  --tone-ink: var(--soil-foreground);
+}
+.dark [data-tone='tomato'] {
+  --tone-ink: #ffcfc6;
+}
+
 @theme inline {
+  --color-tone: var(--tone);
+  --color-tone-light: var(--tone-light);
+  --color-tone-ink: var(--tone-ink);
+  --color-water: var(--water);
+  --color-water-light: var(--water-light);
+  --color-water-foreground: var(--water-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -270,6 +322,13 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
 
   --animate-bump: bump 0.25s ease-in-out;
   --animate-shimmer: shimmer 1.5s infinite linear;
+  --animate-pop: pop 0.4s ease-out;
+  --animate-fly: fly 0.65s cubic-bezier(0.5, -0.2, 0.7, 1) both;
+  --animate-settle: settle 6s ease-out both;
+  --animate-leaf: leaf 7s ease-in both;
+  --animate-ride: ride 2.6s ease-in-out infinite;
+  --animate-halo: halo 2s ease-out infinite;
+  --animate-tick: tick 0.5s 0.25s ease-out both;
 
   @keyframes bump {
     0%,
@@ -286,6 +345,81 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
     }
     100% {
       background-position: 400px 0;
+    }
+  }
+  /* A heart that was just pressed, a tick that just appeared. */
+  @keyframes pop {
+    0% {
+      transform: scale(0.6);
+    }
+    60% {
+      transform: scale(1.3);
+    }
+  }
+  /* The photo of a vegetable on its way to the cart; --dx and --dy are set by FlyToCart. */
+  @keyframes fly {
+    to {
+      transform: translate(var(--dx), var(--dy)) scale(0.18);
+      opacity: 0.5;
+    }
+  }
+  /* The shop's big photo comes to rest. */
+  @keyframes settle {
+    from {
+      transform: scale(1.1);
+    }
+  }
+  @keyframes leaf {
+    0% {
+      transform: translate(0, -2rem) rotate(0deg);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.9;
+    }
+    50% {
+      transform: translate(1.25rem, 5rem) rotate(110deg);
+    }
+    100% {
+      transform: translate(-0.5rem, 13rem) rotate(220deg);
+      opacity: 0;
+    }
+  }
+  /* The delivery bike between "out for delivery" and "delivered". */
+  @keyframes ride {
+    0% {
+      left: 0;
+      opacity: 0;
+    }
+    15%,
+    85% {
+      opacity: 1;
+    }
+    100% {
+      left: calc(100% - 1.25rem);
+      opacity: 0;
+    }
+  }
+  @keyframes halo {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 45%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+  @keyframes tick {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0.25;
+      transform: translateY(1.5rem);
     }
   }
 }
@@ -330,6 +464,7 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
@@ -355,14 +490,59 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
   min-width: 44px;
 }
 
-/* Utility: a card that can be pressed lifts a little under the pointer. Not used on cards that do nothing. */
+/*
+ * Utility: cards come up softly while the customer scrolls to them. Moves with the scroll itself, without any
+ * script; browsers that do not know it, and people who asked for less movement, simply see the cards.
+ */
+@utility rise-on-scroll {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 50%;
+    }
+  }
+}
+
+/* Utility: the cards of the rate board appear one after another (--order). */
+@utility board-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 0.45s ease-out both;
+    animation-delay: calc(var(--order, 0) * 35ms);
+  }
+}
+
+/* Utility: the line that fills while a page of the rate board is shown; its time is set where it is used. */
+@utility board-progress {
+  transform-origin: left;
+  animation: board-progress linear both;
+}
+@keyframes board-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Utility: a market price tag, pointed on the left with a hole for the string. */
+@utility price-tag {
+  clip-path: polygon(0 50%, 14% 0, 100% 0, 100% 100%, 14% 100%);
+  border-radius: 0 0.4em 0.4em 0;
+}
+
+/*
+ * Utility: a card that can be pressed lifts a little under the pointer and takes a breath of its section's
+ * colour. Not used on cards that do nothing.
+ */
 @utility card-press {
+  --press-tint: transparent;
+  background-image: linear-gradient(var(--press-tint), var(--press-tint));
   transition:
     border-color 150ms,
     box-shadow 150ms,
     translate 150ms;
   &:hover {
-    border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+    --press-tint: color-mix(in srgb, var(--tone, var(--primary)) 7%, transparent);
+    border-color: color-mix(in srgb, var(--tone, var(--primary)) 55%, transparent);
     box-shadow: var(--shadow-floating);
   }
   @media (hover: hover) {

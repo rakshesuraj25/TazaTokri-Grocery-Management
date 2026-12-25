@@ -132,7 +132,7 @@ export default function BackupsPage() {
     <PageShell>
       <PageHeader
         title={t('nav.backups')}
-        breadcrumbs={[{ label: t('staff.groups.team') }, { label: t('nav.backups') }]}
+        breadcrumbs={[{ label: t('staff.groups.admin') }, { label: t('nav.backups') }]}
         actions={
           <Button
             type="button"

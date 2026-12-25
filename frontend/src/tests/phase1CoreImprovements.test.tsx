@@ -12,6 +12,7 @@ import {
   toPhoneticKey,
 } from '@/utils/vegetable-search'
 import { DEFAULT_CATALOG_VEGETABLES } from '@/features/catalog/defaultCatalog'
+import { EXPECTED_VEGETABLE_IMAGES } from '@/features/catalog/vegetableImages'
 import { VegetableCard } from '@/features/catalog/components/VegetableCard'
 import { pruneCartWithCatalog } from '@/features/cart/pruneCart'
 import { useCartStore } from '@/features/cart/store'
@@ -48,7 +49,10 @@ describe('Phase 1 — Core Stabilization, Multilingual Search, Stock Alerts, Was
   describe('Task 2: Marathi, Hindi, Transliteration & Phonetic Vegetable Search', () => {
     it('covers all 36 catalog vegetables in the synonym dictionary', () => {
       expect(Object.keys(VEGETABLE_SYNONYM_ENTRIES)).toHaveLength(36)
-      expect(Object.keys(VEGETABLE_SYNONYMS)).toHaveLength(36)
+      // Every vegetable we know can be found by its everyday words, in all three languages.
+      expect(Object.keys(VEGETABLE_SYNONYMS).sort()).toEqual(
+        EXPECTED_VEGETABLE_IMAGES.map(({ slug }) => slug).sort(),
+      )
     })
 
     it('normalizes Unicode text, extra spaces, punctuation, Devanagari matras, and phonetic keys', () => {

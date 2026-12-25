@@ -18,6 +18,7 @@ import { VegetableImage } from '@/components/VegetableImage'
 import { useAuthStore } from '@/features/auth/store'
 import { useStaffCatalog } from '@/features/catalog/hooks'
 import { fmtDateTime } from '@/lib/dates'
+import { translatePaymentMethod, translatePaymentStatus } from '@/lib/i18nFormatters'
 import { formatQty } from '@/lib/money'
 import { buildWhatsAppReceiptText, calculateReceiptSummary } from '../quickSaleHelpers'
 import {
@@ -140,7 +141,7 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div className="space-y-1">
                     <Label htmlFor="rcpt-store-name" className="text-xs">
-                      Store name
+                      {t('staff.sale.receiptStoreName')}
                     </Label>
                     <Input
                       id="rcpt-store-name"
@@ -153,7 +154,7 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="rcpt-store-phone" className="text-xs">
-                      Contact phone
+                      {t('staff.sale.receiptPhone')}
                     </Label>
                     <Input
                       id="rcpt-store-phone"
@@ -167,7 +168,7 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="rcpt-store-address" className="text-xs">
-                    Store address
+                    {t('staff.sale.receiptAddress')}
                   </Label>
                   <Input
                     id="rcpt-store-address"
@@ -180,7 +181,7 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="rcpt-footer" className="text-xs">
-                    Footer message
+                    {t('staff.sale.receiptFooter')}
                   </Label>
                   <Input
                     id="rcpt-footer"
@@ -239,7 +240,7 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
                   )}
                   {config.contactPhone && (
                     <p className="text-muted-foreground font-mono text-[11px]">
-                      Tel: {config.contactPhone}
+                      {t('staff.sale.receiptTel', { phone: config.contactPhone })}
                     </p>
                   )}
                 </div>
@@ -262,7 +263,7 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted-foreground">
                       {t('staff.sale.paymentMethod', { defaultValue: 'Payment' })}:{' '}
-                      <strong>{sale.paymentMethod}</strong>
+                      <strong>{translatePaymentMethod(sale.paymentMethod, t)}</strong>
                     </span>
                     {sale.status === 'CANCELLED' ? (
                       <Badge variant="destructive" className="font-mono text-[10px]">
@@ -270,7 +271,7 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
                       </Badge>
                     ) : (
                       <Badge variant="secondary" className="font-mono text-[10px]">
-                        PAID
+                        {translatePaymentStatus('PAID', t)}
                       </Badge>
                     )}
                   </div>

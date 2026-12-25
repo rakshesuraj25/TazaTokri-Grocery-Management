@@ -44,7 +44,7 @@ live database or the one you develop with. Without Docker, run the plain unit te
 
 | Workflow | Job | What it checks |
 | --- | --- | --- |
-| TazaTokri Full-Stack CI | Frontend | Typecheck, lint, the 36 vegetable photos, unit tests (Vitest), production build, browser tests (Playwright) |
+| TazaTokri Full-Stack CI | Frontend | Typecheck, lint, the vegetable photos, unit tests (Vitest), production build, browser tests (Playwright) |
 | TazaTokri Full-Stack CI | Backend | Compiles and runs every JUnit test; `MySqlForTests` starts a fresh MySQL 8.4, as on a PC |
 | Dependency scan | Frontend production packages | `npm audit --omit=dev`, fails on high or critical |
 | Dependency scan | Backend runtime libraries | Checks every runtime library against the OSV database, fails on high or critical |

@@ -15,6 +15,8 @@ import com.tazatokri.ai.AiAssistantService.RawQuickSaleLine;
 import com.tazatokri.catalog.UnitType;
 import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.catalog.VegetableRepository;
+import com.tazatokri.catalog.VegetableWords;
+import com.tazatokri.catalog.VegetableWords.Guess;
 import com.tazatokri.common.BadRequestException;
 
 /**
@@ -31,6 +33,7 @@ public class CustomerListService {
 
 	static final int MAX_CHARS = 1500;
 	static final int MAX_LINES = 40;
+	private static final int MAX_SUGGESTIONS = 3;
 
 	private static final BigDecimal THOUSAND = BigDecimal.valueOf(1000);
 	private static final BigDecimal DOZEN = BigDecimal.valueOf(12);
@@ -59,8 +62,13 @@ public class CustomerListService {
 			UnitType unit,
 			/** false when the amount was guessed (no amount written, or a unit that doesn't fit) */
 			boolean quantityGiven,
-			/** HIGH (name or known alias), MEDIUM (partial name), UNMATCHED */
-			String confidence) {
+			/** HIGH (name or everyday word), MEDIUM (part of a name or a near spelling), UNMATCHED */
+			String confidence,
+			/** the number and unit as written (KG, G, BUNCH, PIECE), for when the customer picks the vegetable */
+			BigDecimal writtenQuantity,
+			String writtenUnit,
+			/** nearest vegetables to offer, best first; empty when the name was certain */
+			List<Long> suggestions) {
 	}
 
 	public record ListResult(List<Line> lines) {
@@ -95,11 +103,26 @@ public class CustomerListService {
 		List<Line> lines = new ArrayList<>();
 		for (RawQuickSaleLine rl : raw) {
 			CatalogMatch match = rules.matchCatalogVegetable(rl.rawItemName(), catalog);
-			if (!match.matched() || match.vegetable() == null) {
-				lines.add(new Line(rl.rawLineText(), null, null, null, false, "UNMATCHED"));
+			Vegetable v = match.matched() ? match.vegetable() : null;
+			String confidence = match.confidence();
+			List<Long> nearest = List.of();
+			if (!"HIGH".equals(confidence)) {
+				List<Guess> guesses = VegetableWords.closest(rl.rawItemName(), catalog, MAX_SUGGESTIONS);
+				nearest = guesses.stream().map(g -> g.vegetable().getId()).toList();
+				// A word we know but do not sell must not turn into another vegetable by itself.
+				Vegetable winner = v == null && !VegetableWords.known(rl.rawItemName())
+						? VegetableWords.clearWinner(guesses)
+						: null;
+				if (winner != null) {
+					v = winner;
+					confidence = "MEDIUM";
+				}
+			}
+			if (v == null) {
+				lines.add(new Line(rl.rawLineText(), null, null, null, false, "UNMATCHED", rl.quantity(), rl.rawUnit(),
+						nearest));
 				continue;
 			}
-			Vegetable v = match.vegetable();
 			boolean amountWritten = !rl.rawLineText().equals(rl.rawItemName());
 			BigDecimal qty = rl.quantity() != null && rl.quantity().signum() > 0 ? rl.quantity() : BigDecimal.ONE;
 			String rawUnit = rl.rawUnit() == null ? "KG" : rl.rawUnit();
@@ -120,7 +143,7 @@ public class CustomerListService {
 				unitFits = false;
 			}
 			lines.add(new Line(rl.rawLineText(), v.getId(), qty, v.getBaseUnit(), amountWritten && unitFits,
-					match.confidence()));
+					confidence, rl.quantity(), rl.rawUnit(), nearest));
 		}
 		return new ListResult(lines);
 	}

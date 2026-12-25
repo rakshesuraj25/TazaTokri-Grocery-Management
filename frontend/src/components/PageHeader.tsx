@@ -5,7 +5,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { WeaveDivider } from '@/components/WeaveDivider'
 import { cn } from '@/lib/utils'
-import { useInStaffChrome } from '@/components/layout/staffChrome'
+import { useStaffSection } from '@/components/layout/staffChrome'
 
 export interface PageBreadcrumb {
   label: string
@@ -15,6 +15,8 @@ export interface PageBreadcrumb {
 export interface PageHeaderProps {
   title: string
   subtitle?: string
+  /** A short line above the title, such as the greeting. */
+  eyebrow?: ReactNode
   count?: number
   breadcrumbs?: PageBreadcrumb[]
   /** Shows an arrow before the title that leads to this page. */
@@ -33,6 +35,7 @@ export interface PageHeaderProps {
 export function PageHeader({
   title,
   subtitle,
+  eyebrow,
   count,
   breadcrumbs,
   backTo,
@@ -43,10 +46,14 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   const { t } = useTranslation()
-  const inStaff = useInStaffChrome()
+  const section = useStaffSection()
+  const inStaff = section !== null
+  const SectionIcon = section?.icon
+  // "Orders › Orders" says nothing: a page named like its section needs no path.
+  const path = breadcrumbs?.every(({ label }) => label === title) ? [] : (breadcrumbs ?? [])
   return (
     <header className={cn('space-y-3', className)}>
-      {breadcrumbs && breadcrumbs.length > 0 && (
+      {path.length > 0 && (
         <nav
           aria-label={t('common.breadcrumbAria')}
           className={cn(
@@ -55,8 +62,8 @@ export function PageHeader({
             inStaff && 'sm:hidden',
           )}
         >
-          {breadcrumbs.map((crumb, index) => {
-            const isLast = index === breadcrumbs.length - 1
+          {path.map((crumb, index) => {
+            const isLast = index === path.length - 1
             return (
               <span key={`${crumb.label}-${index}`} className="inline-flex items-center gap-1">
                 {index > 0 && <ChevronRight className="size-3.5 opacity-60" aria-hidden />}
@@ -76,7 +83,16 @@ export function PageHeader({
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 space-y-0.5">
+          {eyebrow}
           <div className="flex flex-wrap items-center gap-2">
+            {SectionIcon && !backTo && (
+              <span
+                aria-hidden
+                className="bg-tone-light text-tone-ink ring-tone/30 flex size-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset print:hidden"
+              >
+                <SectionIcon className="size-5" />
+              </span>
+            )}
             {backTo && (
               <Link
                 to={backTo}
