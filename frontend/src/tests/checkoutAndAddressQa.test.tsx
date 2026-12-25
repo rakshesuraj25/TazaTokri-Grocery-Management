@@ -178,7 +178,7 @@ describe('Customer Journey QA Stage 2 — Checkout & Address', () => {
     await user.type(screen.getByLabelText(/address line 1/i), '   ')
     await user.type(screen.getByLabelText(/pin\s*code|pincode/i), '4110')
     await user.click(screen.getByRole('button', { name: /^save$/i }))
-    expect(await screen.findByText(/required/i)).toBeInTheDocument()
+    expect(await screen.findByText(/please fill this in/i)).toBeInTheDocument()
 
     // Enter invalid PIN (leading 0) -> validation error, does not save
     await user.clear(screen.getByLabelText(/address line 1/i))

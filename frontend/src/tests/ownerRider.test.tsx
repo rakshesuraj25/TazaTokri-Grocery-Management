@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { deliveryApi } from '@/features/delivery/api'
 import DeliveryOrdersPage from '@/features/delivery/pages/DeliveryOrdersPage'
-import { DashboardGlance } from '@/features/report/components/DashboardGlance'
+import { DashboardGlance, NeedsAttentionPanel } from '@/features/report/components/DashboardGlance'
 import type { DeliveryOrder } from '@/features/delivery/types'
 import type { BusinessOverviewResponse } from '@/features/report/overviewApi'
 
@@ -85,7 +85,12 @@ beforeEach(() => {
 
 describe('Owner day at a glance', () => {
   it('shows the 4 key numbers and links each thing that needs attention', () => {
-    renderWithQuery(<DashboardGlance data={overview()} />)
+    renderWithQuery(
+      <>
+        <DashboardGlance data={overview()} />
+        <NeedsAttentionPanel data={overview()} />
+      </>,
+    )
     const glance = screen.getByTestId('dashboard-glance')
     expect(glance).toHaveTextContent('₹4,500.00')
     expect(glance).toHaveTextContent('₹4,200.00')
@@ -102,7 +107,7 @@ describe('Owner day at a glance', () => {
 
   it('says all clear when nothing is waiting', () => {
     renderWithQuery(
-      <DashboardGlance
+      <NeedsAttentionPanel
         data={overview({
           orderStatus: { pendingConfirmation: 0, confirmed: 0, preparing: 0, outForDelivery: 0, delivered: 6, cancelled: 0 },
           inventoryAlerts: [],

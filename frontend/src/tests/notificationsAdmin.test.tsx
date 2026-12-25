@@ -69,7 +69,7 @@ describe('NotificationLogsPage', () => {
 
     renderPage()
 
-    await waitFor(() => expect(screen.getByText('Cloud API Active')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getAllByText('Automatic').length).toBeGreaterThan(0))
     expect(screen.getByText('#101')).toBeInTheDocument()
     expect(screen.getByText('HTTP 429 rate limited')).toBeInTheDocument()
 

@@ -28,6 +28,9 @@ public class NotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
 
+    /** The owner's message list asks for the next part when the last one came back full (NotificationLogsPage.tsx). */
+    private static final int LOGS_PER_PAGE = 50;
+
     private final NotificationPreferenceRepository preferences;
     private final NotificationLogRepository logs;
     private final CustomerOrderRepository orders;
@@ -332,11 +335,11 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public List<NotificationLogDto> listRecentLogs(NotificationStatus status) {
-        var page = PageRequest.of(0, 50);
+    public List<NotificationLogDto> listRecentLogs(NotificationStatus status, int page) {
+        var part = PageRequest.of(Math.max(page, 0), LOGS_PER_PAGE);
         List<NotificationLog> rows = status != null
-                ? logs.findByStatusOrderByCreatedAtDescIdDesc(status, page)
-                : logs.findAllByOrderByCreatedAtDescIdDesc(page);
+                ? logs.findByStatusOrderByCreatedAtDescIdDesc(status, part)
+                : logs.findAllByOrderByCreatedAtDescIdDesc(part);
         return rows.stream().map(NotificationLogDto::from).toList();
     }
 

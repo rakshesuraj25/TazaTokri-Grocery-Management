@@ -12,14 +12,8 @@ interface CartDrawerProps {
   onDismissPruned?: () => void
 }
 
-export function CartDrawer({
-  open,
-  onOpenChange,
-  onCheckout,
-  onSaveAsBasket,
-  prunedNames,
-  onDismissPruned,
-}: CartDrawerProps) {
+/** The cart from the side on a PC, from below on a phone. */
+export function CartDrawer({ open, onOpenChange, ...contents }: CartDrawerProps) {
   const { t } = useTranslation()
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -39,18 +33,18 @@ export function CartDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side={isDesktop ? 'right' : 'bottom'}
-        className={isDesktop ? 'w-full max-w-md overflow-y-auto p-6' : 'max-h-[85vh] overflow-y-auto'}
+        className={
+          isDesktop
+            ? 'w-full max-w-md gap-3 overflow-hidden p-0 pt-4'
+            : 'max-h-[88dvh] gap-3 overflow-hidden p-0 pt-4 pb-[env(safe-area-inset-bottom)]'
+        }
       >
-        <SheetHeader className="pb-2">
-          <SheetTitle className="font-organic text-2xl font-normal">{t('cart.title')}</SheetTitle>
+        <SheetHeader className="px-4">
+          <SheetTitle className="font-organic text-2xl leading-tight font-semibold">
+            {t('cart.title')}
+          </SheetTitle>
         </SheetHeader>
-        <CartContents
-          onCheckout={onCheckout}
-          onSaveAsBasket={onSaveAsBasket}
-          prunedNames={prunedNames}
-          onDismissPruned={onDismissPruned}
-          compactListClassName={isDesktop ? 'max-h-[55vh]' : 'max-h-64'}
-        />
+        <CartContents {...contents} />
       </SheetContent>
     </Sheet>
   )

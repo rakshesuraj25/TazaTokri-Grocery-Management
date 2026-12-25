@@ -1,20 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Banknote,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  KeyRound,
-  QrCode,
-  ShieldCheck,
-  UserCheck,
-} from 'lucide-react'
+import { Banknote, CheckCircle2, KeyRound, QrCode, ShieldCheck, UserCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Field } from '@/components/Field'
+import { FormMessage } from '@/components/FormMessage'
 import { dec, formatMoney, toApiMoney } from '@/lib/money'
 import { toApiError } from '@/lib/api'
 import {
@@ -30,7 +23,19 @@ interface DeliverOrderDialogProps {
   onClose: () => void
 }
 
-const RECIPIENT_PRESETS = ['Customer', 'Family member', 'Neighbor / Security'] as const
+/** `value` is what gets saved with the order; the rider sees the translated label. */
+const RECIPIENT_PRESETS = [
+  { value: 'Customer', label: 'delivery.recipient.customer' },
+  { value: 'Family member', label: 'delivery.recipient.family' },
+  { value: 'Neighbor / Security', label: 'delivery.recipient.neighbour' },
+] as const
+
+const SHEET = 'mx-auto max-h-[90dvh] max-w-lg gap-3 overflow-hidden p-0 pt-4'
+const SHEET_BODY = 'min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-0.5 pb-1'
+/** The buttons stay in view while the form above them scrolls. */
+const SHEET_FOOT =
+  'border-border space-y-3 border-t px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]'
+const CHIP = 'h-auto min-h-9 rounded-full py-1.5 whitespace-normal pointer-coarse:min-h-11'
 
 export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) {
   const { t } = useTranslation()
@@ -44,8 +49,6 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
   const [upiRef, setUpiRef] = useState('')
   const [dialogError, setDialogError] = useState<string | null>(null)
 
-  // Optional OTP state (collapsed by default for real-world speed)
-  const [showOtpSection, setShowOtpSection] = useState(true)
   const [otpVerifiedLocal, setOtpVerifiedLocal] = useState(false)
   const [otpIssuedInfo, setOtpIssuedInfo] = useState<OtpIssueResponse | null>(null)
   const [otpInput, setOtpInput] = useState('')
@@ -56,7 +59,6 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
     setCollectMethod('CASH')
     setUpiRef('')
     setDialogError(null)
-    setShowOtpSection(true)
     setOtpVerifiedLocal(Boolean(order?.otpVerified))
     setOtpIssuedInfo(null)
     setOtpInput('')
@@ -80,11 +82,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
     if (!order) return
     const cleaned = otpInput.trim()
     if (!/^[0-9]{6}$/.test(cleaned)) {
-      setDialogError(
-        t('delivery.otpSixDigitsRequired', {
-          defaultValue: 'Enter the 6-digit delivery OTP shared by the customer.',
-        }),
-      )
+      setDialogError(t('delivery.otpSixDigitsRequired'))
       return
     }
     setDialogError(null)
@@ -110,11 +108,7 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
 
     const needsCollection = dec(order.amountToCollect).gt(0)
     if (needsCollection && collectMethod === 'UPI_QR' && upiRef.trim().length < 4) {
-      setDialogError(
-        t('delivery.upiReferenceRequired', {
-          defaultValue: 'Enter the UPI transaction reference (at least 4 characters).',
-        }),
-      )
+      setDialogError(t('delivery.upiReferenceRequired'))
       return
     }
 
@@ -143,181 +137,171 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
     )
   }
 
+  const isPreset = RECIPIENT_PRESETS.some((preset) => preset.value === recipientName)
+
   return (
     <Sheet open={Boolean(order)} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent
-        side="bottom"
-        className="mx-auto max-h-[90dvh] max-w-lg overflow-y-auto rounded-t-2xl"
-      >
+      <SheetContent side="bottom" className={SHEET}>
         {order && (
-          <div className="space-y-4">
-            <SheetHeader>
-              <SheetTitle>
-                Mark Delivered — #{order.orderId}
-              </SheetTitle>
+          <>
+            <SheetHeader className="px-4">
+              <SheetTitle>{t('delivery.markDeliveredTitle', { id: order.orderId })}</SheetTitle>
             </SheetHeader>
 
-            {dialogError && (
-              <p role="alert" className="bg-tomato-light text-tomato rounded-lg p-3 text-sm">
-                {dialogError}
-              </p>
-            )}
-
-            {/* 1. Who received the order? */}
-            <div className="space-y-2">
-              <Label className="flex items-center gap-1.5 text-sm font-bold">
-                <UserCheck className="text-primary size-4" aria-hidden />
-                Who received the order?
-              </Label>
-              <div className="flex flex-wrap gap-1.5">
-                {RECIPIENT_PRESETS.map((preset) => (
-                  <Button
-                    key={preset}
-                    type="button"
-                    size="sm"
-                    variant={recipientName === preset ? 'default' : 'outline'}
-                    className="rounded-full"
-                    onClick={() => setRecipientName(preset)}
-                  >
-                    {preset}
-                  </Button>
-                ))}
+            <div className={SHEET_BODY}>
+              <div className="space-y-2">
+                <p className="flex items-center gap-2 text-sm font-bold">
+                  <UserCheck className="text-primary size-4" aria-hidden />
+                  {t('delivery.whoReceived')}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {RECIPIENT_PRESETS.map((preset) => (
+                    <Button
+                      key={preset.value}
+                      type="button"
+                      size="sm"
+                      variant={recipientName === preset.value ? 'default' : 'outline'}
+                      aria-pressed={recipientName === preset.value}
+                      className={CHIP}
+                      onClick={() => setRecipientName(preset.value)}
+                    >
+                      {t(preset.label)}
+                    </Button>
+                  ))}
+                </div>
+                <Input
+                  aria-label={t('delivery.recipientNameAria')}
+                  placeholder={t('delivery.recipient.typeName')}
+                  value={isPreset ? '' : recipientName}
+                  onChange={(e) => setRecipientName(e.target.value)}
+                />
+                <Input
+                  aria-label={t('delivery.noteAria')}
+                  placeholder={t('delivery.notePlaceholder')}
+                  value={deliveryNote}
+                  onChange={(e) => setDeliveryNote(e.target.value)}
+                />
               </div>
-              <Input
-                aria-label={t('delivery.recipientNameAria')}
-                placeholder={t('delivery.recipientNamePlaceholder')}
-                value={recipientName}
-                onChange={(e) => setRecipientName(e.target.value)}
-              />
-              <Input
-                aria-label={t('delivery.noteAria')}
-                placeholder={t('delivery.notePlaceholder')}
-                value={deliveryNote}
-                onChange={(e) => setDeliveryNote(e.target.value)}
-              />
-            </div>
 
-            {/* 2. COD Collection or Prepaid Banner */}
-            {dec(order.amountToCollect).gt(0) ? (
-              <div className="space-y-3 rounded-xl border p-3.5">
-                <div className="bg-turmeric-light text-turmeric-foreground flex items-center justify-between rounded-xl px-3.5 py-2.5">
-                  <span className="text-sm font-semibold">{t('delivery.amountToCollect')}</span>
-                  <span className="font-display text-xl font-extrabold">
-                    {formatMoney(order.amountToCollect)}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <Button
-                    type="button"
-                    size="lg"
-                    variant={collectMethod === 'CASH' ? 'default' : 'outline'}
-                    onClick={() => setCollectMethod('CASH')}
-                  >
-                    <Banknote className="size-4" />
-                    {t('enums.paymentMethod.CASH')}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="lg"
-                    variant={collectMethod === 'UPI_QR' ? 'default' : 'outline'}
-                    onClick={() => setCollectMethod('UPI_QR')}
-                  >
-                    <QrCode className="size-4" />
-                    {t('enums.paymentMethod.UPI')}
-                  </Button>
-                </div>
-
-                {collectMethod === 'UPI_QR' && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="del-ref">{t('delivery.upiReference')}</Label>
-                    <Input
-                      id="del-ref"
-                      value={upiRef}
-                      onChange={(e) => setUpiRef(e.target.value)}
-                      placeholder={t('delivery.upiRefPlaceholder')}
-                      required
-                    />
+              {dec(order.amountToCollect).gt(0) ? (
+                <div className="space-y-3">
+                  <div className="bg-turmeric-light text-turmeric-foreground flex items-center justify-between gap-3 rounded-lg px-3.5 py-2.5">
+                    <span className="text-sm font-semibold">{t('delivery.amountToCollect')}</span>
+                    <span className="font-display money-num text-xl font-extrabold">
+                      {formatMoney(order.amountToCollect)}
+                    </span>
                   </div>
-                )}
-              </div>
-            ) : (
-              <div className="bg-secondary/70 flex items-center gap-2 rounded-xl p-3 text-sm font-semibold">
-                <CheckCircle2 className="text-primary size-5 shrink-0" aria-hidden />
-                <span>{t('delivery.prepaidCollectNothing', { defaultValue: 'Prepaid, collect nothing' })}</span>
-              </div>
-            )}
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      type="button"
+                      variant={collectMethod === 'CASH' ? 'default' : 'outline'}
+                      aria-pressed={collectMethod === 'CASH'}
+                      onClick={() => setCollectMethod('CASH')}
+                    >
+                      <Banknote className="size-4" aria-hidden />
+                      {t('delivery.cash')}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={collectMethod === 'UPI_QR' ? 'default' : 'outline'}
+                      aria-pressed={collectMethod === 'UPI_QR'}
+                      onClick={() => setCollectMethod('UPI_QR')}
+                    >
+                      <QrCode className="size-4" aria-hidden />
+                      {t('delivery.upiQr')}
+                    </Button>
+                  </div>
+                  {collectMethod === 'UPI_QR' && (
+                    <Field id="del-ref" label={t('delivery.upiReference')}>
+                      <Input
+                        id="del-ref"
+                        value={upiRef}
+                        onChange={(e) => setUpiRef(e.target.value)}
+                        placeholder={t('delivery.upiRefPlaceholder')}
+                        required
+                      />
+                    </Field>
+                  )}
+                </div>
+              ) : (
+                <p className="bg-sage text-primary flex items-center gap-2 rounded-lg p-3 text-sm font-semibold">
+                  <CheckCircle2 className="size-5 shrink-0" aria-hidden />
+                  {t('delivery.prepaidCollectNothing')}
+                </p>
+              )}
 
-            {/* 3. Customer delivery code (required unless the shop approves) */}
-            <div data-testid="delivery-otp-section" className="border-border rounded-xl border p-3 text-xs">
-              <button
-                type="button"
-                onClick={() => setShowOtpSection((v) => !v)}
-                className="flex w-full items-center justify-between font-semibold"
+              {/* The code from the customer is needed, unless the shop approves without it. */}
+              <div
+                data-testid="delivery-otp-section"
+                className="border-border space-y-2.5 rounded-lg border p-3"
               >
-                <span className="flex items-center gap-1.5">
+                <p className="flex items-center gap-2 text-sm font-bold">
                   <KeyRound className="text-primary size-4" aria-hidden />
                   {t('delivery.codeTitle')}
                   {isVerified && (
-                    <span className="bg-primary/15 text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]">
-                      <ShieldCheck className="size-3" /> Verified
-                    </span>
+                    <Badge variant="success">
+                      <ShieldCheck className="size-3" aria-hidden />
+                      {t('delivery.codeChecked')}
+                    </Badge>
                   )}
-                </span>
-                {showOtpSection ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-              </button>
-
-              {showOtpSection && !isVerified && (
-                <div className="mt-2.5 space-y-2">
-                  <p className="text-muted-foreground">{t('delivery.codeHelp')}</p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      loading={issueOtp.isPending}
-                      onClick={handleIssueOtp}
-                    >
-                      Send 6-Digit OTP
-                    </Button>
-                    {otpIssuedInfo && (
-                      <span className="text-muted-foreground text-[11px]">
-                        {otpIssuedInfo.maskedCustomerPhone}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      aria-label="6-digit delivery OTP"
-                      inputMode="numeric"
-                      maxLength={6}
-                      placeholder="6-digit OTP"
-                      value={otpInput}
-                      onChange={(e) => setOtpInput(e.target.value)}
-                      className="h-9 font-mono text-sm tracking-widest"
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      loading={verifyOtp.isPending}
-                      onClick={handleVerifyOtp}
-                    >
-                      Verify OTP
-                    </Button>
-                  </div>
-                </div>
-              )}
+                </p>
+                {!isVerified && (
+                  <>
+                    <p className="text-muted-foreground text-sm">{t('delivery.codeHelp')}</p>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        aria-label={t('delivery.codeTitle')}
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        placeholder={t('delivery.otpPlaceholder')}
+                        value={otpInput}
+                        onChange={(e) => setOtpInput(e.target.value)}
+                        className="money-num min-w-0 flex-1 tracking-widest placeholder:tracking-normal"
+                      />
+                      <Button type="button" loading={verifyOtp.isPending} onClick={handleVerifyOtp}>
+                        {t('delivery.verifyOtp')}
+                      </Button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="pointer-coarse:h-11"
+                        loading={issueOtp.isPending}
+                        onClick={handleIssueOtp}
+                      >
+                        {t('delivery.sendOtp')}
+                      </Button>
+                      {otpIssuedInfo && (
+                        <span className="text-muted-foreground text-xs">
+                          {otpIssuedInfo.maskedCustomerPhone}
+                        </span>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <Button variant="outline" size="lg" onClick={onClose}>
-                {t('common.cancel')}
-              </Button>
-              <Button size="lg" loading={markDelivered.isPending} onClick={handleConfirm}>
-                Mark Delivered
-              </Button>
+            <div className={SHEET_FOOT}>
+              {dialogError && <FormMessage tone="error">{dialogError}</FormMessage>}
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" size="lg" onClick={onClose}>
+                  {t('common.cancel')}
+                </Button>
+                <Button
+                  size="lg"
+                  className="px-3 leading-tight whitespace-normal"
+                  loading={markDelivered.isPending}
+                  onClick={handleConfirm}
+                >
+                  {t('delivery.markDelivered')}
+                </Button>
+              </div>
             </div>
-          </div>
+          </>
         )}
       </SheetContent>
     </Sheet>
@@ -329,12 +313,13 @@ interface FailOrderDialogProps {
   onClose: () => void
 }
 
+/** `value` is what gets saved with the order; the rider sees the translated label. */
 const FAIL_REASONS = [
-  'Customer not at home',
-  'Phone not reachable',
-  'Address not found',
-  'Customer refused',
-  'Other',
+  { value: 'Customer not at home', label: 'delivery.reasons.notHome' },
+  { value: 'Phone not reachable', label: 'delivery.reasons.noPhone' },
+  { value: 'Address not found', label: 'delivery.reasons.noAddress' },
+  { value: 'Customer refused', label: 'delivery.reasons.refused' },
+  { value: 'Other', label: 'delivery.reasons.other' },
 ] as const
 
 export function FailOrderDialog({ order, onClose }: FailOrderDialogProps) {
@@ -360,7 +345,7 @@ export function FailOrderDialog({ order, onClose }: FailOrderDialogProps) {
   const handleConfirm = () => {
     if (!order || !selectedReason) return
     if (selectedReason === 'Other' && note.trim().length < 2) {
-      setDialogError('Please enter a short note describing the reason.')
+      setDialogError(t('delivery.failNoteNeeded'))
       return
     }
     setDialogError(null)
@@ -368,7 +353,7 @@ export function FailOrderDialog({ order, onClose }: FailOrderDialogProps) {
       { orderId: order.orderId, reason: finalReason },
       {
         onSuccess: () => {
-          toast.info('Marked as unable to deliver')
+          toast.info(t('delivery.unableToast'))
           onClose()
         },
         onError: (err) => setDialogError(toApiError(err).message),
@@ -378,59 +363,58 @@ export function FailOrderDialog({ order, onClose }: FailOrderDialogProps) {
 
   return (
     <Sheet open={Boolean(order)} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="bottom" className="mx-auto max-w-lg rounded-t-2xl">
+      <SheetContent side="bottom" className={SHEET}>
         {order && (
-          <div className="space-y-4">
-            <SheetHeader>
-              <SheetTitle>Unable to Deliver — #{order.orderId}</SheetTitle>
+          <>
+            <SheetHeader className="px-4">
+              <SheetTitle>{t('delivery.unableTitle', { id: order.orderId })}</SheetTitle>
             </SheetHeader>
 
-            {dialogError && (
-              <p role="alert" className="bg-tomato-light text-tomato rounded-lg p-3 text-sm">
-                {dialogError}
-              </p>
-            )}
+            <div className={SHEET_BODY}>
+              <div className="flex flex-wrap gap-2">
+                {FAIL_REASONS.map((reason) => (
+                  <Button
+                    key={reason.value}
+                    type="button"
+                    size="sm"
+                    variant={selectedReason === reason.value ? 'destructive' : 'outline'}
+                    aria-pressed={selectedReason === reason.value}
+                    className={CHIP}
+                    onClick={() => setSelectedReason(reason.value)}
+                  >
+                    {t(reason.label)}
+                  </Button>
+                ))}
+              </div>
+              <Field id="fail-note" label={t('delivery.failNoteLabel')}>
+                <Input
+                  id="fail-note"
+                  placeholder={t('delivery.failNotePlaceholder')}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </Field>
+            </div>
 
-            <div className="flex flex-wrap gap-2">
-              {FAIL_REASONS.map((r) => (
-                <Button
-                  key={r}
-                  type="button"
-                  size="sm"
-                  variant={selectedReason === r ? 'destructive' : 'outline'}
-                  className="rounded-full"
-                  onClick={() => setSelectedReason(r)}
-                >
-                  {r}
+            <div className={SHEET_FOOT}>
+              {dialogError && <FormMessage tone="error">{dialogError}</FormMessage>}
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" size="lg" onClick={onClose}>
+                  {t('common.cancel')}
                 </Button>
-              ))}
+                <Button
+                  variant="destructive"
+                  size="lg"
+                  className="px-3 leading-tight whitespace-normal"
+                  disabled={!selectedReason}
+                  loading={markFailed.isPending}
+                  onClick={handleConfirm}
+                >
+                  {t('delivery.unableToDeliver')}
+                </Button>
+              </div>
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="fail-note">{t('delivery.failNoteLabel')}</Label>
-              <Input
-                id="fail-note"
-                placeholder={t('delivery.failNotePlaceholder')}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <Button variant="outline" size="lg" onClick={onClose}>
-                {t('common.cancel')}
-              </Button>
-              <Button
-                variant="destructive"
-                size="lg"
-                disabled={!selectedReason}
-                loading={markFailed.isPending}
-                onClick={handleConfirm}
-              >
-                Unable to Deliver
-              </Button>
-            </div>
-          </div>
+          </>
         )}
       </SheetContent>
     </Sheet>

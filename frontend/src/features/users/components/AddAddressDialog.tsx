@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { useTranslation } from 'react-i18next'
 import { CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -14,24 +14,19 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Field } from '@/components/Field'
+import { FormMessage } from '@/components/FormMessage'
 import { toApiError } from '@/lib/api'
-import {
-  INDIAN_PIN_REGEX,
-  isValidIndianPincode,
-} from '@/lib/businessRules'
+import { INDIAN_PIN_REGEX, isValidIndianPincode } from '@/lib/businessRules'
 import { useCreateAddress } from '../hooks'
 import type { CustomerAddress } from '../types'
 
 const addressSchema = z.object({
-  label: z.string().trim().min(2, 'Required').max(40),
-  line1: z.string().trim().min(4, 'Required').max(150),
+  label: z.string().trim().min(2, 'addresses.fillThis').max(40),
+  line1: z.string().trim().min(4, 'addresses.fillThis').max(150),
   line2: z.string().trim().max(150).optional(),
   landmark: z.string().trim().max(100).optional(),
-  pincode: z
-    .string()
-    .trim()
-    .regex(INDIAN_PIN_REGEX, 'addresses.invalidPincode'),
+  pincode: z.string().trim().regex(INDIAN_PIN_REGEX, 'addresses.invalidPincode'),
   deliveryInstructions: z.string().trim().max(255).optional(),
 })
 
@@ -105,88 +100,75 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
-          {serverError && (
-            <p role="alert" className="bg-tomato-light text-tomato rounded-lg p-3 text-sm">
-              {serverError}
-            </p>
-          )}
-
-          <div className="space-y-1.5">
-            <Label htmlFor="addr-label">{t('addresses.label')}</Label>
+          <Field
+            id="addr-label"
+            label={t('addresses.label')}
+            error={errors.label?.message && t(errors.label.message)}
+          >
             <Input id="addr-label" aria-invalid={!!errors.label} {...register('label')} />
-            {errors.label?.message && (
-              <p role="alert" className="text-destructive text-xs font-medium">
-                {errors.label.message}
-              </p>
-            )}
-          </div>
+          </Field>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="addr-line1">{t('addresses.line1')}</Label>
-            <Input id="addr-line1" aria-invalid={!!errors.line1} {...register('line1')} />
-            {errors.line1?.message && (
-              <p role="alert" className="text-destructive text-xs font-medium">
-                {errors.line1.message}
-              </p>
-            )}
-          </div>
+          <Field
+            id="addr-line1"
+            label={t('addresses.line1')}
+            error={errors.line1?.message && t(errors.line1.message)}
+          >
+            <Input
+              id="addr-line1"
+              autoComplete="address-line1"
+              aria-invalid={!!errors.line1}
+              {...register('line1')}
+            />
+          </Field>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="addr-line2">
-              {t('addresses.line2')} ({t('common.optional')})
-            </Label>
-            <Input id="addr-line2" {...register('line2')} />
-          </div>
+          <Field id="addr-line2" label={`${t('addresses.line2')} (${t('common.optional')})`}>
+            <Input id="addr-line2" autoComplete="address-line2" {...register('line2')} />
+          </Field>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="addr-landmark">
-                {t('addresses.landmark')} ({t('common.optional')})
-              </Label>
+            <Field
+              id="addr-landmark"
+              label={`${t('addresses.landmark')} (${t('common.optional')})`}
+            >
               <Input id="addr-landmark" {...register('landmark')} />
-            </div>
+            </Field>
 
             <div className="space-y-1.5">
-              <Label htmlFor="addr-pin">{t('addresses.pincode')}</Label>
-              <Input
+              <Field
                 id="addr-pin"
-                inputMode="numeric"
-                maxLength={6}
-                aria-invalid={!!errors.pincode}
-                {...register('pincode')}
-              />
-              {errors.pincode?.message && (
-                <p role="alert" className="text-destructive text-xs font-medium">
-                  {t(errors.pincode.message, { defaultValue: errors.pincode.message })}
-                </p>
-              )}
+                label={t('addresses.pincode')}
+                error={errors.pincode?.message && t(errors.pincode.message)}
+              >
+                <Input
+                  id="addr-pin"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  maxLength={6}
+                  aria-invalid={!!errors.pincode}
+                  {...register('pincode')}
+                />
+              </Field>
               {validPinEntered && (
-                <p className="text-primary flex items-center gap-1 text-[11px] font-medium">
-                  <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
-                  {t('addresses.deliveryAvailableHint', {
-                    pincode: watchedPin,
-                    defaultValue: `Nationwide delivery is available for PIN ${watchedPin}`,
-                  })}
+                <p className="text-primary flex items-start gap-1 text-xs font-medium">
+                  <CheckCircle2 className="mt-px size-3.5 shrink-0" aria-hidden />
+                  {t('addresses.deliveryAvailableHint', { pincode: watchedPin })}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="addr-instructions">
-              {t('addresses.deliveryInstructions', {
-                defaultValue: 'Delivery Instructions',
-              })}{' '}
-              ({t('common.optional')})
-            </Label>
+          <Field
+            id="addr-instructions"
+            label={`${t('addresses.deliveryInstructions')} (${t('common.optional')})`}
+          >
             <Input
               id="addr-instructions"
-              placeholder={t('addresses.deliveryInstructionsPlaceholder', {
-                defaultValue: 'e.g. Ring doorbell once, leave with security guard',
-              })}
+              placeholder={t('addresses.deliveryInstructionsPlaceholder')}
               {...register('deliveryInstructions')}
             />
-          </div>
+          </Field>
+
+          {serverError && <FormMessage tone="error">{serverError}</FormMessage>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close}>

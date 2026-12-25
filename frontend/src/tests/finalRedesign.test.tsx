@@ -196,7 +196,7 @@ describe('Final UI/UX Redesign — Collapsible Sidebar & Operational Views', () 
     })
     expect(screen.getAllByText('₹1,450.00').length).toBeGreaterThanOrEqual(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Table view' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Table view' }))
     expect(screen.getByRole('table', { name: 'Purchases' })).toBeInTheDocument()
   })
 

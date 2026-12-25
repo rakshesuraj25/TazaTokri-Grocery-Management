@@ -1,12 +1,21 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Banknote, Calculator, Minus, Plus, QrCode, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { EstimatedAmount, MoneyDisplay } from '@/components/MoneyDisplay'
+import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
-import { addMoney, dec, formatMoney, formatQty, mulMoney, subMoney, sumMoney, toApiQty } from '@/lib/money'
+import {
+  addMoney,
+  dec,
+  formatMoney,
+  formatQty,
+  mulMoney,
+  subMoney,
+  sumMoney,
+  toApiQty,
+} from '@/lib/money'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { buildUpiString } from '../quickSaleHelpers'
 import type { SalePaymentMethod } from '../types'
@@ -47,9 +56,7 @@ export function QuickSaleBill({
   const [cashTendered, setCashTendered] = useState<number | null>(null)
 
   // Display-only estimate (server prices the real sale on submit)
-  const estimatedTotal = sumMoney(
-    lines.map((l) => mulMoney(l.item.pricePerUnit ?? 0, l.quantity)),
-  )
+  const estimatedTotal = sumMoney(lines.map((l) => mulMoney(l.item.pricePerUnit ?? 0, l.quantity)))
   const hasInvalidQty = lines.some((l) => !dec(l.quantity).gt(0))
   const hasOverStock = lines.some((l) => dec(l.quantity).gt(dec(l.item.stock)))
   const hasUnavailable = lines.some((l) => !l.item.available)
@@ -67,8 +74,10 @@ export function QuickSaleBill({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
+    // On a PC the card around the bill has a limited height: only the list of items scrolls, so the total
+    // and the Save button are always in view.
+    <div className="flex min-h-0 flex-col gap-3 [&>*]:shrink-0">
+      <div className="flex min-h-9 items-center justify-between">
         <h2 className="font-display text-lg font-bold">
           {t('staff.sale.cart')} ({lines.length})
         </h2>
@@ -91,11 +100,12 @@ export function QuickSaleBill({
       )}
 
       {lines.length === 0 ? (
-        <p className="text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm">
-          {t('staff.sale.tapToAdd')}
-        </p>
+        <div className="text-muted-foreground rounded-xl border border-dashed px-4 py-6 text-center text-sm">
+          <p>{t('staff.sale.tapToAdd')}</p>
+          <ShortcutHelp />
+        </div>
       ) : (
-        <ul className="divide-border divide-y rounded-xl border">
+        <ul className="divide-border min-h-24 !shrink divide-y overflow-y-auto overscroll-contain rounded-xl border">
           {lines.map((line) => {
             const unitLabel = t(`units.${line.item.baseUnit}`, {
               defaultValue: line.item.baseUnit,
@@ -118,7 +128,7 @@ export function QuickSaleBill({
                       size="xs"
                     />
                     <div className="min-w-0">
-                      <p className="font-display break-words text-sm leading-snug font-bold">
+                      <p className="font-display text-sm leading-snug font-bold break-words">
                         {name(line.item)}
                       </p>
                       <p className="text-muted-foreground text-xs">
@@ -126,7 +136,7 @@ export function QuickSaleBill({
                       </p>
                     </div>
                   </div>
-                  <EstimatedAmount
+                  <MoneyDisplay
                     value={lineEst.toFixed(2)}
                     className="font-display shrink-0 text-sm font-bold"
                   />
@@ -165,7 +175,9 @@ export function QuickSaleBill({
                       <button
                         type="button"
                         onClick={() => onOpenKeypad(line.item, line.quantity)}
-                        aria-label={t('staff.sale.exactWeight', { defaultValue: 'Exact weight keypad' })}
+                        aria-label={t('staff.sale.exactWeight', {
+                          defaultValue: 'Exact weight keypad',
+                        })}
                         className="touch-target bg-secondary text-secondary-foreground inline-flex items-center justify-center rounded-lg"
                       >
                         <Calculator className="size-4" />
@@ -203,7 +215,11 @@ export function QuickSaleBill({
       )}
 
       {/* Payment method selector */}
-      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('staff.sale.paymentMethod')}>
+      <div
+        className="grid grid-cols-2 gap-2"
+        role="radiogroup"
+        aria-label={t('staff.sale.paymentMethod')}
+      >
         {(['CASH', 'UPI'] as const).map((method) => {
           const active = paymentMethod === method
           return (
@@ -247,11 +263,7 @@ export function QuickSaleBill({
               </p>
             </>
           ) : (
-            <p className="text-muted-foreground">
-              {t('staff.sale.upiIdNotConfigured', {
-                defaultValue: 'Set VITE_SHOP_UPI_ID to show store UPI payment details.',
-              })}
-            </p>
+            <p className="text-muted-foreground">{t('staff.sale.upiIdNotConfigured')}</p>
           )}
         </div>
       )}
@@ -273,7 +285,7 @@ export function QuickSaleBill({
             <button
               type="button"
               onClick={() => setCashTendered(estimatedTotal.toNumber())}
-              className="border-border bg-card hover:bg-secondary min-h-8 rounded-lg border px-2.5 font-semibold"
+              className="border-border bg-card hover:bg-secondary min-h-9 rounded-lg border px-2.5 font-semibold pointer-coarse:min-h-11"
             >
               {t('staff.sale.exactCash')}
             </button>
@@ -284,7 +296,7 @@ export function QuickSaleBill({
                   key={amt}
                   type="button"
                   onClick={() => setCashTendered(amt)}
-                  className={`min-h-8 rounded-lg border px-2.5 font-semibold ${
+                  className={`min-h-9 rounded-lg border px-2.5 font-semibold pointer-coarse:min-h-11 ${
                     cashTendered === amt
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-card hover:bg-secondary'
@@ -303,7 +315,7 @@ export function QuickSaleBill({
         className="bg-secondary/60 flex items-center justify-between rounded-xl px-4 py-3"
       >
         <span className="text-sm font-semibold">{t('staff.sale.totalEstimate')}</span>
-        <EstimatedAmount
+        <MoneyDisplay
           value={estimatedTotal.toFixed(2)}
           className="font-display text-primary text-xl font-extrabold"
         />
@@ -330,5 +342,34 @@ export function QuickSaleBill({
         </p>
       )}
     </div>
+  )
+}
+
+/** The keyboard keys of the sale page, shown while there is still room for them; hidden on touch screens. */
+function ShortcutHelp() {
+  const { t } = useTranslation()
+  const keys = [
+    ['/', 'search'],
+    ['↑↓', 'select'],
+    ['Enter', 'add'],
+    ['Esc', 'clear'],
+    ['Ctrl+Enter', 'payment'],
+  ] as const
+  return (
+    <dl
+      aria-label={t('staff.sale.shortcuts.title')}
+      className="mt-4 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 border-t pt-4 text-left text-xs pointer-coarse:hidden"
+    >
+      {keys.map(([key, action]) => (
+        <Fragment key={key}>
+          <dt>
+            <kbd className="border-border bg-surface-subtle rounded border px-1.5 py-0.5 font-sans">
+              {key}
+            </kbd>
+          </dt>
+          <dd>{t(`staff.sale.shortcuts.${action}`)}</dd>
+        </Fragment>
+      ))}
+    </dl>
   )
 }

@@ -1,41 +1,18 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Outlet, NavLink, Link, useLocation } from 'react-router-dom'
-import { StaffChromeContext } from './staffChrome'
+import { useEffect, useState } from 'react'
+import { Outlet, Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
-  BarChart3,
-  Bell,
-  BookOpen,
-  Calculator,
   ChevronRight,
-  ClipboardList,
-  CreditCard,
-  DatabaseBackup,
   KeyRound,
-  LayoutDashboard,
   LogOut,
-  Megaphone,
   Menu,
-  MessageSquareWarning,
   Monitor,
-  Package,
-  PackageX,
   PanelLeftClose,
   PanelLeftOpen,
-  PieChart,
-  Settings,
-  ShoppingBag,
-  ShoppingCart,
   Store,
-  Tag,
-  TrendingUp,
-  Truck,
-  Users,
-  Warehouse,
 } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { AssistantButton } from '@/features/assistant/components/AssistantButton'
-import { AssistantPanel } from '@/features/assistant/components/AssistantPanel'
+import { AssistantButton, AssistantHost } from '@/features/assistant/components/AssistantButton'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Logo, LogoMark } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
@@ -47,18 +24,9 @@ import { useAuthStore } from '@/features/auth/store'
 import { useLogout } from '@/features/auth/hooks'
 import { ChangePasswordDialog } from '@/features/auth/components/ChangePasswordDialog'
 import { cn } from '@/lib/utils'
-
-interface StaffNavItem {
-  to: string
-  icon: ReactNode
-  label: string
-}
-
-interface StaffNavGroup {
-  id: string
-  heading: string
-  items: StaffNavItem[]
-}
+import { StaffChromeContext } from './staffChrome'
+import { StaffMenu } from './StaffMenu'
+import { findOpenPage, useStaffNav } from './staffNav'
 
 const SIDEBAR_STORAGE_KEY = 'tazatokri.sidebar.collapsed'
 
@@ -79,9 +47,11 @@ export function StaffLayout() {
   const location = useLocation()
   const user = useAuthStore((s) => s.user)
   const logout = useLogout()
+  const { pages } = useStaffNav()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [collapsed, setCollapsed] = useState<boolean>(getInitialCollapsed)
   const [passwordOpen, setPasswordOpen] = useState(false)
+  const [searchRequest, setSearchRequest] = useState(0)
 
   useEffect(() => {
     try {
@@ -91,257 +61,102 @@ export function StaffLayout() {
     }
   }, [collapsed])
 
-  const isOwner = Boolean(user?.roles.includes('OWNER'))
+  // Ctrl+K (or Cmd+K) goes to the menu search from any staff page.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return
+      event.preventDefault()
+      if (window.innerWidth < 768) setDrawerOpen(true)
+      else setCollapsed(false)
+      setSearchRequest((n) => n + 1)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   const displayIdentity = user?.fullName || user?.phone || t('app.staffArea')
   const primaryRole = user?.roles[0]
   const initials = (displayIdentity || 'TT').trim().slice(0, 2).toUpperCase()
+  const openPage = findOpenPage(pages, location.pathname)
 
-  const navGroups: StaffNavGroup[] = useMemo(
-    () => [
-      ...(isOwner
-        ? [
-            {
-              id: 'today',
-              heading: t('staff.groups.today'),
-              items: [
-                {
-                  to: '/staff/dashboard',
-                  icon: <LayoutDashboard className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.dashboard'),
-                },
-              ],
-            },
-          ]
-        : []),
-      {
-        id: 'sell',
-        heading: t('staff.groups.sell'),
-        items: [
-          {
-            to: '/staff/sale',
-            icon: <ShoppingCart className="size-5 shrink-0" aria-hidden />,
-            label: t('nav.sale'),
-          },
-        ],
+  const accountButtons = [
+    {
+      icon: KeyRound,
+      label: t('auth.changePasswordTitle'),
+      hover: 'hover:text-primary',
+      onClick: () => {
+        setDrawerOpen(false)
+        setPasswordOpen(true)
       },
-      {
-        id: 'products',
-        heading: t('staff.groups.products', { defaultValue: 'Products' }),
-        items: [
-          {
-            to: '/staff/catalog',
-            icon: <BookOpen className="size-5 shrink-0" aria-hidden />,
-            label: t('nav.catalog'),
-          },
-          ...(isOwner
-            ? [
-                {
-                  to: '/staff/pricing',
-                  icon: <Tag className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.pricing'),
-                },
-              ]
-            : []),
-          {
-            to: '/staff/stock',
-            icon: <Warehouse className="size-5 shrink-0" aria-hidden />,
-            label: t('nav.stock'),
-          },
-          ...(isOwner
-            ? [
-                {
-                  to: '/staff/inventory-insights',
-                  icon: <TrendingUp className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.demandInsights'),
-                },
-              ]
-            : []),
-        ],
+    },
+    {
+      icon: LogOut,
+      label: t('common.logout'),
+      hover: 'hover:text-tomato',
+      onClick: () => {
+        setDrawerOpen(false)
+        logout()
       },
-      {
-        id: 'buy',
-        heading: t('staff.groups.buy', { defaultValue: 'Buy' }),
-        items: [
-          {
-            to: '/staff/buy-list',
-            icon: <ClipboardList className="size-5 shrink-0" aria-hidden />,
-            label: t('nav.buyList'),
-            roles: ['OWNER'],
-          },
-          {
-            to: '/staff/purchases',
-            icon: <ShoppingBag className="size-5 shrink-0" aria-hidden />,
-            label: t('staff.purchase.purchasesTitle'),
-          },
-          {
-            to: '/staff/suppliers',
-            icon: <Truck className="size-5 shrink-0" aria-hidden />,
-            label: t('nav.suppliers'),
-            roles: ['OWNER'],
-          },
-        ],
-      },
-      {
-        id: 'orders',
-        heading: t('staff.groups.orders'),
-        items: [
-          {
-            to: '/staff/orders',
-            icon: <Package className="size-5 shrink-0" aria-hidden />,
-            label: t('nav.ordersStaff'),
-          },
-          {
-            to: '/staff/riders',
-            icon: <Truck className="size-5 shrink-0" aria-hidden />,
-            label: t('nav.ridersCod'),
-          },
-          {
-            to: '/staff/complaints',
-            icon: <MessageSquareWarning className="size-5 shrink-0" aria-hidden />,
-            label: t('nav.complaints'),
-          },
-        ],
-      },
-      ...(isOwner
-        ? [
-            {
-              id: 'money',
-              heading: t('staff.groups.money'),
-              items: [
-                {
-                  to: '/staff/payments',
-                  icon: <CreditCard className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.payments'),
-                },
-                {
-                  to: '/staff/cash-closing',
-                  icon: <Calculator className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.cashClosing'),
-                },
-                {
-                  to: '/staff/reports',
-                  icon: <BarChart3 className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.businessReports'),
-                },
-                {
-                  to: '/staff/vegetable-profit',
-                  icon: <PieChart className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.vegetableProfit'),
-                },
-                {
-                  to: '/staff/missed-sales',
-                  icon: <PackageX className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.missedSales'),
-                },
-                {
-                  to: '/staff/mandi-prices',
-                  icon: <Store className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.mandiPrices'),
-                },
-              ],
-            },
-            {
-              id: 'team',
-              heading: t('staff.groups.team'),
-              items: [
-                {
-                  to: '/staff/users',
-                  icon: <Users className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.users'),
-                },
-                {
-                  to: '/staff/settings',
-                  icon: <Settings className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.storeSettings'),
-                },
-                {
-                  to: '/staff/notifications',
-                  icon: <Bell className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.notifications'),
-                },
-                {
-                  to: '/staff/retention',
-                  icon: <Megaphone className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.retentionPromos'),
-                },
-                {
-                  to: '/staff/backups',
-                  icon: <DatabaseBackup className="size-5 shrink-0" aria-hidden />,
-                  label: t('nav.backups'),
-                },
-              ],
-            },
-          ]
-        : []),
-    ],
-    [isOwner, t],
+    },
+  ].map(({ icon: Icon, label, hover, onClick }) => (
+    <Tooltip key={label}>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={onClick}
+          aria-label={label}
+          className={cn(
+            'text-muted-foreground size-9 shrink-0 rounded-lg pointer-coarse:size-11',
+            hover,
+          )}
+        >
+          <Icon aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side={collapsed ? 'right' : 'top'}>{label}</TooltipContent>
+    </Tooltip>
+  ))
+
+  const identity = (
+    <>
+      <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+        {initials}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-foreground truncate text-xs font-bold">{displayIdentity}</p>
+        {primaryRole && (
+          <p className="text-muted-foreground truncate text-[11px]">{t(`roles.${primaryRole}`)}</p>
+        )}
+      </div>
+    </>
   )
 
-  const currentLocationInfo = useMemo(() => {
-    for (const group of navGroups) {
-      const match = group.items.find((item) => location.pathname.startsWith(item.to))
-      if (match) return { group: group.heading, label: match.label }
-    }
-    return { group: t('app.staffArea'), label: t('app.name') }
-  }, [navGroups, location.pathname, t])
-
-  const renderDesktopLink = (item: StaffNavItem) => {
-    const linkNode = (
-      <NavLink
-        key={item.to}
-        to={item.to}
-        aria-label={collapsed ? item.label : undefined}
-        className={({ isActive }) =>
-          cn(
-            'touch-target flex items-center rounded-xl text-sm font-medium transition-all duration-150',
-            collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2',
-            isActive
-              ? 'bg-turmeric-light text-turmeric-foreground ring-turmeric/40 font-bold ring-1'
-              : 'text-muted-foreground hover:bg-secondary/75 hover:text-primary',
-          )
-        }
-      >
-        {item.icon}
-        {!collapsed && <span className="truncate">{item.label}</span>}
-      </NavLink>
-    )
-
-    if (!collapsed) return linkNode
-
-    return (
-      <Tooltip key={item.to}>
-        <TooltipTrigger asChild>{linkNode}</TooltipTrigger>
-        <TooltipContent side="right">{item.label}</TooltipContent>
-      </Tooltip>
-    )
-  }
-
   return (
-    <div className="admin-theme bg-background text-foreground flex min-h-screen">
-      {/* Desktop collapsible / Tablet compact sidebar */}
+    <div className="admin-theme bg-background text-foreground flex min-h-dvh">
+      {/* Side menu from tablets up. It stays on screen; only its own list scrolls. */}
       <aside
         data-testid="staff-sidebar"
         data-collapsed={collapsed ? 'true' : 'false'}
         className={cn(
-          'bg-card border-border hidden flex-shrink-0 flex-col border-r transition-[width] duration-200 md:flex',
-          collapsed ? 'w-[74px]' : 'w-64',
+          'bg-card border-border sticky top-0 hidden h-dvh shrink-0 flex-col border-r md:flex',
+          collapsed ? 'w-16' : 'w-60',
         )}
       >
         <div
           className={cn(
-            'border-border/80 flex h-16 items-center border-b px-3',
-            collapsed ? 'justify-center' : 'justify-between',
+            'border-border flex h-14 shrink-0 items-center border-b',
+            collapsed ? 'justify-center px-1' : 'justify-between pr-2 pl-3',
           )}
         >
-          {collapsed ? (
-            <Link to="/staff" aria-label={t('app.name')} className="touch-target flex items-center justify-center">
-              <LogoMark size="sm" decorative />
-            </Link>
-          ) : (
-            <Link to="/staff" className="touch-target flex items-center">
-              <Logo size="sm" showDevanagari />
-            </Link>
-          )}
+          <Link
+            to="/staff"
+            aria-label={t('app.name')}
+            className="touch-target flex items-center justify-center"
+          >
+            {collapsed ? <LogoMark size="sm" decorative /> : <Logo size="sm" showDevanagari />}
+          </Link>
           {!collapsed && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -351,9 +166,9 @@ export function StaffLayout() {
                   size="icon"
                   onClick={() => setCollapsed(true)}
                   aria-label={t('staff.sidebar.collapse')}
-                  className="text-muted-foreground hover:text-primary size-8 rounded-lg"
+                  className="text-muted-foreground hover:text-primary size-9 rounded-lg pointer-coarse:size-11"
                 >
-                  <PanelLeftClose className="size-4" aria-hidden />
+                  <PanelLeftClose aria-hidden />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="right">{t('staff.sidebar.collapse')}</TooltipContent>
@@ -361,8 +176,22 @@ export function StaffLayout() {
           )}
         </div>
 
-        {collapsed && (
-          <div className="border-border/60 flex justify-center border-b py-2">
+        <StaffMenu
+          collapsed={collapsed}
+          focusRequest={collapsed ? 0 : searchRequest}
+          onExpand={() => {
+            setCollapsed(false)
+            setSearchRequest((n) => n + 1)
+          }}
+        />
+
+        <div
+          className={cn(
+            'border-border flex shrink-0 items-center border-t',
+            collapsed ? 'flex-col gap-1 py-2' : 'gap-2 px-3 py-2',
+          )}
+        >
+          {collapsed ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -371,122 +200,34 @@ export function StaffLayout() {
                   size="icon"
                   onClick={() => setCollapsed(false)}
                   aria-label={t('staff.sidebar.expand')}
-                  className="text-muted-foreground hover:text-primary size-9 rounded-xl"
+                  className="text-muted-foreground hover:text-primary size-9 rounded-lg pointer-coarse:size-11"
                 >
-                  <PanelLeftOpen className="size-4" aria-hidden />
+                  <PanelLeftOpen aria-hidden />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="right">{t('staff.sidebar.expand')}</TooltipContent>
             </Tooltip>
-          </div>
-        )}
-
-        <nav aria-label={t('app.staffArea')} className="flex-1 space-y-4 overflow-y-auto px-2.5 py-4">
-          {navGroups.map((group) => (
-            <div key={group.id} className="space-y-1">
-              {!collapsed ? (
-                <p className="text-muted-foreground/80 px-3 text-[11px] font-bold tracking-wider uppercase">
-                  {group.heading}
-                </p>
-              ) : (
-                <div className="bg-border/60 mx-3 my-1.5 h-px" aria-hidden />
-              )}
-              <div className="space-y-1">{group.items.map(renderDesktopLink)}</div>
-            </div>
-          ))}
-        </nav>
-
-        <div className="border-border/80 space-y-2 border-t p-3">
-          {!collapsed ? (
-            <div className="bg-surface-subtle/70 flex items-center gap-2.5 rounded-xl p-2">
-              <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-                {initials}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-foreground truncate text-xs font-bold">{displayIdentity}</p>
-                {primaryRole && (
-                  <p className="text-muted-foreground truncate text-[11px]">{t(`roles.${primaryRole}`)}</p>
-                )}
-              </div>
-            </div>
-          ) : null}
-
-          {collapsed ? (
-            <>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setPasswordOpen(true)}
-                    aria-label={t('auth.changePasswordTitle')}
-                    className="text-muted-foreground hover:text-primary w-full rounded-xl"
-                  >
-                    <KeyRound className="size-4" aria-hidden />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right">{t('auth.changePasswordTitle')}</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={logout}
-                    aria-label={t('common.logout')}
-                    className="text-muted-foreground hover:text-tomato w-full rounded-xl"
-                  >
-                    <LogOut className="size-4" aria-hidden />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right">{t('common.logout')}</TooltipContent>
-              </Tooltip>
-            </>
           ) : (
-            <>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setPasswordOpen(true)}
-                className="text-muted-foreground hover:text-primary w-full justify-start rounded-xl px-2.5"
-              >
-                <KeyRound className="size-4" aria-hidden />
-                {t('auth.changePasswordTitle')}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={logout}
-                className="text-muted-foreground hover:text-tomato w-full justify-start rounded-xl px-2.5"
-              >
-                <LogOut className="size-4" aria-hidden />
-                {t('common.logout')}
-              </Button>
-            </>
+            identity
           )}
+          {accountButtons}
         </div>
       </aside>
 
-      {/* Main Content Workspace */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="bg-card/95 border-border sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b px-3 backdrop-blur-md sm:px-6">
+      {/* The window is the only thing that scrolls, so the bar below can stay at the top of the screen. */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
+        <header className="bg-card border-border sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b px-3 sm:px-4 lg:px-5 2xl:px-6">
           <div className="flex min-w-0 items-center gap-2">
-            {/* Mobile slide-out drawer trigger */}
             <Button
               type="button"
               variant="ghost"
               size="icon"
               onClick={() => setDrawerOpen(true)}
               aria-label={t('staff.sidebar.openMenu')}
-              className="text-foreground shrink-0 rounded-xl md:hidden"
+              className="text-foreground -ml-2 shrink-0 rounded-lg md:hidden"
             >
               <Menu className="size-5" aria-hidden />
             </Button>
-
             <Link
               to="/staff"
               className="touch-target flex shrink-0 items-center gap-1.5 md:hidden"
@@ -495,53 +236,52 @@ export function StaffLayout() {
               <LogoMark size="sm" decorative />
             </Link>
 
-            {/* Breadcrumb / active context pill on >= sm */}
-            <div className="hidden min-w-0 items-center gap-1.5 text-sm sm:flex">
-              <span className="text-muted-foreground text-xs font-medium">
-                {currentLocationInfo.group}
+            <div className="hidden min-w-0 items-center gap-1.5 sm:flex">
+              <span className="text-muted-foreground truncate text-xs font-medium">
+                {openPage?.group || t('app.staffArea')}
               </span>
               <ChevronRight className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden />
-              <span className="text-foreground font-display truncate font-bold">
-                {currentLocationInfo.label}
+              <span className="text-foreground font-display truncate text-sm font-bold">
+                {openPage?.label ?? t('app.name')}
               </span>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            <div className="hidden items-center gap-1.5 xl:flex">
-              <Button asChild variant="ghost" size="sm" className="text-muted-foreground text-xs">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="hidden items-center xl:flex">
+              <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
                 <Link to="/shop">
-                  <Store className="size-3.5" aria-hidden />
-                  <span>{t('staff.sidebar.viewShop')}</span>
+                  <Store aria-hidden />
+                  {t('staff.sidebar.viewShop')}
                 </Link>
               </Button>
-              <Button asChild variant="ghost" size="sm" className="text-muted-foreground text-xs">
+              <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
                 <Link to="/display/prices">
-                  <Monitor className="size-3.5" aria-hidden />
-                  <span>{t('staff.sidebar.priceBoard')}</span>
+                  <Monitor aria-hidden />
+                  {t('staff.sidebar.priceBoard')}
                 </Link>
               </Button>
             </div>
 
             <RoleSwitcher />
-            <AssistantButton />
+            <AssistantButton labelFrom="lg" />
             <ThemeSwitcher />
             <LanguageSwitcher />
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto pb-8">
+        <main className="flex-1 pb-8">
           <StaffChromeContext.Provider value={true}>
             <Outlet />
-            <AssistantPanel />
+            <AssistantHost />
           </StaffChromeContext.Provider>
         </main>
       </div>
 
-      {/* Mobile slide-out navigation drawer */}
+      {/* Phone menu */}
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="left" className="flex w-[86vw] max-w-xs flex-col p-0">
-          <SheetHeader className="border-border border-b px-4 py-4">
+        <SheetContent side="left" className="admin-theme flex w-[86vw] max-w-xs flex-col gap-0 p-0">
+          <SheetHeader className="border-border shrink-0 border-b px-4 py-3">
             <SheetTitle className="flex items-center justify-between">
               <Logo size="sm" showDevanagari />
               {primaryRole && (
@@ -552,90 +292,27 @@ export function StaffLayout() {
             </SheetTitle>
           </SheetHeader>
 
-          <nav aria-label={t('app.staffArea')} className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
-            {navGroups.map((group) => (
-              <div key={group.id} className="space-y-1">
-                <p className="text-muted-foreground/80 px-3 text-[11px] font-bold tracking-wider uppercase">
-                  {group.heading}
-                </p>
-                <div className="space-y-0.5">
-                  {group.items.map(({ to, icon, label }) => (
-                    <NavLink
-                      key={to}
-                      to={to}
-                      onClick={() => setDrawerOpen(false)}
-                      className={({ isActive }) =>
-                        cn(
-                          'touch-target flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
-                          isActive
-                            ? 'bg-turmeric-light text-turmeric-foreground font-bold'
-                            : 'text-foreground hover:bg-secondary/60 hover:text-primary',
-                        )
-                      }
-                    >
-                      {icon}
-                      <span className="truncate">{label}</span>
-                    </NavLink>
-                  ))}
-                </div>
-              </div>
+          <StaffMenu onNavigate={() => setDrawerOpen(false)} focusRequest={searchRequest} />
+
+          <div className="border-border grid shrink-0 grid-cols-2 gap-1 border-t px-3 py-1.5">
+            {[
+              { to: '/shop', icon: Store, label: t('staff.sidebar.viewShop') },
+              { to: '/display/prices', icon: Monitor, label: t('staff.sidebar.priceBoard') },
+            ].map(({ to, icon: Icon, label }) => (
+              <Link
+                key={to}
+                to={to}
+                onClick={() => setDrawerOpen(false)}
+                className="touch-target text-muted-foreground hover:bg-secondary hover:text-primary flex items-center gap-2 rounded-lg px-3 text-sm font-medium"
+              >
+                <Icon className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">{label}</span>
+              </Link>
             ))}
-
-            <div className="border-border/70 space-y-1 border-t pt-3">
-              <Link
-                to="/shop"
-                onClick={() => setDrawerOpen(false)}
-                className="touch-target text-muted-foreground hover:bg-secondary/60 hover:text-primary flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium"
-              >
-                <Store className="size-4" aria-hidden />
-                <span>{t('staff.sidebar.viewShop')}</span>
-              </Link>
-              <Link
-                to="/display/prices"
-                onClick={() => setDrawerOpen(false)}
-                className="touch-target text-muted-foreground hover:bg-secondary/60 hover:text-primary flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium"
-              >
-                <Monitor className="size-4" aria-hidden />
-                <span>{t('staff.sidebar.priceBoard')}</span>
-              </Link>
-            </div>
-          </nav>
-
-          <div className="border-border bg-surface-subtle/60 space-y-2 border-t px-4 py-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-                  {initials}
-                </div>
-                <span className="text-foreground truncate text-xs font-semibold">{displayIdentity}</span>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setDrawerOpen(false)
-                  logout()
-                }}
-                className="text-tomato shrink-0 rounded-full"
-              >
-                <LogOut className="size-4" aria-hidden />
-                {t('common.logout')}
-              </Button>
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setDrawerOpen(false)
-                setPasswordOpen(true)
-              }}
-              className="text-muted-foreground hover:text-primary w-full justify-start rounded-xl px-2"
-            >
-              <KeyRound className="size-4" aria-hidden />
-              {t('auth.changePasswordTitle')}
-            </Button>
+          </div>
+          <div className="border-border flex shrink-0 items-center gap-2 border-t px-4 py-2">
+            {identity}
+            {accountButtons}
           </div>
         </SheetContent>
       </Sheet>

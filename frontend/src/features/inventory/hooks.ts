@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { catalogKeys } from '@/features/catalog/hooks'
 import { reportKeys } from '@/features/report/hooks'
+import { nextPageOf } from '@/lib/paging'
 import { inventoryApi } from './api'
 import type { RecordAdjustmentRequest, RecordWastageRequest } from './types'
 
@@ -8,8 +9,8 @@ export const inventoryKeys = {
   all: ['inventory'] as const,
   stock: (vegetableId: number | string) =>
     [...inventoryKeys.all, 'stock', String(vegetableId)] as const,
-  movements: (vegetableId: number | string, page = 0) =>
-    [...inventoryKeys.all, 'movements', String(vegetableId), page] as const,
+  movements: (vegetableId: number | string) =>
+    [...inventoryKeys.all, 'movements', String(vegetableId)] as const,
 }
 
 export function useStock(vegetableId?: number | string) {
@@ -20,10 +21,13 @@ export function useStock(vegetableId?: number | string) {
   })
 }
 
-export function useStockMovements(vegetableId?: number | string, page = 0) {
-  return useQuery({
-    queryKey: inventoryKeys.movements(vegetableId ?? '', page),
-    queryFn: () => inventoryApi.getMovements(vegetableId!, page),
+/** Stock history of one vegetable, newest first; the server sends 20 rows at a time. */
+export function useStockMovements(vegetableId?: number | string) {
+  return useInfiniteQuery({
+    queryKey: inventoryKeys.movements(vegetableId ?? ''),
+    queryFn: ({ pageParam }) => inventoryApi.getMovements(vegetableId!, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: nextPageOf(20),
     enabled: vegetableId !== undefined && vegetableId !== '',
   })
 }

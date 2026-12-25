@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Award, Loader2, Save } from 'lucide-react'
+import { Award, Save } from 'lucide-react'
 import { toast } from 'sonner'
+import { ErrorState } from '@/components/EmptyState'
+import { Field } from '@/components/Field'
+import { FormMessage } from '@/components/FormMessage'
+import { Panel } from '@/components/Panel'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { toApiError } from '@/lib/api'
 import {
@@ -90,102 +93,97 @@ export function LoyaltySettingsCard() {
     )
   }
 
+  if (query.isLoading) return <div className="skeleton h-72 rounded-xl" />
+  // Without the saved numbers the form would show the standard ones, and saving would overwrite the shop's own.
+  if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />
+
   return (
-    <Card className="space-y-4 p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Award className="text-primary size-5" aria-hidden />
-          <div>
-            <h2 className="font-display text-base font-bold">{t('loyalty.settingsTitle')}</h2>
-            <p className="text-muted-foreground text-xs">{t('loyalty.settingsDesc')}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Label htmlFor="loyalty-enabled" className="text-xs font-semibold">
-            {enabled ? t('loyalty.enabled') : t('loyalty.disabled')}
-          </Label>
-          <Switch id="loyalty-enabled" checked={enabled} onCheckedChange={setEnabled} />
-        </div>
-      </div>
+    <Panel
+      title={t('loyalty.settingsTitle')}
+      description={t('loyalty.settingsDesc')}
+      icon={<Award className="text-primary" aria-hidden />}
+      action={
+        <Switch
+          id="loyalty-enabled"
+          checked={enabled}
+          onCheckedChange={setEnabled}
+          aria-label={t('loyalty.settingsTitle')}
+        />
+      }
+    >
+      <Badge variant={enabled ? 'success' : 'warning'} className="self-start">
+        {enabled ? t('loyalty.enabled') : t('loyalty.disabled')}
+      </Badge>
 
-      {error && (
-        <div role="alert" className="bg-tomato-light text-tomato rounded-xl p-3 text-sm font-medium">
-          {error}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="loyalty-earn-rate">{t('loyalty.earnRateLabel')}</Label>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field id="loyalty-earn-rate" label={t('loyalty.earnRateLabel')}>
           <Input
             id="loyalty-earn-rate"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.5"
             value={pointsPer100Inr}
             onChange={(e) => setPointsPer100Inr(e.target.value)}
           />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="loyalty-rupee-rate">{t('loyalty.rupeeRateLabel')}</Label>
+        </Field>
+        <Field id="loyalty-rupee-rate" label={t('loyalty.rupeeRateLabel')}>
           <Input
             id="loyalty-rupee-rate"
             type="number"
+            inputMode="decimal"
             min="0.01"
             step="0.25"
             value={rupeesPerPoint}
             onChange={(e) => setRupeesPerPoint(e.target.value)}
           />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="loyalty-min-pts">{t('loyalty.minRedeemLabel')}</Label>
+        </Field>
+        <Field id="loyalty-min-pts" label={t('loyalty.minRedeemLabel')}>
           <Input
             id="loyalty-min-pts"
             type="number"
+            inputMode="decimal"
             min="1"
             value={minRedeemPoints}
             onChange={(e) => setMinRedeemPoints(e.target.value)}
           />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="loyalty-max-pts">{t('loyalty.maxRedeemLabel')}</Label>
+        </Field>
+        <Field id="loyalty-max-pts" label={t('loyalty.maxRedeemLabel')}>
           <Input
             id="loyalty-max-pts"
             type="number"
+            inputMode="decimal"
             min="1"
             value={maxRedeemPointsPerOrder}
             onChange={(e) => setMaxRedeemPointsPerOrder(e.target.value)}
           />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="loyalty-expiry">{t('loyalty.expiryLabel')}</Label>
+        </Field>
+        <Field id="loyalty-expiry" label={t('loyalty.expiryLabel')}>
           <Input
             id="loyalty-expiry"
             type="number"
+            inputMode="decimal"
             min="1"
             placeholder={t('loyalty.noExpiryPlaceholder')}
             value={expiryDays}
             onChange={(e) => setExpiryDays(e.target.value)}
           />
-        </div>
+        </Field>
       </div>
 
+      <FormMessage tone="error">{error}</FormMessage>
       <div className="flex justify-end">
         <Button
           type="button"
           variant="outline"
-          disabled={update.isPending}
+          className="w-full sm:w-auto"
+          loading={update.isPending}
           onClick={handleSave}
-          className=""
         >
-          {update.isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : (
-            <Save className="size-4" aria-hidden />
-          )}
+          <Save aria-hidden />
           {t('loyalty.saveBtn')}
         </Button>
       </div>
-    </Card>
+    </Panel>
   )
 }

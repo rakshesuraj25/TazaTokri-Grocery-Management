@@ -21,12 +21,11 @@ export interface NotificationProviderStatus {
 
 export const ownerNotificationsApi = {
   getStatus: () => api.get<NotificationProviderStatus>('/api/owner/notifications/status'),
-  getLogs: (status?: NotificationStatus) =>
-    api.get<OwnerNotificationLog[]>(
-      status
-        ? `/api/owner/notifications/logs?status=${encodeURIComponent(status)}`
-        : '/api/owner/notifications/logs',
-    ),
+  getLogs: (status?: NotificationStatus, page = 0) => {
+    const params = new URLSearchParams({ page: String(page) })
+    if (status) params.set('status', status)
+    return api.get<OwnerNotificationLog[]>(`/api/owner/notifications/logs?${params.toString()}`)
+  },
   retry: (logId: number) =>
     api.post<OwnerNotificationLog>(`/api/owner/notifications/logs/${logId}/retry`),
 }

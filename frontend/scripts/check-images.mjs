@@ -276,6 +276,18 @@ export function runImageCheck({
     }
   }
 
+  // Phones load the small copy, so every photo needs one.
+  const smallDir = path.join(vegDir, 'small')
+  if (fs.existsSync(smallDir)) {
+    for (const row of rows) {
+      if (row.status === 'present' && !fs.existsSync(path.join(smallDir, `${row.slug}.jpg`))) {
+        errors.push(
+          `ERROR: public/vegetables/small/${row.slug}.jpg is missing. Run "npm run images:small".`,
+        )
+      }
+    }
+  }
+
   const exitCode = errors.length > 0 ? 1 : 0
   return {
     presentCount,

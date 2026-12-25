@@ -98,14 +98,15 @@ describe('Business Overview Dashboard', () => {
 
     renderDashboard()
 
-    expect(await screen.findByTestId('sales-booked')).toBeInTheDocument()
+    expect(await screen.findByTestId('dashboard-glance')).toBeInTheDocument()
     expect(screen.getByText(/\+50\.0% vs yesterday/i)).toBeInTheDocument()
     expect(screen.getAllByText('₹300.00').length).toBeGreaterThanOrEqual(2)
 
     // Sales booked and money received are separate figures
-    const booked = within(screen.getByTestId('sales-booked'))
-    expect(booked.getByRole('heading', { name: 'Sales Booked Today' })).toBeInTheDocument()
-    expect(booked.getByText('₹4,500.00')).toBeInTheDocument()
+    const glance = within(screen.getByTestId('dashboard-glance'))
+    const [sales, moneyIn] = glance.getAllByTestId('stat-card')
+    expect(sales).toHaveTextContent(/Sales today.*₹4,500\.00/)
+    expect(moneyIn).toHaveTextContent(/Money received.*₹3,800\.00/)
     const received = within(screen.getByTestId('money-received'))
     expect(received.getByText('₹3,800.00')).toBeInTheDocument()
     expect(received.getByText('Cash paid to riders').nextSibling).toHaveTextContent('₹1,000.00')

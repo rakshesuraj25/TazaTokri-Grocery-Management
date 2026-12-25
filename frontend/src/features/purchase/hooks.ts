@@ -1,8 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { catalogKeys } from '@/features/catalog/hooks'
 import { inventoryKeys } from '@/features/inventory/hooks'
 import { reportKeys } from '@/features/report/hooks'
-import { purchaseApi, type PurchaseListParams } from './api'
+import { nextPageOf } from '@/lib/paging'
+import { purchaseApi, type PurchaseFilters } from './api'
 import type {
   CreatePurchaseRequest,
   CreateSupplierRequest,
@@ -16,8 +23,7 @@ export const purchaseKeys = {
     [...purchaseKeys.all, 'supplier-dashboard', q ?? '', active ?? 'all'] as const,
   supplierDetail: (id: number | string) =>
     [...purchaseKeys.all, 'supplier-detail', String(id)] as const,
-  purchases: (params: number | PurchaseListParams = 0) =>
-    [...purchaseKeys.all, 'list', typeof params === 'number' ? { page: params } : params] as const,
+  purchases: (filters: PurchaseFilters = {}) => [...purchaseKeys.all, 'list', filters] as const,
   purchase: (id: number | string) => [...purchaseKeys.all, 'detail', String(id)] as const,
 }
 
@@ -93,10 +99,15 @@ export function useRecordSupplierPayment() {
   })
 }
 
-export function usePurchases(pageOrParams: number | PurchaseListParams = 0, enabled = true) {
-  return useQuery({
-    queryKey: purchaseKeys.purchases(pageOrParams),
-    queryFn: () => purchaseApi.listPurchases(pageOrParams),
+/** All purchases that match, newest first; the server sends them 50 at a time. */
+export function usePurchases(filters: PurchaseFilters = {}, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: purchaseKeys.purchases(filters),
+    queryFn: ({ pageParam }) => purchaseApi.listPurchases({ ...filters, page: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: nextPageOf(50),
+    // While a new search is on its way the old list stays, so the page does not jump.
+    placeholderData: keepPreviousData,
     enabled,
   })
 }

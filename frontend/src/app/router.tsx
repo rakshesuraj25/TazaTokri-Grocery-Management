@@ -1,10 +1,12 @@
-import { lazy, Suspense, type ReactElement } from 'react'
+import { lazy, type ReactElement } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { CustomerLayout } from '@/components/layout/CustomerLayout'
 import { RouteGuard } from '@/components/RouteGuard'
-import { ErrorBoundary } from '@/components/ErrorBoundary'
-import { PageLoader } from '@/components/PageLoader'
+import { PageFrame } from '@/components/PageFrame'
+import { prefetchShop } from '@/features/catalog/prefetchShop'
+import { queryClient } from './providers'
+import { staffPages } from './staffPages'
 
 const StaffLayout = lazy(() =>
   import('@/components/layout/StaffLayout').then((m) => ({ default: m.StaffLayout })),
@@ -14,7 +16,10 @@ const DeliveryLayout = lazy(() =>
 )
 
 // Lazy-load pages by role area for code splitting
-const LandingPage = lazy(() => import('@/features/landing/pages/LandingPage'))
+const LandingPage = lazy(() => {
+  prefetchShop(queryClient)
+  return import('@/features/landing/pages/LandingPage')
+})
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
 const SignupPage = lazy(() => import('@/features/auth/pages/SignupPage'))
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'))
@@ -22,48 +27,49 @@ const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 const ForbiddenPage = lazy(() => import('@/pages/ForbiddenPage'))
 
 // Customer
-const ShopPage = lazy(() => import('@/features/catalog/pages/ShopPage'))
+const ShopPage = lazy(() => {
+  prefetchShop(queryClient)
+  return import('@/features/catalog/pages/ShopPage')
+})
 const CheckoutPage = lazy(() => import('@/features/orders/pages/CheckoutPage'))
 const CustomerOrdersPage = lazy(() => import('@/features/orders/pages/CustomerOrdersPage'))
-const CustomerOrderDetailPage = lazy(() => import('@/features/orders/pages/CustomerOrderDetailPage'))
+const CustomerOrderDetailPage = lazy(
+  () => import('@/features/orders/pages/CustomerOrderDetailPage'),
+)
 const AccountPage = lazy(() => import('@/features/users/pages/AccountPage'))
 const LoyaltyPage = lazy(() => import('@/features/loyalty/pages/LoyaltyPage'))
 
 // Staff
-const DashboardPage = lazy(() => import('@/features/report/pages/DashboardPage'))
-const QuickSalePage = lazy(() => import('@/features/sales/pages/QuickSalePage'))
-const StockPage = lazy(() => import('@/features/inventory/pages/StockPage'))
-const InventoryInsightsPage = lazy(() => import('@/features/inventory/pages/InventoryInsightsPage'))
-const BuyListPage = lazy(() => import('@/features/inventory/pages/BuyListPage'))
-const VegetableProfitPage = lazy(() => import('@/features/report/pages/VegetableProfitPage'))
-const MissedSalesPage = lazy(() => import('@/features/report/pages/MissedSalesPage'))
-const MandiPricesPage = lazy(() => import('@/features/mandi/pages/MandiPricesPage'))
-const StaffOrdersPage = lazy(() => import('@/features/orders/pages/StaffOrdersPage'))
-const StaffComplaintsPage = lazy(() => import('@/features/complaints/pages/StaffComplaintsPage'))
-const RiderOperationsPage = lazy(() => import('@/features/delivery/pages/RiderOperationsPage'))
-const CatalogPage = lazy(() => import('@/features/catalog/pages/CatalogPage'))
-const StaffCombosPage = lazy(() => import('@/features/combos/pages/StaffCombosPage'))
-const CatalogImagesPage = lazy(() => import('@/features/catalog/pages/CatalogImagesPage'))
-const VegetableFormPage = lazy(() => import('@/features/catalog/pages/VegetableFormPage'))
-const CategoriesPage = lazy(() => import('@/features/catalog/pages/CategoriesPage'))
-const SuppliersPage = lazy(() => import('@/features/purchase/pages/SuppliersPage'))
+const DashboardPage = lazy(staffPages['/staff/dashboard'])
+const QuickSalePage = lazy(staffPages['/staff/sale'])
+const StockPage = lazy(staffPages['/staff/stock'])
+const InventoryInsightsPage = lazy(staffPages['/staff/inventory-insights'])
+const BuyListPage = lazy(staffPages['/staff/buy-list'])
+const VegetableProfitPage = lazy(staffPages['/staff/vegetable-profit'])
+const MissedSalesPage = lazy(staffPages['/staff/missed-sales'])
+const MandiPricesPage = lazy(staffPages['/staff/mandi-prices'])
+const StaffOrdersPage = lazy(staffPages['/staff/orders'])
+const StaffComplaintsPage = lazy(staffPages['/staff/complaints'])
+const RiderOperationsPage = lazy(staffPages['/staff/riders'])
+const CatalogPage = lazy(staffPages['/staff/catalog'])
+const StaffCombosPage = lazy(staffPages['/staff/combos'])
+const CatalogImagesPage = lazy(staffPages['/staff/catalog/images'])
+const VegetableFormPage = lazy(staffPages['/staff/catalog/new'])
+const CategoriesPage = lazy(staffPages['/staff/categories'])
+const SuppliersPage = lazy(staffPages['/staff/suppliers'])
 const SupplierDetailPage = lazy(() => import('@/features/purchase/pages/SupplierDetailPage'))
-const PurchasesPage = lazy(() => import('@/features/purchase/pages/PurchasesPage'))
-const NewPurchasePage = lazy(() => import('@/features/purchase/pages/NewPurchasePage'))
+const PurchasesPage = lazy(staffPages['/staff/purchases'])
+const NewPurchasePage = lazy(staffPages['/staff/purchases/new'])
 const PurchaseDetailPage = lazy(() => import('@/features/purchase/pages/PurchaseDetailPage'))
-const PricingPage = lazy(() => import('@/features/pricing/pages/PricingPage'))
-const PaymentsPage = lazy(() => import('@/features/payments/pages/PaymentsPage'))
-const CashClosingPage = lazy(() => import('@/features/report/pages/CashClosingPage'))
-const BusinessReportsPage = lazy(() => import('@/features/report/pages/BusinessReportsPage'))
-const UsersPage = lazy(() => import('@/features/users/pages/UsersPage'))
-const StoreSettingsPage = lazy(() => import('@/features/settings/pages/StoreSettingsPage'))
-const NotificationLogsPage = lazy(
-  () => import('@/features/notifications/pages/NotificationLogsPage'),
-)
-const RetentionMarketingPage = lazy(
-  () => import('@/features/retention/pages/RetentionMarketingPage'),
-)
-const BackupsPage = lazy(() => import('@/features/backup/pages/BackupsPage'))
+const PricingPage = lazy(staffPages['/staff/pricing'])
+const PaymentsPage = lazy(staffPages['/staff/payments'])
+const CashClosingPage = lazy(staffPages['/staff/cash-closing'])
+const BusinessReportsPage = lazy(staffPages['/staff/reports'])
+const UsersPage = lazy(staffPages['/staff/users'])
+const StoreSettingsPage = lazy(staffPages['/staff/settings'])
+const NotificationLogsPage = lazy(staffPages['/staff/notifications'])
+const RetentionMarketingPage = lazy(staffPages['/staff/retention'])
+const BackupsPage = lazy(staffPages['/staff/backups'])
 
 // Delivery
 const DeliveryOrdersPage = lazy(() => import('@/features/delivery/pages/DeliveryOrdersPage'))
@@ -76,11 +82,7 @@ const ChalkboardPriceBoardPage = lazy(
 // Dev
 const StyleGuidePage = lazy(() => import('@/pages/StyleGuidePage'))
 
-const wrap = (el: ReactElement) => (
-  <ErrorBoundary>
-    <Suspense fallback={<PageLoader />}>{el}</Suspense>
-  </ErrorBoundary>
-)
+const wrap = (el: ReactElement) => <PageFrame>{el}</PageFrame>
 
 export const router = createBrowserRouter([
   // Public auth routes
@@ -168,9 +170,7 @@ export const router = createBrowserRouter([
     children: [
       {
         element: wrap(<DeliveryLayout />),
-        children: [
-          { path: '/delivery', element: wrap(<DeliveryOrdersPage />) },
-        ],
+        children: [{ path: '/delivery', element: wrap(<DeliveryOrdersPage />) }],
       },
     ],
   },
@@ -186,7 +186,5 @@ export const router = createBrowserRouter([
   { path: '*', element: wrap(<NotFoundPage />) },
 
   // Dev
-  ...(import.meta.env.DEV
-    ? [{ path: '/dev/styleguide', element: wrap(<StyleGuidePage />) }]
-    : []),
+  ...(import.meta.env.DEV ? [{ path: '/dev/styleguide', element: wrap(<StyleGuidePage />) }] : []),
 ])

@@ -3,8 +3,8 @@
 What is done, what is live and what is next. Update this file when a task is finished
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
-**Last updated:** 24 December 2026
-**Live:** `qa-tidb` at `d991819` (release PR #53). Merged into `main`, not released yet: the assistant's free-limit fix (see 5C).
+**Last updated:** 25 December 2026
+**Live:** `qa-tidb` at `bc4c28d` (release PR #55). Not released yet: the screen and speed round (see Phase 6).
 **Database:** Flyway at `V22` live (`V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -137,6 +137,16 @@ offers by area.
 - 19 merged branches deleted; nightly backups and live logs checked (0 errors in 24 h)
 - Project docs: [RULES.md](RULES.md), [TESTING.md](TESTING.md), this file, [AGENTS.md](../AGENTS.md)
 
+**Screen and speed round (25 December 2026):**
+
+- Staff menu search (three languages, Ctrl+K); it only offers pages the person may open
+- Every page on the same frame: less empty space, matching KPI cards, search and filters stay in view while scrolling
+- Long lists load more by themselves; tables become lists on phones
+- One sign for everything the AI does; the list and bill readers explain each problem line
+- Faster start: 256 KB of code instead of 467 KB, phone-size photos, Marathi and Hindi fetched only when used
+- An app left open during a release loads the new version by itself
+- Checked on made-up data at 360 to 1600 px in all three languages, and in dark mode. No price, cash or stock rule changed
+
 **Next upkeep items:**
 
 - [ ] The remaining 12 npm findings need major upgrades (Vitest, Vite, jsdom, i18next); plan them one at a time
@@ -150,6 +160,7 @@ offers by area.
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #55 | `bc4c28d` | Assistant's free-limit fix (#54) |
 | #53 | `d991819` | Mandi spellings matched to our vegetable names (#52) |
 | #50 | `e255f02` | Assistant: 60 s time limit, no cut-off answers (#49) |
 | #48 | `61f2aa7` | Assistant for owner and staff only (free tier); JJWT scan exception with proof test (#47) |

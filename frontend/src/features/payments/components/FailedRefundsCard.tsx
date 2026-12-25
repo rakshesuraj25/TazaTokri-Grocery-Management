@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
+import { TriangleAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
+import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toApiError } from '@/lib/api'
 import { useFailedRefunds, useRetryRefund } from '../hooks'
 
@@ -15,19 +16,25 @@ export function FailedRefundsCard() {
   if (!Array.isArray(data) || data.length === 0) return null
 
   return (
-    <Card className="border-destructive">
-      <CardHeader>
-        <CardTitle className="text-base">{t('payments.failedRefundsTitle')}</CardTitle>
-        <p className="text-muted-foreground text-sm">{t('payments.failedRefundsHint')}</p>
-      </CardHeader>
-      <CardContent className="divide-border divide-y">
+    <Panel
+      title={t('payments.failedRefundsTitle')}
+      description={t('payments.failedRefundsHint')}
+      icon={<TriangleAlert className="text-destructive" aria-hidden />}
+      className="border-destructive"
+    >
+      <ul className="divide-border divide-y">
         {data.map((r) => (
-          <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <div>
+          <li
+            key={r.id}
+            className="flex flex-wrap items-center justify-between gap-2 py-2 last:pb-0"
+          >
+            <div className="min-w-0">
               <p className="font-semibold">
                 {t('payments.refundOrder', { id: r.orderId })} · <MoneyDisplay value={r.amount} />
               </p>
-              {r.lastError && <p className="text-muted-foreground text-xs">{r.lastError}</p>}
+              {r.lastError && (
+                <p className="text-muted-foreground text-xs break-words">{r.lastError}</p>
+              )}
             </div>
             <Button
               size="sm"
@@ -42,9 +49,9 @@ export function FailedRefundsCard() {
             >
               {t('payments.retryRefund')}
             </Button>
-          </div>
+          </li>
         ))}
-      </CardContent>
-    </Card>
+      </ul>
+    </Panel>
   )
 }

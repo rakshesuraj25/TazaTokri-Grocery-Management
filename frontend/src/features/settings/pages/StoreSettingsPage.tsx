@@ -1,15 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle2, Clock, Loader2, MapPin, Save, Store, Truck } from 'lucide-react'
+import { Clock, MapPin, Save, Store, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { ErrorState } from '@/components/EmptyState'
+import { Field } from '@/components/Field'
+import { FormMessage } from '@/components/FormMessage'
+import { PageShell } from '@/components/layout/PageShell'
 import { PageHeader } from '@/components/PageHeader'
+import { Panel } from '@/components/Panel'
 import { toApiError } from '@/lib/api'
 import { formatMoney } from '@/lib/money'
 import { useStoreSettings, useUpdateStoreSettings } from '../hooks'
@@ -89,194 +91,144 @@ export default function StoreSettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-5">
+    <PageShell>
       <PageHeader
         title={t('settings.title')}
-        breadcrumbs={[
-          { label: t('settings.teamBreadcrumb') },
-          { label: t('nav.storeSettings') },
-        ]}
+        breadcrumbs={[{ label: t('staff.groups.team') }, { label: t('nav.storeSettings') }]}
       />
 
-      {settingsQuery.isPending || settingsQuery.isLoading ? (
-        <div className="space-y-4">
-          <div className="skeleton h-28 rounded-2xl" />
-          <div className="skeleton h-40 rounded-2xl" />
-        </div>
-      ) : settingsQuery.isError ? (
-        <ErrorState onRetry={() => void settingsQuery.refetch()} />
-      ) : (
-        <form onSubmit={handleSave} noValidate className="space-y-5">
-          {formError && (
-            <div
-              role="alert"
-              className="bg-destructive/10 text-destructive border-destructive/20 rounded-xl border px-3.5 py-2.5 text-sm font-medium"
-            >
-              {formError}
-            </div>
-          )}
-          {saveSuccess && (
-            <div
-              role="status"
-              className="bg-primary/10 text-primary border-primary/20 flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-medium"
-            >
-              <CheckCircle2 className="size-4 shrink-0" aria-hidden />
-              <span>{saveSuccess}</span>
-            </div>
-          )}
-
-          {/* 1. Store & Availability */}
-          <Card className="space-y-3 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <Store className="text-primary size-5" aria-hidden />
-                <div>
-                  <h2 className="font-display text-base font-bold">
-                    {t('settings.availabilityTitle')}
-                  </h2>
-                  <p className="text-muted-foreground text-xs">
-                    {t('settings.availabilityDesc')}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Badge variant={storeOpen ? 'success' : 'warning'}>
-                  {storeOpen ? t('settings.openForOrders') : t('settings.paused')}
-                </Badge>
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+        {settingsQuery.isPending ? (
+          <div className="space-y-4">
+            <div className="skeleton h-24 rounded-xl" />
+            <div className="skeleton h-48 rounded-xl" />
+            <div className="skeleton h-36 rounded-xl" />
+          </div>
+        ) : settingsQuery.isError ? (
+          <ErrorState onRetry={() => void settingsQuery.refetch()} />
+        ) : (
+          <form onSubmit={handleSave} noValidate className="space-y-4">
+            <Panel
+              title={t('settings.availabilityTitle')}
+              description={t('settings.availabilityDesc')}
+              icon={<Store className="text-primary" aria-hidden />}
+              action={
                 <Switch
                   checked={storeOpen}
                   onCheckedChange={setStoreOpen}
                   aria-label={t('settings.storeSwitchAria')}
                 />
-              </div>
-            </div>
-          </Card>
+              }
+            >
+              <Badge variant={storeOpen ? 'success' : 'warning'} className="self-start">
+                {storeOpen ? t('settings.openForOrders') : t('settings.paused')}
+              </Badge>
+            </Panel>
 
-          {/* 2. Delivery Settings */}
-          <Card className="space-y-4 p-4 sm:p-5">
-            <div className="flex items-center gap-2">
-              <Truck className="text-primary size-5" aria-hidden />
-              <h2 className="font-display text-base font-bold">
-                {t('settings.deliverySettingsTitle')}
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-delivery-fee">{t('settings.deliveryFeeLabel')}</Label>
-                <Input
+            <Panel
+              title={t('settings.deliverySettingsTitle')}
+              icon={<Truck className="text-primary" aria-hidden />}
+            >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field
                   id="settings-delivery-fee"
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={deliveryFee}
-                  onChange={(e) => setDeliveryFee(e.target.value)}
-                />
-                <p className="text-muted-foreground text-xs">
-                  {t('settings.deliveryFeeHint', {
+                  label={t('settings.deliveryFeeLabel')}
+                  hint={t('settings.deliveryFeeHint', {
                     amount: formatMoney(Number(deliveryFee || 0)),
                   })}
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-free-above">{t('settings.freeAboveLabel')}</Label>
-                <Input
+                >
+                  <Input
+                    id="settings-delivery-fee"
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    step="1"
+                    value={deliveryFee}
+                    onChange={(e) => setDeliveryFee(e.target.value)}
+                  />
+                </Field>
+                <Field
                   id="settings-free-above"
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={freeDeliveryAbove}
-                  onChange={(e) => setFreeDeliveryAbove(e.target.value)}
-                />
-                <p className="text-muted-foreground text-xs">
-                  {t('settings.freeAboveHint', {
+                  label={t('settings.freeAboveLabel')}
+                  hint={t('settings.freeAboveHint', {
                     amount: formatMoney(Number(freeDeliveryAbove || 0)),
                   })}
-                </p>
+                >
+                  <Input
+                    id="settings-free-above"
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    step="1"
+                    value={freeDeliveryAbove}
+                    onChange={(e) => setFreeDeliveryAbove(e.target.value)}
+                  />
+                </Field>
               </div>
-            </div>
-          </Card>
-
-          {/* 3. Nationwide Delivery Coverage */}
-          <Card className="space-y-2 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <MapPin className="text-primary size-5" aria-hidden />
-                <div>
-                  <h2 className="font-display text-base font-bold">
-                    {t('settings.nationwideTitle', { defaultValue: 'Nationwide Delivery Coverage' })}
-                  </h2>
-                  <p className="text-muted-foreground text-xs">
-                    {t('settings.nationwideDesc', {
-                      defaultValue:
-                        'Delivery is enabled across India for all valid 6-digit Indian PIN codes. No manual PIN-code registration is required.',
-                    })}
+              <div className="border-border/70 flex items-start justify-between gap-3 border-t pt-3">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-sm font-semibold">
+                    <MapPin className="text-primary size-4 shrink-0" aria-hidden />
+                    {t('settings.nationwideTitle')}
+                  </p>
+                  <p className="text-muted-foreground mt-0.5 text-xs">
+                    {t('settings.nationwideDesc')}
                   </p>
                 </div>
+                <Badge variant="success" className="shrink-0">
+                  {t('settings.nationwideBadge')}
+                </Badge>
               </div>
-              <Badge variant="success">
-                {t('settings.nationwideBadge', { defaultValue: 'All India' })}
-              </Badge>
-            </div>
-          </Card>
+            </Panel>
 
-          {/* 4. Order Rules */}
-          <Card className="space-y-4 p-4 sm:p-5">
-            <div className="flex items-center gap-2">
-              <Clock className="text-primary size-5" aria-hidden />
-              <h2 className="font-display text-base font-bold">
-                {t('settings.orderRulesTitle')}
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-min-order">{t('settings.minOrderLabel')}</Label>
-                <Input
+            <Panel
+              title={t('settings.orderRulesTitle')}
+              icon={<Clock className="text-primary" aria-hidden />}
+            >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field
                   id="settings-min-order"
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={minOrder}
-                  onChange={(e) => setMinOrder(e.target.value)}
-                />
-                <p className="text-muted-foreground text-xs">
-                  {t('settings.minOrderHint', {
-                    amount: formatMoney(Number(minOrder || 0)),
-                  })}
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-cutoff">{t('settings.cutoffLabel')}</Label>
-                <Input
+                  label={t('settings.minOrderLabel')}
+                  hint={t('settings.minOrderHint', { amount: formatMoney(Number(minOrder || 0)) })}
+                >
+                  <Input
+                    id="settings-min-order"
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    step="1"
+                    value={minOrder}
+                    onChange={(e) => setMinOrder(e.target.value)}
+                  />
+                </Field>
+                <Field
                   id="settings-cutoff"
-                  type="time"
-                  value={cutoffTime}
-                  onChange={(e) => setCutoffTime(e.target.value)}
-                />
-                <p className="text-muted-foreground text-xs">
-                  {t('settings.cutoffHint', { time: cutoffTime || '18:00' })}
-                </p>
+                  label={t('settings.cutoffLabel')}
+                  hint={t('settings.cutoffHint', { time: cutoffTime || '18:00' })}
+                >
+                  <Input
+                    id="settings-cutoff"
+                    type="time"
+                    value={cutoffTime}
+                    onChange={(e) => setCutoffTime(e.target.value)}
+                  />
+                </Field>
               </div>
+            </Panel>
+
+            <FormMessage tone="error">{formError}</FormMessage>
+            <FormMessage tone="success">{saveSuccess}</FormMessage>
+            <div className="flex justify-end">
+              <Button type="submit" className="w-full sm:w-auto" loading={updateMutation.isPending}>
+                <Save aria-hidden />
+                {t('settings.saveSettingsBtn')}
+              </Button>
             </div>
-          </Card>
+          </form>
+        )}
 
-          <div className="flex justify-end">
-            <Button type="submit" disabled={updateMutation.isPending} className="px-6">
-              {updateMutation.isPending ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-              ) : (
-                <Save className="size-4" aria-hidden />
-              )}
-              {updateMutation.isPending ? t('pricing.savingPrice') : t('settings.saveSettingsBtn')}
-            </Button>
-          </div>
-        </form>
-      )}
-
-      <LoyaltySettingsCard />
-    </div>
+        <LoyaltySettingsCard />
+      </div>
+    </PageShell>
   )
 }

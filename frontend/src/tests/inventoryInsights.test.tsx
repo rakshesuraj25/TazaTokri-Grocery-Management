@@ -196,7 +196,7 @@ describe('Inventory Forecasting & Demand Insights', () => {
 
     // Expand Tomato recommendation details
     await user.click(screen.getByRole('button', { name: /toggle details for tomato/i }))
-    expect(await screen.findByText(/est\. 0\.0 days of stock left/i)).toBeInTheDocument()
+    expect(await screen.findByText(/stock left for/i)).toBeInTheDocument()
 
     // Change planning horizon to 14 Days
     await user.click(screen.getByRole('button', { name: '14 Days' }))
@@ -211,7 +211,8 @@ describe('Inventory Forecasting & Demand Insights', () => {
 
     // Filter by CRITICAL risk
     await user.selectOptions(screen.getByLabelText(/filter by stockout risk/i), 'CRITICAL')
-    expect(screen.queryByText('Potato')).not.toBeInTheDocument()
+    // The best sellers panel above the list keeps its Potato; the list itself does not
+    expect(screen.queryByLabelText('Buy (kg):', { selector: '#buy-2' })).not.toBeInTheDocument()
     expect(screen.getAllByText('Tomato').length).toBeGreaterThanOrEqual(1)
   })
 

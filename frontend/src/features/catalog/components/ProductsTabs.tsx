@@ -47,7 +47,7 @@ export function ProductsTabs() {
   return (
     <nav
       aria-label={t('nav.products', { defaultValue: 'Products' })}
-      className="bg-muted border-border inline-flex max-w-full overflow-x-auto rounded-xl border p-1"
+      className="bg-muted border-border no-scrollbar flex w-fit max-w-full overflow-x-auto rounded-xl border p-1"
     >
       {tabs.map((tab) => (
         <NavLink
@@ -55,10 +55,10 @@ export function ProductsTabs() {
           to={tab.to}
           end={tab.end}
           className={({ isActive }) =>
-            `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors ${
+            `inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors pointer-coarse:min-h-11 ${
               isActive
                 ? 'bg-card text-primary shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
+                : 'text-muted-foreground hover:bg-card/60 hover:text-foreground'
             }`
           }
         >

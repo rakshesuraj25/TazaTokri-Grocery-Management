@@ -1,0 +1,396 @@
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  BarChart3,
+  Bell,
+  Bike,
+  BookOpen,
+  Calculator,
+  ClipboardList,
+  CreditCard,
+  DatabaseBackup,
+  FolderTree,
+  ImageIcon,
+  LayoutDashboard,
+  Megaphone,
+  MessageSquareWarning,
+  Monitor,
+  Package,
+  PackageX,
+  PieChart,
+  Plus,
+  Scale,
+  Settings,
+  ShoppingBag,
+  ShoppingBasket,
+  ShoppingCart,
+  Store,
+  Tag,
+  TrendingUp,
+  Truck,
+  Users,
+  Warehouse,
+  type LucideIcon,
+} from 'lucide-react'
+import { useAuthStore } from '@/features/auth/store'
+
+interface PageDef {
+  to: string
+  icon: LucideIcon
+  labelKey: string
+  /** Everyday words people may type to find the page, in all three languages. Never shown on screen. */
+  words: string
+  ownerOnly?: boolean
+}
+
+interface GroupDef {
+  id: string
+  headingKey: string
+  pages: PageDef[]
+}
+
+/** The staff menu, in order. Owner-only pages must match the owner-only routes in app/router.tsx. */
+const GROUPS: GroupDef[] = [
+  {
+    id: 'today',
+    headingKey: 'staff.groups.today',
+    pages: [
+      {
+        to: '/staff/dashboard',
+        icon: LayoutDashboard,
+        labelKey: 'nav.dashboard',
+        words: 'dashboard home overview today summary aaj आज आढावा सारांश मुख्य',
+        ownerOnly: true,
+      },
+    ],
+  },
+  {
+    id: 'sell',
+    headingKey: 'staff.groups.sell',
+    pages: [
+      {
+        to: '/staff/sale',
+        icon: ShoppingCart,
+        labelKey: 'nav.sale',
+        words: 'quick sale counter bill billing pos sell vikri bikri विक्री बिक्री बिल काउंटर',
+      },
+    ],
+  },
+  {
+    id: 'products',
+    headingKey: 'staff.groups.products',
+    pages: [
+      {
+        to: '/staff/catalog',
+        icon: BookOpen,
+        labelKey: 'nav.catalog',
+        words:
+          'catalog catalogue vegetables products items bhaji sabzi sabji कॅटलॉग कैटलॉग भाजी भाज्या सब्जी',
+      },
+      {
+        to: '/staff/pricing',
+        icon: Tag,
+        labelKey: 'nav.pricing',
+        words: 'pricing prices rates bhav dar daam kimat margin किंमत दर भाव दाम रेट',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/stock',
+        icon: Warehouse,
+        labelKey: 'nav.stock',
+        words:
+          'stock inventory quantity wastage freshness low godown maal स्टॉक माल साठा नासाडी खराब गोदाम',
+      },
+      {
+        to: '/staff/inventory-insights',
+        icon: TrendingUp,
+        labelKey: 'nav.demandInsights',
+        words: 'demand insights forecast trend fast slow magni maang मागणी मांग अंदाज',
+        ownerOnly: true,
+      },
+    ],
+  },
+  {
+    id: 'buy',
+    headingKey: 'staff.groups.buy',
+    pages: [
+      {
+        to: '/staff/buy-list',
+        icon: ClipboardList,
+        labelKey: 'nav.buyList',
+        words: 'buy list tomorrow shopping kharedi yadi kharid suchi खरेदी यादी खरीद सूची उद्या',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/purchases',
+        icon: ShoppingBag,
+        labelKey: 'staff.purchase.purchasesTitle',
+        words: 'purchases invoice supplier bill kharedi kharid खरेदी खरीद पावती',
+      },
+      {
+        to: '/staff/suppliers',
+        icon: Truck,
+        labelKey: 'nav.suppliers',
+        words:
+          'suppliers farmers wholesale vendor udhari outstanding पुरवठादार शेतकरी व्यापारी किसान उधारी',
+        ownerOnly: true,
+      },
+    ],
+  },
+  {
+    id: 'orders',
+    headingKey: 'staff.groups.orders',
+    pages: [
+      {
+        to: '/staff/orders',
+        icon: Package,
+        labelKey: 'nav.ordersStaff',
+        words: 'orders online packing pack confirm ऑर्डर पॅकिंग पैकिंग',
+      },
+      {
+        to: '/staff/riders',
+        icon: Bike,
+        labelKey: 'nav.ridersCod',
+        words: 'riders delivery cod cash settle boy रायडर राइडर डिलिव्हरी डिलीवरी रोख',
+      },
+      {
+        to: '/staff/complaints',
+        icon: MessageSquareWarning,
+        labelKey: 'nav.complaints',
+        words: 'complaints refund problem takrar shikayat तक्रार शिकायत परतावा रिफंड',
+      },
+    ],
+  },
+  {
+    id: 'money',
+    headingKey: 'staff.groups.money',
+    pages: [
+      {
+        to: '/staff/payments',
+        icon: CreditCard,
+        labelKey: 'nav.payments',
+        words: 'payments upi razorpay online refund paise देयके पेमेंट पैसे यूपीआय',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/cash-closing',
+        icon: Calculator,
+        labelKey: 'nav.cashClosing',
+        words: 'cash closing tally drawer day end galla hisab rokh nakad रोख हिशोब हिसाब गल्ला नकद',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/reports',
+        icon: BarChart3,
+        labelKey: 'nav.businessReports',
+        words: 'reports sales expense best selling ahval अहवाल रिपोर्ट',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/vegetable-profit',
+        icon: PieChart,
+        labelKey: 'nav.vegetableProfit',
+        words: 'profit loss margin nafa munafa wastage नफा तोटा मुनाफा नुकसान',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/missed-sales',
+        icon: PackageX,
+        labelKey: 'nav.missedSales',
+        words: 'missed lost cancelled short not packed हुकलेली छूटी रद्द',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/mandi-prices',
+        icon: Scale,
+        labelKey: 'nav.mandiPrices',
+        words: 'mandi apmc market yard wholesale rate bhav मंडी भाव बाजार',
+        ownerOnly: true,
+      },
+    ],
+  },
+  {
+    id: 'team',
+    headingKey: 'staff.groups.team',
+    pages: [
+      {
+        to: '/staff/users',
+        icon: Users,
+        labelKey: 'nav.users',
+        words: 'users staff team employee account password वापरकर्ते कर्मचारी उपयोगकर्ता',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/settings',
+        icon: Settings,
+        labelKey: 'nav.storeSettings',
+        words: 'settings delivery fee minimum order time open close loyalty points सेटिंग वेळ फी समय',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/notifications',
+        icon: Bell,
+        labelKey: 'nav.notifications',
+        words: 'notifications whatsapp message सूचना मेसेज संदेश',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/retention',
+        icon: Megaphone,
+        labelKey: 'nav.retentionPromos',
+        words:
+          'retention promos offers coupon discount customers regulars marketing ग्राहक ऑफर सूट कूपन छूट',
+        ownerOnly: true,
+      },
+      {
+        to: '/staff/backups',
+        icon: DatabaseBackup,
+        labelKey: 'nav.backups',
+        words: 'backups restore download data बॅकअप बैकअप',
+        ownerOnly: true,
+      },
+    ],
+  },
+]
+
+/** Pages without their own menu line. The menu search finds them, and `under` keeps their parent line lit. */
+const EXTRA_PAGES: (PageDef & { groupId?: string; under?: string })[] = [
+  {
+    to: '/staff/combos',
+    icon: ShoppingBasket,
+    labelKey: 'combos.staffTitle',
+    words: 'combo packs basket offer कॉम्बो पॅक पैक',
+    groupId: 'products',
+    under: '/staff/catalog',
+  },
+  {
+    to: '/staff/categories',
+    icon: FolderTree,
+    labelKey: 'staff.catalog.categories',
+    words: 'categories groups types प्रकार श्रेणी',
+    groupId: 'products',
+    under: '/staff/catalog',
+  },
+  {
+    to: '/staff/catalog/new',
+    icon: Plus,
+    labelKey: 'staff.catalog.addVeg',
+    words: 'add new vegetable product navin नवीन भाजी जोडा नई सब्जी जोड़ें',
+    groupId: 'products',
+    under: '/staff/catalog',
+  },
+  {
+    to: '/staff/catalog/images',
+    icon: ImageIcon,
+    labelKey: 'staff.products.tabImages',
+    words: 'images photos pictures फोटो चित्र',
+    groupId: 'products',
+    under: '/staff/catalog',
+    ownerOnly: true,
+  },
+  {
+    to: '/staff/purchases/new',
+    icon: Plus,
+    labelKey: 'staff.purchase.newPurchase',
+    words: 'record new purchase add invoice navin kharedi नवीन खरेदी नई खरीद',
+    groupId: 'buy',
+    under: '/staff/purchases',
+  },
+  {
+    to: '/shop',
+    icon: Store,
+    labelKey: 'staff.sidebar.viewShop',
+    words: 'store shop customer website dukan दुकान',
+  },
+  {
+    to: '/display/prices',
+    icon: Monitor,
+    labelKey: 'staff.sidebar.priceBoard',
+    words: 'rate board tv screen display phalak दर फलक भाव बोर्ड',
+  },
+]
+
+export interface StaffPage {
+  to: string
+  icon: LucideIcon
+  label: string
+  group: string
+  words: string
+  /** The menu line to light up when this page is open. */
+  under: string
+}
+
+export interface StaffNavGroup {
+  id: string
+  heading: string
+  pages: StaffPage[]
+}
+
+/** The menu this person may use, in their language: owner-only pages are left out for staff. */
+export function useStaffNav(): { groups: StaffNavGroup[]; pages: StaffPage[] } {
+  const { t } = useTranslation()
+  const isOwner = Boolean(useAuthStore((s) => s.user?.roles.includes('OWNER')))
+
+  return useMemo(() => {
+    const allowed = (page: PageDef) => isOwner || !page.ownerOnly
+    const toPage = (page: PageDef, group: string, under = page.to): StaffPage => ({
+      to: page.to,
+      icon: page.icon,
+      label: t(page.labelKey),
+      group,
+      words: page.words,
+      under,
+    })
+
+    const groups = GROUPS.map(({ id, headingKey, pages }) => {
+      const heading = t(headingKey)
+      return { id, heading, pages: pages.filter(allowed).map((page) => toPage(page, heading)) }
+    }).filter((group) => group.pages.length > 0)
+
+    const extras = EXTRA_PAGES.filter(allowed).map((page) =>
+      toPage(page, groups.find((group) => group.id === page.groupId)?.heading ?? '', page.under),
+    )
+    return { groups, pages: [...groups.flatMap((group) => group.pages), ...extras] }
+  }, [isOwner, t])
+}
+
+/** The open page: the longest path that fits, so /staff/catalog/new is not taken for /staff/catalog. */
+export function findOpenPage(pages: StaffPage[], pathname: string): StaffPage | undefined {
+  return pages
+    .filter((page) => pathname === page.to || pathname.startsWith(`${page.to}/`))
+    .sort((a, b) => b.to.length - a.to.length)[0]
+}
+
+/** Same word with or without capitals, the nukta dot (ज़ = ज) or chandrabindu (ँ = ं). */
+function fold(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f\u093c]/g, '')
+    .replace(/\u0901/g, '\u0902')
+    .toLowerCase()
+}
+
+function matchScore(page: StaffPage, terms: string[]): number {
+  const label = fold(page.label)
+  const words = ` ${fold(`${page.group} ${page.words}`)}`
+  let total = 0
+  for (const term of terms) {
+    if (label.startsWith(term)) total += 4
+    else if (label.includes(` ${term}`)) total += 3
+    else if (words.includes(` ${term}`)) total += 2
+    else if (label.includes(term)) total += 1
+    else return 0
+  }
+  return total
+}
+
+/** Pages that match every typed word, best match first. */
+export function searchStaffPages(pages: StaffPage[], query: string): StaffPage[] {
+  const terms = fold(query).split(/\s+/).filter(Boolean)
+  if (terms.length === 0) return []
+  return pages
+    .map((page) => ({ page, score: matchScore(page, terms) }))
+    .filter((hit) => hit.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((hit) => hit.page)
+}
