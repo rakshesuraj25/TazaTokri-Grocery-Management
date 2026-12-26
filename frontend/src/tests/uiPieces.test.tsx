@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FilterChips, SearchBox } from '@/components/Filters'
+import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { Stepper } from '@/components/Stepper'
 import { PriceLine } from '@/features/catalog/components/PriceLine'
 import { vegetableImageSizes } from '@/features/catalog/vegetableImages'
@@ -41,6 +42,20 @@ describe('Shared screen pieces', () => {
     expect(screen.getByRole('button', { name: 'New (3)' })).toHaveAttribute('aria-pressed', 'true')
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(onChange).toHaveBeenCalledWith('DONE')
+  })
+
+  it('the language choice is one short list on a very small screen', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(max-width: 359px)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    render(<LanguageSwitcher />)
+    vi.unstubAllGlobals()
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'मराठी')
+    expect(i18n.language).toBe('mr')
   })
 
   it('stepper stops at the stock limit', async () => {

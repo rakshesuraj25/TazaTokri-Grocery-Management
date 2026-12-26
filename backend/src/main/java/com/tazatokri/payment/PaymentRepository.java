@@ -235,15 +235,21 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
         """)
     BigDecimal sumUnsettledCashByRider(@Param("riderId") Long riderId);
 
-    /** Cash this rider collected since the given time (used for "today"). */
+    interface OrderCash {
+        Long getOrderId();
+        BigDecimal getTotal();
+    }
+
+    /** Cash this rider collected since the given time (used for "today"), order by order. */
     @Query("""
-        select coalesce(sum(p.amount), 0)
+        select p.orderId as orderId, sum(p.amount) as total
         from Payment p
         where p.method = com.tazatokri.payment.PaymentMethod.CASH
           and p.kind = com.tazatokri.payment.PaymentKind.COLLECTION
           and p.status = com.tazatokri.payment.PaymentStatus.SUCCESS
           and p.collectedBy = :riderId
           and p.createdAt >= :from
+        group by p.orderId
         """)
-    BigDecimal sumCashCollectedByRiderSince(@Param("riderId") Long riderId, @Param("from") LocalDateTime from);
+    List<OrderCash> cashByOrderOfRiderSince(@Param("riderId") Long riderId, @Param("from") LocalDateTime from);
 }

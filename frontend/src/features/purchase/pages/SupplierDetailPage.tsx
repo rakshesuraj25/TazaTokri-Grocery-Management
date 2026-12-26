@@ -215,7 +215,7 @@ export default function SupplierDetailPage() {
         {summary.phone && (
           <a
             href={`tel:${summary.phone}`}
-            className="hover:text-primary inline-flex items-center gap-1.5"
+            className="hover:text-primary tap-area inline-flex items-center gap-1.5"
           >
             <Phone className="size-3.5 shrink-0" aria-hidden /> {summary.phone}
           </a>

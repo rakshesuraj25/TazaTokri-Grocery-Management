@@ -39,15 +39,16 @@ export function groupForBoard(items: PublicVegetable[]): Array<[string, PublicVe
   return Array.from(groups)
 }
 
-/** One category per page; a category that does not fit is split over several pages. */
+/** One category per page; a category that does not fit is shared evenly over several pages. */
 export function buildBoardPages(items: PublicVegetable[], perPage: number): BoardPage[] {
   return groupForBoard(items).flatMap(([category, vegs]) => {
     const parts = Math.ceil(vegs.length / perPage)
+    const onePage = Math.ceil(vegs.length / parts)
     return Array.from({ length: parts }, (_, i) => ({
       category,
       part: i + 1,
       parts,
-      items: vegs.slice(i * perPage, (i + 1) * perPage),
+      items: vegs.slice(i * onePage, (i + 1) * onePage),
     }))
   })
 }
@@ -80,6 +81,28 @@ export function tvLayoutFor(width: number, height: number): TvLayout | null {
   }
   if (width < 700) return null
   return { columns: 2, rows: 10, unit: Math.min(width / 1080, height / 1920) }
+}
+
+/**
+ * Shares the screen between the vegetables of one page. Fewer vegetables get bigger tiles, so the page is always
+ * full and the prices can be read from further away.
+ */
+export function fitPage(layout: TvLayout, count: number): TvLayout & { photo: number } {
+  let best = { columns: layout.columns, rows: layout.rows, scale: 0, taller: 1 }
+  for (let columns = layout.columns; columns > 0; columns--) {
+    const rows = Math.max(Math.ceil(count / columns), Math.ceil(layout.rows / 2))
+    const taller = layout.rows / rows
+    // In a tall tile a long name may take two lines, so the letters can grow a little more than the width.
+    const wider = (layout.columns / columns) * (taller >= 1.4 ? 1.15 : 1)
+    const scale = Math.min(taller, wider, 1.6)
+    if (scale > best.scale) best = { columns, rows, scale, taller }
+  }
+  return {
+    columns: best.columns,
+    rows: best.rows,
+    unit: layout.unit * best.scale,
+    photo: Math.min(best.taller / best.scale, 1.5),
+  }
 }
 
 const VIEW_KEY = 'tazatokri.board.view'

@@ -39,6 +39,18 @@ function hasValidPrice(pricePerUnit: string | number | null | undefined): boolea
   }
 }
 
+type PriceAndStock = Pick<ProductVisibilityInput, 'pricePerUnit' | 'stock'>
+
+/** On the list, but not sold here yet: no price and no stock, like the names added from the market list. */
+export function isNotSoldYet(item: PriceAndStock): boolean {
+  return !hasValidPrice(item.pricePerUnit) && !safeStock(item.stock).gt(0)
+}
+
+/** Same order, with what the shop does not sell yet at the end. */
+export function soldFirst<T extends PriceAndStock>(items: T[]): T[] {
+  return [...items].sort((a, b) => Number(isNotSoldYet(a)) - Number(isNotSoldYet(b)))
+}
+
 export function deriveProductVisibility(input: ProductVisibilityInput): ProductVisibilityStatus {
   const active = input.active !== false
   const hasStock = safeStock(input.stock).gt(0)

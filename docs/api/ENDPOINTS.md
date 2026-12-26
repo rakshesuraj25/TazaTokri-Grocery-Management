@@ -17,6 +17,7 @@ customer still gets only their own things; the code behind the address checks th
 | POST | `/api/account/phone/confirm` | signed in |
 | POST | `/api/account/phone/request-verification` | signed in |
 | GET | `/api/account/profile` | signed in |
+| PUT | `/api/account/profile` | signed in |
 
 ## ai assistant
 
@@ -139,6 +140,8 @@ customer still gets only their own things; the code behind the address checks th
 | GET | `/api/customer/addresses` | CUSTOMER |
 | POST | `/api/customer/addresses` | CUSTOMER |
 | PUT | `/api/customer/addresses/{id}` | CUSTOMER |
+| DELETE | `/api/customer/addresses/{id}` | CUSTOMER |
+| PUT | `/api/customer/addresses/{id}/default` | CUSTOMER |
 
 ## customer delivery otp
 
@@ -480,6 +483,14 @@ customer still gets only their own things; the code behind the address checks th
 | POST | `/api/suppliers/{id}/payments` | OWNER |
 | PATCH | `/api/suppliers/{id}/status` | OWNER |
 
+## team
+
+| Method | Address | Who |
+| --- | --- | --- |
+| GET | `/api/owner/team` | OWNER |
+| PUT | `/api/owner/team/{id}` | OWNER |
+| PUT | `/api/owner/team/{id}/login` | OWNER |
+
 ## vegetable
 
 | Method | Address | Who |
@@ -491,3 +502,9 @@ customer still gets only their own things; the code behind the address checks th
 | PUT | `/api/vegetables/{id}` | OWNER, STAFF |
 | PATCH | `/api/vegetables/{id}/active` | OWNER |
 | PATCH | `/api/vegetables/{id}/availability` | OWNER, STAFF |
+
+## waiting work
+
+| Method | Address | Who |
+| --- | --- | --- |
+| GET | `/api/staff/waiting` | OWNER, STAFF |

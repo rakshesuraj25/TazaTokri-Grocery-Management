@@ -45,6 +45,9 @@ export interface PlaceOrderComboInput {
 /** What the customer wants when a vegetable is not there. */
 export type IfUnavailable = 'REMOVE' | 'CALL' | 'REPLACE'
 
+/** What the shop does as long as the customer has not chosen. */
+export const DEFAULT_IF_UNAVAILABLE: IfUnavailable = 'REMOVE'
+
 export interface PlaceOrderRequest {
   clientRef: string
   addressId: number | string

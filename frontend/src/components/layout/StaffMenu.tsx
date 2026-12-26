@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronDown, CornerDownLeft, Search, X } from 'lucide-react'
 import { preloadStaffPage } from '@/app/staffPages'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useWaitingWork } from '@/features/orders/waitingWork'
 import { cn } from '@/lib/utils'
 import { findOpenPage, searchStaffPages, useStaffNav, type StaffPage } from './staffNav'
 
@@ -33,6 +34,24 @@ function readFolded(): string[] {
 const ROW =
   'flex min-h-9 items-center rounded-lg text-sm font-medium outline-offset-[-2px] transition-colors duration-150 pointer-coarse:min-h-11'
 
+/** How much work waits on a page. */
+function WaitingCount({ count, className }: { count: number; className?: string }) {
+  const { t } = useTranslation()
+  if (count === 0) return null
+  return (
+    <span
+      data-testid="waiting-count"
+      className={cn(
+        'bg-tomato text-primary-foreground money-num flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold',
+        className,
+      )}
+    >
+      <span aria-hidden>{count > 99 ? '99+' : count}</span>
+      <span className="sr-only">, {t('staff.waiting.count', { count })}</span>
+    </span>
+  )
+}
+
 /** The staff menu with its search box. Used by the side menu and by the phone menu. */
 export function StaffMenu({
   collapsed = false,
@@ -53,6 +72,9 @@ export function StaffMenu({
   const openLineRef = useRef<HTMLAnchorElement>(null)
 
   const openLine = findOpenPage(pages, pathname)?.under
+  const waiting = useWaitingWork()
+  const waitingAt = (some: StaffPage[]) =>
+    waiting.reduce((sum, work) => (some.some((p) => p.to === work.to) ? sum + work.count : sum), 0)
   const searching = !collapsed && query.trim() !== ''
   const hits = searching ? searchStaffPages(pages, query) : []
 
@@ -121,14 +143,18 @@ export function StaffMenu({
         aria-label={collapsed ? page.label : undefined}
         className={cn(
           ROW,
-          collapsed ? 'justify-center' : 'gap-3 px-3',
+          collapsed ? 'relative justify-center' : 'gap-3 px-3',
           isOpen
             ? 'bg-tone-ink text-card font-bold'
             : 'text-foreground/80 hover:bg-tone-light hover:text-tone-ink',
         )}
       >
         <Icon className="size-4.5 shrink-0" aria-hidden />
-        {!collapsed && <span className="truncate">{page.label}</span>}
+        {!collapsed && <span className="min-w-0 flex-1 truncate">{page.label}</span>}
+        <WaitingCount
+          count={waitingAt([page])}
+          className={collapsed ? 'absolute top-0.5 right-0.5 h-4 min-w-4 text-[10px]' : undefined}
+        />
       </Link>
     )
     if (!collapsed) return line
@@ -287,6 +313,7 @@ export function StaffMenu({
                     <Icon className="size-3" aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1 truncate">{group.heading}</span>
+                  {isFolded && <WaitingCount count={waitingAt(group.pages)} />}
                   <ChevronDown
                     className={cn('size-4 shrink-0 transition-transform', isFolded && '-rotate-90')}
                     aria-hidden

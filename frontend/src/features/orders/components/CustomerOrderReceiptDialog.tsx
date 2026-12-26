@@ -139,7 +139,7 @@ export function CustomerOrderReceiptDialog({
                   key={w}
                   type="button"
                   onClick={() => handlePaperWidthChange(w)}
-                  className={`rounded-md px-2 py-1 font-semibold transition-colors ${
+                  className={`rounded-md px-2 py-1 font-semibold transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
                     settings.preferredWidth === w
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground'

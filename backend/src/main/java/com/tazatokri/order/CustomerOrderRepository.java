@@ -26,7 +26,26 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
             value = "select o.id from CustomerOrder o where o.customerId = :customerId order by o.id desc",
             countQuery = "select count(o) from CustomerOrder o where o.customerId = :customerId")
     Page<Long> findIdsByCustomerId(@Param("customerId") Long customerId, Pageable pageable);
-    
+
+    /** This customer's orders with at least one of these vegetables, newest first. */
+    @Query("""
+            select o.id from CustomerOrder o
+            where o.customerId = :customerId
+              and exists (select i.id from OrderItem i where i.order = o and i.vegetable.id in :vegetableIds)
+            order by o.id desc
+            """)
+    List<Long> findIdsWithVegetables(
+            @Param("customerId") Long customerId, @Param("vegetableIds") Collection<Long> vegetableIds, Pageable pageable);
+
+    /** This customer's orders with a number like this ("50%" finds 50 and 504), newest first. */
+    @Query("""
+            select o.id from CustomerOrder o
+            where o.customerId = :customerId and cast(o.id as string) like :number
+            order by o.id desc
+            """)
+    List<Long> findIdsByNumberLike(
+            @Param("customerId") Long customerId, @Param("number") String number, Pageable pageable);
+
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     Optional<CustomerOrder> findWithDetailsById(Long id);
 
@@ -38,6 +57,8 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
 
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     List<CustomerOrder> findByDeliveryDateAndStatusOrderByIdDesc(LocalDate date, OrderStatus status);
+
+    long countByDeliveryDateAndStatusIn(LocalDate date, java.util.Collection<OrderStatus> statuses);
 
     @EntityGraph(attributePaths = {"items", "items.vegetable"})
     List<CustomerOrder> findByTokenDateAndDailyTokenOrderByIdDesc(LocalDate tokenDate, String dailyToken);

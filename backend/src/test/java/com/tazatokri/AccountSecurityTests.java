@@ -213,6 +213,16 @@ class AccountSecurityTests {
                 "9876543210",
                 new AccountSecurityService.DeleteAccountRequest("Owner123", "DELETE")));
 
+        // A rider or staff member may hold cash or have made bills: only the owner stops their login
+        User rider = customer(7L, "9876543212", "rider@example.com", "Rider123", encoder);
+        rider.setRoles(new HashSet<>(Set.of(Role.DELIVERY)));
+        AtomicReference<User> riderRef = new AtomicReference<>(rider);
+        AccountSecurityService riderService = new AccountSecurityService(repoFor(riderRef, false, false, 1), encoder, jwt, true);
+        assertThrows(BadRequestException.class, () -> riderService.deleteAccount(
+                "9876543212",
+                new AccountSecurityService.DeleteAccountRequest("Rider123", "DELETE")));
+        assertEquals("9876543212", riderRef.get().getPhone());
+
         // Customer deletion anonymizes PII while preserving user ID
         User cust = customer(42L, "9876543211", "cust@example.com", "Cust1234", encoder);
         AtomicReference<User> custRef = new AtomicReference<>(cust);

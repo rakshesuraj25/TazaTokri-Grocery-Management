@@ -11,6 +11,7 @@ import type {
   RegisterRequest,
   ResetPasswordRequest,
   SignupRequest,
+  UpdateProfileRequest,
   UserResponse,
   VerificationChallengeResponse,
 } from './types'
@@ -18,7 +19,8 @@ import type {
 export const authApi = {
   login: (body: LoginRequest) => api.post<LoginResponse>('/api/auth/login', body, { public: true }),
 
-  signup: (body: SignupRequest) => api.post<UserResponse>('/api/auth/signup', body, { public: true }),
+  signup: (body: SignupRequest) =>
+    api.post<UserResponse>('/api/auth/signup', body, { public: true }),
 
   /** OWNER only */
   register: (body: RegisterRequest) => api.post<UserResponse>('/api/auth/register', body),
@@ -46,6 +48,9 @@ export const accountApi = {
 
   updateOwnerPhone: (body: { newPhone: string; currentPassword: string }) =>
     api.put<PhoneUpdateResponse>('/api/account/phone', body),
+
+  updateProfile: (body: UpdateProfileRequest) =>
+    api.put<UserResponse>('/api/account/profile', body),
 
   requestEmailVerification: (body: { newEmail: string; currentPassword: string }) =>
     api.post<VerificationChallengeResponse>('/api/account/email/request-verification', body),

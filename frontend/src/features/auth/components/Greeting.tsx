@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Moon, Sun, Sunrise } from 'lucide-react'
+import { MoonStar, Sun, Sunrise, Sunset } from 'lucide-react'
 import { useAuthStore } from '@/features/auth/store'
-import { dayPart, type DayPart } from '@/lib/dayPart'
+import { useDayPart } from '@/hooks/useDayPart'
+import { deviceZone, type DayPart } from '@/lib/dayPart'
 import type { SectionTone } from '@/lib/sectionTone'
 import { cn } from '@/lib/utils'
 import { greetingFor } from '../greeting'
@@ -10,7 +11,8 @@ import { greetingFor } from '../greeting'
 const SKY: Record<DayPart, { icon: typeof Sun; tone: SectionTone }> = {
   morning: { icon: Sunrise, tone: 'turmeric' },
   afternoon: { icon: Sun, tone: 'leaf' },
-  evening: { icon: Moon, tone: 'brinjal' },
+  evening: { icon: Sunset, tone: 'soil' },
+  night: { icon: MoonStar, tone: 'brinjal' },
 }
 
 /** One line: the greeting for this person and, after it, something useful or kind. */
@@ -23,7 +25,7 @@ export function GreetingLine({
 }) {
   const { t } = useTranslation()
   const fullName = useAuthStore((s) => s.user?.fullName)
-  const { icon: Icon, tone } = SKY[dayPart()]
+  const { icon: Icon, tone } = SKY[useDayPart(deviceZone())]
   return (
     <p
       data-testid="greeting"
@@ -52,7 +54,7 @@ export function GreetingBand({
 }) {
   const { t } = useTranslation()
   const fullName = useAuthStore((s) => s.user?.fullName)
-  const { icon: Icon, tone } = SKY[dayPart()]
+  const { icon: Icon, tone } = SKY[useDayPart(deviceZone())]
   return (
     <header
       data-testid="greeting"

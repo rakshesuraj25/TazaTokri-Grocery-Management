@@ -9,6 +9,8 @@ const Switch = React.forwardRef<
   <SwitchPrimitive.Root
     ref={ref}
     className={cn(
+      // The invisible frame makes it 44px high for a finger.
+      'relative after:absolute after:-inset-x-1 after:-inset-y-3',
       'peer data-[state=checked]:bg-primary data-[state=unchecked]:bg-input inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50',
       className,
     )}
