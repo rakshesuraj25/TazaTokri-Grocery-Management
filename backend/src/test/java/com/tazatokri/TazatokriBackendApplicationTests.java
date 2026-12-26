@@ -283,6 +283,7 @@ class TazatokriBackendApplicationTests {
                     vegetables.put(v.getId(), v);
                     return v;
                 }
+                case "findSoldHere":
                 case "findByActiveTrueOrderByNameEnAsc":
                     return vegetables.values().stream().filter(Vegetable::isActive).toList();
                 default:
@@ -1369,7 +1370,7 @@ class TazatokriBackendApplicationTests {
         });
 
         VegetableRepository vegRepo = stub(VegetableRepository.class, (p, m, a) -> {
-            if ("findByActiveTrueOrderByNameEnAsc".equals(m.getName())) {
+            if (Set.of("findByActiveTrueOrderByNameEnAsc", "findSoldHere").contains(m.getName())) {
                 return activeCatalog;
             }
             if ("findById".equals(m.getName())) {

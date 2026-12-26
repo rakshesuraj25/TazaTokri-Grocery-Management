@@ -1,35 +1,22 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation } from '@tanstack/react-query'
 import { Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Field } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { toApiError } from '@/lib/api'
-import { accountApi } from '../api'
-import { useAuthStore } from '../store'
+import { useUpdateProfile } from '../hooks'
 
-/** The owner's account is made by the system with a stand-in name, so the owner can put their own name here. */
-export function OwnerName({ name }: { name: string }) {
+/** The person's name with a pencil to change it. `hint` says where the name is used. */
+export function ProfileName({ name, hint }: { name: string; hint: string }) {
   const { t } = useTranslation()
-  const roles = useAuthStore((s) => s.user?.roles ?? [])
-  const syncFromMe = useAuthStore((s) => s.syncFromMe)
   const [draft, setDraft] = useState<string | null>(null)
-  const save = useMutation({
-    mutationFn: (fullName: string) => accountApi.updateOwnerName({ fullName }),
-    onSuccess: ({ fullName }) => {
-      syncFromMe({ roles, fullName })
-      setDraft(null)
-      toast.success(t('account.nameSaved'))
-    },
-    onError: (error) => toast.error(toApiError(error).message),
-  })
+  const save = useUpdateProfile()
 
   if (draft === null) {
     return (
       <div className="flex items-center gap-1">
-        <h2 className="text-base leading-tight font-bold break-words">{name}</h2>
+        <h2 className="min-w-0 text-lg leading-tight font-bold break-words">{name}</h2>
         <Button
           type="button"
           variant="ghost"
@@ -47,14 +34,24 @@ export function OwnerName({ name }: { name: string }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (draft.trim()) save.mutate(draft.trim())
+    const fullName = draft.trim()
+    if (!fullName) return
+    save.mutate(
+      { fullName },
+      {
+        onSuccess: () => {
+          setDraft(null)
+          toast.success(t('account.nameSaved'))
+        },
+      },
+    )
   }
 
   return (
     <form onSubmit={submit} className="space-y-2 pb-2">
-      <Field id="owner-name" label={t('account.yourName')} hint={t('account.nameHint')}>
+      <Field id="profile-name" label={t('account.yourName')} hint={hint}>
         <Input
-          id="owner-name"
+          id="profile-name"
           value={draft}
           maxLength={100}
           autoComplete="name"
@@ -63,7 +60,7 @@ export function OwnerName({ name }: { name: string }) {
         />
       </Field>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={!draft.trim() || save.isPending}>
+        <Button type="submit" size="sm" disabled={!draft.trim()} loading={save.isPending}>
           {t('common.save')}
         </Button>
         <Button type="button" variant="outline" size="sm" onClick={() => setDraft(null)}>

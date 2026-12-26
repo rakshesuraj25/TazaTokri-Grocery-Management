@@ -18,7 +18,7 @@ import { Field } from '@/components/Field'
 import { FormMessage } from '@/components/FormMessage'
 import { toApiError } from '@/lib/api'
 import { INDIAN_PIN_REGEX, isValidIndianPincode } from '@/lib/businessRules'
-import { useCreateAddress } from '../hooks'
+import { useSaveAddress } from '../hooks'
 import type { CustomerAddress } from '../types'
 
 const addressSchema = z.object({
@@ -35,12 +35,14 @@ type AddressForm = z.infer<typeof addressSchema>
 interface AddAddressDialogProps {
   open: boolean
   onClose: () => void
+  /** The address to change; without it a new one is added. */
+  address?: CustomerAddress
   onCreated?: (addr: CustomerAddress) => void
 }
 
-export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogProps) {
+export function AddAddressDialog({ open, onClose, address, onCreated }: AddAddressDialogProps) {
   const { t } = useTranslation()
-  const createAddr = useCreateAddress()
+  const saveAddress = useSaveAddress(address?.id)
   const [serverError, setServerError] = useState<string | null>(null)
 
   const {
@@ -52,12 +54,12 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
   } = useForm<AddressForm>({
     resolver: zodResolver(addressSchema),
     defaultValues: {
-      label: 'Home',
-      line1: '',
-      line2: '',
-      landmark: '',
-      pincode: '',
-      deliveryInstructions: '',
+      label: address?.label ?? 'Home',
+      line1: address?.line1 ?? '',
+      line2: address?.line2 ?? '',
+      landmark: address?.landmark ?? '',
+      pincode: address?.pincode ?? '',
+      deliveryInstructions: address?.deliveryInstructions ?? '',
     },
   })
 
@@ -72,7 +74,7 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
 
   const onSubmit = (values: AddressForm) => {
     setServerError(null)
-    createAddr.mutate(
+    saveAddress.mutate(
       {
         label: values.label.trim(),
         line1: values.line1.trim(),
@@ -96,7 +98,7 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('addresses.add')}</DialogTitle>
+          <DialogTitle>{t(address ? 'addresses.edit' : 'addresses.add')}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
@@ -174,7 +176,7 @@ export function AddAddressDialog({ open, onClose, onCreated }: AddAddressDialogP
             <Button type="button" variant="outline" onClick={close}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" loading={createAddr.isPending}>
+            <Button type="submit" loading={saveAddress.isPending}>
               {t('common.save')}
             </Button>
           </DialogFooter>

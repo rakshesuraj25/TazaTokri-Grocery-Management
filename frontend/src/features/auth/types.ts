@@ -4,6 +4,8 @@ export interface AuthUser {
   userId?: number
   fullName?: string
   phone?: string
+  /** The vegetable chosen as profile picture; null = none, so the first letter of the name is shown. */
+  avatar?: string | null
   roles: Role[]
   expiresInMinutes?: number
   /** epoch ms when the token expires (computed at login) */
@@ -37,6 +39,7 @@ export interface LoginResponse {
   fullName: string
   /** Should be Role[]; parse defensively with normalizeRoles() */
   roles: Role[] | string
+  avatar?: string | null
 }
 
 export interface UserResponse {
@@ -45,6 +48,15 @@ export interface UserResponse {
   phone: string
   email: string | null
   roles: Role[] | string
+  avatar?: string | null
+  /** yyyy-mm-dd */
+  memberSince?: string | null
+}
+
+/** What is left out stays as it is; an empty avatar takes the picture away. */
+export interface UpdateProfileRequest {
+  fullName?: string
+  avatar?: string
 }
 
 export interface MeResponse {
@@ -52,6 +64,7 @@ export interface MeResponse {
   roles: Role[] | string
   userId?: number
   fullName?: string
+  avatar?: string | null
 }
 
 export interface ChangePasswordRequest {

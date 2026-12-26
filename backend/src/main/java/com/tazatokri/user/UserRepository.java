@@ -50,6 +50,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("select u from User u where :role member of u.roles order by u.active desc, u.fullName asc")
     List<User> findByRole(@Param("role") Role role);
 
+    /** People with one of these roles, those who may log in first. A deleted account has no phone number any more. */
+    @Query("select u from User u where exists (select r from User w join w.roles r where w = u and r in :roles) "
+            + "and u.phone not like 'DEL%' order by u.active desc, u.fullName asc")
+    List<User> findTeam(@Param("roles") java.util.Collection<Role> roles);
+
     @Query(value = "SELECT * FROM users WHERE id = :id FOR UPDATE", nativeQuery = true)
     Optional<User> findByIdForUpdate(@Param("id") Long id);
 

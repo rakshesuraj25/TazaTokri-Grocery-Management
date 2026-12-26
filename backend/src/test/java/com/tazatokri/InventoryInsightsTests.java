@@ -93,7 +93,7 @@ class InventoryInsightsTests {
         );
 
         VegetableRepository vegRepo = proxy(VegetableRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "findByActiveTrueOrderByNameEnAsc" -> vegs;
+            case "findSoldHere" -> vegs;
             default -> throw new UnsupportedOperationException(m.getName());
         });
 

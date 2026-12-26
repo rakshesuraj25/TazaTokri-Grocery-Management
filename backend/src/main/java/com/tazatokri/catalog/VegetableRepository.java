@@ -21,6 +21,20 @@ public interface VegetableRepository extends JpaRepository<Vegetable, Long> {
     @EntityGraph(attributePaths = {"category", "units"})
     List<Vegetable> findByActiveTrueOrderByNameEnAsc();
 
+    /**
+     * What the shop really sells: with a price or with stock. A vegetable added from the market list has neither at
+     * first, so reports and warnings leave it out until the owner starts selling it.
+     */
+    @EntityGraph(attributePaths = {"category", "units"})
+    @Query("""
+            select v from Vegetable v
+            where v.active = true
+              and (exists (select p.id from VegetablePrice p where p.vegetable = v)
+                   or (select coalesce(sum(m.quantity), 0) from StockMovement m where m.vegetable = v) > 0)
+            order by v.nameEn
+            """)
+    List<Vegetable> findSoldHere();
+
     @EntityGraph(attributePaths = {"category", "units"})
     Optional<Vegetable> findWithDetailsById(Long id);
 

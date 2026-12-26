@@ -60,7 +60,7 @@ public class AuthService {
                 primaryRole, dbMs, bcryptMs, jwtMs, totalMs);
 
         return new LoginResponse(token, "Bearer", jwtService.getExpirationMinutes(user),
-                user.getId(), user.getFullName(), user.getRoles());
+                user.getId(), user.getFullName(), user.getRoles(), user.getAvatar());
     }
 
     @Transactional

@@ -6,6 +6,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -171,9 +172,10 @@ public class AccountSecurityService {
             @NotBlank(message = "Verification token is required")
             String challengeToken) {}
 
-    public record ChangeNameRequest(
-            @NotBlank(message = "Name is required")
-            @Size(max = 100, message = "Name can have at most 100 letters") String fullName) {
+    /** What a person can change on their profile page. A part that is missing (null) stays as it is. */
+    public record UpdateProfileRequest(
+            @Size(max = 100, message = "Name can have at most 100 letters") String fullName,
+            @Pattern(regexp = "[a-z0-9-]{0,40}", message = "Choose one of the pictures") String avatar) {
     }
 
     public record ChangeEmailRequest(
@@ -412,12 +414,21 @@ public class AccountSecurityService {
     }
 
     @Transactional
-    public UserResponse updateOwnerName(String authenticatedPhone, ChangeNameRequest request) {
+    public UserResponse updateProfile(String authenticatedPhone, UpdateProfileRequest request) {
         User user = loadActiveUser(authenticatedPhone);
-        if (!user.getRoles().contains(Role.OWNER)) {
-            throw new BadRequestException("Only shop owner accounts can change their name here");
+        if (request.fullName() != null) {
+            // The owner gives staff and riders their names, because the reports and deliveries show them.
+            if (user.isWorker()) {
+                throw new BadRequestException("Please ask the shop owner to change your name");
+            }
+            if (request.fullName().isBlank()) {
+                throw new BadRequestException("Name is required");
+            }
+            user.setFullName(request.fullName().trim().replaceAll("\\s+", " "));
         }
-        user.setFullName(request.fullName().trim().replaceAll("\\s+", " "));
+        if (request.avatar() != null) {
+            user.setAvatar(request.avatar().isEmpty() ? null : request.avatar());
+        }
         return toUserResponse(userRepository.save(user));
     }
 
@@ -499,6 +510,11 @@ public class AccountSecurityService {
 
         if (!"DELETE".equals(request.confirmation().trim())) {
             throw new BadRequestException("Please type DELETE to confirm account deletion");
+        }
+
+        // Bills and deliveries show who made them, and a rider may still hold cash: the owner stops a worker's login.
+        if (user.isWorker()) {
+            throw new BadRequestException("Please ask the shop owner to close your account");
         }
 
         if (user.getRoles().contains(Role.OWNER) && userRepository.countActiveByRole(Role.OWNER) <= 1) {
@@ -601,6 +617,6 @@ public class AccountSecurityService {
     }
 
     private static UserResponse toUserResponse(User user) {
-        return new UserResponse(user.getId(), user.getFullName(), user.getPhone(), user.getEmail(), user.getRoles());
+        return UserResponse.of(user);
     }
 }

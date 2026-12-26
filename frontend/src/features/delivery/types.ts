@@ -61,6 +61,16 @@ export interface RiderDay {
   failedToday: number
   cashCollectedToday: string | number
   cashToHandOver: string | number
+  /** Newest first. Missing while the server is older than the website. */
+  finished?: FinishedDrop[]
+}
+
+export interface FinishedDrop {
+  orderId: number
+  delivered: boolean
+  finishedAt: string
+  cash: string | number
+  failureReason?: string | null
 }
 
 export interface DeliverCollectionInput {

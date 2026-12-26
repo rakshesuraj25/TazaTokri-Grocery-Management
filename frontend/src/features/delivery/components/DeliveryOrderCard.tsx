@@ -21,6 +21,7 @@ import { formatAddressWithPincode } from '@/lib/address'
 import { translatePaymentMethod, translateUnit } from '@/lib/i18nFormatters'
 import { dec, formatQty } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { mapsRoute } from '../maps'
 import type { DeliveryOrder } from '../types'
 
 interface DeliveryOrderCardProps {
@@ -57,8 +58,7 @@ export function DeliveryOrderCard({
   const { t } = useTranslation()
   const { name } = useVegetableName()
   const cleanPhone = (order.customerPhone ?? '').replace(/[^\d+]/g, '')
-  const destination = [order.address, order.pincode].filter(Boolean).join(', ')
-  const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
+  const mapsUrl = mapsRoute(order)
   const hasDue = dec(order.amountToCollect).gt(0)
 
   return (
@@ -206,11 +206,12 @@ export function DeliveryOrderCard({
             <CheckCircle2 className="size-5 shrink-0" aria-hidden />
             {t('delivery.deliver')}
           </Button>
+          {/* Not a filled button: nobody should press it by mistake at the door. */}
           <Button
-            variant="destructive"
+            variant="outline"
             disabled={disabledOffline}
             onClick={() => onFail(order)}
-            className={MAIN_ACTION}
+            className={cn(MAIN_ACTION, 'text-tomato border-tomato/40 hover:bg-tomato-light')}
           >
             <XCircle className="size-5 shrink-0" aria-hidden />
             {t('delivery.unableToDeliver')}

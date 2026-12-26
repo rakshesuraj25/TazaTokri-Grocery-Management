@@ -302,8 +302,11 @@ From the owner's 20 points of 25 December 2026. No price, cash, refund or stock 
 **Waits for the next release:** the owner can put their own name on the account page (*Shop → Account*); the greeting and
 printed bills use it. Until then they say "TazaTokri Owner", the name the system gave the first account.
 
-**Left for the owner:** press *Add missing vegetables*, set prices and stock, and replace the free photos
-with the shop's own whenever possible.
+**In the live catalog since 26 December 2026:** all 76 vegetables. The 37 new ones have no price and no stock, so customers
+do not see them yet; the 39 old ones were compared before and after and did not change.
+
+**Left for the owner:** set prices and stock for the new vegetables the shop really sells, and replace the free photos with
+the shop's own whenever possible.
 
 ## Release history (recent)
 

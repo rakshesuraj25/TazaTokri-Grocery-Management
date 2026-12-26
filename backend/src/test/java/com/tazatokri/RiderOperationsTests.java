@@ -137,6 +137,20 @@ class RiderOperationsTests {
         assertEquals(101L, history.get(0).orderId());
     }
 
+    private static DeliveryAttempt finished(long orderId, DeliveryStatus status, LocalDateTime at, String reason) {
+        DeliveryAttempt a = new DeliveryAttempt();
+        a.setOrderId(orderId);
+        a.setStatus(status);
+        a.setFinishedAt(at);
+        a.setFailureReason(reason);
+        return a;
+    }
+
+    private static PaymentRepository.OrderCash cash(long orderId, String total) {
+        return proxy(PaymentRepository.OrderCash.class,
+                (p, m, a) -> m.getName().equals("getOrderId") ? (Object) orderId : new BigDecimal(total));
+    }
+
     @Test
     void riderSeesOwnDayAndCashToHandOver() throws Exception {
         User r1 = rider(10L, "Ramesh Rider", "9000011111", true);
@@ -145,16 +159,19 @@ class RiderOperationsTests {
             default -> null;
         });
         LocalDateTime[] since = new LocalDateTime[1];
+        LocalDateTime noon = LocalDateTime.of(2026, 12, 22, 12, 0);
         DeliveryAttemptRepository attempts = proxy(DeliveryAttemptRepository.class, (p, m, a) -> {
-            if (m.getName().equals("countByDeliveryUserIdAndStatusAndFinishedAtGreaterThanEqual")) {
+            if (m.getName().equals("findByDeliveryUserIdAndStatusInAndFinishedAtGreaterThanEqualOrderByFinishedAtDesc")) {
                 assertEquals(10L, a[0]);
                 since[0] = (LocalDateTime) a[2];
-                return a[1] == DeliveryStatus.DELIVERED ? 6L : 1L;
+                return List.of(finished(203, DeliveryStatus.FAILED, noon.plusHours(1), "Nobody at home"),
+                        finished(202, DeliveryStatus.DELIVERED, noon, null),
+                        finished(201, DeliveryStatus.DELIVERED, noon.minusHours(1), null));
             }
             return null;
         });
         PaymentRepository payments = proxy(PaymentRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "sumCashCollectedByRiderSince" -> new BigDecimal("820");
+            case "cashByOrderOfRiderSince" -> List.of(cash(201, "500"), cash(202, "320"));
             case "sumUnsettledCashByRider" -> new BigDecimal("1020.5");
             default -> null;
         });
@@ -162,8 +179,13 @@ class RiderOperationsTests {
 
         RiderDayDto day = new RiderOperationsService(users, attempts, payments, clock).myDay("9000011111");
 
-        assertEquals(6L, day.deliveredToday());
+        assertEquals(2L, day.deliveredToday());
         assertEquals(1L, day.failedToday());
+        assertEquals(List.of(
+                new RiderOperationsService.FinishedDrop(203L, false, noon.plusHours(1), new BigDecimal("0.00"), "Nobody at home"),
+                new RiderOperationsService.FinishedDrop(202L, true, noon, new BigDecimal("320.00"), null),
+                new RiderOperationsService.FinishedDrop(201L, true, noon.minusHours(1), new BigDecimal("500.00"), null)),
+                day.finished());
         assertEquals(new BigDecimal("820.00"), day.cashCollectedToday());
         assertEquals(new BigDecimal("1020.50"), day.cashToHandOver());
         assertEquals(LocalDateTime.parse("2026-12-22T00:00:00"), since[0]);

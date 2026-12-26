@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { catalogApi } from './api'
 import { seedDefaultCatalog } from './defaultCatalog'
 import type { CreateVegetableRequest, StaffCatalogItem, UpdateVegetableRequest } from './types'
+import { soldFirst } from './visibility'
 
 export const catalogKeys = {
   all: ['catalog'] as const,
@@ -52,6 +53,7 @@ export function useStaffCatalog() {
   return useQuery({
     queryKey: catalogKeys.staffCatalog(),
     queryFn: () => catalogApi.listStaffCatalog(),
+    select: soldFirst,
     staleTime: 0,
   })
 }

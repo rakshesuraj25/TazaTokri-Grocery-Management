@@ -43,7 +43,12 @@ export function BoardItem({
           soldOut && 'opacity-40',
         )}
       />
-      <div className={cn('w-[calc(var(--u)*104)] shrink-0', soldOut && 'opacity-45 grayscale')}>
+      <div
+        className={cn(
+          'w-[calc(var(--u)*104*var(--photo,1))] shrink-0',
+          soldOut && 'opacity-45 grayscale',
+        )}
+      >
         <VegetableImage
           nameEn={veg.nameEn}
           imageUrl={veg.imageUrl}

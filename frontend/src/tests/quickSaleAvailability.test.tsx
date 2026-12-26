@@ -9,6 +9,8 @@ import { QuickSaleCatalogPanel } from '@/features/sales/components/QuickSaleCata
 import { QuickSaleTile } from '@/features/sales/components/QuickSaleTile'
 import { canSellItem } from '@/features/sales/quickSaleHelpers'
 import { useQuickSaleController } from '@/features/sales/useQuickSaleController'
+import { useAuthStore } from '@/features/auth/store'
+import { catalogApi } from '@/features/catalog/api'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import i18n from '@/i18n'
 import { server } from '@/mocks/server'
@@ -53,6 +55,40 @@ describe('Quick Sale card', () => {
     expect(screen.getByText('Unavailable')).toBeInTheDocument()
     fireEvent.click(screen.getByText('Onion'))
     expect(onAddQty).not.toHaveBeenCalled()
+  })
+})
+
+describe('a vegetable without a price', () => {
+  it.each([
+    ['OWNER', 1],
+    ['STAFF', 0],
+  ] as const)('gives %s a way to set it only when they may', (role, links) => {
+    useAuthStore.getState().setUser({ userId: 1, roles: [role] })
+    render(
+      <MemoryRouter>
+        <QuickSaleTile item={{ ...onion, pricePerUnit: null }} onAddQty={vi.fn()} />
+      </MemoryRouter>,
+    )
+    expect(screen.queryAllByRole('link', { name: /set price/i })).toHaveLength(links)
+    useAuthStore.getState().logout()
+  })
+
+  it('that was never sold here stays off the counter until somebody searches for it', async () => {
+    const amla = { ...onion, id: 2, nameEn: 'Amla', pricePerUnit: null, stock: '0.000' }
+    vi.spyOn(catalogApi, 'listStaffCatalog').mockResolvedValue([onion, amla])
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const { result } = renderHook(() => useQuickSaleController(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>
+          <MemoryRouter>{children}</MemoryRouter>
+        </QueryClientProvider>
+      ),
+    })
+    const names = () => result.current.filtered.map((item) => item.nameEn)
+    await waitFor(() => expect(names()).toEqual(['Onion']))
+    act(() => result.current.setSearch('amla'))
+    expect(names()).toEqual(['Amla'])
+    vi.restoreAllMocks()
   })
 })
 

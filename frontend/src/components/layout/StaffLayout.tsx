@@ -22,8 +22,10 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { useAuthStore } from '@/features/auth/store'
 import { useLogout } from '@/features/auth/hooks'
+import { useWaitingWork } from '@/features/orders/waitingWork'
 import { useAutoSendOfflineBills } from '@/features/sales/useSendOfflineBills'
 import { ChangePasswordDialog } from '@/features/auth/components/ChangePasswordDialog'
+import { ProfilePicture } from '@/features/auth/components/ProfilePicture'
 import { cn } from '@/lib/utils'
 import { StaffChromeContext } from './staffChrome'
 import { StaffMenu } from './StaffMenu'
@@ -50,6 +52,7 @@ export function StaffLayout() {
   const logout = useLogout()
   const { groups, pages } = useStaffNav()
   useAutoSendOfflineBills()
+  const somethingWaits = useWaitingWork().length > 0
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [collapsed, setCollapsed] = useState<boolean>(getInitialCollapsed)
   const [passwordOpen, setPasswordOpen] = useState(false)
@@ -78,7 +81,6 @@ export function StaffLayout() {
 
   const displayIdentity = user?.fullName || user?.phone || t('app.staffArea')
   const primaryRole = user?.roles[0]
-  const initials = (displayIdentity || 'TT').trim().slice(0, 2).toUpperCase()
   const openPage = findOpenPage(pages, location.pathname)
   const section = findGroup(groups, openPage)
   const SectionIcon = section?.icon
@@ -123,18 +125,32 @@ export function StaffLayout() {
     </Tooltip>
   ))
 
-  const identity = (
-    <>
-      <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-        {initials}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-foreground truncate text-xs font-bold">{displayIdentity}</p>
-        {primaryRole && (
-          <p className="text-muted-foreground truncate text-[11px]">{t(`roles.${primaryRole}`)}</p>
-        )}
-      </div>
-    </>
+  /** The picture and name open the person's own profile. */
+  const identity = (isShort: boolean) => (
+    <Link
+      to="/staff/profile"
+      onClick={() => setDrawerOpen(false)}
+      aria-label={`${t('account.profileTitle')}: ${displayIdentity}`}
+      title={t('account.profileTitle')}
+      className={cn(
+        'hover:bg-secondary flex min-h-11 min-w-0 items-center gap-2 rounded-lg transition-colors',
+        isShort ? 'w-11 justify-center' : '-ml-1 flex-1 px-1',
+      )}
+    >
+      <ProfilePicture name={displayIdentity} picture={user?.avatar} />
+      {!isShort && (
+        <span className="min-w-0 flex-1">
+          <span className="text-foreground block truncate text-xs font-bold">
+            {displayIdentity}
+          </span>
+          {primaryRole && (
+            <span className="text-muted-foreground block truncate text-[11px]">
+              {t(`roles.${primaryRole}`)}
+            </span>
+          )}
+        </span>
+      )}
+    </Link>
   )
 
   return (
@@ -211,9 +227,8 @@ export function StaffLayout() {
               </TooltipTrigger>
               <TooltipContent side="right">{t('staff.sidebar.expand')}</TooltipContent>
             </Tooltip>
-          ) : (
-            identity
-          )}
+          ) : null}
+          {identity(collapsed)}
           {accountButtons}
         </div>
       </aside>
@@ -228,9 +243,15 @@ export function StaffLayout() {
               size="icon"
               onClick={() => setDrawerOpen(true)}
               aria-label={t('staff.sidebar.openMenu')}
-              className="text-foreground -ml-2 shrink-0 rounded-lg md:hidden"
+              className="text-foreground relative -ml-2 shrink-0 rounded-lg md:hidden"
             >
               <Menu className="size-5" aria-hidden />
+              {somethingWaits && (
+                <span
+                  data-testid="menu-dot"
+                  className="bg-tomato ring-card absolute top-2 right-2 size-2.5 rounded-full ring-2"
+                />
+              )}
             </Button>
             <Link
               to="/staff"
@@ -326,7 +347,7 @@ export function StaffLayout() {
             ))}
           </div>
           <div className="border-border flex shrink-0 items-center gap-2 border-t px-4 py-2">
-            {identity}
+            {identity(false)}
             {accountButtons}
           </div>
         </SheetContent>
