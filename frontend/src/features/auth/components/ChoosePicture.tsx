@@ -3,7 +3,7 @@ import { Camera, Check, ImageUp, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { FormMessage } from '@/components/FormMessage'
-import { buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -90,34 +90,36 @@ export function ChoosePicture({
                   />
                 )}
                 <div className="flex min-w-0 flex-1 flex-wrap gap-2">
-                  <label className={cn(buttonVariants(), FILE_BUTTON)}>
-                    <ImageUp aria-hidden />
-                    {t('account.photo.choose')}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={takeFile}
-                      className="sr-only"
-                    />
-                  </label>
+                  <Button asChild className={FILE_BUTTON}>
+                    <label>
+                      <ImageUp aria-hidden />
+                      {t('account.photo.choose')}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={takeFile}
+                        className="sr-only"
+                      />
+                    </label>
+                  </Button>
                   {/* On a PC this would only open the same window of files again. */}
-                  <label
-                    className={cn(
-                      buttonVariants({ variant: 'outline' }),
-                      FILE_BUTTON,
-                      'hidden pointer-coarse:inline-flex',
-                    )}
+                  <Button
+                    asChild
+                    variant="outline"
+                    className={cn(FILE_BUTTON, 'hidden pointer-coarse:inline-flex')}
                   >
-                    <Camera aria-hidden />
-                    {t('account.photo.take')}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      capture="user"
-                      onChange={takeFile}
-                      className="sr-only"
-                    />
-                  </label>
+                    <label>
+                      <Camera aria-hidden />
+                      {t('account.photo.take')}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="user"
+                        onChange={takeFile}
+                        className="sr-only"
+                      />
+                    </label>
+                  </Button>
                 </div>
               </div>
               {unreadable && (
