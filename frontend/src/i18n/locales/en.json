@@ -252,7 +252,12 @@
     "resultsFor": "Results for \"{{text}}\"",
     "arrivedToday": "Arrived today",
     "cheaperNow": "Cheaper now",
-    "priceBefore": "Before:"
+    "priceBefore": "Before:",
+    "perKilo": "{{price}}/kg",
+    "inCart": "In your cart",
+    "share": "Share {{name}}",
+    "linkCopied": "Link copied. Paste it in a message.",
+    "keepIt": "How to keep it fresh"
   },
   "cart": {
     "title": "Your Cart",
@@ -261,7 +266,8 @@
     "estimatedTotal": "Estimated total",
     "deliveryFreeFrom": "Free from ₹{{amount}}",
     "proceedToCheckout": "Proceed to checkout",
-    "prunedNotice": "Removed unavailable items: {{items}}"
+    "prunedNotice": "Removed unavailable items: {{items}}",
+    "usualToo": "You usually take these too"
   },
   "checkout": {
     "title": "Checkout",
@@ -2747,5 +2753,23 @@
       "CLOSED_BOX": "Dry them and keep them in a closed box in the fridge. They stay good for 1 to 2 weeks.",
       "FRIDGE": "Keep dry in a cloth or paper bag in the fridge. Wash just before cooking."
     }
+  },
+  "dishes": {
+    "today": "What are you cooking today?",
+    "tomorrow": "What will you cook tomorrow?",
+    "hint": "Pick a dish and we put its vegetables in your cart.",
+    "found": "Dishes",
+    "cookWithIt": "What to cook with it",
+    "vegetables": "{{count}} vegetables",
+    "vegetables_one": "{{count}} vegetable",
+    "vegetables_other": "{{count}} vegetables",
+    "forPeople": "for {{people}}",
+    "people": "For how many people?",
+    "usualAmounts": "The usual amounts at home. Untick what you already have.",
+    "alsoNeeded": "Do you need these too?",
+    "add": "Add {{count}} to cart · {{total}}",
+    "added": "{{dish}}: {{count}} vegetables are in your cart",
+    "added_one": "{{dish}}: {{count}} vegetable is in your cart",
+    "added_other": "{{dish}}: {{count}} vegetables are in your cart"
   }
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEventHandler, ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { LayoutDashboard, Package, ShoppingBag, Store, User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -18,10 +18,13 @@ import { canOrderOnline, workHomeOf } from '@/features/auth/workHome'
 import { LegalFooter } from '@/features/legal/components/LegalFooter'
 import { FlyToCart } from '@/features/cart/components/FlyToCart'
 import { useCartStore } from '@/features/cart/store'
+import { cartLink } from '@/features/catalog/useShopPanel'
 import { cn } from '@/lib/utils'
 
 interface NavEntry {
   to: string
+  state?: object
+  onClick?: MouseEventHandler
   label: string
   active: boolean
   icon?: ReactNode
@@ -54,8 +57,9 @@ export function CustomerLayout() {
   // The owner's and staff's own accounts have no online orders: they get the way back to their work instead.
   const workHome = workHomeOf(user)
   const hasOrders = canOrderOnline(user)
-  const cart = {
-    to: needsLogin('/shop/checkout'),
+  // Everybody may look into the cart; only the checkout needs a login.
+  const cart: NavEntry = {
+    ...cartLink(shop.active),
     label: t('nav.cart'),
     active: pathname.startsWith('/shop/checkout'),
   }
@@ -127,20 +131,15 @@ export function CustomerLayout() {
             <AssistantButton labelFrom="always" className="hidden lg:inline-flex" />
             <ThemeSwitcher />
             <LanguageSwitcher />
-            {shop.active ? (
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent('tazatokri:open-cart'))}
-                aria-label={cartLabel}
-                className={CART_BUTTON}
-              >
-                {cartContents}
-              </button>
-            ) : (
-              <Link to={cart.to} aria-label={cartLabel} className={CART_BUTTON}>
-                {cartContents}
-              </Link>
-            )}
+            <Link
+              to={cart.to}
+              state={cart.state}
+              onClick={cart.onClick}
+              aria-label={cartLabel}
+              className={CART_BUTTON}
+            >
+              {cartContents}
+            </Link>
           </div>
         </div>
       </header>
@@ -156,7 +155,7 @@ export function CustomerLayout() {
         <Outlet />
       </main>
       {/* The space below keeps the links above the menu, and the cart bar, at the bottom of a phone. */}
-      <LegalFooter className="pb-20 group-has-data-cart-bar/page:pb-36 lg:pb-3 lg:group-has-data-cart-bar/page:pb-3" />
+      <LegalFooter className="pb-20 group-has-data-cart-bar/page:pb-36 lg:pb-3 lg:max-xl:group-has-data-cart-bar/page:pb-24 xl:group-has-data-cart-bar/page:pb-3" />
       <AssistantHost />
       <FlyToCart />
 
@@ -205,12 +204,16 @@ export function CustomerLayout() {
 
 function BottomLink({
   to,
+  state,
+  onClick,
   label,
   active,
   icon,
   className,
 }: {
   to: string
+  state?: object
+  onClick?: MouseEventHandler
   label: string
   active: boolean
   icon: ReactNode
@@ -219,6 +222,8 @@ function BottomLink({
   return (
     <Link
       to={to}
+      state={state}
+      onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] transition-colors',

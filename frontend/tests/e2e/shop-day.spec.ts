@@ -23,6 +23,15 @@ const TOMATO = {
   ],
 }
 
+const SETTINGS = {
+  storeOpen: true,
+  cutoffTime: '18:00',
+  minOrder: 0,
+  deliveryFee: 30,
+  freeDeliveryAbove: 300,
+  pincodes: ['411026'],
+}
+
 async function signIn(
   page: Page,
   role: 'OWNER' | 'STAFF' | 'CUSTOMER',
@@ -186,14 +195,7 @@ test('a customer says in the cart what to do when a vegetable runs out, and find
   })
   await signIn(page, 'CUSTOMER', {
     '/api/public/vegetables': [TOMATO],
-    '/api/public/store-settings': {
-      storeOpen: true,
-      cutoffTime: '18:00',
-      minOrder: 0,
-      deliveryFee: 30,
-      freeDeliveryAbove: 300,
-      pincodes: ['411026'],
-    },
+    '/api/public/store-settings': SETTINGS,
     '/api/customer/addresses': [
       { id: 1, label: 'Home', line1: 'Test Lane 1', pincode: '411026', defaultAddress: true },
     ],
@@ -229,10 +231,56 @@ test('a customer says in the cart what to do when a vegetable runs out, and find
   await expect(page.getByRole('heading', { name: '#502' })).toBeHidden()
 })
 
+test('a guest fills the cart from a dish, and "back" on the phone closes what is open', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  const [size] = TOMATO.options
+  await page.route(/\/api\//, (route) => json(route, []))
+  await page.route('**/api/public/store-settings', (route) => json(route, SETTINGS))
+  await page.route('**/api/public/vegetables', (route) =>
+    json(route, [
+      { ...TOMATO, id: 2, nameEn: 'Onion', options: [{ ...size, unitId: 20 }] },
+      { ...TOMATO, id: 3, nameEn: 'Potato', options: [{ ...size, unitId: 30 }] },
+    ]),
+  )
+  const panel = page.getByRole('dialog')
+
+  await page.goto('/contact')
+  await page.goto('/shop')
+  // Some people tap twice on everything: it opens once, and "back" closes it.
+  await page.getByTestId('dish-pohe').dblclick()
+  await expect(page).toHaveURL(/\/shop\?dish=pohe$/)
+  await expect(panel).toBeVisible()
+  await page.goBack()
+  await expect(panel).toBeHidden()
+  await expect(page).toHaveURL(/\/shop$/)
+
+  await page.getByTestId('dish-pohe').click()
+  await panel.getByRole('button', { name: /close/i }).dblclick()
+  await expect(panel).toBeHidden()
+  await expect(page).toHaveURL(/\/shop$/)
+
+  await page.getByTestId('dish-pohe').click()
+  await panel.getByRole('button', { name: /^Add 2 to cart/ }).dblclick()
+  await expect(panel).toBeHidden()
+  await page.getByRole('button', { name: /^View cart \(2\)/ }).click()
+  await expect(panel.getByText('Potato', { exact: true })).toBeVisible()
+  await page.goBack()
+  await expect(panel).toBeHidden()
+
+  // A link that somebody sent.
+  await page.goto('/shop?veg=2')
+  await expect(panel.getByRole('heading', { name: 'Onion' })).toBeVisible()
+  await panel.getByRole('button', { name: /close/i }).click()
+  await expect(page).toHaveURL(/\/shop$/)
+})
+
 test('customer pages fit a small phone in all three languages', async ({ page }) => {
   test.slow() // 18 pages, one after another
   await page.setViewportSize({ width: 360, height: 740 })
   await page.route(/\/api\//, (route) => json(route, []))
+  await page.route('**/api/public/store-settings', (route) => json(route, SETTINGS))
   await page.route('**/api/public/vegetables', (route) => json(route, [TOMATO]))
   for (const lang of ['en', 'mr', 'hi']) {
     await page.goto('/')
@@ -241,6 +289,8 @@ test('customer pages fit a small phone in all three languages', async ({ page })
       await page.goto(path)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
       await expect(page.getByRole('heading').first()).toBeVisible()
+      // The page that says "Something went wrong" has a heading too.
+      await expect(page.getByRole('alert')).toHaveCount(0)
       const tooWide = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )

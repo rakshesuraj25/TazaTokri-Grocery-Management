@@ -3,10 +3,10 @@
 What is done, what is live and what is next. Update this file when a task is finished
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
-**Last updated:** 26 December 2026
-**Live:** `qa-tidb` at `f351d74` (release PR #78, 26 December 2026). Everything up to step 15.2 is live. Phase 16 waits
-for the next release.
-**Database:** Flyway at `V30` live; `V31` (own profile photos) comes with phase 16 (`V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
+**Last updated:** 27 December 2026
+**Live:** `qa-tidb` at `536c8b3` (release PR #80, 26 December 2026). Everything up to phase 16 is live. Phase 17 goes out
+with the next release.
+**Database:** Flyway at `V31` live (`V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -30,7 +30,8 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 13 | Colour, welcome and the whole market: section colours, greeting, rate board, 76 vegetables with photos | ✅ Done, live |
 | 14 | A place for everyone: profiles, the team, waiting work, natural movement, cheaper now, fresh tips | ✅ Done, live |
 | 15 | Steady and quick: less memory, fewer questions to the database, database nearer | 🟡 First two steps live |
-| 16 | Living pictures: vegetables that greet, a rate board to scroll, your own profile photo | ✅ Done, waits for the release |
+| 16 | Living pictures: vegetables that greet, a rate board to scroll, your own profile photo | ✅ Done, live |
+| 17 | What are you cooking?: dishes that fill the cart, details of every vegetable, price per kilo, a cart that helps | ✅ Done, goes out with the next release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -358,7 +359,7 @@ Next, the owner decides:
   change today, because it has no paid SMS service.
 - **15.5 A safe place for delivery and complaint photos.** Render's own disk is wiped at every restart.
 
-## Phase 16 — Living pictures ✅
+## Phase 16 — Living pictures ✅ live
 
 From the owner's wishes of 26 December 2026. No price, cash, refund or stock rule changed. One new table (`V31`:
 `profile_photos`).
@@ -380,6 +381,28 @@ From the owner's wishes of 26 December 2026. No price, cash, refund or stock rul
   problem with an order failed with such a photo. The website now makes it small before it sends it (6.4 MB become
   0.4 MB), and the server takes up to 5 MB.
 
+## Phase 17 — What are you cooking? ✅
+
+We looked at nine grocery shops the owner named and at four more, and compared them with ours. What we saw, what we took and
+what we left out on purpose is in [SHOP-RESEARCH.md](SHOP-RESEARCH.md). No price, cash, refund or stock rule changed; no
+server and no database change.
+
+- **What are you cooking?** 29 home dishes, from pohe to undhiyu, each with the usual amounts for four people. The customer
+  chooses a dish and the number of people, and the vegetables go in the cart in the fewest packs that are enough. A dish is
+  shown when its main vegetable and most of the others are in stock: eight a day, in another order every day. Search finds
+  dishes too. The list is `frontend/src/features/dishes/dishes.ts`; no AI is used.
+- **Details of a vegetable:** a tap on its name opens a panel with every size and price, how to keep it fresh, dishes to
+  cook with it and what others buy with it. It has its own link, so it can be shared.
+- **Price of a kilo** beside every smaller pack, so packs can be compared.
+- **A cart that helps:** it opens for guests too, and only the checkout asks for a login. An empty cart offers the usual
+  vegetables, what others buy this week and *paste your list*. The bar with the way to free delivery is now on a PC too.
+- **"Back" on a phone** closes the open panel and stays in the shop.
+- **Shorter page:** offers are one line that slides, *All (n)* jumps to the list, sold-out vegetables come last.
+- **Links with a picture** in WhatsApp and other apps, and a `robots.txt` that keeps the pages behind the login out of
+  search engines.
+- **For the owner to decide** (nothing built): which PIN codes we deliver to, an "our story" page with a real photo,
+  delivery times, a weekly basket, cut vegetables, "tell me when it is back".
+
 ## Small helps for customers ✅
 
 Two wishes after phase 13. No price, cash, refund or stock rule changed; no database change.
@@ -397,6 +420,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #80 | `536c8b3` | Phase 16: vegetables that greet, rate board to scroll, own profile photo, lighter photos (#79); `V31` |
 | #78 | `f351d74` | Server stays within 512 MB, fewer questions to the database (#77); no database change |
 | #74 | `d710365` | Phase 14: greeting, profiles, team page, waiting work, cheaper now, small screens (#72); run-out choice in the cart and search in My Orders (#73); `V30` |
 | #71 | `8a2dfc6` | Phase 13: section colours, greeting, rate board, 76 vegetables, last labels in three languages (#70); no database change |
