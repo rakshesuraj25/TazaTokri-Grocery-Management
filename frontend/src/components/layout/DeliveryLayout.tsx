@@ -7,6 +7,7 @@ import { RoleSwitcher } from '@/components/RoleSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Button } from '@/components/ui/button'
 import { AssistantButton, AssistantHost } from '@/features/assistant/components/AssistantButton'
+import { ProfilePicture } from '@/features/auth/components/ProfilePicture'
 import { useLogout } from '@/features/auth/hooks'
 import { useAuthStore } from '@/features/auth/store'
 
@@ -25,17 +26,26 @@ export function DeliveryLayout() {
             <Logo size="sm" className="hidden sm:inline-flex" />
           </Link>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <div className="hidden lg:inline-flex">
               <RoleSwitcher />
             </div>
             <AssistantButton />
             <ThemeSwitcher />
             <LanguageSwitcher />
+            {/* On phones there is room for one of the two; the profile page has the log out button too. */}
             {displayIdentity && (
-              <span className="text-muted-foreground hidden max-w-40 truncate text-sm font-medium md:inline">
-                {displayIdentity}
-              </span>
+              <Link
+                to="/delivery/profile"
+                aria-label={`${t('account.profileTitle')}: ${displayIdentity}`}
+                title={t('account.profileTitle')}
+                className="touch-target hover:bg-secondary flex items-center justify-center gap-2 rounded-lg md:px-2"
+              >
+                <ProfilePicture name={displayIdentity} picture={user?.avatar} />
+                <span className="hidden max-w-40 truncate text-sm font-medium md:inline">
+                  {displayIdentity}
+                </span>
+              </Link>
             )}
             <Button
               type="button"
@@ -43,7 +53,7 @@ export function DeliveryLayout() {
               size="sm"
               onClick={logout}
               title={t('common.logout')}
-              className="touch-target text-muted-foreground hover:text-tomato px-2"
+              className="touch-target text-muted-foreground hover:text-tomato hidden px-2 sm:inline-flex"
             >
               <LogOut className="size-4" aria-hidden />
               <span className="sr-only lg:not-sr-only">{t('common.logout')}</span>

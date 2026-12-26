@@ -1,8 +1,10 @@
 package com.tazatokri;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,6 +31,41 @@ import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
 
 class OwnerPhoneUpdateTests {
+
+    @Test
+    void ownerAndCustomersChangeTheirOwnNameButStaffAskTheOwner() {
+        Harness h = harness();
+        var saved = h.service().updateProfile("9999999999", profile("  Test   Person ", null));
+        assertEquals("Test Person", saved.getFullName());
+        assertEquals("Test Person", h.store().get(1L).getFullName());
+        assertThrows(BadRequestException.class, () -> h.service().updateProfile("9999999999", profile("  ", null)));
+
+        h.store().get(1L).setRoles(Set.of(Role.CUSTOMER));
+        assertEquals("Test Customer", h.service().updateProfile("9999999999", profile("Test Customer", null)).getFullName());
+
+        assertThrows(BadRequestException.class, () -> h.service().updateProfile("9888888888", profile("Someone Else", null)));
+        h.store().get(2L).setRoles(Set.of(Role.CUSTOMER, Role.DELIVERY));
+        assertThrows(BadRequestException.class, () -> h.service().updateProfile("9888888888", profile("Someone Else", null)));
+        assertEquals("Shop Staff", h.store().get(2L).getFullName());
+    }
+
+    @Test
+    void everybodyChoosesAPictureAndCanTakeItAwayAgain() {
+        Harness h = harness();
+        var staff = h.service().updateProfile("9888888888", profile(null, "tomato"));
+        assertEquals("tomato", staff.getAvatar());
+        assertEquals("Shop Staff", staff.getFullName());
+        assertEquals("tomato", h.service().getProfile("9888888888").getAvatar());
+        assertNull(h.service().updateProfile("9888888888", profile(null, "")).getAvatar());
+
+        var validator = jakarta.validation.Validation.buildDefaultValidatorFactory().getValidator();
+        assertTrue(validator.validate(profile(null, "baby-corn")).isEmpty());
+        assertFalse(validator.validate(profile(null, "https://example.com/a.jpg")).isEmpty(), "only our own pictures");
+    }
+
+    private static AccountSecurityService.UpdateProfileRequest profile(String name, String avatar) {
+        return new AccountSecurityService.UpdateProfileRequest(name, avatar);
+    }
 
     private static final String JWT_SECRET = "test-isolated-jwt-secret-for-tests-only-must-be-32bytes-long";
 

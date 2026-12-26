@@ -53,6 +53,8 @@ public class OrderService {
     private static final int MAX_SEARCH_LENGTH = 60;
     /** "504", "#504" or "५०४". */
     private static final Pattern ORDER_NUMBER = Pattern.compile("[0-9०-९]{1,18}");
+    /** Nothing but digits, such as "504" or "#५०४": always an order, never a vegetable with a digit in its name. */
+    private static final Pattern ONLY_A_NUMBER = Pattern.compile("\\s*#?\\s*[0-9०-९]+\\s*");
 
     private final CustomerOrderRepository orders;
     private final UserRepository users;
@@ -516,9 +518,11 @@ public class OrderService {
             return orders.findIdsByCustomerId(customerId, page).getContent();
         }
         String text = words.length() > MAX_SEARCH_LENGTH ? words.substring(0, MAX_SEARCH_LENGTH) : words;
-        List<Long> meant = VegetableWords.search(text, vegetables.findAll()).stream().map(Vegetable::getId).toList();
-        if (!meant.isEmpty()) {
-            return orders.findIdsWithVegetables(customerId, meant, page);
+        if (!ONLY_A_NUMBER.matcher(text).matches()) {
+            List<Long> meant = VegetableWords.search(text, vegetables.findAll()).stream().map(Vegetable::getId).toList();
+            if (!meant.isEmpty()) {
+                return orders.findIdsWithVegetables(customerId, meant, page);
+            }
         }
         Matcher number = ORDER_NUMBER.matcher(text);
         // parseLong reads both kinds of digits, so the database always gets 504.

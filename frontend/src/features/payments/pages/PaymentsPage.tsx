@@ -240,7 +240,7 @@ export default function PaymentsPage() {
                           type="button"
                           onClick={() => showPayments(String(o.id))}
                           aria-label={t('payments.showForOrder', { id: o.id })}
-                          className="text-primary font-display font-bold hover:underline pointer-coarse:min-h-11"
+                          className="text-primary font-display text-left font-bold hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                         >
                           #{o.id}
                         </button>

@@ -1,20 +1,16 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useMemo } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowRight,
-  Award,
   ChevronRight,
   KeyRound,
   LogOut,
-  MapPin,
   Package,
-  Plus,
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Disclosure } from '@/components/Disclosure'
@@ -22,7 +18,7 @@ import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { PageShell } from '@/components/layout/PageShell'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
-import { Panel } from '@/components/Panel'
+import { Panel, Tile } from '@/components/Panel'
 import { SectionHeader } from '@/components/SectionHeader'
 import { ListSkeleton } from '@/components/Skeletons'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -37,18 +33,20 @@ import { useCartStore } from '@/features/cart/store'
 import { ProductShelf } from '@/features/catalog/components/ProductShelf'
 import { useFavouritesStore } from '@/features/catalog/favouritesStore'
 import { usePublicVegetables } from '@/features/catalog/hooks'
+import { useMyLoyalty } from '@/features/loyalty/api'
 import { AlertsCard } from '@/features/push/components/AlertsCard'
 import { NotificationPreferencesCard } from '@/features/notifications/components/NotificationPreferencesCard'
 import { useCustomerOrders } from '@/features/orders/hooks'
 import { PhoneCheckCard } from '@/features/customer-help/components/PhoneCheckCard'
 import { buildUsualVegetables, mapOrderItemsToCart } from '@/features/orders/orderAgain'
-import { isPincodeServiceable } from '@/lib/businessRules'
 import { fmtDate } from '@/lib/dates'
 import { cn } from '@/lib/utils'
-import { AddAddressDialog } from '../components/AddAddressDialog'
-import { useCustomerAddresses } from '../hooks'
+import { AddressList } from '../components/AddressList'
+import { ProfileCard } from '../components/ProfileCard'
 
 const RECENT_ORDERS = 5
+/** The server sends the orders in parts of this size. */
+const ORDERS_PER_PAGE = 20
 
 export default function AccountPage() {
   const { t } = useTranslation()
@@ -56,13 +54,14 @@ export default function AccountPage() {
   const user = useAuthStore((s) => s.user)
   // Orders, addresses, points and baskets belong to customer accounts; the server refuses all others
   const isCustomer = canOrderOnline(user)
+  // Staff and riders open this page from their own menu too; the way back to their work is needed only in the shop
+  const inShop = useLocation().pathname.startsWith('/shop')
   const logout = useLogout()
-  const addresses = useCustomerAddresses(isCustomer)
+  const loyalty = useMyLoyalty(isCustomer)
   const catalog = usePublicVegetables()
   const pastOrders = useCustomerOrders(0, isCustomer)
   const addItem = useCartStore((s) => s.addItem)
   const favouriteIds = useFavouritesStore((s) => s.ids)
-  const [addOpen, setAddOpen] = useState(false)
 
   const favourites = useMemo(
     () => (catalog.data ?? []).filter((v) => favouriteIds.includes(String(v.id))),
@@ -75,7 +74,6 @@ export default function AccountPage() {
 
   const orders = pastOrders.data ?? []
   const lastOrder = orders.find((o) => o.status !== 'CANCELLED')
-  const displayName = user?.fullName || user?.phone || t(`roles.${user?.roles[0] ?? 'CUSTOMER'}`)
 
   const handleOrderAgain = () => {
     if (!lastOrder || !catalog.data) return
@@ -92,10 +90,10 @@ export default function AccountPage() {
   return (
     <PageShell>
       <PageHeader
-        title={t('nav.account')}
+        title={t('account.profileTitle')}
         serif
         actions={
-          <Button variant="outline" size="sm" onClick={logout} className="pointer-coarse:h-11">
+          <Button variant="outline" size="sm" onClick={logout}>
             <LogOut className="size-4" aria-hidden />
             {t('common.logout')}
           </Button>
@@ -109,39 +107,32 @@ export default function AccountPage() {
         )}
       >
         <div className="min-w-0 space-y-4">
-          <Card className="flex flex-wrap items-center gap-3 p-4">
-            <span
-              aria-hidden
-              className="bg-primary text-primary-foreground font-display flex size-12 shrink-0 items-center justify-center rounded-full text-lg font-bold"
-            >
-              {displayName.trim().charAt(0).toUpperCase()}
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-base leading-tight font-bold break-words">{displayName}</h2>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                {user?.phone && (
-                  <span className="text-muted-foreground money-num text-sm">{user.phone}</span>
+          <ProfileCard>
+            {isCustomer && (
+              <div className="grid auto-cols-fr grid-flow-col gap-2">
+                <Tile
+                  to="/shop/orders"
+                  label={t('account.count.orders')}
+                  value={orders.length < ORDERS_PER_PAGE ? orders.length : `${ORDERS_PER_PAGE}+`}
+                />
+                {loyalty.data?.enabled && (
+                  <Tile
+                    to="/shop/rewards"
+                    label={t('account.count.points')}
+                    value={loyalty.data.balance}
+                    tone="warning"
+                  />
                 )}
-                {user?.roles
-                  .filter((role) => role !== 'CUSTOMER')
-                  .map((role) => (
-                    <Badge key={role} variant="secondary">
-                      {t(`roles.${role}`)}
-                    </Badge>
-                  ))}
+                <Tile label={t('account.count.favourites')} value={favourites.length} />
               </div>
-            </div>
+            )}
             {lastOrder && catalog.data && (
-              <Button
-                size="sm"
-                onClick={handleOrderAgain}
-                className="max-sm:w-full pointer-coarse:h-11"
-              >
-                <RotateCcw className="size-4" aria-hidden />
+              <Button size="sm" onClick={handleOrderAgain} className="w-full">
+                <RotateCcw aria-hidden />
                 {t('orders.orderAgain')} (#{lastOrder.id})
               </Button>
             )}
-          </Card>
+          </ProfileCard>
 
           {isCustomer ? (
             <Panel
@@ -199,91 +190,31 @@ export default function AccountPage() {
               )}
             </Panel>
           ) : (
-            <Card className="space-y-3 p-4">
-              <p className="text-sm">
-                {t(
-                  workHomeOf(user)?.role === 'DELIVERY'
-                    ? 'workHome.noticeRider'
-                    : 'workHome.noticeText',
-                )}
-              </p>
-              <WorkAccountActions />
-            </Card>
+            inShop && (
+              <Card className="space-y-3 p-4">
+                <p className="text-sm">
+                  {t(
+                    workHomeOf(user)?.role === 'DELIVERY'
+                      ? 'workHome.noticeRider'
+                      : 'workHome.noticeText',
+                  )}
+                </p>
+                <WorkAccountActions />
+              </Card>
+            )
           )}
         </div>
 
         {isCustomer && (
           <div className="min-w-0 space-y-4">
-            <Panel
-              title={t('addresses.title')}
-              icon={<MapPin className="text-primary" aria-hidden />}
-              action={
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setAddOpen(true)}
-                  className="pointer-coarse:h-11"
-                >
-                  <Plus className="size-4" aria-hidden />
-                  {t('addresses.add')}
-                </Button>
-              }
-            >
-              {addresses.isPending ? (
-                <ListSkeleton rows={2} />
-              ) : addresses.isError ? (
-                <ErrorState onRetry={() => void addresses.refetch()} />
-              ) : (addresses.data ?? []).length === 0 ? (
-                <p className="text-muted-foreground text-sm">{t('checkout.noAddress')}</p>
-              ) : (
-                <ul className="divide-border/70 -my-2.5 divide-y">
-                  {(addresses.data ?? []).map((address) => (
-                    <li key={String(address.id)} className="space-y-0.5 py-2.5">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="text-sm font-bold break-words">{address.label}</span>
-                        {address.defaultAddress && (
-                          <Badge variant="secondary">{t('addresses.defaultBadge')}</Badge>
-                        )}
-                        {!isPincodeServiceable(address.pincode) && (
-                          <Badge variant="destructive">{t('addresses.invalidPincode')}</Badge>
-                        )}
-                      </div>
-                      <p className="text-muted-foreground text-sm break-words">
-                        {address.line1}
-                        {address.line2 ? `, ${address.line2}` : ''} — {address.pincode}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
-
-            <Link to="/shop/rewards" className="block">
-              <Card className="card-press flex items-center gap-3 p-4">
-                <span
-                  aria-hidden
-                  className="bg-turmeric-light text-turmeric-foreground flex size-10 shrink-0 items-center justify-center rounded-lg"
-                >
-                  <Award className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base leading-tight font-bold">
-                    {t('account.rewardsTitle')}
-                  </span>
-                  <span className="text-muted-foreground block text-sm">
-                    {t('account.rewardsHint')}
-                  </span>
-                </span>
-                <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden />
-              </Card>
-            </Link>
+            <AddressList />
+            <PhoneCheckCard />
           </div>
         )}
 
         <div className={cn('min-w-0 space-y-4', isCustomer && 'lg:max-xl:col-span-2')}>
           {isCustomer && (
             <>
-              <PhoneCheckCard />
               <AlertsCard />
               <NotificationPreferencesCard />
             </>
@@ -313,8 +244,6 @@ export default function AccountPage() {
           {favourites.length > 0 && (
             <ProductShelf title={t('shop.favourites')} vegetables={favourites} />
           )}
-
-          <AddAddressDialog open={addOpen} onClose={() => setAddOpen(false)} />
         </>
       )}
     </PageShell>

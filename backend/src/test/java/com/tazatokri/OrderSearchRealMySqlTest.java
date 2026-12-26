@@ -154,8 +154,10 @@ class OrderSearchRealMySqlTest {
 		for (String words : List.of(number, "#" + number, "Order " + number, "ऑर्डर क्रमांक " + devanagari)) {
 			assertTrue(search(BUYER, words, 0).contains(firstOkra), words);
 		}
-		// the first digits are enough
-		assertTrue(search(BUYER, String.valueOf(ONIONS.getFirst()).substring(0, 1), 0).contains(ONIONS.getFirst()));
+		// the first digits are enough, and digits never mean a vegetable that has them in its name
+		String firstDigit = String.valueOf(ONIONS.getFirst()).substring(0, 1);
+		veg(firstDigit + " star corn for the search test", "मका", "मक्का");
+		assertTrue(search(BUYER, firstDigit, 0).contains(ONIONS.getFirst()));
 	}
 
 	@Test

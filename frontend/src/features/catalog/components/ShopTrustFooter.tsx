@@ -70,7 +70,7 @@ export function ShopTrustFooter() {
               <li key={link.to}>
                 <Link
                   to={link.to}
-                  className="text-primary inline-flex min-h-9 items-center text-sm font-medium underline-offset-4 hover:underline pointer-coarse:min-h-11"
+                  className="text-primary inline-flex min-h-9 items-center text-sm font-medium underline-offset-4 hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                 >
                   {link.label}
                 </Link>

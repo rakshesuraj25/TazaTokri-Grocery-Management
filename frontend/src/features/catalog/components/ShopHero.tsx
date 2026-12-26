@@ -1,28 +1,21 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ClipboardList, Clock, Leaf, Sprout, Truck } from 'lucide-react'
+import { ClipboardList, Clock, Sprout, Truck } from 'lucide-react'
 import { VegetableImage } from '@/components/VegetableImage'
 import { GreetingLine } from '@/features/auth/components/Greeting'
 import { isSameDayDeliveryIST } from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
+import { useDayPart } from '@/hooks/useDayPart'
 import { fmtDate, todayIST } from '@/lib/dates'
-import { dayPart } from '@/lib/dayPart'
 import { formatClock } from '@/lib/i18nFormatters'
 import { formatPrice } from '@/lib/money'
-import { cn } from '@/lib/utils'
-
-/** Where the falling leaves start, and when. */
-const LEAVES = [
-  'left-[12%] [animation-delay:0.4s]',
-  'left-[34%] size-5 [animation-delay:1.6s]',
-  'left-[58%] [animation-delay:0.9s]',
-  'left-[78%] size-5 [animation-delay:2.4s]',
-]
+import { FallingLeaves } from './FallingLeaves'
 
 /** The shop's welcome: one low card with the delivery rules and the "paste your list" button. */
 export function ShopHero({ onOpenList }: { onOpenList?: () => void }) {
   const { t } = useTranslation()
   const { settings } = usePublicStoreSettings()
+  const part = useDayPart()
   const isSameDay = isSameDayDeliveryIST(new Date(), settings.cutoffTime)
   const [photoFailed, setPhotoFailed] = useState(false)
   const title = t('shop.editorialHeroTitle')
@@ -30,7 +23,7 @@ export function ShopHero({ onOpenList }: { onOpenList?: () => void }) {
   return (
     <section className="bg-card border-border/80 grid grid-cols-[minmax(0,1fr)_6.5rem] overflow-hidden rounded-xl border shadow-[var(--shadow-card)] sm:grid-cols-[minmax(0,1fr)_12rem] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(16rem,0.9fr)]">
       <div className="min-w-0 space-y-1.5 p-4 lg:self-center lg:px-6 lg:py-5">
-        <GreetingLine>{t(`greeting.cook.${dayPart()}`)}</GreetingLine>
+        <GreetingLine>{t(`greeting.cook.${part}`)}</GreetingLine>
         <p className="text-primary flex items-start gap-1.5 text-xs font-semibold">
           <Sprout className="mt-px size-3.5 shrink-0" aria-hidden />
           <span>{t('shop.pickedFresh', { date: fmtDate(todayIST()) })}</span>
@@ -97,17 +90,7 @@ export function ShopHero({ onOpenList }: { onOpenList?: () => void }) {
             className="animate-settle absolute inset-0 h-full w-full object-cover object-center"
           />
         )}
-        {/* A few leaves fall once when the shop opens. */}
-        {LEAVES.map((place) => (
-          <Leaf
-            key={place}
-            aria-hidden
-            className={cn(
-              'animate-leaf fill-sage text-primary pointer-events-none absolute top-0 size-4 opacity-0 motion-reduce:hidden',
-              place,
-            )}
-          />
-        ))}
+        <FallingLeaves />
       </div>
     </section>
   )

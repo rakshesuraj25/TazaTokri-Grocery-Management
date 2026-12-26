@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { VegetableImage } from '@/components/VegetableImage'
+import { useAuthStore } from '@/features/auth/store'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { isLowStock } from '@/lib/businessRules'
 import { formatQtyWithUnit, translatePackLabel, translateUnit } from '@/lib/i18nFormatters'
@@ -94,11 +95,13 @@ export const QuickSaleTile = memo(function QuickSaleTile({
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-foreground line-clamp-2 text-[15px] leading-snug font-bold break-words">
+          <h3 className="font-display text-foreground line-clamp-3 text-[15px] leading-snug font-bold break-words">
             {name(item)}
           </h3>
           {subtitle(item) && (
-            <p className="text-muted-foreground truncate text-xs leading-tight">{subtitle(item)}</p>
+            <p className="text-muted-foreground line-clamp-2 text-xs leading-tight break-words">
+              {subtitle(item)}
+            </p>
           )}
           {hasPrice ? (
             <p className="font-display text-primary mt-1 text-base leading-tight font-extrabold">
@@ -110,13 +113,7 @@ export const QuickSaleTile = memo(function QuickSaleTile({
           ) : (
             <p className="mt-1 flex flex-wrap items-center gap-1.5">
               <Badge variant="warning">{t('staff.sale.noPriceBadge')}</Badge>
-              <Link
-                to="/staff/pricing"
-                onClick={(event) => event.stopPropagation()}
-                className="text-primary text-xs font-semibold hover:underline"
-              >
-                {t('staff.sale.setPriceLink')}
-              </Link>
+              <SetPriceLink />
             </p>
           )}
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs">
@@ -171,3 +168,19 @@ export const QuickSaleTile = memo(function QuickSaleTile({
     </Card>
   )
 })
+
+/** Only the owner sets prices: staff would only see "not allowed". */
+function SetPriceLink() {
+  const { t } = useTranslation()
+  const isOwner = useAuthStore((s) => Boolean(s.user?.roles.includes('OWNER')))
+  if (!isOwner) return null
+  return (
+    <Link
+      to="/staff/pricing"
+      onClick={(event) => event.stopPropagation()}
+      className="text-primary tap-area text-xs font-semibold hover:underline"
+    >
+      {t('staff.sale.setPriceLink')}
+    </Link>
+  )
+}

@@ -45,6 +45,7 @@ import { useStaffCatalog, useToggleAvailability } from '@/features/catalog/hooks
 import { ProductsTabs } from '@/features/catalog/components/ProductsTabs'
 import { matchesVegetableSearch } from '@/features/catalog/shopHelpers'
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { isNotSoldYet, soldFirst } from '@/features/catalog/visibility'
 import {
   DEFAULT_LOW_STOCK_THRESHOLDS,
   getLowStockThresholds,
@@ -114,12 +115,15 @@ export default function StockPage() {
 
   const { summary, outItems, lowItems } = useMemo(() => {
     let inStockCount = 0
+    let notSoldCount = 0
     const outList: StaffCatalogItem[] = []
     const lowList: StaffCatalogItem[] = []
 
     for (const item of rawItems) {
       const s = safeStockDec(item.stock)
-      if (s.lte(0)) {
+      if (isNotSoldYet(item)) {
+        notSoldCount += 1
+      } else if (s.lte(0)) {
         outList.push(item)
       } else if (isLowStock(s, item.baseUnit, thresholds)) {
         lowList.push(item)
@@ -134,6 +138,7 @@ export default function StockPage() {
         inStock: inStockCount,
         low: lowList.length,
         out: outList.length,
+        notSold: notSoldCount,
       },
       outItems: outList,
       lowItems: lowList,
@@ -144,17 +149,18 @@ export default function StockPage() {
     const list = rawItems.filter((item) => {
       const s = safeStockDec(item.stock)
       if (category !== 'ALL' && item.category !== category) return false
-      if (filter === 'out' && s.gt(0)) return false
+      if (filter === 'out' && (s.gt(0) || isNotSoldYet(item))) return false
       if (filter === 'low' && !isLowStock(s, item.baseUnit, thresholds)) return false
       if (filter === 'in_stock' && s.lte(0)) return false
       if (filter === 'available' && !item.available) return false
       return matchesVegetableSearch(item, search)
     })
-    return [...list].sort((a, b) => {
+    list.sort((a, b) => {
       if (sort === 'stockAsc') return safeStockDec(a.stock).cmp(safeStockDec(b.stock))
       if (sort === 'stockDesc') return safeStockDec(b.stock).cmp(safeStockDec(a.stock))
       return name(a).localeCompare(name(b))
     })
+    return soldFirst(list)
   }, [rawItems, category, search, filter, sort, name, thresholds])
 
   const list = useShowMore(filtered, 24, `${search}|${category}|${filter}|${sort}`)
@@ -273,6 +279,11 @@ export default function StockPage() {
           <Stat
             label={t('staff.stock.totalProducts')}
             value={summary.total}
+            hint={
+              summary.notSold > 0
+                ? t('staff.stock.notSoldYet', { count: summary.notSold })
+                : undefined
+            }
             icon={<Boxes />}
             active={filter === 'all'}
             onClick={() => setFilter('all')}

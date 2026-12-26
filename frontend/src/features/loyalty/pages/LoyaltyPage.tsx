@@ -111,7 +111,7 @@ export default function LoyaltyPage() {
                       {tx.orderId && (
                         <Link
                           to={`/shop/orders/${tx.orderId}`}
-                          className="text-primary font-semibold hover:underline"
+                          className="text-primary tap-area font-semibold hover:underline"
                         >
                           {t('loyalty.orderRef', { id: tx.orderId })}
                         </Link>

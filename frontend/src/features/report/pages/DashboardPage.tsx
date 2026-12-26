@@ -25,7 +25,8 @@ import { StatGridSkeleton } from '@/components/Skeletons'
 import { toApiError } from '@/lib/api'
 import { GreetingBand } from '@/features/auth/components/Greeting'
 import { fmtDate } from '@/lib/dates'
-import { dayPart, type DayPart } from '@/lib/dayPart'
+import { useDayPart } from '@/hooks/useDayPart'
+import type { DayPart } from '@/lib/dayPart'
 import { translateUnit, formatDays } from '@/lib/i18nFormatters'
 import { formatMoney, formatQty } from '@/lib/money'
 import { cn } from '@/lib/utils'
@@ -48,13 +49,14 @@ const NEXT_JOB: Record<DayPart, string> = {
   morning: '/staff/price-suggestions',
   afternoon: '/staff/buy-list',
   evening: '/staff/cash-closing',
+  night: '/staff/cash-closing',
 }
 
 export default function DashboardPage() {
   const { t } = useTranslation()
   const overview = useBusinessOverview()
   const data = overview.data
-  const now = dayPart()
+  const now = useDayPart()
 
   const alertLabel = (alertType: InventoryAlertItem['alertType']): string => {
     switch (alertType) {
@@ -76,7 +78,7 @@ export default function DashboardPage() {
         hint={
           <Link
             to={NEXT_JOB[now]}
-            className="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
+            className="tap-area inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
           >
             {t(`greeting.owner.${now}`)}
             <ArrowRight className="size-3.5 shrink-0" aria-hidden />

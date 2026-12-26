@@ -51,6 +51,10 @@ public class User {
 	@Column(nullable = false, name = "role", length = 20)
 	private Set<Role> roles = new HashSet<>();
 
+	/** The vegetable chosen as profile picture, by the name of its photo; null = none. */
+	@Column(length = 40)
+	private String avatar;
+
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -69,4 +73,8 @@ public class User {
 		this.phone = phone;
 	}
 
+	/** Staff or rider. The owner looks after these accounts. */
+	public boolean isWorker() {
+		return !roles.contains(Role.OWNER) && (roles.contains(Role.STAFF) || roles.contains(Role.DELIVERY));
+	}
 }

@@ -11,6 +11,7 @@ import {
   AssistantHost,
   AssistantNavItem,
 } from '@/features/assistant/components/AssistantButton'
+import { ProfilePicture } from '@/features/auth/components/ProfilePicture'
 import { WorkHomeLink } from '@/features/auth/components/WorkHomeLink'
 import { useAuthStore } from '@/features/auth/store'
 import { canOrderOnline, workHomeOf } from '@/features/auth/workHome'
@@ -18,6 +19,13 @@ import { LegalFooter } from '@/features/legal/components/LegalFooter'
 import { FlyToCart } from '@/features/cart/components/FlyToCart'
 import { useCartStore } from '@/features/cart/store'
 import { cn } from '@/lib/utils'
+
+interface NavEntry {
+  to: string
+  label: string
+  active: boolean
+  icon?: ReactNode
+}
 
 const CART_BUTTON =
   'touch-target bg-card border-border text-primary hover:border-primary/40 hover:bg-secondary flex shrink-0 items-center gap-1.5 rounded-[10px] border px-2.5 text-sm font-semibold transition-colors min-[390px]:px-3'
@@ -33,12 +41,12 @@ export function CustomerLayout() {
 
   /** Pages that need a login send a guest there first, and back afterwards. */
   const needsLogin = (path: string) => (user ? path : `/login?next=${encodeURIComponent(path)}`)
-  const shop = {
+  const shop: NavEntry = {
     to: '/shop',
     label: t('nav.shop'),
     active: pathname === '/' || pathname === '/shop',
   }
-  const orders = {
+  const orders: NavEntry = {
     to: needsLogin('/shop/orders'),
     label: t('nav.orders'),
     active: pathname.startsWith('/shop/orders'),
@@ -51,10 +59,17 @@ export function CustomerLayout() {
     label: t('nav.cart'),
     active: pathname.startsWith('/shop/checkout'),
   }
-  const account = {
+  const account: NavEntry = {
     to: needsLogin('/shop/account'),
     label: user ? t('nav.account') : t('auth.login'),
     active: pathname.startsWith('/shop/account') || pathname.startsWith('/shop/rewards'),
+    icon: user && (
+      <ProfilePicture
+        name={user.fullName || user.phone || ''}
+        picture={user.avatar}
+        className="size-6 text-xs"
+      />
+    ),
   }
 
   const cartLabel = `${t('nav.cart')} (${cartCount})`
@@ -74,7 +89,7 @@ export function CustomerLayout() {
   )
 
   return (
-    <div className="storefront-theme bg-background text-foreground flex min-h-dvh flex-col">
+    <div className="group/page storefront-theme bg-background text-foreground flex min-h-dvh flex-col">
       <header className="bg-card border-border sticky top-0 z-40 border-b">
         <div className="mx-auto flex h-14 max-w-[120rem] items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 2xl:px-6">
           <Link to="/shop" className="touch-target flex shrink-0 items-center">
@@ -85,18 +100,19 @@ export function CustomerLayout() {
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label={t('nav.shop')}>
             {(hasOrders ? [shop, orders, account] : [shop, account]).map(
-              ({ to, label, active }) => (
+              ({ to, label, active, icon }) => (
                 <Link
                   key={to}
                   to={to}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'touch-target inline-flex items-center rounded-[10px] px-4 text-sm font-semibold whitespace-nowrap transition-colors',
+                    'touch-target inline-flex items-center gap-2 rounded-[10px] px-4 text-sm font-semibold whitespace-nowrap transition-colors',
                     active
                       ? 'bg-secondary text-primary'
                       : 'text-muted-foreground hover:bg-secondary/60 hover:text-primary',
                   )}
                 >
+                  {icon}
                   {label}
                 </Link>
               ),
@@ -139,8 +155,8 @@ export function CustomerLayout() {
       <main className="w-full flex-1 pb-6">
         <Outlet />
       </main>
-      {/* The space below keeps the links above the menu at the bottom of a phone. */}
-      <LegalFooter className="pb-20 lg:pb-3" />
+      {/* The space below keeps the links above the menu, and the cart bar, at the bottom of a phone. */}
+      <LegalFooter className="pb-20 group-has-data-cart-bar/page:pb-36 lg:pb-3 lg:group-has-data-cart-bar/page:pb-3" />
       <AssistantHost />
       <FlyToCart />
 
@@ -180,7 +196,7 @@ export function CustomerLayout() {
             }
           />
           <AssistantNavItem />
-          <BottomLink {...account} icon={<User className="size-5" aria-hidden />} />
+          <BottomLink {...account} icon={account.icon ?? <User className="size-5" aria-hidden />} />
         </div>
       </nav>
     </div>

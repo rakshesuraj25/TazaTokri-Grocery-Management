@@ -5,6 +5,7 @@ import { useAuthStore } from '@/features/auth/store'
 import { useStaffCatalog } from '@/features/catalog/hooks'
 import { matchesVegetableSearch } from '@/features/catalog/shopHelpers'
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { isNotSoldYet } from '@/features/catalog/visibility'
 import { useOnline } from '@/hooks/useOnline'
 import { toApiError } from '@/lib/api'
 import { createClientRef } from '@/lib/idempotency'
@@ -82,6 +83,8 @@ export function useQuickSaleController() {
   const filtered = useMemo(() => {
     return (items ?? []).filter((v) => {
       if (category !== 'ALL' && v.category !== category) return false
+      // A name that was never sold here has no price and no stock: only a search shows it.
+      if (!search.trim() && isNotSoldYet(v)) return false
       return matchesVegetableSearch(v, search)
     })
   }, [items, category, search])

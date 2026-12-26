@@ -18,6 +18,8 @@ interface VegetableImageProps {
   category?: string | null
   alt?: string
   size?: VegetableImageSize
+  /** How wide it is shown, where that is not the usual width of its size: keeps the download small. */
+  shownWidth?: string
   className?: string
   priority?: boolean
   onStatusChange?: (status: 'photo' | 'illustration') => void
@@ -56,6 +58,7 @@ export function VegetableImage({
   category,
   alt,
   size = 'sm',
+  shownWidth = SHOWN_WIDTH[size],
   className = '',
   priority = false,
   onStatusChange,
@@ -92,7 +95,7 @@ export function VegetableImage({
       {!hasError ? (
         <img
           // `sizes` and `srcSet` come before `src`: Safari starts loading as soon as it sees `src`.
-          sizes={SHOWN_WIDTH[size]}
+          sizes={shownWidth}
           srcSet={vegetableImageSizes(activeUrl)}
           src={activeUrl}
           alt={finalAlt}

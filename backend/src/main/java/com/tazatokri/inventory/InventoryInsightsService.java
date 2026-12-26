@@ -122,7 +122,7 @@ public class InventoryInsightsService {
     public InventoryInsightsDashboard getDashboard(int planningHorizonDays) {
         validateHorizon(planningHorizonDays);
 
-        List<Vegetable> activeVegs = vegetables.findByActiveTrueOrderByNameEnAsc();
+        List<Vegetable> activeVegs = vegetables.findSoldHere();
         if (activeVegs.isEmpty()) {
             return new InventoryInsightsDashboard(
                     planningHorizonDays, 0, 0, 0, 0, 0, 0, 0,
@@ -272,7 +272,7 @@ public class InventoryInsightsService {
         return dash.products().stream()
                 .filter(p -> p.vegetableId().equals(v.getId()))
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Vegetable is inactive: " + vegetableId));
+                .orElseThrow(() -> new ResourceNotFoundException("The shop does not sell this vegetable now: " + vegetableId));
     }
 
     private ProductDemandInsight buildInsight(

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { VegetableImage } from '@/components/VegetableImage'
+import { isCheaperNow } from '@/features/catalog/shopHelpers'
 import type { PublicVegetable } from '@/features/catalog/types'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { cn } from '@/lib/utils'
@@ -26,6 +27,7 @@ export function BoardItem({
   const { t } = useTranslation()
   const { name, subtitle } = useVegetableName()
   const soldOut = !veg.inStock
+  const cheaper = isCheaperNow(veg)
   return (
     <li
       data-testid={`board-item-${veg.id}`}
@@ -43,7 +45,12 @@ export function BoardItem({
           soldOut && 'opacity-40',
         )}
       />
-      <div className={cn('w-[calc(var(--u)*104)] shrink-0', soldOut && 'opacity-45 grayscale')}>
+      <div
+        className={cn(
+          'w-[calc(var(--u)*104*var(--photo,1))] shrink-0',
+          soldOut && 'opacity-45 grayscale',
+        )}
+      >
         <VegetableImage
           nameEn={veg.nameEn}
           imageUrl={veg.imageUrl}
@@ -63,14 +70,20 @@ export function BoardItem({
             {subtitle(veg)}
           </p>
         )}
-        {!soldOut && (veg.arrivedToday || trending) && (
+        {!soldOut && (veg.arrivedToday || trending || cheaper) && (
           <p className="mt-[calc(var(--u)*4)] leading-none">
+            {cheaper && (
+              <span className={cn(TAG, 'bg-amber-300/20 text-amber-200')}>
+                {t('shop.cheaperNow')}
+              </span>
+            )}
             {veg.arrivedToday && (
               <span className={cn(TAG, 'bg-emerald-300/20 text-emerald-200')}>
                 {t('shop.arrivedToday')}
               </span>
             )}
-            {trending && (
+            {/* There is room for two signs. */}
+            {trending && !(cheaper && veg.arrivedToday) && (
               <span
                 className={cn(TAG, 'bg-white/15 text-white')}
                 data-testid={`trend-tag-${veg.id}`}

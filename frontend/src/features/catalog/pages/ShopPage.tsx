@@ -28,7 +28,6 @@ import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { estimateDeliveryFee } from '@/lib/businessRules'
 import { translateCategory } from '@/lib/i18nFormatters'
 import { addMoney, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
-import { cn } from '@/lib/utils'
 import { usePublicVegetables, useTrendingIds } from '../hooks'
 import { useFavouritesStore } from '../favouritesStore'
 import { SHOP_GRID } from '../shopGrid'
@@ -37,6 +36,7 @@ import {
   sortPublicOptions,
   sortPublicVegetables,
   type ShopSortOption,
+  isCheaperNow,
 } from '../shopHelpers'
 import { ListToBasketDialog } from '../components/ListToBasketDialog'
 import { ProductShelf } from '../components/ProductShelf'
@@ -125,6 +125,7 @@ export default function ShopPage() {
     () => Array.from(new Set(vegetables.map((v) => v.category))),
     [vegetables],
   )
+  const cheaperCount = useMemo(() => vegetables.filter(isCheaperNow).length, [vegetables])
   const usualVegetables = useMemo(
     () => buildUsualVegetables(pastOrders.data ?? [], vegetables, 4),
     [pastOrders.data, vegetables],
@@ -133,9 +134,10 @@ export default function ShopPage() {
   const filtered = useMemo(() => {
     const byCategoryAndStock = vegetables.filter((v) => {
       if (inStockOnly && !v.inStock) return false
-      if (category === 'FAVOURITES' && !favouriteIds.includes(String(v.id))) return false
-      if (category !== 'ALL' && category !== 'FAVOURITES' && v.category !== category) return false
-      return true
+      if (category === 'ALL') return true
+      if (category === 'FAVOURITES') return favouriteIds.includes(String(v.id))
+      if (category === 'CHEAPER') return isCheaperNow(v)
+      return v.category === category
     })
     const matches = filterVegetablesBySearch(byCategoryAndStock, search)
     return sortPublicVegetables(matches, sortBy, (veg) => name(veg))
@@ -242,9 +244,11 @@ export default function ShopPage() {
     ? t('shop.resultsFor', { text: query })
     : category === 'FAVOURITES'
       ? t('shop.favourites')
-      : category !== 'ALL'
-        ? translateCategory(category, t)
-        : t('shop.catalogHeading')
+      : category === 'CHEAPER'
+        ? t('shop.cheaperNow')
+        : category !== 'ALL'
+          ? translateCategory(category, t)
+          : t('shop.catalogHeading')
   const ListHeading = onlyResults ? 'h1' : 'h2'
 
   /** Without a "usual" list the packs stand beside what is trending, so no half of the row stays empty. */
@@ -254,8 +258,7 @@ export default function ShopPage() {
   )
 
   return (
-    // Room at the end on phones, so the cart bar never covers the last lines.
-    <PageShell className={cn('space-y-6', totalCartLines > 0 && 'max-lg:pb-24')}>
+    <PageShell className="space-y-6">
       <ShopToolbar
         search={search}
         onSearchChange={setSearch}
@@ -265,6 +268,7 @@ export default function ShopPage() {
         onInStockOnlyChange={setInStockOnly}
         categories={categories}
         favouritesCount={favouriteIds.length}
+        cheaperCount={cheaperCount}
       />
 
       {!settings.storeOpen && (
@@ -425,7 +429,10 @@ export default function ShopPage() {
 
       {/* Phones: the cart stays in reach, with how much is missing for free delivery. */}
       {(totalCartLines > 0 || prunedNames.length > 0) && (
-        <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-3 pb-2 lg:hidden">
+        <div
+          data-cart-bar
+          className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-3 pb-2 lg:hidden"
+        >
           <button
             type="button"
             onClick={() => setCartOpen(true)}

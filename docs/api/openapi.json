@@ -866,6 +866,26 @@
         "required" : [ "currentPassword", "newPhone" ],
         "type" : "object"
       },
+      "ChangeWorkerRequest" : {
+        "properties" : {
+          "fullName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "OWNER", "STAFF", "DELIVERY", "CUSTOMER" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "fullName", "roles" ],
+        "type" : "object"
+      },
       "Check" : {
         "properties" : {
           "averageMiss" : {
@@ -2064,6 +2084,28 @@
         },
         "type" : "object"
       },
+      "FinishedDrop" : {
+        "properties" : {
+          "cash" : {
+            "type" : "number"
+          },
+          "delivered" : {
+            "type" : "boolean"
+          },
+          "failureReason" : {
+            "type" : "string"
+          },
+          "finishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "orderId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "ForgotPasswordRequest" : {
         "properties" : {
           "phone" : {
@@ -2506,6 +2548,9 @@
       },
       "LoginResponse" : {
         "properties" : {
+          "avatar" : {
+            "type" : "string"
+          },
           "expiresInMinutes" : {
             "format" : "int64",
             "type" : "integer"
@@ -3886,6 +3931,9 @@
             },
             "type" : "array"
           },
+          "priceBefore" : {
+            "type" : "number"
+          },
           "pricePerUnit" : {
             "type" : "number"
           }
@@ -4721,6 +4769,12 @@
           "failedToday" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "finished" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FinishedDrop"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -5822,6 +5876,39 @@
         },
         "type" : "object"
       },
+      "TeamMember" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "avatar" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "memberSince" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "OWNER", "STAFF", "DELIVERY", "CUSTOMER" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "type" : "object"
+      },
       "ToggleOfferRequest" : {
         "properties" : {
           "enabled" : {
@@ -5996,6 +6083,20 @@
         "required" : [ "whatsappOptIn" ],
         "type" : "object"
       },
+      "UpdateProfileRequest" : {
+        "properties" : {
+          "avatar" : {
+            "pattern" : "[a-z0-9-]{0,40}",
+            "type" : "string"
+          },
+          "fullName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "UpdateStoreSettingsRequest" : {
         "properties" : {
           "cutoffTime" : {
@@ -6030,6 +6131,9 @@
       },
       "UserResponse" : {
         "properties" : {
+          "avatar" : {
+            "type" : "string"
+          },
           "email" : {
             "type" : "string"
           },
@@ -6039,6 +6143,10 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "memberSince" : {
+            "format" : "date",
+            "type" : "string"
           },
           "phone" : {
             "type" : "string"
@@ -6390,6 +6498,27 @@
             "type" : "number"
           },
           "vegetableId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "WaitingWork" : {
+        "properties" : {
+          "complaints" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "help" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "orders" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "riders" : {
             "format" : "int64",
             "type" : "integer"
           }
@@ -6760,6 +6889,33 @@
     "/api/account/profile" : {
       "get" : {
         "operationId" : "profile",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ],
+        "x-roles" : "signed in"
+      },
+      "put" : {
+        "operationId" : "updateProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -7540,6 +7696,25 @@
       }
     },
     "/api/customer/addresses/{id}" : {
+      "delete" : {
+        "operationId" : "remove",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "customer-address-controller" ],
+        "x-roles" : "CUSTOMER"
+      },
       "put" : {
         "operationId" : "update_4",
         "parameters" : [ {
@@ -7561,6 +7736,34 @@
           },
           "required" : true
         },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AddressResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "customer-address-controller" ],
+        "x-roles" : "CUSTOMER"
+      }
+    },
+    "/api/customer/addresses/{id}/default" : {
+      "put" : {
+        "operationId" : "makeDefault",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {
@@ -10526,7 +10729,7 @@
     },
     "/api/owner/stock-count/waiting" : {
       "get" : {
-        "operationId" : "waiting",
+        "operationId" : "waiting_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -10585,6 +10788,101 @@
           }
         },
         "tags" : [ "stock-count-controller" ],
+        "x-roles" : "OWNER"
+      }
+    },
+    "/api/owner/team" : {
+      "get" : {
+        "operationId" : "team",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TeamMember"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "team-controller" ],
+        "x-roles" : "OWNER"
+      }
+    },
+    "/api/owner/team/{id}" : {
+      "put" : {
+        "operationId" : "change",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeWorkerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeamMember"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "team-controller" ],
+        "x-roles" : "OWNER"
+      }
+    },
+    "/api/owner/team/{id}/login" : {
+      "put" : {
+        "operationId" : "switchLogin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "on",
+          "required" : true,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeamMember"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "team-controller" ],
         "x-roles" : "OWNER"
       }
     },
@@ -12328,6 +12626,25 @@
           }
         },
         "tags" : [ "stock-count-controller" ],
+        "x-roles" : "OWNER, STAFF"
+      }
+    },
+    "/api/staff/waiting" : {
+      "get" : {
+        "operationId" : "waiting",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WaitingWork"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "waiting-work-controller" ],
         "x-roles" : "OWNER, STAFF"
       }
     },

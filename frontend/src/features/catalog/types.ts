@@ -21,6 +21,8 @@ export interface PublicVegetable {
   availableStock?: string | number | null
   /** Bought at the market today. */
   arrivedToday?: boolean
+  /** The price per unit a day ago, only when that was clearly more than now. */
+  priceBefore?: string | number | null
   options: PublicUnitOption[]
 }
 

@@ -6,6 +6,8 @@ export interface PriceTagProps {
   /** Authoritative server price; null/undefined renders "Price not set" instead of ₹0 */
   price: string | number | null | undefined
   unitLabel?: string | null
+  /** The higher price of a day ago, shown crossed out. */
+  before?: string | number | null
   estimated?: boolean
   size?: 'sm' | 'md' | 'lg'
   className?: string
@@ -20,6 +22,7 @@ const SIZE_STYLES: Record<'sm' | 'md' | 'lg', string> = {
 export function PriceTag({
   price,
   unitLabel,
+  before,
   estimated = false,
   size = 'md',
   className,
@@ -56,6 +59,12 @@ export function PriceTag({
       </span>
       {unitLabel && (
         <span className="text-muted-foreground text-xs font-medium">/ {unitLabel}</span>
+      )}
+      {before != null && (
+        <s className="money-num text-muted-foreground text-xs font-medium">
+          <span className="sr-only">{t('shop.priceBefore')} </span>
+          {formatPrice(before)}
+        </s>
       )}
       {estimated && (
         <span className="text-muted-foreground text-xs font-normal">
