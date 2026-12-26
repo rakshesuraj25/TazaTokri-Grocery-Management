@@ -53,13 +53,12 @@ public class AccountController {
         return accountSecurityService.updateOwnerPhoneDirect(auth.getName(), request);
     }
 
-    /** The first owner account is made by the system, so the owner can put their own name here. */
-    @PutMapping("/name")
-    @PreAuthorize("hasRole('OWNER')")
-    public UserResponse updateOwnerName(
-            @Valid @RequestBody AccountSecurityService.ChangeNameRequest request,
+    /** Everybody can choose a picture; customers and the owner can also change their own name. */
+    @PutMapping("/profile")
+    public UserResponse updateProfile(
+            @Valid @RequestBody AccountSecurityService.UpdateProfileRequest request,
             Authentication auth) {
-        return accountSecurityService.updateOwnerName(auth.getName(), request);
+        return accountSecurityService.updateProfile(auth.getName(), request);
     }
 
     @PostMapping("/email/request-verification")

@@ -28,7 +28,6 @@ import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { estimateDeliveryFee } from '@/lib/businessRules'
 import { translateCategory } from '@/lib/i18nFormatters'
 import { addMoney, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
-import { cn } from '@/lib/utils'
 import { usePublicVegetables, useTrendingIds } from '../hooks'
 import { useFavouritesStore } from '../favouritesStore'
 import { SHOP_GRID } from '../shopGrid'
@@ -254,8 +253,7 @@ export default function ShopPage() {
   )
 
   return (
-    // Room at the end on phones, so the cart bar never covers the last lines.
-    <PageShell className={cn('space-y-6', totalCartLines > 0 && 'max-lg:pb-24')}>
+    <PageShell className="space-y-6">
       <ShopToolbar
         search={search}
         onSearchChange={setSearch}
@@ -425,7 +423,10 @@ export default function ShopPage() {
 
       {/* Phones: the cart stays in reach, with how much is missing for free delivery. */}
       {(totalCartLines > 0 || prunedNames.length > 0) && (
-        <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-3 pb-2 lg:hidden">
+        <div
+          data-cart-bar
+          className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-3 pb-2 lg:hidden"
+        >
           <button
             type="button"
             onClick={() => setCartOpen(true)}

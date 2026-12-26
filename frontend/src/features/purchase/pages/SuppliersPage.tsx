@@ -261,7 +261,7 @@ function SupplierCard({
         <div className="min-w-0 space-y-1.5">
           <Link
             to={`/staff/suppliers/${s.id}`}
-            className="block text-base leading-snug font-bold break-words hover:underline"
+            className="tap-area block text-base leading-snug font-bold break-words hover:underline"
           >
             {s.name}
           </Link>
@@ -288,7 +288,10 @@ function SupplierCard({
 
       <div className="text-muted-foreground space-y-1 text-sm">
         {s.phone && (
-          <a href={`tel:${s.phone}`} className="hover:text-primary flex w-fit items-center gap-1.5">
+          <a
+            href={`tel:${s.phone}`}
+            className="hover:text-primary tap-area flex w-fit items-center gap-1.5"
+          >
             <Phone className="size-3.5 shrink-0" aria-hidden /> {s.phone}
           </a>
         )}
@@ -303,17 +306,20 @@ function SupplierCard({
         )}
       </div>
 
-      <div className="mt-auto grid grid-cols-3 gap-2">
-        <Tile
-          label={t('suppliers.purchasesCount', { count: s.purchaseCount })}
-          value={formatMoney(s.totalPurchases)}
-        />
-        <Tile label={t('suppliers.paidLabel')} value={formatMoney(s.totalPayments)} />
-        <Tile
-          label={t('suppliers.outstandingLabel')}
-          value={formatMoney(s.outstandingPayable)}
-          tone={Number(s.outstandingPayable) > 0 ? 'warning' : 'neutral'}
-        />
+      {/* Lakhs do not fit in three boxes on a phone: the balance gets a line of its own there. */}
+      <div className="@container mt-auto">
+        <div className="grid grid-cols-2 gap-2 @[23rem]:grid-cols-3 @max-[23rem]:[&>*:last-child]:col-span-2">
+          <Tile
+            label={t('suppliers.purchasesCount', { count: s.purchaseCount })}
+            value={formatMoney(s.totalPurchases)}
+          />
+          <Tile label={t('suppliers.paidLabel')} value={formatMoney(s.totalPayments)} />
+          <Tile
+            label={t('suppliers.outstandingLabel')}
+            value={formatMoney(s.outstandingPayable)}
+            tone={Number(s.outstandingPayable) > 0 ? 'warning' : 'neutral'}
+          />
+        </div>
       </div>
 
       <div className="flex justify-end gap-2">

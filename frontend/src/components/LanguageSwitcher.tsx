@@ -38,7 +38,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
               aria-label={lang.ariaName}
               onClick={() => void i18n.changeLanguage(lang.code)}
               className={cn(
-                'inline-flex min-h-9 min-w-9 items-center justify-center rounded-md px-2.5 text-xs transition-colors',
+                'inline-flex min-h-9 min-w-9 items-center justify-center rounded-md px-2.5 text-xs transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:px-1.5',
                 active
                   ? 'bg-card text-primary font-bold shadow-xs'
                   : 'text-muted-foreground hover:text-foreground font-medium'

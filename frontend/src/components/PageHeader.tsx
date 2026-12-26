@@ -68,7 +68,7 @@ export function PageHeader({
               <span key={`${crumb.label}-${index}`} className="inline-flex items-center gap-1">
                 {index > 0 && <ChevronRight className="size-3.5 opacity-60" aria-hidden />}
                 {crumb.to && !isLast ? (
-                  <Link to={crumb.to} className="hover:text-primary transition-colors">
+                  <Link to={crumb.to} className="hover:text-primary tap-area transition-colors">
                     {crumb.label}
                   </Link>
                 ) : (

@@ -20,6 +20,10 @@ export function AccountSecuritySection() {
   const user = useAuthStore((s) => s.user)
   const setUser = useAuthStore((s) => s.setUser)
   const logout = useAuthStore((s) => s.logout)
+  // The owner stops a worker's login, on the People page.
+  const roles = normalizeRoles(user?.roles ?? [])
+  const isWorker =
+    !roles.includes('OWNER') && (roles.includes('STAFF') || roles.includes('DELIVERY'))
 
   const [currentEmail, setCurrentEmail] = useState<string | null>(null)
 
@@ -368,34 +372,36 @@ export function AccountSecuritySection() {
         )}
       </Disclosure>
 
-      <Disclosure danger icon={<Trash2 />} title={t('accountSecurity.deleteTitle')}>
-        <p className="text-muted-foreground text-sm">{t('accountSecurity.deleteDesc')}</p>
-        <form onSubmit={handleDeleteAccount} className="space-y-3" noValidate>
-          <Field id="delete-password" label={t('auth.currentPassword')}>
-            <Input
-              id="delete-password"
-              type="password"
-              autoComplete="current-password"
-              value={deletePassword}
-              onChange={(e) => setDeletePassword(e.target.value)}
-            />
-          </Field>
-          <Field id="delete-confirm" label={t('accountSecurity.typeDeleteLabel')}>
-            <Input
-              id="delete-confirm"
-              autoComplete="off"
-              placeholder="DELETE"
-              value={deleteConfirmText}
-              onChange={(e) => setDeleteConfirmText(e.target.value)}
-            />
-          </Field>
-          {deleteError && <FormMessage tone="error">{deleteError}</FormMessage>}
-          <Button type="submit" variant="destructive" loading={deleteLoading}>
-            <Trash2 className="size-4" aria-hidden />
-            {t('accountSecurity.deleteTitle')}
-          </Button>
-        </form>
-      </Disclosure>
+      {!isWorker && (
+        <Disclosure danger icon={<Trash2 />} title={t('accountSecurity.deleteTitle')}>
+          <p className="text-muted-foreground text-sm">{t('accountSecurity.deleteDesc')}</p>
+          <form onSubmit={handleDeleteAccount} className="space-y-3" noValidate>
+            <Field id="delete-password" label={t('auth.currentPassword')}>
+              <Input
+                id="delete-password"
+                type="password"
+                autoComplete="current-password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+              />
+            </Field>
+            <Field id="delete-confirm" label={t('accountSecurity.typeDeleteLabel')}>
+              <Input
+                id="delete-confirm"
+                autoComplete="off"
+                placeholder="DELETE"
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+              />
+            </Field>
+            {deleteError && <FormMessage tone="error">{deleteError}</FormMessage>}
+            <Button type="submit" variant="destructive" loading={deleteLoading}>
+              <Trash2 className="size-4" aria-hidden />
+              {t('accountSecurity.deleteTitle')}
+            </Button>
+          </form>
+        </Disclosure>
+      )}
     </>
   )
 }

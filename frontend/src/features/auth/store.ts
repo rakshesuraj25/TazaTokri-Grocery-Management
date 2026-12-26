@@ -16,7 +16,7 @@ interface AuthState {
 
   setUser: (user: AuthUser, token?: string) => void
   setRoles: (roles: Role[]) => void
-  syncFromMe: (me: { roles: Role[]; phone?: string; userId?: number; fullName?: string }) => void
+  syncFromMe: (me: Pick<AuthUser, 'roles' | 'phone' | 'userId' | 'fullName' | 'avatar'>) => void
   setActiveRole: (role: Role) => void
   logout: () => void
   hydrate: () => void
@@ -54,7 +54,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       /** Hydrate or update user metadata from /api/me even when userId/fullName are absent. */
-      syncFromMe: ({ roles, phone, userId, fullName }) => {
+      syncFromMe: ({ roles, phone, userId, fullName, avatar }) => {
         if (roles.length === 0) return
         const { user, activeRole } = get()
         const keep = activeRole && roles.includes(activeRole) ? activeRole : defaultRole(roles)
@@ -64,6 +64,7 @@ export const useAuthStore = create<AuthState>()(
           ...(phone !== undefined ? { phone } : {}),
           ...(userId !== undefined ? { userId } : {}),
           ...(fullName !== undefined ? { fullName } : {}),
+          ...(avatar !== undefined ? { avatar } : {}),
         }
         set({ user: nextUser, activeRole: keep })
       },

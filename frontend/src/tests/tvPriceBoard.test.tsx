@@ -11,6 +11,7 @@ import ChalkboardPriceBoardPage from '@/features/pricing/pages/ChalkboardPriceBo
 import {
   PAGE_MS,
   buildBoardPages,
+  fitPage,
   formatBoardPrice,
   priceAge,
   tvLayoutFor,
@@ -33,12 +34,12 @@ const many = (count: number, category: string) =>
   Array.from({ length: count }, (_, i) => veg(`${category} ${i + 1}`, category))
 
 describe('buildBoardPages', () => {
-  it('gives each category its own page and splits long ones', () => {
+  it('gives each category its own page and shares long ones evenly', () => {
     const pages = buildBoardPages([...many(8, 'Leafy Greens'), ...many(20, 'Roots & Tubers')], 18)
     expect(pages.map((p) => [p.category, p.part, p.parts, p.items.length])).toEqual([
       ['Leafy Greens', 1, 1, 8],
-      ['Roots & Tubers', 1, 2, 18],
-      ['Roots & Tubers', 2, 2, 2],
+      ['Roots & Tubers', 1, 2, 10],
+      ['Roots & Tubers', 2, 2, 10],
     ])
   })
 
@@ -89,6 +90,33 @@ describe('tvLayoutFor', () => {
     ['phone on its side', 844, 390],
   ])('%s scrolls instead', (_name, w, h) => {
     expect(tvLayoutFor(w, h)).toBeNull()
+  })
+})
+
+describe('fitPage', () => {
+  const tv = tvLayoutFor(1920, 1080)!
+  const tablet = tvLayoutFor(768, 1024)!
+
+  it('keeps a full page as it is', () => {
+    expect(fitPage(tv, 18)).toEqual({ ...tv, photo: 1 })
+    expect(fitPage(tablet, 20)).toEqual({ ...tablet, photo: 1 })
+  })
+
+  it('makes few vegetables bigger, and always has a place for each', () => {
+    const eight = fitPage(tv, 8)
+    expect([eight.columns, eight.rows]).toEqual([2, 4])
+    expect(eight.unit).toBeCloseTo(tv.unit * 1.5)
+    for (const layout of [tv, tablet]) {
+      for (let count = 1; count <= layout.columns * layout.rows; count++) {
+        const fit = fitPage(layout, count)
+        expect(fit.columns * fit.rows).toBeGreaterThanOrEqual(count)
+        expect(fit.unit).toBeGreaterThanOrEqual(layout.unit)
+        // The photo stays inside its tile.
+        expect(fit.unit * fit.photo).toBeLessThanOrEqual(
+          (layout.unit * layout.rows) / fit.rows + 1e-9,
+        )
+      }
+    }
   })
 })
 

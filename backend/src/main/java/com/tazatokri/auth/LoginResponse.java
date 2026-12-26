@@ -17,4 +17,6 @@ public class LoginResponse {
     private Long userId;
     private String fullName;
     private Set<Role> roles;
+    /** The vegetable chosen as profile picture, or null. */
+    private String avatar;
 }

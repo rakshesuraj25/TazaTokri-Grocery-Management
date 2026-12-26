@@ -9,6 +9,7 @@ import { PageShell } from '@/components/layout/PageShell'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
 import { GreetingLine } from '@/features/auth/components/Greeting'
+import { WaitingStrip } from '@/features/orders/components/WaitingStrip'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { dec } from '@/lib/money'
 import { useQuickSaleController } from '../useQuickSaleController'
@@ -108,6 +109,7 @@ export default function QuickSalePage() {
           }
         />
 
+        <WaitingStrip />
         <OfflineBills catalog={ctrl.serverList ?? []} />
 
         <TabsContent value="pos" className="mt-0">

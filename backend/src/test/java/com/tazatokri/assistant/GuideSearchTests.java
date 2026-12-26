@@ -23,7 +23,7 @@ import com.tazatokri.user.Role;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Does the guide search find the right part? Thirty staff questions in three languages, by words alone. */
+/** Does the guide search find the right part? Staff questions in three languages, by words alone. */
 class GuideSearchTests {
 
 	private static final ObjectMapper JSON = new ObjectMapper();
@@ -59,6 +59,10 @@ class GuideSearchTests {
 			{"खरीद कैसे दर्ज करें?", "record-purchase"},
 			{"ग्राहक के पास ओटीपी नहीं है", "no-otp"},
 			{"राइडर से नकद कैसे जमा करें?", "rider-cash"},
+			{"A rider quit, how do I block his login?", "stop-login"},
+			{"कर्मचारी सोडून गेला, लॉगिन बंद कसे करू?", "stop-login"},
+			{"What is the red number in the menu?", "waiting-work"},
+			{"मेरी प्रोफ़ाइल का चित्र कैसे बदलें?", "my-profile"},
 	};
 
 	private static GuideService guide(AssistantModel model) {
@@ -66,14 +70,14 @@ class GuideSearchTests {
 	}
 
 	@Test
-	void findsTheRightPartForThirtyQuestions() {
+	void findsTheRightPartForStaffQuestions() {
 		GuideService guide = guide(mock(AssistantModel.class));
 		List<String> missed = new ArrayList<>();
 		for (String[] q : QUESTIONS) {
 			List<String> ids = guide.search(q[0], Role.OWNER).sections().stream().map(GuideService.Hit::id).toList();
 			if (!ids.contains(q[1])) missed.add(q[0] + " -> " + ids);
 		}
-		assertEquals(30, QUESTIONS.length);
+		assertEquals(34, QUESTIONS.length);
 		assertTrue(missed.size() <= 3, "missed: " + missed);
 	}
 

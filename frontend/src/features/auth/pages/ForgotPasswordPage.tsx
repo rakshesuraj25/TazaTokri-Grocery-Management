@@ -259,7 +259,7 @@ export default function ForgotPasswordPage() {
               <p className="text-muted-foreground text-center text-sm">
                 <Link
                   to="/login"
-                  className="text-primary inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
+                  className="text-primary tap-area inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
                 >
                   <ArrowLeft className="size-3.5" aria-hidden />
                   {t('auth.backToLogin')}

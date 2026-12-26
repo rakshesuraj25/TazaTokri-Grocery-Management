@@ -128,7 +128,9 @@ export default function CatalogImagesPage() {
                 <div className="min-w-0 flex-1">
                   <h2 className="line-clamp-2 text-sm font-bold break-words">{label}</h2>
                   {otherName && (
-                    <p className="text-muted-foreground truncate text-xs">{otherName}</p>
+                    <p className="text-muted-foreground line-clamp-2 text-xs break-words">
+                      {otherName}
+                    </p>
                   )}
                 </div>
                 <div className="flex items-center justify-between gap-1">

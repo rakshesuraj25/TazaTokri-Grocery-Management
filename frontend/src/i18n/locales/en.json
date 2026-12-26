@@ -384,7 +384,7 @@
     "pincode": "Pincode",
     "pincodeError": "We do not deliver to pincode {{pincode}} yet",
     "invalidPincode": "Enter a valid 6-digit pincode",
-    "defaultBadge": "Default",
+    "defaultBadge": "Main",
     "unserviceable": "Not serviceable",
     "unserviceablePincode": "We do not deliver to PIN code {{pincode}} yet. Serviceable PINs: {{pincodes}}",
     "serviceableList": "Serviceable PINs: {{pincodes}}",
@@ -393,7 +393,12 @@
     "deliveryAvailableHint": "Nationwide delivery is available for PIN {{pincode}}",
     "deliveryUnavailableSaveHint": "Delivery is not available for PIN {{pincode}} yet. You can still save this address.",
     "serviceableBadge": "Delivery available",
-    "fillThis": "Please fill this in"
+    "fillThis": "Please fill this in",
+    "edit": "Change address",
+    "remove": "Remove address",
+    "removeSure": "Remove “{{label}}” from your addresses? Your past orders do not change.",
+    "removed": "Address removed",
+    "makeDefault": "Use as main address"
   },
   "staff": {
     "sale": {
@@ -556,7 +561,8 @@
       "wastageReason": "Reason",
       "boughtAt": "bought at {{price}} / {{unit}}",
       "entries_one": "{{count}} entry",
-      "entries_other": "{{count}} entries"
+      "entries_other": "{{count}} entries",
+      "notSoldYet": "{{count}} not sold yet"
     },
     "orders": {
       "title": "Orders",
@@ -789,11 +795,20 @@
     "users": {
       "registerTitle": "Add a person",
       "existingTitle": "Your team",
-      "directoryNote": "You and your riders. Other staff logins work too, but are not listed here yet.",
+      "directoryNote": "Everyone who can log in to the shop side.",
       "ownerPhoneTitle": "Change your mobile number",
       "updateOwnerPhone": "Change number",
       "you": "you",
-      "addedToast": "{{name}} added"
+      "addedToast": "{{name}} added",
+      "work": "Work",
+      "saved": "Changes saved",
+      "loginOff": "Login off",
+      "switchOff": "Switch login off",
+      "switchOn": "Switch login on",
+      "switchOffHint": "Use this when the person no longer works here, or lost their phone. They are logged out at once. Old bills and deliveries stay. Give their open orders to someone else.",
+      "switchOnHint": "They can log in again with the same number and password.",
+      "switchedOff": "{{name}} cannot log in now",
+      "switchedOn": "{{name}} can log in again"
     },
     "combos": {
       "disabledBadge": "Disabled",
@@ -848,6 +863,14 @@
       "beforeClosing_one": "{{count}} bill still waits on this phone. Send it before you close the cash, or the cash will not match.",
       "beforeClosing_other": "{{count}} bills still wait on this phone. Send them before you close the cash, or the cash will not match.",
       "goToCounter": "Open Quick Sale"
+    },
+    "waiting": {
+      "title": "Waiting for you",
+      "count": "{{count}} waiting",
+      "orders": "To pack: {{count}}",
+      "riders": "Need a rider: {{count}}",
+      "complaints": "Complaints: {{count}}",
+      "help": "Forgot password: {{count}}"
     }
   },
   "delivery": {
@@ -967,7 +990,10 @@
       "refused": "Customer refused",
       "other": "Other"
     },
-    "earlierTries": "Earlier tries"
+    "earlierTries": "Earlier tries",
+    "wholeRoute": "Route with all {{count}} stops",
+    "finishedToday": "Finished today",
+    "noCash": "No cash"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -1327,14 +1353,36 @@
   },
   "account": {
     "newPhone": "New 10-digit mobile",
-    "viewRewardsBtn": "View Rewards",
     "securityTitle": "Account security",
-    "rewardsTitle": "Loyalty points",
-    "rewardsHint": "See your points and how you earned them.",
     "changeName": "Change your name",
     "yourName": "Your name",
     "nameHint": "Used in the greeting, and as the seller's name on bills you print.",
-    "nameSaved": "Your name is saved"
+    "nameSaved": "Your name is saved",
+    "profileTitle": "My profile",
+    "changePicture": "Choose your picture",
+    "pictureHint": "Pick a vegetable you like. You do not need a photo of yourself.",
+    "pictureLetter": "First letter",
+    "pictureSaved": "Your picture is saved",
+    "nameHintCustomer": "We greet you with it, and our rider sees it on your order.",
+    "memberSince": "With us since {{date}}",
+    "count": {
+      "orders": "Orders",
+      "points": "Points",
+      "favourites": "Favourites"
+    },
+    "pictures": {
+      "tomato": "Tomato",
+      "carrot": "Carrot",
+      "brinjal": "Brinjal",
+      "broccoli": "Broccoli",
+      "lemon": "Lemon",
+      "sweet-corn": "Sweet corn",
+      "capsicum": "Capsicum",
+      "onion": "Onion",
+      "pumpkin": "Pumpkin",
+      "beetroot": "Beetroot",
+      "cauliflower": "Cauliflower"
+    }
   },
   "overview": {
     "title": "Business Overview",
@@ -2630,20 +2678,24 @@
     "morning": "Good morning, {{name}}",
     "afternoon": "Good afternoon, {{name}}",
     "evening": "Good evening, {{name}}",
+    "night": "Good night, {{name}}",
     "guest": {
       "morning": "Good morning",
       "afternoon": "Good afternoon",
-      "evening": "Good evening"
+      "evening": "Good evening",
+      "night": "Good night"
     },
     "cook": {
       "morning": "What shall we cook today?",
       "afternoon": "Need something for dinner?",
-      "evening": "Get tomorrow's vegetables ready today."
+      "evening": "Get tomorrow's vegetables ready today.",
+      "night": "Order tonight, cook fresh tomorrow."
     },
     "owner": {
       "morning": "Check today's prices before you open",
       "afternoon": "See what to buy for tomorrow",
-      "evening": "Count the cash and close the day"
+      "evening": "Count the cash and close the day",
+      "night": "Is today's cash counted? Then rest well."
     },
     "rider": "Drive safely."
   },

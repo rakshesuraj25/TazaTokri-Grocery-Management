@@ -11,7 +11,8 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(alert.title || 'TazaTokri', {
       body: alert.body || '',
       icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      // Android draws the badge in one colour: it needs a picture with a see-through background.
+      badge: '/icons/badge-96.png',
       tag: alert.tag,
       renotify: Boolean(alert.tag),
       data: { url: alert.url },
