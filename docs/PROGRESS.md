@@ -4,8 +4,8 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 26 December 2026
-**Live:** `qa-tidb` at `8a2dfc6` (release PR #71). Phase 14 waits for a release; it adds one database column (`V30`).
-**Database:** Flyway at `V29` live (`V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
+**Live:** `qa-tidb` at `d710365` (release PR #74, 26 December 2026). Everything up to phase 14 is live.
+**Database:** Flyway at `V30` live (`V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -27,7 +27,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 11 | Smarter buying: weekday and festival forecast, price effect, bill photo score, AI test | ✅ Done, live |
 | 12 | Code quality: smaller delivery files, API documents, MySQL tests on the PC, updated libraries | ✅ Done, live |
 | 13 | Colour, welcome and the whole market: section colours, greeting, rate board, 76 vegetables with photos | ✅ Done, live |
-| 14 | A place for everyone: profiles, the team, waiting work, natural movement, cheaper now, fresh tips | 🟡 Done, waits for release |
+| 14 | A place for everyone: profiles, the team, waiting work, natural movement, cheaper now, fresh tips | ✅ Done, live |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -306,7 +306,7 @@ do not see them yet; the 39 old ones were compared before and after and did not 
 **Left for the owner:** set prices and stock for the new vegetables the shop really sells, and replace the free photos with
 the shop's own whenever possible.
 
-## Phase 14 — A place for everyone 🟡 waits for release
+## Phase 14 — A place for everyone ✅
 
 From the owner's 9 points of 26 December 2026. No price, cash, refund or stock rule changed. One new database column
 (`V30`: `users.avatar`, the picture a person chose).
@@ -335,7 +335,7 @@ From the owner's 9 points of 26 December 2026. No price, cash, refund or stock r
 - **Checked:** every page of every role in seven screen sizes and three languages, in the dark theme on a phone and a PC,
   and all 82 pop-up windows one by one.
 
-## Small helps for customers 🟡 waits for release
+## Small helps for customers ✅
 
 Two wishes after phase 13. No price, cash, refund or stock rule changed; no database change.
 
@@ -352,6 +352,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #74 | `d710365` | Phase 14: greeting, profiles, team page, waiting work, cheaper now, small screens (#72); run-out choice in the cart and search in My Orders (#73); `V30` |
 | #71 | `8a2dfc6` | Phase 13: section colours, greeting, rate board, 76 vegetables, last labels in three languages (#70); no database change |
 | #69 | `ecfa388` | Backend build uses Google's copy when Maven Central refuses Render (#68); this finished release #67 |
 | #67 | `94a0be1` | Phases 7 to 12 (#61–#66); `V25`–`V29`. Website live at once, backend with #69 |
