@@ -14,6 +14,7 @@ export const useCartStore = create<CartState>()(
       items: [],
       combos: [],
       clientRef: createClientRef(),
+      ifUnavailable: null,
 
       addItem: (item) =>
         set((state) => {
@@ -100,8 +101,12 @@ export const useCartStore = create<CartState>()(
       replaceCombos: (combos) =>
         set({ combos }),
 
+      setIfUnavailable: (choice) =>
+        set({ ifUnavailable: choice }),
+
+      // The choice belongs to this cart: the next one starts without it.
       clearCart: () =>
-        set({ items: [], combos: [], clientRef: createClientRef() }),
+        set({ items: [], combos: [], clientRef: createClientRef(), ifUnavailable: null }),
 
       resetClientRef: () =>
         set({ clientRef: createClientRef() }),

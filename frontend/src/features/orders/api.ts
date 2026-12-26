@@ -23,11 +23,15 @@ export const ordersApi = {
       })),
     }),
 
-  listCustomerOrders: (page = 0) => api.get<OrderResponse[]>(`/api/customer/orders?page=${page}`),
+  /** Newest first. With words: only the orders with that vegetable or order number. */
+  listCustomerOrders: (page = 0, words = '') => {
+    const params = new URLSearchParams({ page: String(page) })
+    if (words) params.set('q', words)
+    return api.get<OrderResponse[]>(`/api/customer/orders?${params.toString()}`)
+  },
 
   /** What this customer may still order with cash; null = no limit. */
-  cashLimit: () =>
-    api.get<{ left: string | number | null }>('/api/customer/orders/cash-limit'),
+  cashLimit: () => api.get<{ left: string | number | null }>('/api/customer/orders/cash-limit'),
 
   getCustomerOrder: (id: number | string) => api.get<OrderResponse>(`/api/customer/orders/${id}`),
 
