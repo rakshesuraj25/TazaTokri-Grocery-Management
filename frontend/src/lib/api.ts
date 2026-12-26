@@ -112,6 +112,16 @@ async function request<T>(
   return (text ? JSON.parse(text) : undefined) as T
 }
 
+/** A photo that needs the login: it is fetched, and the answer is an address on this device that an <img> can show. */
+export async function privatePhoto(path: string): Promise<string> {
+  const token = getToken()
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!res.ok) throw new ApiRequestError(await parseErrorBody(res))
+  return URL.createObjectURL(await res.blob())
+}
+
 /** Narrow an unknown error to ApiError (or a generic one). */
 export function toApiError(err: unknown): ApiError {
   if (err instanceof ApiRequestError) return err.apiError

@@ -30,6 +30,7 @@ import { translateCategory } from '@/lib/i18nFormatters'
 import { addMoney, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
 import { usePublicVegetables, useTrendingIds } from '../hooks'
 import { useFavouritesStore } from '../favouritesStore'
+import { friendsFor } from '../friends'
 import { SHOP_GRID } from '../shopGrid'
 import {
   filterVegetablesBySearch,
@@ -129,6 +130,16 @@ export default function ShopPage() {
   const usualVegetables = useMemo(
     () => buildUsualVegetables(pastOrders.data ?? [], vegetables, 4),
     [pastOrders.data, vegetables],
+  )
+
+  const friends = useMemo(
+    () =>
+      friendsFor(
+        vegetables.filter((v) => v.inStock),
+        favouriteIds,
+        usualVegetables,
+      ),
+    [vegetables, favouriteIds, usualVegetables],
   )
 
   const filtered = useMemo(() => {
@@ -281,7 +292,11 @@ export default function ShopPage() {
       )}
 
       {!onlyResults && (
-        <ShopHero onOpenList={catalog.isPending || hasCatalogData ? handleOpenList : undefined} />
+        <ShopHero
+          onOpenList={catalog.isPending || hasCatalogData ? handleOpenList : undefined}
+          friends={friends}
+          onPickFriend={(vegetable) => setSearch(name(vegetable))}
+        />
       )}
 
       {isOpening ? (

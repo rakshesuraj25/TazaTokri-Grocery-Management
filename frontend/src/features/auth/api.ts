@@ -1,4 +1,4 @@
-import { api } from '@/lib/api'
+import { api, privatePhoto } from '@/lib/api'
 import type {
   ChangePasswordRequest,
   ChangePasswordResponse,
@@ -51,6 +51,18 @@ export const accountApi = {
 
   updateProfile: (body: UpdateProfileRequest) =>
     api.put<UserResponse>('/api/account/profile', body),
+
+  saveOwnPhoto: (photo: Blob) => {
+    const form = new FormData()
+    form.append('photo', photo, 'me.jpg')
+    return api.post<UserResponse>('/api/account/photo', form)
+  },
+
+  /** `picture` is new for every photo, so that a browser never shows the old one. */
+  ownPhoto: (picture: string, teamMemberId?: number) =>
+    privatePhoto(
+      `${teamMemberId ? `/api/owner/team/${teamMemberId}` : '/api/account'}/photo?v=${picture}`,
+    ),
 
   requestEmailVerification: (body: { newEmail: string; currentPassword: string }) =>
     api.post<VerificationChallengeResponse>('/api/account/email/request-verification', body),

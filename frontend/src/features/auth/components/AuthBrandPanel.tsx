@@ -3,14 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight, Banknote, Scale, Sprout } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
-import { VegetableImage } from '@/components/VegetableImage'
-
-const SHOWCASE_PRODUCE = [
-  { nameEn: 'Tomato', category: 'Everyday Vegetables' },
-  { nameEn: 'Spinach (Palak)', category: 'Leafy Greens' },
-  { nameEn: 'Carrot (Gajar)', category: 'Roots & Tubers' },
-  { nameEn: 'Okra (Bhendi)', category: 'Everyday Vegetables' },
-]
+import { PassingVegetables } from '@/features/catalog/components/PassingVegetables'
 
 export function AuthBrandPanel() {
   const { t } = useTranslation()
@@ -64,18 +57,7 @@ export function AuthBrandPanel() {
           <p className="text-sm leading-relaxed text-white/80">{t('landing.subtitle')}</p>
         </div>
 
-        <div className="grid grid-cols-4 gap-2.5 pt-1">
-          {SHOWCASE_PRODUCE.map((item) => (
-            <div key={item.nameEn} className="rounded-xl bg-white/10 p-1.5">
-              <VegetableImage
-                nameEn={item.nameEn}
-                category={item.category}
-                size="card"
-                className="!rounded-lg border-0"
-              />
-            </div>
-          ))}
-        </div>
+        <PassingVegetables />
       </div>
 
       <div className="relative mt-6 space-y-4">

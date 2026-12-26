@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SectionHeader } from '@/components/SectionHeader'
-import { VegetableImage } from '@/components/VegetableImage'
-import { useVegetableName } from '@/hooks/useVegetableName'
 import { translateCategory } from '@/lib/i18nFormatters'
 import { cn } from '@/lib/utils'
 import type { PublicVegetable } from '../types'
+import { usePassingPhotos } from '../usePassingPhotos'
+import { NamedPhoto } from './NamedPhoto'
 
 interface ShopFeaturedCategoriesProps {
   /** Category names as the server sends them. */
@@ -42,14 +42,6 @@ const TILE_COLS: Record<number, string> = {
   6: 'grid-cols-3',
 }
 
-/** People who asked for less movement, or to save mobile data, see one photo that stays. */
-function wantsStillPhotos(): boolean {
-  if (typeof IntersectionObserver === 'undefined' || typeof window.matchMedia !== 'function')
-    return true
-  const network = (navigator as { connection?: { saveData?: boolean } }).connection
-  return Boolean(network?.saveData) || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 /**
  * "Shop by category": one tile per category. Every vegetable of the category that is in stock passes by in it, round
  * and round. It waits while the tiles are off the screen or somebody is about to press one.
@@ -62,6 +54,7 @@ export function ShopFeaturedCategories({
   const { t } = useTranslation()
   const section = useRef<HTMLElement>(null)
   const loaded = useRef(new Set<number>())
+  const step = useRef(0)
   const [turns, setTurns] = useState<Record<string, number>>({})
 
   const tiles = useMemo(
@@ -75,32 +68,16 @@ export function ShopFeaturedCategories({
     [categories, vegetables],
   )
 
-  useEffect(() => {
-    const el = section.current
-    const moving = tiles.filter((tile) => tile.shown.length > 1)
-    if (!el || moving.length === 0 || wantsStillPhotos()) return
-    let onScreen = false
-    let step = 0
-    const watcher = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting
+  const moving = tiles.length < 2 ? [] : tiles.filter((tile) => tile.shown.length > 1)
+  const next = () => {
+    const { category, shown } = moving[step.current++ % moving.length]
+    setTurns((now) => {
+      const turn = (now[category] ?? 0) + 1
+      // On a slow connection the photo stays until the next one is here.
+      return loaded.current.has(shown[turn % shown.length].id) ? { ...now, [category]: turn } : now
     })
-    watcher.observe(el)
-    const timer = setInterval(() => {
-      if (!onScreen || document.hidden || el.matches(':hover, :focus-within')) return
-      const { category, shown } = moving[step++ % moving.length]
-      setTurns((now) => {
-        const turn = (now[category] ?? 0) + 1
-        // On a slow connection the photo stays until the next one is here.
-        return loaded.current.has(shown[turn % shown.length].id)
-          ? { ...now, [category]: turn }
-          : now
-      })
-    }, STEP_MS)
-    return () => {
-      watcher.disconnect()
-      clearInterval(timer)
-    }
-  }, [tiles])
+  }
+  usePassingPhotos(section, moving.length > 0 ? next : null, STEP_MS)
 
   if (tiles.length < 2) return null
 
@@ -149,8 +126,6 @@ interface PassingPhotosProps {
 
 /** One photo on a phone, as many as fit on a wide screen. Every turn the row moves one photo to the left. */
 function PassingPhotos({ vegetables, turn, onLoaded }: PassingPhotosProps) {
-  const { name } = useVegetableName()
-
   return (
     <span
       aria-hidden
@@ -169,19 +144,7 @@ function PassingPhotos({ vegetables, turn, onLoaded }: PassingPhotosProps) {
               )}
               style={{ transform: `translateX(calc((100% + 0.5rem) * ${place}))` }}
             >
-              <VegetableImage
-                nameEn={veg.nameEn}
-                imageUrl={veg.imageUrl}
-                category={veg.category}
-                alt=""
-                size="card"
-                shownWidth="6.5rem"
-                onStatusChange={() => onLoaded(veg.id)}
-              />
-              <span className="bg-card/90 text-foreground absolute inset-x-1 bottom-1 truncate rounded-md px-1 py-0.5 text-center text-xs leading-tight font-medium">
-                {/* "Spinach (Palak)" does not fit on a small photo. */}
-                {name(veg).replace(/\s*\(.*\)/, '')}
-              </span>
+              <NamedPhoto vegetable={veg} shownWidth="6.5rem" onReady={() => onLoaded(veg.id)} />
             </span>
           )
         },
