@@ -129,9 +129,9 @@ export function PageHeader({
             {tabs}
           </div>
         )}
-        {/* On a phone: beside the title when there is room, else one line that slides sideways. */}
+        {/* Beside the title when there is room. What does not fit on a phone goes to the next row, never out of sight. */}
         {actions && (
-          <div className="no-scrollbar flex items-center gap-2 max-sm:-mx-3 max-sm:-my-1 max-sm:max-w-[calc(100%+1.5rem)] max-sm:overflow-x-auto max-sm:px-3 max-sm:py-1 sm:flex-wrap print:hidden max-sm:[&>*]:shrink-0">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 print:hidden max-sm:[&>:not([aria-label])]:grow">
             {actions}
           </div>
         )}

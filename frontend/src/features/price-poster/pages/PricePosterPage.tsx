@@ -10,6 +10,7 @@ import { Panel } from '@/components/Panel'
 import { ListSkeleton } from '@/components/Skeletons'
 import { Button } from '@/components/ui/button'
 import { usePublicVegetables } from '@/features/catalog/hooks'
+import { isCheaperNow } from '@/features/catalog/shopHelpers'
 import type { PublicVegetable } from '@/features/catalog/types'
 import { resolveVegetableImage } from '@/features/catalog/vegetableImages'
 import { useShopContact } from '@/features/shop-contact/hooks'
@@ -28,11 +29,15 @@ type PosterLanguage = (typeof LANGUAGES)[number]['value']
 
 const DATE_TAG: Record<PosterLanguage, string> = { mr: 'mr-IN-u-nu-latn', hi: 'hi-IN', en: 'en-IN' }
 
-/** Only what a customer can buy now. Today's fresh vegetables first. */
+/** Only what a customer can buy now. What is cheaper now comes first, then today's fresh vegetables. */
 function sellable(list: PublicVegetable[] | undefined) {
   return (list ?? [])
     .filter((v) => v.inStock && v.pricePerUnit != null)
-    .sort((a, b) => Number(b.arrivedToday ?? false) - Number(a.arrivedToday ?? false))
+    .sort(
+      (a, b) =>
+        Number(isCheaperNow(b)) - Number(isCheaperNow(a)) ||
+        Number(b.arrivedToday ?? false) - Number(a.arrivedToday ?? false),
+    )
 }
 
 /** As few pictures as possible, about equally full: 30 vegetables make two of 15, not 24 and 6. */
@@ -81,6 +86,7 @@ export default function PricePosterPage() {
               name: pickName(v, language),
               price: `${formatPrice(v.pricePerUnit)} / ${say(`units.${v.baseUnit}`)}`,
               photo: resolveVegetableImage(v.nameEn, v.imageUrl) || undefined,
+              sign: isCheaperNow(v) ? say('shop.cheaperNow') : undefined,
             })),
             {
               shop: say('app.name'),

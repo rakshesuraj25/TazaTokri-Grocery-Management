@@ -245,7 +245,9 @@
     "slideBack": "Go back",
     "slideOn": "See more",
     "resultsFor": "Results for \"{{text}}\"",
-    "arrivedToday": "Arrived today"
+    "arrivedToday": "Arrived today",
+    "cheaperNow": "Cheaper now",
+    "priceBefore": "Before:"
   },
   "cart": {
     "title": "Your Cart",
@@ -2714,5 +2716,18 @@
     "noticeText": "You are signed in with a shop account, and online orders need a customer account. Customers' orders are on the Orders page.",
     "noticeRider": "You are signed in with a rider account, and online orders need a customer account.",
     "seeOrders": "See customers' orders"
+  },
+  "keepFresh": {
+    "title": "How to keep them fresh",
+    "way": {
+      "LEAFY": "Do not wash them yet. Wrap them in a dry cloth or paper and keep them in the fridge. Use within 2 to 3 days.",
+      "TOPS": "Cut off the leaves, then keep them in the fridge. They stay firm for about a week.",
+      "DRY_AND_DARK": "Keep in a dry, dark and airy place, not in the fridge. Keep onions and potatoes apart.",
+      "OUTSIDE": "Keep outside the fridge, away from the sun. Once they are ripe, use them soon or put them in the fridge.",
+      "SOON": "Best when fresh. Keep in the fridge and use within 2 days.",
+      "CUT_PIECE": "Cover a cut piece, keep it in the fridge and use it within 3 to 4 days. A whole one keeps for weeks in a dry place.",
+      "CLOSED_BOX": "Dry them and keep them in a closed box in the fridge. They stay good for 1 to 2 weeks.",
+      "FRIDGE": "Keep dry in a cloth or paper bag in the fridge. Wash just before cooking."
+    }
   }
 }

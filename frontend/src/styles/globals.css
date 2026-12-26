@@ -619,8 +619,28 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
   min-width: 44px;
 }
 
+/* Short messages (sonner) in our own colours: easy to read, also in the dark theme. */
+html [data-sonner-toaster][data-theme] {
+  font-family: inherit;
+  --normal-bg: var(--card);
+  --normal-text: var(--foreground);
+  --normal-border: var(--border);
+  --success-bg: var(--sage);
+  --success-text: var(--primary);
+  --success-border: var(--primary);
+  --error-bg: var(--tomato-light);
+  --error-text: var(--tomato);
+  --error-border: var(--tomato);
+  --warning-bg: var(--turmeric-light);
+  --warning-text: var(--turmeric-foreground);
+  --warning-border: var(--turmeric);
+  --info-bg: var(--water-light);
+  --info-text: var(--water-foreground);
+  --info-border: var(--water-foreground);
+}
+
 /*
- * Utility: a short link that a finger can still hit. On a touch screen the space above and below it, 44px high in all,
+ * Utility: a short link that a finger can still hit. On a touch screen the space around it, at least 44 x 44 px,
  * belongs to the link; nothing moves.
  */
 @utility tap-area {
@@ -629,10 +649,11 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
     &::after {
       content: '';
       position: absolute;
-      inset-inline: -0.25rem;
       top: 50%;
+      left: 50%;
+      width: max(100% + 0.5rem, 2.75rem);
       height: 2.75rem;
-      translate: 0 -50%;
+      translate: -50% -50%;
     }
   }
 }

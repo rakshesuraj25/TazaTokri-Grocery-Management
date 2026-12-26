@@ -15,18 +15,21 @@ export function ShopAlertsButton() {
     if (on || state === 'off') void toggle()
     else toast.info(t(`alerts.${state}`))
   }
+  const label = t(on ? 'alerts.shopOn' : 'alerts.shopOff')
   return (
     <Button
       type="button"
       size="sm"
       variant="outline"
       aria-pressed={on}
+      aria-label={label}
+      title={label}
       loading={busy}
       onClick={handleClick}
       data-testid="shop-alerts"
     >
       {!busy && (on ? <BellRing className="text-primary" aria-hidden /> : <Bell aria-hidden />)}
-      <span className="max-sm:sr-only">{t(on ? 'alerts.shopOn' : 'alerts.shopOff')}</span>
+      <span className="max-sm:hidden">{label}</span>
     </Button>
   )
 }

@@ -99,11 +99,14 @@ export default function QuickSalePage() {
                 type="button"
                 variant="outline"
                 size="sm"
+                className="max-sm:w-11 max-sm:px-0"
                 onClick={ctrl.handleClear}
                 disabled={ctrl.syncedLines.length === 0}
+                aria-label={t('staff.sale.newSale')}
+                title={t('staff.sale.newSale')}
               >
                 <FilePlus2 aria-hidden />
-                {t('staff.sale.newSale')}
+                <span className="max-sm:hidden">{t('staff.sale.newSale')}</span>
               </Button>
             </>
           }

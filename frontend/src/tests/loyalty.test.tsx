@@ -25,7 +25,7 @@ vi.mock('@/features/users/hooks', () => ({
     isLoading: false,
     isError: false,
   }),
-  useCreateAddress: () => ({ mutate: vi.fn(), isPending: false }),
+  useSaveAddress: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
 function renderWithQuery(ui: React.ReactElement) {

@@ -5,13 +5,13 @@ import java.util.List;
 
 public record PublicVegetableResponse(Long id, String nameEn, String nameMr, String nameHi,
         String imageUrl, String category, UnitType baseUnit, BigDecimal pricePerUnit,
-        boolean inStock, BigDecimal availableStock, boolean arrivedToday, List<Option> options) {
+        boolean inStock, BigDecimal availableStock, boolean arrivedToday, BigDecimal priceBefore, List<Option> options) {
 
     public PublicVegetableResponse(Long id, String nameEn, String nameMr, String nameHi,
             String imageUrl, String category, UnitType baseUnit, BigDecimal pricePerUnit,
             boolean inStock, List<Option> options) {
         this(id, nameEn, nameMr, nameHi, imageUrl, category, baseUnit, pricePerUnit,
-                inStock, inStock ? BigDecimal.ONE : BigDecimal.ZERO, false, options);
+                inStock, inStock ? BigDecimal.ONE : BigDecimal.ZERO, false, null, options);
     }
 
     public record Option(Long unitId, String label, BigDecimal quantityInBaseUnit,

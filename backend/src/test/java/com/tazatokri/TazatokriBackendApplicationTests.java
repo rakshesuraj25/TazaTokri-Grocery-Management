@@ -702,6 +702,9 @@ class TazatokriBackendApplicationTests {
             if ("findAllCurrent".equals(method.getName())) {
                 return List.of(potatoPrice);
             }
+            if ("findPricesAt".equals(method.getName())) {
+                return List.of(); // the potato had no price a day ago
+            }
             throw new UnsupportedOperationException(method.getName());
         });
 
