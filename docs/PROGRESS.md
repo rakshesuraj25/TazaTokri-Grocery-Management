@@ -28,6 +28,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 12 | Code quality: smaller delivery files, API documents, MySQL tests on the PC, updated libraries | ✅ Done, live |
 | 13 | Colour, welcome and the whole market: section colours, greeting, rate board, 76 vegetables with photos | ✅ Done, live |
 | 14 | A place for everyone: profiles, the team, waiting work, natural movement, cheaper now, fresh tips | ✅ Done, live |
+| 15 | Steady and quick: less memory, fewer questions to the database, database nearer | 🟡 First two steps ready |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -334,6 +335,26 @@ From the owner's 9 points of 26 December 2026. No price, cash, refund or stock r
   smallest phones (below 360 px) the three languages become one short list. Short messages use the shop's own colours.
 - **Checked:** every page of every role in seven screen sizes and three languages, in the dark theme on a phone and a PC,
   and all 82 pop-up windows one by one.
+
+## Phase 15 — Steady and quick 🟡
+
+From the check of the whole app on 26 December 2026.
+
+- **15.1 Crash at 7:00, fixed.** On 26 December the live server needed more than its 512 MB at 7:00, when the morning
+  message ran by itself for the first time, and was offline for 5 minutes. The start options were meant for big servers.
+  With the new ones (`backend/Dockerfile`) the same busy test needs 414 MB at most, instead of 505 MB. The monthly note
+  now runs at 7:10, so two jobs never start together.
+- **15.2 Fewer questions to the database.** Simple pages ask 2 instead of 6 and lists 4 instead of 7
+  (`application-prod.properties`). `LiveDatabaseSettingsRealMySqlTest` proves with exactly the live settings that a bill
+  is really saved and that a failed bill leaves nothing behind. Tried on TiDB too: 348 bills by five people at once.
+
+Next, the owner decides:
+
+- **15.3 Move the database from Tokyo to Singapore,** where the server is. Every question costs about 0.07 s now, and
+  saving a bill of three vegetables asks 24.
+- **15.4 Change the phone number with a code the shop sends,** as for forgotten passwords. The live app refuses every
+  change today, because it has no paid SMS service.
+- **15.5 A safe place for delivery and complaint photos.** Render's own disk is wiped at every restart.
 
 ## Small helps for customers ✅
 
