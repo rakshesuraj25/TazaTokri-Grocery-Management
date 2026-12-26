@@ -4,7 +4,7 @@ import type { RegisterRequest } from '@/features/auth/types'
 import { usersApi } from './api'
 import type { CreateAddressRequest, TeamMember } from './types'
 
-export const usersKeys = {
+const usersKeys = {
   all: ['users'] as const,
   addresses: () => [...usersKeys.all, 'addresses'] as const,
   team: () => [...usersKeys.all, 'team'] as const,

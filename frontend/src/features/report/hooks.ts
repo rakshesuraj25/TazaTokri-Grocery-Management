@@ -3,7 +3,6 @@ import { reportApi } from './api'
 
 export const reportKeys = {
   all: ['report'] as const,
-  daily: (date?: string) => [...reportKeys.all, 'daily', date ?? 'today'] as const,
   wastage: (date?: string) => [...reportKeys.all, 'wastage', date ?? 'today'] as const,
   intelligence: (from?: string, to?: string) =>
     [...reportKeys.all, 'intelligence', from ?? 'default', to ?? 'today'] as const,
@@ -28,13 +27,6 @@ export function useMissedSales(month: string) {
     queryKey: reportKeys.missedSales(month),
     queryFn: () => reportApi.getMissedSales(month),
     retry: false,
-  })
-}
-
-export function useDailyReport(date?: string) {
-  return useQuery({
-    queryKey: reportKeys.daily(date),
-    queryFn: () => reportApi.getDailyReport(date),
   })
 }
 

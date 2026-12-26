@@ -15,8 +15,6 @@ export interface FrontendCapturedError {
 const SECRET_REGEX =
   /(Bearer\s+[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+)|((?:password|token|otp|secret|signature)\s*[=:]\s*[^\s,&"']+)/gi
 
-const recentFrontendErrors: FrontendCapturedError[] = []
-
 export function scrubSensitiveFrontendText(text: string): string {
   if (!text) return ''
   return text.replace(SECRET_REGEX, '[REDACTED]').replace(/\b\d{6}\b/g, '[REDACTED_CODE]')
@@ -42,10 +40,6 @@ export function captureFrontendError(
     timestamp: new Date().toISOString(),
   }
 
-  if (recentFrontendErrors.length >= 30) {
-    recentFrontendErrors.shift()
-  }
-  recentFrontendErrors.push(entry)
   if (import.meta.env.PROD) sendToServer(entry, error)
   return entry
 }
@@ -73,10 +67,6 @@ function sendToServer(entry: FrontendCapturedError, error: unknown): void {
       { public: true },
     )
     .catch(() => undefined)
-}
-
-export function getRecentFrontendErrors(): FrontendCapturedError[] {
-  return [...recentFrontendErrors]
 }
 
 export function initFrontendMonitoring(): void {

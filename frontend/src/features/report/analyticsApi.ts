@@ -67,7 +67,7 @@ export interface BusinessAnalyticsReport {
   loyaltyRedemptionOrders?: number
 }
 
-export const analyticsKeys = {
+const analyticsKeys = {
   report: (from: string, to: string) => ['owner', 'analytics', from, to] as const,
 }
 

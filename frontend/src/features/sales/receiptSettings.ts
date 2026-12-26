@@ -8,7 +8,7 @@ export interface StoreReceiptConfig {
   footerMessage: string
 }
 
-export const DEFAULT_RECEIPT_CONFIG: Readonly<StoreReceiptConfig> = {
+const DEFAULT_RECEIPT_CONFIG: Readonly<StoreReceiptConfig> = {
   storeName: 'TazaTokri',
   storeAddress: 'Shop 4, Market Yard Road, Pune - 411037',
   contactPhone: '+91 99999 99999',

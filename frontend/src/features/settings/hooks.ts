@@ -3,12 +3,12 @@ import { DEFAULT_STORE_RULES } from '@/lib/businessRules'
 import { storeSettingsApi } from './api'
 import type { StoreSettings, UpdateStoreSettingsRequest } from './types'
 
-export const storeSettingsKeys = {
+const storeSettingsKeys = {
   owner: ['owner', 'settings'] as const,
   public: ['public', 'store-settings'] as const,
 }
 
-export const DEFAULT_STORE_SETTINGS: StoreSettings = {
+const DEFAULT_STORE_SETTINGS: StoreSettings = {
   pincodes: DEFAULT_STORE_RULES.pincodes ?? [],
   minOrder: DEFAULT_STORE_RULES.minOrder,
   deliveryFee: DEFAULT_STORE_RULES.deliveryFee,

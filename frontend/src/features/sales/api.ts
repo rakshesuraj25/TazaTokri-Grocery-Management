@@ -36,8 +36,6 @@ export const salesApi = {
   listSalesByDate: (date: string) =>
     api.get<SaleResponse[]>(`/api/sales?date=${encodeURIComponent(date)}`),
 
-  getSale: (id: number | string) => api.get<SaleResponse>(`/api/sales/${id}`),
-
   cancelSale: (id: number | string, reason: string) =>
     api.post<SaleResponse>(`/api/sales/${id}/cancel`, { reason }),
 }
