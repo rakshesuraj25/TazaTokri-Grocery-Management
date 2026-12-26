@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Banknote, Clock, Scale, Sprout, Truck } from 'lucide-react'
 import { Logo } from '@/components/Logo'
+import { useAuthStore } from '@/features/auth/store'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { formatClock } from '@/lib/i18nFormatters'
 import { formatPrice } from '@/lib/money'
@@ -10,6 +11,7 @@ import { formatPrice } from '@/lib/money'
 export function ShopTrustFooter() {
   const { t } = useTranslation()
   const { settings } = usePublicStoreSettings()
+  const isLoggedIn = useAuthStore((s) => Boolean(s.user))
 
   const promises = [
     { icon: Sprout, title: t('shop.trustPickedTitle'), body: t('shop.trustPickedBody') },
@@ -20,7 +22,7 @@ export function ShopTrustFooter() {
     { to: '/shop', label: t('nav.shop') },
     { to: '/shop/orders', label: t('nav.orders') },
     { to: '/display/prices', label: t('shop.viewTodaysRates') },
-    { to: '/login', label: t('auth.login') },
+    ...(isLoggedIn ? [] : [{ to: '/login', label: t('auth.login') }]),
   ]
 
   return (

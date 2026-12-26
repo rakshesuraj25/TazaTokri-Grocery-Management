@@ -1,0 +1,9 @@
+# Search engines may show the shop. The pages behind the login have nothing for them.
+User-agent: *
+Disallow: /staff
+Disallow: /delivery
+Disallow: /display
+Disallow: /shop/account
+Disallow: /shop/checkout
+Disallow: /shop/orders
+Disallow: /shop/rewards
