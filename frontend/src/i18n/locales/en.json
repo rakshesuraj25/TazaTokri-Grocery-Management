@@ -336,6 +336,7 @@
     "orderAgainHint": "Quickly re-add items from your last order",
     "orderAgainAdded": "Added items to your cart",
     "orderAgainPartial": "Added available items. Skipped unavailable: {{items}}",
+    "searchHint": "Vegetable or order number",
     "filterActive": "Active",
     "viewDetails": "Details",
     "paymentReceiptTitle": "Payment Receipt",
@@ -2608,7 +2609,8 @@
     "replacedBy": "Replaced by {{name}}, {{qty}}",
     "undo": "Undo",
     "inPlaceOf": "In place of {{name}}",
-    "intro": "Vegetables come fresh every day, so one can run out before we pack. What should we do then?"
+    "intro": "Vegetables come fresh every day, so one can run out before we pack. What should we do then?",
+    "change": "Change"
   },
   "alerts": {
     "myTitle": "Order alerts on this phone",

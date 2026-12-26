@@ -1,3 +1,5 @@
+import type { IfUnavailable } from '@/features/orders/types'
+
 export interface CartItem {
   vegetableId: string
   unitId: string
@@ -28,6 +30,8 @@ export interface CartState {
   items: CartItem[]
   combos: CartComboItem[]
   clientRef: string
+  /** What to do when a vegetable runs out. Null until the customer has chosen. */
+  ifUnavailable: IfUnavailable | null
   addItem: (item: Omit<CartItem, never>) => void
   updateCount: (vegetableId: string, unitId: string, count: number) => void
   removeItem: (vegetableId: string, unitId: string) => void
@@ -36,6 +40,7 @@ export interface CartState {
   updateComboCount: (comboId: string, count: number) => void
   removeCombo: (comboId: string) => void
   replaceCombos: (combos: CartComboItem[]) => void
+  setIfUnavailable: (choice: IfUnavailable) => void
   clearCart: () => void
   resetClientRef: () => void
 }
