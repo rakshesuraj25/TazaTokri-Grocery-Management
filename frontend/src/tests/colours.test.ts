@@ -65,4 +65,19 @@ describe('text colours', () => {
     )
     expect(hard).toEqual([])
   })
+
+  it.each(THEMES)('are easy to read on the strong yellow sign: %s', (theme, colours) => {
+    const text = theme.startsWith('dark') ? 'turmeric-light' : 'turmeric-foreground'
+    expect(contrast(colours[text], colours.turmeric)).toBeGreaterThan(4.5)
+  })
+
+  it.each(THEMES)('are easy to read in the short messages: %s', (_, colours) => {
+    const start = css.indexOf('[data-sonner-toaster]')
+    const block = css.slice(start, css.indexOf('\n}', start))
+    const colourOf = (part: string) =>
+      colours[block.match(new RegExp(`--${part}: var\\(--([\\w-]+)\\)`))?.[1] ?? '']
+    for (const kind of ['normal', 'success', 'error', 'warning', 'info']) {
+      expect(contrast(colourOf(`${kind}-text`), colourOf(`${kind}-bg`)), kind).toBeGreaterThan(4.5)
+    }
+  })
 })

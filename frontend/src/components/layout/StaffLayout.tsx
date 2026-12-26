@@ -19,7 +19,6 @@ import { RoleSwitcher } from '@/components/RoleSwitcher'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { useAuthStore } from '@/features/auth/store'
 import { useLogout } from '@/features/auth/hooks'
 import { useWaitingWork } from '@/features/orders/waitingWork'
@@ -140,7 +139,7 @@ export function StaffLayout() {
       <ProfilePicture name={displayIdentity} picture={user?.avatar} />
       {!isShort && (
         <span className="min-w-0 flex-1">
-          <span className="text-foreground block truncate text-xs font-bold">
+          <span className="text-foreground line-clamp-2 text-xs leading-tight font-bold break-words">
             {displayIdentity}
           </span>
           {primaryRole && (
@@ -318,13 +317,8 @@ export function StaffLayout() {
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent side="left" className="admin-theme flex w-[86vw] max-w-xs flex-col gap-0 p-0">
           <SheetHeader className="border-border shrink-0 border-b px-4 py-3">
-            <SheetTitle className="flex items-center justify-between">
+            <SheetTitle>
               <Logo size="sm" showDevanagari />
-              {primaryRole && (
-                <Badge variant="secondary" className="text-[11px]">
-                  {t(`roles.${primaryRole}`)}
-                </Badge>
-              )}
             </SheetTitle>
           </SheetHeader>
 

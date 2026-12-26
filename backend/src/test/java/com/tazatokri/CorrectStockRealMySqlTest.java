@@ -1,6 +1,7 @@
 package com.tazatokri;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -100,6 +101,15 @@ class CorrectStockRealMySqlTest {
 		return id;
 	}
 
+	private static PublicVegetableResponse shown(long id) {
+		return app.getBean(PublicCatalogService.class).list().stream().filter(v -> v.id().equals(id)).findFirst().orElseThrow();
+	}
+
+	private static void price(long id, String price) {
+		app.getBean(com.tazatokri.pricing.PricingService.class).setPrice(id, d(price), null,
+				com.tazatokri.pricing.PriceSource.MANUAL, OWNER);
+	}
+
 	private static BigDecimal stock(long id) {
 		return app.getBean(InventoryService.class).currentStock(id);
 	}
@@ -123,9 +133,7 @@ class CorrectStockRealMySqlTest {
 		long id = veg("Reserve", "100", "5");
 		keepKg("2");
 		try {
-			PublicVegetableResponse shown = app.getBean(PublicCatalogService.class).list().stream()
-					.filter(v -> v.id().equals(id)).findFirst().orElseThrow();
-			assertEquals(0, d("3").compareTo(shown.availableStock()));
+			assertEquals(0, d("3").compareTo(shown(id).availableStock()));
 			InsufficientStockException e = assertThrows(InsufficientStockException.class, () -> order(id, 4, null));
 			assertTrue(e.getMessage().startsWith("Only 3 KG"), e.getMessage());
 			assertEquals(0, d("5").compareTo(stock(id)), "the refused order took nothing");
@@ -136,6 +144,30 @@ class CorrectStockRealMySqlTest {
 		} finally {
 			keepKg("0");
 		}
+	}
+
+	@Test
+	void aLowerPriceIsShownAsCheaperForOneDay() {
+		long id = veg("Cheaper", "80", "5");
+		LocalDateTime now = LocalDateTime.now(app.getBean(java.time.Clock.class));
+		assertNull(shown(id).priceBefore(), "a new vegetable was never dearer");
+		jdbc.update("update vegetable_prices set created_at = ? where vegetable_id = ?", now.minusDays(3), id);
+		assertNull(shown(id).priceBefore(), "an old price is no news");
+
+		price(id, "600"); // typed wrong, then corrected
+		price(id, "80");
+		assertNull(shown(id).priceBefore(), "a corrected mistake is not a lower price");
+		price(id, "78");
+		assertNull(shown(id).priceBefore(), "too small to mention");
+		price(id, "60");
+		assertEquals(0, d("80").compareTo(shown(id).priceBefore()));
+		price(id, "90");
+		assertNull(shown(id).priceBefore(), "dearer now");
+
+		price(id, "60");
+		jdbc.update("update vegetable_prices set created_at = ? where vegetable_id = ? and price_per_unit <> 80",
+				now.minusHours(25), id);
+		assertNull(shown(id).priceBefore(), "only for one day");
 	}
 
 	@Test

@@ -14,6 +14,11 @@ export function sortPublicOptions(options: PublicUnitOption[]): PublicUnitOption
   )
 }
 
+/** Went down in price since yesterday, and can be bought. */
+export function isCheaperNow(veg: PublicVegetable): boolean {
+  return veg.inStock && veg.priceBefore != null
+}
+
 export type ShopSortOption = 'name' | 'priceAsc' | 'priceDesc'
 
 /**

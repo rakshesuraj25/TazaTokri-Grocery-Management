@@ -62,6 +62,8 @@ class GuideSearchTests {
 			{"A rider quit, how do I block his login?", "stop-login"},
 			{"कर्मचारी सोडून गेला, लॉगिन बंद कसे करू?", "stop-login"},
 			{"What is the red number in the menu?", "waiting-work"},
+			{"Why does tomato show cheaper now?", "cheaper-now"},
+			{"जुना भाव कापलेला का दिसतो?", "cheaper-now"},
 			{"मेरी प्रोफ़ाइल का चित्र कैसे बदलें?", "my-profile"},
 	};
 
@@ -77,7 +79,7 @@ class GuideSearchTests {
 			List<String> ids = guide.search(q[0], Role.OWNER).sections().stream().map(GuideService.Hit::id).toList();
 			if (!ids.contains(q[1])) missed.add(q[0] + " -> " + ids);
 		}
-		assertEquals(34, QUESTIONS.length);
+		assertEquals(36, QUESTIONS.length);
 		assertTrue(missed.size() <= 3, "missed: " + missed);
 	}
 

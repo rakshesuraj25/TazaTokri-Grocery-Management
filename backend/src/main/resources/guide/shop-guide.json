@@ -737,6 +737,25 @@
       ]
     },
     {
+      "id": "cheaper-now",
+      "owner": false,
+      "title": {
+        "en": "The yellow \"Cheaper now\" sign",
+        "mr": "पिवळी \"आता स्वस्त\" खूण",
+        "hi": "पीला \"अब सस्ता\" निशान"
+      },
+      "text": "When a selling price is at least 5% lower than it was a day ago, customers see a yellow 'Cheaper now' sign and the old price crossed out. The sign also stands on the rate board and on the price poster. It comes by itself when the price is changed and goes away after one day, when the price goes up again or when the vegetable is sold out. A price that was typed wrong and corrected on the same day does not count. It is not a discount: the bill always uses the selling price of today.",
+      "words": "cheaper cheap offer discount sale lower price drop yellow sign crossed out old price deal ऑफर सूट स्वस्त पिवळी खूण भाव कमी जुना भाव छूट सस्ता पीला निशान दाम कम पुराना दाम",
+      "buttons": [
+        {
+          "key": "shop.cheaperNow",
+          "en": "Cheaper now",
+          "mr": "आता स्वस्त",
+          "hi": "अब सस्ता"
+        }
+      ]
+    },
+    {
       "id": "cash-closing",
       "owner": true,
       "title": {
@@ -936,7 +955,7 @@
         "mr": "आजचे भाव WhatsApp Status वर लावणे",
         "hi": "आज के दाम WhatsApp Status पर लगाना"
       },
-      "text": "Open 'Price poster'. The app puts all vegetables in stock with a price on the poster. One picture holds 24 vegetables; with more, it makes two or three pictures and shares them together. Use 'All', 'Arrived today' or 'None' to choose quickly, or tick single vegetables, and choose the poster language. Tap 'Share', choose WhatsApp and then My status. If the phone cannot share, 'Save' keeps the pictures so you can add them yourself.",
+      "text": "Open 'Price poster'. The app puts all vegetables in stock with a price on the poster. Vegetables that are cheaper now come first, with a yellow sign. One picture holds 24 vegetables; with more, it makes two or three pictures and shares them together. Use 'All', 'Arrived today' or 'None' to choose quickly, or tick single vegetables, and choose the poster language. Tap 'Share', choose WhatsApp and then My status. If the phone cannot share, 'Save' keeps the pictures so you can add them yourself.",
       "words": "poster whatsapp status share picture advertise marketing prices today पोस्टर स्टेटस भाव शेअर जाहिरात दाम शेयर विज्ञापन",
       "buttons": [
         {

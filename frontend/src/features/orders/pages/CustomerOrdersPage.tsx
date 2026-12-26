@@ -99,7 +99,7 @@ function OrderCard({
       {items.length > 0 && (
         <p className="line-clamp-2 text-sm break-words">
           {items.slice(0, NAMES_SHOWN).map((item, index) => (
-            <Fragment key={String(item.vegetableId)}>
+            <Fragment key={`${item.vegetableId}-${index}`}>
               {index > 0 && ', '}
               {searched.has(item.vegetableName) ? (
                 <strong>{name({ nameEn: item.vegetableName })}</strong>

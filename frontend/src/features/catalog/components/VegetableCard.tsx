@@ -1,7 +1,7 @@
 import { memo, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { Heart, Leaf, ShoppingBasket } from 'lucide-react'
+import { Heart, Leaf, ShoppingBasket, TrendingDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PriceTag } from '@/components/PriceTag'
@@ -13,10 +13,10 @@ import { flyToCart } from '@/features/cart/flights'
 import { useCartStore } from '@/features/cart/store'
 import { translatePackLabel } from '@/lib/i18nFormatters'
 import { MAX_ITEM_COUNT } from '@/lib/businessRules'
-import { dec } from '@/lib/money'
+import { dec, mulMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { useFavouritesStore } from '../favouritesStore'
-import { sortPublicOptions } from '../shopHelpers'
+import { isCheaperNow, sortPublicOptions } from '../shopHelpers'
 import type { PublicUnitOption, PublicVegetable } from '../types'
 
 interface VegetableCardProps {
@@ -28,6 +28,13 @@ interface VegetableCardProps {
 
 const hasValue = (value: string | number | null | undefined) =>
   value !== undefined && value !== null && value !== ''
+
+/** A small sign on the photo. */
+const PHOTO_SIGN =
+  'flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-xs'
+
+/** Strong yellow like a price tag; dark letters in both themes. */
+const CHEAPER_SIGN = 'bg-turmeric text-turmeric-foreground dark:text-turmeric-light'
 
 /** One vegetable in the shop. Only redrawn when its own cart lines change, so a long list stays quick. */
 export const VegetableCard = memo(function VegetableCard({
@@ -76,6 +83,11 @@ export const VegetableCard = memo(function VegetableCard({
   const unitLabel =
     selectedUnit?.label ?? t(`units.${vegetable.baseUnit}`, { defaultValue: vegetable.baseUnit })
   const hasPrice = hasValue(selectedUnit?.price)
+  const cheaper = isCheaperNow(vegetable)
+  /** What the chosen size cost a day ago. */
+  const before = cheaper
+    ? mulMoney(vegetable.priceBefore!, selectedUnit?.quantityInBaseUnit ?? 1).toFixed(2)
+    : null
   const canAddSelected =
     Boolean(selectedUnit) &&
     hasPrice &&
@@ -179,16 +191,22 @@ export const VegetableCard = memo(function VegetableCard({
           <div className="flex items-baseline justify-between gap-2">
             <h3 className="text-foreground line-clamp-2 min-w-0 text-sm leading-snug font-semibold break-words">
               {name(vegetable)}
-              {vegetable.arrivedToday && (
-                <span className="text-primary block text-xs font-semibold">
-                  {t('shop.arrivedToday')}
+              {(vegetable.arrivedToday || cheaper) && (
+                <span className="flex flex-wrap gap-x-2 text-xs font-semibold">
+                  {vegetable.arrivedToday && (
+                    <span className="text-primary">{t('shop.arrivedToday')}</span>
+                  )}
+                  {cheaper && (
+                    <span className="text-turmeric-foreground">{t('shop.cheaperNow')}</span>
+                  )}
                 </span>
               )}
             </h3>
             <PriceTag
               price={selectedUnit?.price ?? vegetable.pricePerUnit}
               unitLabel={translatePackLabel(unitLabel, t)}
-              className="shrink-0"
+              before={before}
+              className="max-w-[45%] shrink-0 justify-end"
             />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -235,10 +253,20 @@ export const VegetableCard = memo(function VegetableCard({
             />
           </span>
         </button>
-        {vegetable.arrivedToday && (
-          <span className="bg-primary text-primary-foreground absolute right-2 bottom-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-xs">
-            <Leaf className="size-3" aria-hidden />
-            {t('shop.arrivedToday')}
+        {(vegetable.arrivedToday || cheaper) && (
+          <span className="absolute right-2 bottom-2 flex flex-col items-end gap-1">
+            {cheaper && (
+              <span className={cn(PHOTO_SIGN, CHEAPER_SIGN)}>
+                <TrendingDown className="size-3" aria-hidden />
+                {t('shop.cheaperNow')}
+              </span>
+            )}
+            {vegetable.arrivedToday && (
+              <span className={cn(PHOTO_SIGN, 'bg-primary text-primary-foreground')}>
+                <Leaf className="size-3" aria-hidden />
+                {t('shop.arrivedToday')}
+              </span>
+            )}
           </span>
         )}
       </div>
@@ -260,6 +288,7 @@ export const VegetableCard = memo(function VegetableCard({
           <PriceTag
             price={selectedUnit?.price ?? vegetable.pricePerUnit}
             unitLabel={translatePackLabel(unitLabel, t)}
+            before={before}
             className="[&>span:first-child]:text-lg"
           />
           {action('@min-[13rem]:min-w-24')}

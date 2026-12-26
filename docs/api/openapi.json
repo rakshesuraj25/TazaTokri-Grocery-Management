@@ -3931,6 +3931,9 @@
             },
             "type" : "array"
           },
+          "priceBefore" : {
+            "type" : "number"
+          },
           "pricePerUnit" : {
             "type" : "number"
           }

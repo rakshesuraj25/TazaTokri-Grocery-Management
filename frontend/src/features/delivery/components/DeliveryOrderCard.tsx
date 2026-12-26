@@ -176,7 +176,7 @@ export function DeliveryOrderCard({
             )}
             <Button asChild variant="outline" size="lg" className="px-3">
               <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
-                <MapPin className="size-4" aria-hidden />
+                <MapPin className="size-4 max-[359px]:hidden" aria-hidden />
                 {t('delivery.openMaps')}
               </a>
             </Button>

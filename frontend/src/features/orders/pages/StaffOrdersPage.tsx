@@ -116,10 +116,11 @@ export default function StaffOrdersPage() {
               <Button
                 type="button"
                 size="sm"
+                className="max-sm:px-2.5"
                 onClick={() => setPackingMode(true)}
                 data-testid="packing-mode-start"
               >
-                <PackageCheck aria-hidden />
+                <PackageCheck className="max-sm:hidden" aria-hidden />
                 {t('staff.packing.start')}
                 {toPack > 0 && ` (${toPack})`}
               </Button>
@@ -128,7 +129,7 @@ export default function StaffOrdersPage() {
                 value={date}
                 onChange={(e) => setDate(e.target.value || today)}
                 aria-label={t('checkout.deliveryDate')}
-                className="h-9 w-44 max-sm:w-40 max-sm:px-2 pointer-coarse:h-11"
+                className="h-9 w-44 max-sm:w-38 max-sm:px-1 pointer-coarse:h-11"
               />
               {date !== today && (
                 <Button variant="ghost" size="sm" onClick={() => setDate(today)}>

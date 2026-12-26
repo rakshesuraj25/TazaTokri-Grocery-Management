@@ -36,6 +36,7 @@ import {
   sortPublicOptions,
   sortPublicVegetables,
   type ShopSortOption,
+  isCheaperNow,
 } from '../shopHelpers'
 import { ListToBasketDialog } from '../components/ListToBasketDialog'
 import { ProductShelf } from '../components/ProductShelf'
@@ -124,6 +125,7 @@ export default function ShopPage() {
     () => Array.from(new Set(vegetables.map((v) => v.category))),
     [vegetables],
   )
+  const cheaperCount = useMemo(() => vegetables.filter(isCheaperNow).length, [vegetables])
   const usualVegetables = useMemo(
     () => buildUsualVegetables(pastOrders.data ?? [], vegetables, 4),
     [pastOrders.data, vegetables],
@@ -132,9 +134,10 @@ export default function ShopPage() {
   const filtered = useMemo(() => {
     const byCategoryAndStock = vegetables.filter((v) => {
       if (inStockOnly && !v.inStock) return false
-      if (category === 'FAVOURITES' && !favouriteIds.includes(String(v.id))) return false
-      if (category !== 'ALL' && category !== 'FAVOURITES' && v.category !== category) return false
-      return true
+      if (category === 'ALL') return true
+      if (category === 'FAVOURITES') return favouriteIds.includes(String(v.id))
+      if (category === 'CHEAPER') return isCheaperNow(v)
+      return v.category === category
     })
     const matches = filterVegetablesBySearch(byCategoryAndStock, search)
     return sortPublicVegetables(matches, sortBy, (veg) => name(veg))
@@ -241,9 +244,11 @@ export default function ShopPage() {
     ? t('shop.resultsFor', { text: query })
     : category === 'FAVOURITES'
       ? t('shop.favourites')
-      : category !== 'ALL'
-        ? translateCategory(category, t)
-        : t('shop.catalogHeading')
+      : category === 'CHEAPER'
+        ? t('shop.cheaperNow')
+        : category !== 'ALL'
+          ? translateCategory(category, t)
+          : t('shop.catalogHeading')
   const ListHeading = onlyResults ? 'h1' : 'h2'
 
   /** Without a "usual" list the packs stand beside what is trending, so no half of the row stays empty. */
@@ -263,6 +268,7 @@ export default function ShopPage() {
         onInStockOnlyChange={setInStockOnly}
         categories={categories}
         favouritesCount={favouriteIds.length}
+        cheaperCount={cheaperCount}
       />
 
       {!settings.storeOpen && (

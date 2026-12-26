@@ -110,7 +110,7 @@ export function SaleReceiptDialog({ sale, onClose }: SaleReceiptDialogProps) {
                       role="radio"
                       aria-checked={active}
                       onClick={() => handleWidthChange(w)}
-                      className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
+                      className={`rounded-full px-3 py-1 text-xs font-bold transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
                         active
                           ? 'bg-primary text-primary-foreground shadow-2xs'
                           : 'text-muted-foreground hover:text-foreground'
