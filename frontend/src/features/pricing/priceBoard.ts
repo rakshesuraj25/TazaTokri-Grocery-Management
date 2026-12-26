@@ -15,6 +15,8 @@ export const boardColour = (category: string) => BOARD_COLOUR[resolveCategoryTon
 
 /** How long each page stays on the TV. */
 export const PAGE_MS = 12_000
+/** How long it stays after somebody has scrolled or pressed something. */
+export const READ_MS = 30_000
 /** Without fresh prices for this long, the board says how old they are. */
 const OLD_PRICES_MS = 5 * 60_000
 

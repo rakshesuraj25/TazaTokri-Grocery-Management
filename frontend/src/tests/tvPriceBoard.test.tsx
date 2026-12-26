@@ -10,6 +10,7 @@ import { useAuthStore } from '@/features/auth/store'
 import ChalkboardPriceBoardPage from '@/features/pricing/pages/ChalkboardPriceBoardPage'
 import {
   PAGE_MS,
+  READ_MS,
   buildBoardPages,
   fitPage,
   formatBoardPrice,
@@ -128,10 +129,21 @@ describe('price board screen', () => {
     await i18n.changeLanguage('en')
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-12-19T10:00:00+05:30'))
+    // The test browser has no sizes: every page of the board is 600 high here, and scrolling is immediate.
+    vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return [...(this.parentElement?.children ?? [])].indexOf(this) * 600
+    })
+    Element.prototype.scrollTo = function (this: Element, x: ScrollToOptions | number, y?: number) {
+      this.scrollTop = (typeof x === 'object' ? x.top : y) ?? 0
+      fireEvent.scroll(this)
+    } as Element['scrollTo']
   })
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
+    Reflect.deleteProperty(Element.prototype, 'scrollTo')
   })
 
   const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
@@ -145,27 +157,63 @@ describe('price board screen', () => {
     await pass(10)
   }
 
-  it('changes page by itself and starts again', async () => {
+  /** The heading above the vegetables that are on the screen now. */
+  const onScreen = () => screen.getByRole('heading', { level: 2 }).textContent
+
+  it('goes on by itself and starts again', async () => {
     vi.spyOn(catalogApi, 'listPublicVegetables').mockResolvedValue(catalog)
     await open()
-    expect(screen.getByText('Spinach')).toBeInTheDocument()
-    expect(screen.queryByText('Beetroot')).not.toBeInTheDocument()
+    expect(onScreen()).toBe('Leafy Greens')
     await pass(PAGE_MS)
-    expect(screen.getByText('Beetroot')).toBeInTheDocument()
+    expect(onScreen()).toBe('Roots & Tubers')
     await pass(PAGE_MS)
-    expect(screen.getByText('Spinach')).toBeInTheDocument()
+    expect(onScreen()).toBe('Leafy Greens')
+  })
+
+  it('scrolls by hand, and then waits longer before it goes on', async () => {
+    vi.spyOn(catalogApi, 'listPublicVegetables').mockResolvedValue([
+      ...catalog,
+      veg('Okra', 'Everyday Vegetables'),
+    ])
+    await open()
+    const board = screen.getByRole('region', { name: "Today's Fresh Rates" })
+    expect(board).toHaveTextContent(/Spinach.*Beetroot.*Okra/)
+    fireEvent.wheel(board)
+    board.scrollTop = 580
+    fireEvent.scroll(board)
+    expect(onScreen()).toBe('Roots & Tubers')
+    await pass(READ_MS - 1000)
+    expect(onScreen()).toBe('Roots & Tubers')
+    await pass(1000)
+    expect(onScreen()).toBe('Everyday Vegetables')
+    await pass(PAGE_MS)
+    expect(onScreen()).toBe('Leafy Greens')
+  })
+
+  it('can be moved with the keys', async () => {
+    vi.spyOn(catalogApi, 'listPublicVegetables').mockResolvedValue(catalog)
+    await open()
+    const press = (key: string) => fireEvent.keyDown(document.body, { key })
+    press('ArrowUp')
+    expect(onScreen()).toBe('Leafy Greens')
+    press('ArrowDown')
+    expect(onScreen()).toBe('Roots & Tubers')
+    press('ArrowDown')
+    expect(onScreen()).toBe('Roots & Tubers')
+    press('Home')
+    expect(onScreen()).toBe('Leafy Greens')
   })
 
   it('can be stopped, moved on by hand and sent to one kind of vegetable', async () => {
     vi.spyOn(catalogApi, 'listPublicVegetables').mockResolvedValue(catalog)
     await open()
     fireEvent.click(screen.getByRole('button', { name: 'Stop here' }))
-    await pass(3 * PAGE_MS)
-    expect(screen.getByText('Spinach')).toBeInTheDocument()
+    await pass(3 * READ_MS)
+    expect(onScreen()).toBe('Leafy Greens')
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-    expect(screen.getByText('Beetroot')).toBeInTheDocument()
+    expect(onScreen()).toBe('Roots & Tubers')
     fireEvent.click(screen.getByRole('button', { name: 'Leafy Greens' }))
-    expect(screen.getByText('Spinach')).toBeInTheDocument()
+    expect(onScreen()).toBe('Leafy Greens')
   })
 
   it('has a list of everything with a search box, and remembers that choice', async () => {

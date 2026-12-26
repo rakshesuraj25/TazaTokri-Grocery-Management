@@ -51,7 +51,7 @@ public class User {
 	@Column(nullable = false, name = "role", length = 20)
 	private Set<Role> roles = new HashSet<>();
 
-	/** The vegetable chosen as profile picture, by the name of its photo; null = none. */
+	/** The profile picture: the name of one of our vegetable photos, or "photo-…" for an own {@link ProfilePhoto}; null = none. */
 	@Column(length = 40)
 	private String avatar;
 

@@ -9,19 +9,34 @@ export interface CropBox {
 /** Longest side of the picture we send: enough to read handwriting, small enough for a slow connection. */
 const LONGEST_SIDE = 1600
 
+/** A profile picture is shown at most 96 px wide, and a phone draws three dots for each of them. */
+const PROFILE_SIDE = 320
+
+/** The server keeps a profile photo only up to this size. */
+const PROFILE_BYTES = 60 * 1024
+
 /**
  * Makes a new JPEG from only the part inside the box. Everything outside it is really gone, and so are the
  * hidden details a phone adds to a photo, such as the place and time.
  */
-export function cropPhoto(img: HTMLImageElement, box: CropBox): Promise<Blob> {
+export function cropPhoto(
+  img: HTMLImageElement,
+  box: CropBox,
+  longestSide = LONGEST_SIDE,
+  quality = 0.88,
+): Promise<Blob> {
   const width = (box.right - box.left) * img.naturalWidth
   const height = (box.bottom - box.top) * img.naturalHeight
-  const scale = Math.min(1, LONGEST_SIDE / Math.max(width, height))
+  const scale = Math.min(1, longestSide / Math.max(width, height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(width * scale))
   canvas.height = Math.max(1, Math.round(height * scale))
   const ctx = canvas.getContext('2d')
   if (!ctx) return Promise.reject(new Error('canvas not available'))
+  ctx.imageSmoothingQuality = 'high'
+  // See-through parts of a picture would turn black in a JPEG.
+  ctx.fillStyle = 'white'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.drawImage(
     img,
     box.left * img.naturalWidth,
@@ -37,7 +52,32 @@ export function cropPhoto(img: HTMLImageElement, box: CropBox): Promise<Blob> {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error('photo not readable'))),
       'image/jpeg',
-      0.88,
+      quality,
     ),
   )
+}
+
+/** The part of a photo that somebody chose for their profile, small enough for the database. */
+export async function cutProfilePhoto(img: HTMLImageElement, box: CropBox): Promise<Blob> {
+  const photo = await cropPhoto(img, box, PROFILE_SIDE)
+  return photo.size <= PROFILE_BYTES ? photo : cropPhoto(img, box, PROFILE_SIDE, 0.6)
+}
+
+/**
+ * Makes a whole photo small enough to send: 5 MB from a phone become less than 0.5 MB, without the hidden place and
+ * time. A photo that this browser cannot open is sent as it is, and the server decides.
+ */
+export async function shrinkPhoto(photo: File): Promise<Blob> {
+  let address: string | null = null
+  try {
+    address = URL.createObjectURL(photo)
+    const img = new Image()
+    img.src = address
+    await img.decode()
+    return await cropPhoto(img, { left: 0, top: 0, right: 1, bottom: 1 })
+  } catch {
+    return photo
+  } finally {
+    if (address) URL.revokeObjectURL(address)
+  }
 }

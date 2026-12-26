@@ -15,11 +15,14 @@ import type {
   MeResponse,
   SignupRequest,
   UpdateProfileRequest,
+  UserResponse,
 } from './types'
 
 export const authKeys = {
   me: ['auth', 'me'] as const,
   profile: ['auth', 'profile'] as const,
+  photo: (picture: string, teamMemberId?: number) =>
+    ['auth', 'photo', teamMemberId ?? 'me', picture] as const,
 }
 
 /** Log in, store the session, and navigate to `next` or the role's home. */
@@ -117,20 +120,48 @@ export function useProfile() {
   })
 }
 
-/** Saves a new name or picture and shows it everywhere at once. */
-export function useUpdateProfile() {
+/** Shows a saved name or picture everywhere at once. */
+function useShowProfile() {
   const syncFromMe = useAuthStore((s) => s.syncFromMe)
   const qc = useQueryClient()
+  return (saved: UserResponse) => {
+    const { fullName, avatar } = saved
+    qc.setQueryData(authKeys.profile, saved)
+    // The remembered answer of /api/me would bring the old name back on the next page.
+    qc.setQueryData<MeResponse>(authKeys.me, (me) => me && { ...me, fullName, avatar })
+    syncFromMe({ roles: useAuthStore.getState().user?.roles ?? [], fullName, avatar })
+  }
+}
+
+export function useUpdateProfile() {
+  const showProfile = useShowProfile()
   return useMutation({
     mutationFn: (body: UpdateProfileRequest) => accountApi.updateProfile(body),
-    onSuccess: (saved) => {
-      const { fullName, avatar } = saved
-      qc.setQueryData(authKeys.profile, saved)
-      // The remembered answer of /api/me would bring the old name back on the next page.
-      qc.setQueryData<MeResponse>(authKeys.me, (me) => me && { ...me, fullName, avatar })
-      syncFromMe({ roles: useAuthStore.getState().user?.roles ?? [], fullName, avatar })
+    onSuccess: showProfile,
+    onError: (error) => toast.error(toApiError(error).message),
+  })
+}
+
+export function useSaveOwnPhoto() {
+  const showProfile = useShowProfile()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (photo: Blob) => accountApi.saveOwnPhoto(photo),
+    onSuccess: (saved, photo) => {
+      if (saved.avatar) qc.setQueryData(authKeys.photo(saved.avatar), URL.createObjectURL(photo))
+      showProfile(saved)
     },
     onError: (error) => toast.error(toApiError(error).message),
+  })
+}
+
+/** Somebody's own photo, as an address that an <img> can show for as long as the page is open. */
+export function useOwnPhoto(picture: string, teamMemberId?: number) {
+  return useQuery({
+    queryKey: authKeys.photo(picture, teamMemberId),
+    queryFn: () => accountApi.ownPhoto(picture, teamMemberId),
+    staleTime: Infinity,
+    gcTime: Infinity,
   })
 }
 

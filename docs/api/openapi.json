@@ -6886,6 +6886,59 @@
         "x-roles" : "signed in"
       }
     },
+    "/api/account/photo" : {
+      "get" : {
+        "operationId" : "own",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profile-photo-controller" ],
+        "x-roles" : "signed in"
+      },
+      "post" : {
+        "operationId" : "save_2",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "photo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "photo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profile-photo-controller" ],
+        "x-roles" : "signed in"
+      }
+    },
     "/api/account/profile" : {
       "get" : {
         "operationId" : "profile",
@@ -10883,6 +10936,35 @@
           }
         },
         "tags" : [ "team-controller" ],
+        "x-roles" : "OWNER"
+      }
+    },
+    "/api/owner/team/{id}/photo" : {
+      "get" : {
+        "operationId" : "ofTeamMember",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profile-photo-controller" ],
         "x-roles" : "OWNER"
       }
     },
