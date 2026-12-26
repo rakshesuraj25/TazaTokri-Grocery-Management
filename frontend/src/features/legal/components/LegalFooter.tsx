@@ -19,7 +19,7 @@ export function LegalFooter({ className }: { className?: string }) {
           <Link
             key={page}
             to={`/${page}`}
-            className="hover:text-primary inline-flex min-h-11 items-center"
+            className="hover:text-primary inline-flex min-h-11 min-w-11 items-center justify-center"
           >
             {t(`legal.${page}`)}
           </Link>

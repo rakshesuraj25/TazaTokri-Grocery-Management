@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { Bike, Check, Clock, XCircle } from 'lucide-react'
+import { Check, Clock, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { OrderStatus } from '../types'
+import { DeliveryRide } from './DeliveryRide'
 
 const HAPPY_STEPS: OrderStatus[] = [
   'PLACED',
@@ -38,6 +39,8 @@ export function OrderStatusStepper({ status }: { status: OrderStatus }) {
         </p>
       )}
 
+      {status === 'OUT_FOR_DELIVERY' && <DeliveryRide />}
+
       <ol className="isolate grid grid-cols-5">
         {HAPPY_STEPS.map((step, idx) => {
           const completed = activeIdx >= idx
@@ -56,17 +59,6 @@ export function OrderStatusStepper({ status }: { status: OrderStatus }) {
                     completed ? 'bg-primary' : 'bg-border',
                   )}
                 />
-              )}
-              {step === 'DELIVERED' && status === 'OUT_FOR_DELIVERY' && (
-                <span
-                  aria-hidden
-                  data-testid="order-on-the-way"
-                  className="absolute -top-2 right-1/2 h-5 w-full px-3.5 motion-reduce:hidden"
-                >
-                  <span className="relative block h-full">
-                    <Bike className="animate-ride text-primary absolute top-0 size-5" />
-                  </span>
-                </span>
               )}
               <span
                 className={cn(

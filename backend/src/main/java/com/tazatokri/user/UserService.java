@@ -35,8 +35,7 @@ public class UserService {
 
         User saved = userRepository.save(user);
 
-        return new UserResponse(saved.getId(), saved.getFullName(),
-                saved.getPhone(), saved.getEmail(), saved.getRoles());
+        return UserResponse.of(saved);
     }
 
     private String blankToNull(String value) {
@@ -54,7 +53,6 @@ public class UserService {
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setRoles(new HashSet<>(Set.of(Role.CUSTOMER)));   // fixed, never from the request
         User saved = userRepository.save(user);
-        return new UserResponse(saved.getId(), saved.getFullName(),
-                saved.getPhone(), saved.getEmail(), saved.getRoles());
+        return UserResponse.of(saved);
     }
 }

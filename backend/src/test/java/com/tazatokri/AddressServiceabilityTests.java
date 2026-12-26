@@ -24,6 +24,7 @@ import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.catalog.VegetableRepository;
 import com.tazatokri.catalog.VegetableUnit;
 import com.tazatokri.common.BadRequestException;
+import com.tazatokri.common.ResourceNotFoundException;
 import com.tazatokri.delivery.DeliveryRules;
 import com.tazatokri.delivery.StoreSettingsController;
 import com.tazatokri.inventory.InventoryService;
@@ -112,6 +113,34 @@ class AddressServiceabilityTests {
         } catch (ReflectiveOperationException ex) {
             throw new IllegalStateException(ex);
         }
+    }
+
+    @Test
+    void customerChangesTheMainAddressAndTakesAnOldOneOffTheList() {
+        List<Address> store = new ArrayList<>();
+        DeliveryRules rules = new DeliveryRules(List.of("411026"), new BigDecimal("150"), new BigDecimal("30"),
+                new BigDecimal("300"), "18:00");
+        AddressService service = buildAddressService(store, rules, buildCustomer());
+        String phone = "9876543210";
+        Long home = service.create(phone, new AddressRequest("Home", "Flat 1", null, null, "411026")).id();
+        Long office = service.create(phone, new AddressRequest("Office", "Desk 2", null, null, "411026")).id();
+        assertEquals(List.of(home), defaults(service.list(phone)));
+
+        assertTrue(service.makeDefault(phone, office).defaultAddress());
+        assertEquals(List.of(office), defaults(service.list(phone)));
+
+        service.remove(phone, office);
+        assertEquals(List.of(home), defaults(service.list(phone)), "the address that is left becomes the main one");
+        assertEquals(1, service.list(phone).size());
+        assertEquals(2, store.size(), "the row stays in the database");
+        assertThrows(ResourceNotFoundException.class, () -> service.remove(phone, office));
+
+        store.forEach(a -> a.setUserId(99L));
+        assertThrows(ResourceNotFoundException.class, () -> service.makeDefault(phone, home), "somebody else's address");
+    }
+
+    private static List<Long> defaults(List<AddressResponse> list) {
+        return list.stream().filter(AddressResponse::defaultAddress).map(AddressResponse::id).toList();
     }
 
     @Test

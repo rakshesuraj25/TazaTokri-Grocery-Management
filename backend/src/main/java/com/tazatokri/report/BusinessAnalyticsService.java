@@ -311,7 +311,7 @@ public class BusinessAnalyticsService {
         ProductSaleLine bestSellingProduct = topProducts.isEmpty() ? null : topProducts.get(0);
 
         // 6. Inventory & Purchase Insights + Zero-Sale Products
-        List<Vegetable> activeVegetables = vegetables.findByActiveTrueOrderByNameEnAsc();
+        List<Vegetable> activeVegetables = vegetables.findSoldHere();
         List<Long> vegIds = activeVegetables.stream().map(Vegetable::getId).toList();
         Map<Long, BigDecimal> stockById = new HashMap<>();
         if (!vegIds.isEmpty()) {

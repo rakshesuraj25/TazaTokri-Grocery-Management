@@ -45,9 +45,7 @@ public class AddressService {
     public AddressResponse update(String phone, Long addressId, AddressRequest req) {
         Long userId = userId(phone);
         String normalizedPincode = normalizeValidPincode(req.pincode());
-        Address a = addresses.findByIdAndUserId(addressId, userId)
-                .filter(Address::isActive)
-                .orElseThrow(() -> new ResourceNotFoundException("Address not found: " + addressId));
+        Address a = own(addressId, userId);
         a.setLabel(req.label().trim());
         a.setLine1(req.line1().trim());
         a.setLine2(blankToNull(req.line2()));
@@ -58,6 +56,37 @@ public class AddressService {
         a.setLongitude(req.longitude());
         Address saved = addresses.save(a);
         return AddressResponse.from(saved, rules.isServiceable(saved.getPincode()));
+    }
+
+    /** Orders keep their own copy of the address, so taking it off the list changes no order. */
+    @Transactional
+    public void remove(String phone, Long addressId) {
+        Long userId = userId(phone);
+        Address a = own(addressId, userId);
+        a.setActive(false);
+        if (a.isDefaultAddress()) {
+            a.setDefaultAddress(false);
+            addresses.findByUserIdAndActiveTrueOrderByIdDesc(userId).stream()
+                    .filter(other -> !other.getId().equals(a.getId()))
+                    .findFirst()
+                    .ifPresent(next -> next.setDefaultAddress(true));
+        }
+    }
+
+    @Transactional
+    public AddressResponse makeDefault(String phone, Long addressId) {
+        Long userId = userId(phone);
+        Address chosen = own(addressId, userId);
+        for (Address a : addresses.findByUserIdAndActiveTrueOrderByIdDesc(userId)) {
+            a.setDefaultAddress(a.getId().equals(chosen.getId()));
+        }
+        return AddressResponse.from(chosen, rules.isServiceable(chosen.getPincode()));
+    }
+
+    private Address own(Long addressId, Long userId) {
+        return addresses.findByIdAndUserId(addressId, userId)
+                .filter(Address::isActive)
+                .orElseThrow(() -> new ResourceNotFoundException("Address not found: " + addressId));
     }
 
     @Transactional(readOnly = true)

@@ -2,6 +2,8 @@ export interface PosterItem {
   name: string
   price: string
   photo?: string
+  /** A few words beside the price, for a vegetable that is cheaper now. */
+  sign?: string
 }
 
 export interface PosterText {
@@ -49,6 +51,19 @@ function fit(
   let short = text
   while (short.length > 3 && ctx.measureText(`${short}…`).width > width) short = short.slice(0, -1)
   return `${short}…`
+}
+
+/** A small yellow label that ends at `right`; returns the width it takes. */
+function drawSign(ctx: CanvasRenderingContext2D, text: string, right: number, middle: number) {
+  ctx.font = `700 22px ${FONT}`
+  const width = Math.ceil(ctx.measureText(text).width) + 24
+  ctx.fillStyle = '#f6d98a'
+  ctx.beginPath()
+  ctx.roundRect(right - width, middle - 17, width, 34, 17)
+  ctx.fill()
+  ctx.fillStyle = INK
+  ctx.fillText(text, right - width + 12, middle + 1)
+  return width
 }
 
 /** Today's prices as one picture for WhatsApp Status (9:16). Drawn on this phone; nothing is uploaded. */
@@ -113,9 +128,12 @@ export async function drawPoster(items: PosterItem[], text: PosterText): Promise
       const price = fit(ctx, item.price, 330, 54, 34, 800)
       const priceWidth = ctx.measureText(price).width
       ctx.fillText(price, x + columnWidth - 26 - priceWidth, middle)
+      const signWidth = item.sign
+        ? drawSign(ctx, item.sign, x + columnWidth - 40 - priceWidth, middle) + 14
+        : 0
       ctx.fillStyle = INK
       ctx.fillText(
-        fit(ctx, item.name, columnWidth - side - priceWidth - 80, 50, 30, 600),
+        fit(ctx, item.name, columnWidth - side - priceWidth - signWidth - 80, 50, 30, 600),
         left,
         middle,
       )
@@ -123,8 +141,10 @@ export async function drawPoster(items: PosterItem[], text: PosterText): Promise
       const width = columnWidth - side - 44
       ctx.fillStyle = INK
       ctx.fillText(fit(ctx, item.name, width, 32, 22, 600), left, middle - box * 0.21)
+      const low = middle + box * 0.22
+      const signWidth = item.sign ? drawSign(ctx, item.sign, left + width, low) + 10 : 0
       ctx.fillStyle = GREEN
-      ctx.fillText(fit(ctx, item.price, width, 38, 26, 800), left, middle + box * 0.22)
+      ctx.fillText(fit(ctx, item.price, width - signWidth, 38, 26, 800), left, low)
     }
   })
 

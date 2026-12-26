@@ -47,4 +47,15 @@ public interface VegetablePriceRepository extends JpaRepository<VegetablePrice, 
            )
            """)
     List<VegetablePrice> findLatestForVegetables(@Param("vegIds") Collection<Long> vegIds);
+
+    /** The price these vegetables had at a moment in the past. */
+    @Query("""
+           select p from VegetablePrice p join fetch p.vegetable
+           where p.id in (
+               select max(p2.id) from VegetablePrice p2
+               where p2.vegetable.id in :vegIds and p2.createdAt < :at
+               group by p2.vegetable.id
+           )
+           """)
+    List<VegetablePrice> findPricesAt(@Param("vegIds") Collection<Long> vegIds, @Param("at") LocalDateTime at);
 }

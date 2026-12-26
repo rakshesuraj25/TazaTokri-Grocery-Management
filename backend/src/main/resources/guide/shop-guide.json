@@ -737,6 +737,25 @@
       ]
     },
     {
+      "id": "cheaper-now",
+      "owner": false,
+      "title": {
+        "en": "The yellow \"Cheaper now\" sign",
+        "mr": "पिवळी \"आता स्वस्त\" खूण",
+        "hi": "पीला \"अब सस्ता\" निशान"
+      },
+      "text": "When a selling price is at least 5% lower than it was a day ago, customers see a yellow 'Cheaper now' sign and the old price crossed out. The sign also stands on the rate board and on the price poster. It comes by itself when the price is changed and goes away after one day, when the price goes up again or when the vegetable is sold out. A price that was typed wrong and corrected on the same day does not count. It is not a discount: the bill always uses the selling price of today.",
+      "words": "cheaper cheap offer discount sale lower price drop yellow sign crossed out old price deal ऑफर सूट स्वस्त पिवळी खूण भाव कमी जुना भाव छूट सस्ता पीला निशान दाम कम पुराना दाम",
+      "buttons": [
+        {
+          "key": "shop.cheaperNow",
+          "en": "Cheaper now",
+          "mr": "आता स्वस्त",
+          "hi": "अब सस्ता"
+        }
+      ]
+    },
+    {
       "id": "cash-closing",
       "owner": true,
       "title": {
@@ -775,7 +794,7 @@
         "mr": "डिलिव्हरीवाल्यांकडून रोख घेणे",
         "hi": "डिलीवरी वालों से नकद लेना"
       },
-      "text": "At the end of the day the rider's 'My day' box shows 'Cash to give the shop'. The rider hands that amount over at the counter. The owner counts it and uses 'Settle COD' on 'Riders & COD', so the cash counts as received by the shop.",
+      "text": "At the end of the day the rider's 'My day' box shows 'Cash to give the shop', and under 'Finished today' the cash of each order, so both can check it. The rider hands that amount over at the counter. The owner counts it and uses 'Settle COD' on 'Riders & COD', so the cash counts as received by the shop.",
       "words": "rider cash cod collect settle hand over money रायडर रोख जमा पैसे राइडर नकद जमा पैसे",
       "buttons": [
         {
@@ -789,6 +808,12 @@
           "en": "Cash to give the shop",
           "mr": "दुकानात द्यायची रोख",
           "hi": "दुकान को देनी नकद"
+        },
+        {
+          "key": "delivery.finishedToday",
+          "en": "Finished today",
+          "mr": "आज पूर्ण झालेल्या",
+          "hi": "आज पूरी हुई"
         },
         {
           "key": "riders.settleCodBtn",
@@ -812,7 +837,7 @@
         "mr": "डिलिव्हरीच्या पायऱ्या",
         "hi": "डिलीवरी के चरण"
       },
-      "text": "The rider taps 'Start Delivery', and 'Show items, call and map' to see the items, call the customer or open the map. At the door the rider asks for the 6-digit code from the customer's order page, checks it, collects the exact amount if it is not prepaid, and taps 'Delivered'.",
+      "text": "The rider taps 'Start Delivery', and 'Show items, call and map' to see the items, call the customer or open the map. At the door the rider asks for the 6-digit code from the customer's order page, checks it, collects the exact amount if it is not prepaid, and taps 'Delivered'. With two or more orders, the button above them opens Google Maps with the way past all stops.",
       "words": "rider deliver start map call otp code steps डिलिव्हरी सुरू नकाशा कॉल डिलीवरी शुरू नक्शा कॉल",
       "buttons": [
         {
@@ -930,7 +955,7 @@
         "mr": "आजचे भाव WhatsApp Status वर लावणे",
         "hi": "आज के दाम WhatsApp Status पर लगाना"
       },
-      "text": "Open 'Price poster'. The app puts all vegetables in stock with a price on the poster. One picture holds 24 vegetables; with more, it makes two or three pictures and shares them together. Use 'All', 'Arrived today' or 'None' to choose quickly, or tick single vegetables, and choose the poster language. Tap 'Share', choose WhatsApp and then My status. If the phone cannot share, 'Save' keeps the pictures so you can add them yourself.",
+      "text": "Open 'Price poster'. The app puts all vegetables in stock with a price on the poster. Vegetables that are cheaper now come first, with a yellow sign. One picture holds 24 vegetables; with more, it makes two or three pictures and shares them together. Use 'All', 'Arrived today' or 'None' to choose quickly, or tick single vegetables, and choose the poster language. Tap 'Share', choose WhatsApp and then My status. If the phone cannot share, 'Save' keeps the pictures so you can add them yourself.",
       "words": "poster whatsapp status share picture advertise marketing prices today पोस्टर स्टेटस भाव शेअर जाहिरात दाम शेयर विज्ञापन",
       "buttons": [
         {
@@ -1167,6 +1192,99 @@
           "en": "Add a person",
           "mr": "नवीन व्यक्ती जोडा",
           "hi": "नया व्यक्ति जोड़ें"
+        }
+      ]
+    },
+    {
+      "id": "stop-login",
+      "owner": true,
+      "title": {
+        "en": "A worker left, or lost their phone",
+        "mr": "कर्मचारी सोडून गेला किंवा त्याचा फोन हरवला",
+        "hi": "कर्मचारी चला गया या उसका फ़ोन खो गया"
+      },
+      "text": "Open 'Users'. 'Your team' shows everyone who can log in to the shop side. Tap the pencil beside the person, then 'Switch login off'. They are logged out at once and cannot log in. Old bills and deliveries stay. If they had orders to deliver, give those to another rider on 'Riders & COD'. 'Switch login on' lets them in again. In the same box you change a worker's name and their work.",
+      "words": "worker staff rider left quit fired stop block remove close login account lost phone stolen change name role team कर्मचारी सोडून गेला काढून टाका लॉगिन बंद फोन हरवला चोरीला नाव बदला कर्मचारी चला गया निकाल दिया लॉगिन बंद फ़ोन खो गया चोरी नाम बदलें",
+      "buttons": [
+        {
+          "key": "nav.users",
+          "en": "Users",
+          "mr": "वापरकर्ते",
+          "hi": "उपयोगकर्ता"
+        },
+        {
+          "key": "staff.users.existingTitle",
+          "en": "Your team",
+          "mr": "तुमची टीम",
+          "hi": "आपकी टीम"
+        },
+        {
+          "key": "staff.users.switchOff",
+          "en": "Switch login off",
+          "mr": "लॉगिन बंद करा",
+          "hi": "लॉगिन बंद करें"
+        },
+        {
+          "key": "staff.users.switchOn",
+          "en": "Switch login on",
+          "mr": "लॉगिन सुरू करा",
+          "hi": "लॉगिन चालू करें"
+        },
+        {
+          "key": "nav.ridersCod",
+          "en": "Riders & COD",
+          "mr": "डिलिव्हरी आणि COD",
+          "hi": "राइडर्स और COD"
+        }
+      ]
+    },
+    {
+      "id": "my-profile",
+      "owner": false,
+      "title": {
+        "en": "My profile: picture, name and password",
+        "mr": "माझी प्रोफाइल: चित्र, नाव आणि पासवर्ड",
+        "hi": "मेरी प्रोफ़ाइल: चित्र, नाम और पासवर्ड"
+      },
+      "text": "Tap your own picture or name in the menu to open 'My profile'. There you choose a vegetable as your picture and use 'Change password', and you can change your mobile number and email. The owner changes their own name there. The names of staff and riders are changed by the owner, on 'Users'.",
+      "words": "my profile account picture photo avatar name password mobile number email change edit प्रोफाइल खाते चित्र फोटो नाव पासवर्ड नंबर बदला प्रोफ़ाइल खाता चित्र फ़ोटो नाम पासवर्ड नंबर बदलें",
+      "buttons": [
+        {
+          "key": "account.profileTitle",
+          "en": "My profile",
+          "mr": "माझी प्रोफाइल",
+          "hi": "मेरी प्रोफ़ाइल"
+        },
+        {
+          "key": "auth.changePasswordTitle",
+          "en": "Change password",
+          "mr": "पासवर्ड बदला",
+          "hi": "पासवर्ड बदलें"
+        },
+        {
+          "key": "nav.users",
+          "en": "Users",
+          "mr": "वापरकर्ते",
+          "hi": "उपयोगकर्ता"
+        }
+      ]
+    },
+    {
+      "id": "waiting-work",
+      "owner": false,
+      "title": {
+        "en": "The red numbers beside the menu",
+        "mr": "मेनूजवळचे लाल आकडे",
+        "hi": "मेनू के पास के लाल नंबर"
+      },
+      "text": "A red number beside a page says how much work waits there: today's online orders to confirm or pack, packed orders that no rider has yet, complaints nobody answered and, for the owner, forgotten passwords. The same numbers stand at the top of 'Quick Sale'; tap one to go to that work. A number goes away when the work is done.",
+      "words": "red number badge dot count menu waiting pending work left today लाल आकडा ठिपका मेनू बाकी काम लाल नंबर बिंदु मेनू बाकी काम",
+      "buttons": [
+        {
+          "key": "staff.sale.title",
+          "en": "Quick Sale",
+          "mr": "त्वरित विक्री",
+          "hi": "त्वरित बिक्री"
         }
       ]
     },

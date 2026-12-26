@@ -26,10 +26,14 @@ export interface CreateAddressRequest {
   longitude?: number | null
 }
 
-export interface StaffUser {
-  id: number | string
+/** Somebody who can log in to the shop side. */
+export interface TeamMember {
+  id: number
   fullName: string
   phone: string
-  email?: string | null
   roles: Role[]
+  avatar?: string | null
+  /** False while the owner has switched this login off. */
+  active: boolean
+  memberSince?: string | null
 }

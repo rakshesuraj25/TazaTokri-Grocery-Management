@@ -9,6 +9,7 @@ import { PageShell } from '@/components/layout/PageShell'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
 import { GreetingLine } from '@/features/auth/components/Greeting'
+import { WaitingStrip } from '@/features/orders/components/WaitingStrip'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { dec } from '@/lib/money'
 import { useQuickSaleController } from '../useQuickSaleController'
@@ -98,16 +99,20 @@ export default function QuickSalePage() {
                 type="button"
                 variant="outline"
                 size="sm"
+                className="max-sm:w-11 max-sm:px-0"
                 onClick={ctrl.handleClear}
                 disabled={ctrl.syncedLines.length === 0}
+                aria-label={t('staff.sale.newSale')}
+                title={t('staff.sale.newSale')}
               >
                 <FilePlus2 aria-hidden />
-                {t('staff.sale.newSale')}
+                <span className="max-sm:hidden">{t('staff.sale.newSale')}</span>
               </Button>
             </>
           }
         />
 
+        <WaitingStrip />
         <OfflineBills catalog={ctrl.serverList ?? []} />
 
         <TabsContent value="pos" className="mt-0">

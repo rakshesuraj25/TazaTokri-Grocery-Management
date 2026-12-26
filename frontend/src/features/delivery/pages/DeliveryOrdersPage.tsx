@@ -7,6 +7,7 @@ import {
   MapPin,
   Phone,
   RefreshCw,
+  Route,
   Truck,
   Wallet,
   WifiOff,
@@ -16,7 +17,6 @@ import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { CardGrid, PageShell } from '@/components/layout/PageShell'
 import { PageHeader } from '@/components/PageHeader'
-import { Panel } from '@/components/Panel'
 import { ListSkeleton } from '@/components/Skeletons'
 import { Stat, StatGrid } from '@/components/Stat'
 import { GreetingLine } from '@/features/auth/components/Greeting'
@@ -29,6 +29,8 @@ import { useOrderLiveUpdates } from '@/features/orders/useOrderLiveUpdates'
 import type { DeliveryOrder } from '../types'
 import { DeliverOrderDialog, FailOrderDialog } from '../components/DeliveryModals'
 import { DeliveryOrderCard } from '../components/DeliveryOrderCard'
+import { RiderDayPanel } from '../components/RiderDayPanel'
+import { mapsRoute } from '../maps'
 
 export default function DeliveryOrdersPage() {
   const { t } = useTranslation()
@@ -114,11 +116,11 @@ export default function DeliveryOrdersPage() {
     manualOpen[String(o.orderId)] ?? String(o.orderId) === defaultOpenId
 
   const activePhone = (activeOrder?.customerPhone ?? '').replace(/[^\d+]/g, '')
-  const activeMapsUrl = activeOrder
-    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-        [activeOrder.address, activeOrder.pincode].filter(Boolean).join(', '),
-      )}`
-    : ''
+  const activeMapsUrl = activeOrder ? mapsRoute(activeOrder) : ''
+  // Stops with the same PIN code come one after the other.
+  const openStops = list
+    .filter((o) => o.deliveryStatus === 'ASSIGNED' || o.deliveryStatus === 'OUT_FOR_DELIVERY')
+    .sort((a, b) => (a.pincode ?? '').localeCompare(b.pincode ?? ''))
 
   return (
     <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
@@ -209,6 +211,15 @@ export default function DeliveryOrdersPage() {
               )
             )}
 
+            {openStops.length > 1 && (
+              <Button asChild variant="outline" className="max-sm:w-full">
+                <a href={mapsRoute(...openStops)} target="_blank" rel="noopener noreferrer">
+                  <Route className="text-primary" aria-hidden />
+                  {t('delivery.wholeRoute', { count: openStops.length })}
+                </a>
+              </Button>
+            )}
+
             <CardGrid min="23rem" className="items-start">
               {list.map((order) => (
                 <DeliveryOrderCard
@@ -235,35 +246,7 @@ export default function DeliveryOrdersPage() {
             </CardGrid>
           </div>
 
-          {myDay.data && (
-            <Panel
-              title={t('delivery.dayTitle')}
-              icon={<Wallet className="text-primary" aria-hidden />}
-              description={t('delivery.dayCounts', {
-                delivered: myDay.data.deliveredToday,
-                failed: myDay.data.failedToday,
-              })}
-              className="lg:sticky lg:top-18"
-              data-testid="rider-day-card"
-            >
-              <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="text-muted-foreground">{t('delivery.dayCashToday')}</span>
-                <span className="money-num font-semibold">
-                  {formatMoney(myDay.data.cashCollectedToday)}
-                </span>
-              </div>
-              <div className="bg-turmeric-light text-turmeric-foreground flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg px-3 py-2.5">
-                <span className="text-sm font-semibold">{t('delivery.dayHandOver')}</span>
-                <span
-                  className="money-num font-display text-xl font-extrabold"
-                  data-testid="rider-hand-over"
-                >
-                  {formatMoney(myDay.data.cashToHandOver)}
-                </span>
-              </div>
-              <p className="text-muted-foreground text-xs">{t('delivery.dayHandOverHint')}</p>
-            </Panel>
-          )}
+          {myDay.data && <RiderDayPanel day={myDay.data} />}
         </div>
       </PageShell>
 

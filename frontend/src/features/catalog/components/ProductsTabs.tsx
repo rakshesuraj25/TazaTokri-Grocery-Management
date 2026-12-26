@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BookOpen, ImageIcon, Package, Tag, Warehouse } from 'lucide-react'
@@ -6,6 +7,14 @@ import { useAuthStore } from '@/features/auth/store'
 export function ProductsTabs() {
   const { t } = useTranslation()
   const isOwner = Boolean(useAuthStore((s) => s.user?.roles.includes('OWNER')))
+
+  // On a phone the strip is wider than the screen: bring the open tab into sight.
+  const strip = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const nav = strip.current
+    const open = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (nav && open) nav.scrollLeft = open.offsetLeft - (nav.clientWidth - open.offsetWidth) / 2
+  }, [])
 
   const tabs = [
     {
@@ -46,8 +55,9 @@ export function ProductsTabs() {
 
   return (
     <nav
+      ref={strip}
       aria-label={t('nav.products', { defaultValue: 'Products' })}
-      className="bg-muted border-border no-scrollbar flex w-fit max-w-full overflow-x-auto rounded-xl border p-1"
+      className="bg-muted border-border no-scrollbar relative flex w-fit max-w-full overflow-x-auto rounded-xl border p-1"
     >
       {tabs.map((tab) => (
         <NavLink

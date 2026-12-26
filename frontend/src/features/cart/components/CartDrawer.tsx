@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { CartContents } from './CartContents'
 
 interface CartDrawerProps {
@@ -15,19 +15,7 @@ interface CartDrawerProps {
 /** The cart from the side on a PC, from below on a phone. */
 export function CartDrawer({ open, onOpenChange, ...contents }: CartDrawerProps) {
   const { t } = useTranslation()
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(min-width: 1024px)').matches
-      : false,
-  )
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const onChange = () => setIsDesktop(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

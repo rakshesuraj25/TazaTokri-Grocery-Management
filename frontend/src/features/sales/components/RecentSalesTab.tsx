@@ -74,7 +74,7 @@ export function RecentSalesTab({ onSelectSale, onRepeatSale }: RecentSalesTabPro
                     onClick={() => onSelectSale(sale)}
                     className="min-w-0 flex-1 text-left focus:outline-none"
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <p className="font-display font-bold">#{sale.id}</p>
                       <Badge variant="secondary">
                         {t(sale.paymentMethod === 'UPI' ? 'staff.sale.upi' : 'staff.sale.cash')}

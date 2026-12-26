@@ -170,7 +170,7 @@ class BusinessAnalyticsTests {
                 "totalSpendBetween".equals(m.getName()) ? new BigDecimal("1500.00") : BigDecimal.ZERO);
 
         VegetableRepository vegetables = proxy(VegetableRepository.class, (p, m, a) ->
-                "findByActiveTrueOrderByNameEnAsc".equals(m.getName())
+                "findSoldHere".equals(m.getName())
                         ? List.of(veg(1L, "Tomato"), veg(2L, "Onion"), veg(3L, "Spinach"))
                         : List.of());
 

@@ -283,6 +283,7 @@ class TazatokriBackendApplicationTests {
                     vegetables.put(v.getId(), v);
                     return v;
                 }
+                case "findSoldHere":
                 case "findByActiveTrueOrderByNameEnAsc":
                     return vegetables.values().stream().filter(Vegetable::isActive).toList();
                 default:
@@ -700,6 +701,9 @@ class TazatokriBackendApplicationTests {
             }
             if ("findAllCurrent".equals(method.getName())) {
                 return List.of(potatoPrice);
+            }
+            if ("findPricesAt".equals(method.getName())) {
+                return List.of(); // the potato had no price a day ago
             }
             throw new UnsupportedOperationException(method.getName());
         });
@@ -1369,7 +1373,7 @@ class TazatokriBackendApplicationTests {
         });
 
         VegetableRepository vegRepo = stub(VegetableRepository.class, (p, m, a) -> {
-            if ("findByActiveTrueOrderByNameEnAsc".equals(m.getName())) {
+            if (Set.of("findByActiveTrueOrderByNameEnAsc", "findSoldHere").contains(m.getName())) {
                 return activeCatalog;
             }
             if ("findById".equals(m.getName())) {

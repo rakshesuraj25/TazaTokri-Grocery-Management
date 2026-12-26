@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertCircle, BookmarkPlus, Package, ShoppingBasket, Trash2 } from 'lucide-react'
+import { AlertCircle, BookmarkPlus, Package, ShoppingBasket, Trash2, Truck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { EmptyState } from '@/components/EmptyState'
@@ -15,10 +15,11 @@ import {
   MAX_ITEM_COUNT,
   estimateDeliveryFee,
   isMinimumOrderMet,
+  isSameDayDeliveryIST,
   type StoreRules,
 } from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
-import { translatePackLabel } from '@/lib/i18nFormatters'
+import { formatClock, translatePackLabel } from '@/lib/i18nFormatters'
 import { addMoney, dec, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
 
 export interface CartContentsProps {
@@ -104,19 +105,31 @@ export function CartContents({
           />
         ) : (
           <>
-            {nextGoal ? (
-              <div className="bg-secondary/60 space-y-1.5 rounded-lg p-3">
-                <p className="text-sm font-semibold">{nextGoal.text}</p>
-                <Progress
-                  value={Math.min(100, subtotal.div(nextGoal.target).mul(100).toNumber())}
-                  aria-label={nextGoal.text}
-                />
-              </div>
-            ) : (
-              <p className="bg-secondary/60 text-primary rounded-lg p-3 text-sm font-bold">
-                {t('shop.freeDeliveryMet')}
-              </p>
-            )}
+            <div className="bg-secondary/60 space-y-1.5 rounded-lg p-3 text-sm">
+              {nextGoal ? (
+                <>
+                  <p className="font-semibold">{nextGoal.text}</p>
+                  <Progress
+                    value={Math.min(100, subtotal.div(nextGoal.target).mul(100).toNumber())}
+                    aria-label={nextGoal.text}
+                  />
+                </>
+              ) : (
+                <p className="text-primary font-bold">{t('shop.freeDeliveryMet')}</p>
+              )}
+              {/* When it comes, before the customer goes to checkout. */}
+              {rules.storeOpen && (
+                <p className="flex items-start gap-2" data-testid="cart-delivery-day">
+                  <Truck className="text-primary mt-0.5 size-4 shrink-0" aria-hidden />
+                  {t(
+                    isSameDayDeliveryIST(new Date(), rules.cutoffTime)
+                      ? 'shop.cutoffBefore'
+                      : 'shop.cutoffAfter',
+                    { time: formatClock(rules.cutoffTime, t) },
+                  )}
+                </p>
+              )}
+            </div>
 
             <ul className="divide-border/70 divide-y">
               {combos.map((combo) => {

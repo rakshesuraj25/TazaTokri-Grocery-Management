@@ -16,6 +16,8 @@ public interface OrderComplaintRepository extends JpaRepository<OrderComplaint, 
 
 	List<OrderComplaint> findByStatusOrderByCreatedAtDescIdDesc(OrderComplaint.Status status);
 
+	long countByStatus(OrderComplaint.Status status);
+
 	List<OrderComplaint> findTop100ByOrderByCreatedAtDescIdDesc();
 
 	List<OrderComplaint> findByCreatedAtGreaterThanEqualAndCreatedAtLessThan(java.time.LocalDateTime from,

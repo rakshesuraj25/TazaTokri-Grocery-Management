@@ -1,10 +1,11 @@
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { isNotSoldYet } from '@/features/catalog/visibility'
 import { isLowStock } from '@/lib/businessRules'
 import { dec, formatQty } from '@/lib/money'
 
 export function buildRestockItems(items: StaffCatalogItem[]): StaffCatalogItem[] {
   return items
-    .filter((i) => dec(i.stock).lte(0) || isLowStock(i.stock, i.baseUnit))
+    .filter((i) => !isNotSoldYet(i) && (dec(i.stock).lte(0) || isLowStock(i.stock, i.baseUnit)))
     .sort((a, b) => dec(a.stock).cmp(dec(b.stock)))
 }
 

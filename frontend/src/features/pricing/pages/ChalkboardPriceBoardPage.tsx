@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { LayoutList, Maximize, MonitorPlay, ShoppingBasket } from 'lucide-react'
+import { Maximize, MonitorPlay, Search, ShoppingBasket } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { WorkHomeLink } from '@/features/auth/components/WorkHomeLink'
@@ -16,7 +16,9 @@ import { TvPricePages } from '../components/TvPricePages'
 import { priceAge, useBoardView, useKeepScreenOn, useTvLayout } from '../priceBoard'
 
 const HEADER_BUTTON =
-  'touch-target inline-flex items-center gap-2 rounded-full border border-white/30 px-3.5 text-sm font-semibold transition-colors hover:bg-white/15'
+  'touch-target inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-3.5 text-sm font-semibold transition-colors hover:bg-white/15'
+/** On a tablet the picture alone, so the head stays one line. */
+const BUTTON_WORDS = 'max-lg:sr-only'
 
 /** The current time, updated twice a minute so old prices are noticed without a refresh. */
 function useNow(): number {
@@ -88,9 +90,9 @@ export default function ChalkboardPriceBoardPage() {
       }`}
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <Logo size="lg" showDevanagari wordmarkClassName="text-[#faf9f6]" />
-          <div>
+        <div className="flex min-w-0 items-center gap-3">
+          <Logo size="lg" showDevanagari className="shrink-0" wordmarkClassName="text-[#faf9f6]" />
+          <div className="min-w-0">
             <h1 className="font-display text-lg leading-tight font-extrabold text-amber-200 sm:text-xl">
               {t('staff.pricing.todaysRates', { defaultValue: "Today's Fresh Rates" })}
             </h1>
@@ -115,11 +117,13 @@ export default function ChalkboardPriceBoardPage() {
               className={HEADER_BUTTON}
             >
               {paged ? (
-                <LayoutList className="size-4" aria-hidden />
+                <Search className="size-4" aria-hidden />
               ) : (
                 <MonitorPlay className="size-4" aria-hidden />
               )}
-              {t(paged ? 'staff.pricing.boardAsList' : 'staff.pricing.boardAsPages')}
+              <span className={BUTTON_WORDS}>
+                {t(paged ? 'staff.pricing.boardAsList' : 'staff.pricing.boardAsPages')}
+              </span>
             </button>
           )}
           {paged && document.fullscreenEnabled && !isFullscreen && (
@@ -129,7 +133,7 @@ export default function ChalkboardPriceBoardPage() {
               className={HEADER_BUTTON}
             >
               <Maximize className="size-4" aria-hidden />
-              {t('staff.pricing.boardFullScreen')}
+              <span className={BUTTON_WORDS}>{t('staff.pricing.boardFullScreen')}</span>
             </button>
           )}
           <LanguageSwitcher />

@@ -163,7 +163,7 @@ class BusinessOverviewTests {
         });
 
         VegetableRepository vegRepo = proxy(VegetableRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "findByActiveTrueOrderByNameEnAsc" -> List.of(tomato);
+            case "findSoldHere" -> List.of(tomato);
             default -> throw new UnsupportedOperationException(m.getName());
         });
 

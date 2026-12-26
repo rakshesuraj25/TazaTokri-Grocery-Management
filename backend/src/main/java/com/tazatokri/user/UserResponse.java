@@ -1,5 +1,6 @@
 package com.tazatokri.user;
 
+import java.time.LocalDate;
 import java.util.Set;
 
 import lombok.AllArgsConstructor;
@@ -19,4 +20,13 @@ public class UserResponse {
 	
 	private Set<Role> roles;
 
+	/** The vegetable chosen as profile picture, or null. */
+	private String avatar;
+
+	private LocalDate memberSince;
+
+	public static UserResponse of(User user) {
+		return new UserResponse(user.getId(), user.getFullName(), user.getPhone(), user.getEmail(), user.getRoles(),
+				user.getAvatar(), user.getCreatedAt() == null ? null : user.getCreatedAt().toLocalDate());
+	}
 }

@@ -34,7 +34,7 @@ export function AuthBrandPanel() {
   ]
 
   return (
-    <aside className="bg-primary text-primary-foreground relative hidden flex-col justify-between overflow-hidden rounded-2xl p-8 lg:flex">
+    <aside className="bg-primary text-primary-foreground dark:bg-deep-green relative hidden flex-col justify-between overflow-hidden rounded-2xl p-8 lg:flex dark:text-white">
       <div
         aria-hidden
         className="pointer-events-none absolute -right-16 -bottom-16 size-64 rounded-full bg-white/5"

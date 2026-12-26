@@ -71,7 +71,8 @@ export default defineConfig({
         theme_color: '#2F6B45',
         background_color: '#FBF8F1',
         display: 'standalone',
-        orientation: 'portrait',
+        // The counter tablet is often held sideways.
+        orientation: 'any',
         start_url: '/',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -92,8 +93,17 @@ export default defineConfig({
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'CacheFirst',
+            handler: 'StaleWhileRevalidate',
             options: { cacheName: 'google-fonts-cache' },
+          },
+          {
+            // The letters themselves, so the counter also looks right after days without internet.
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'google-font-files',
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
           },
           {
             // Shown at once from the phone, then checked for a newer photo in the background.
@@ -104,7 +114,7 @@ export default defineConfig({
               // The host answers a missing file with the app's own page; never keep that as a photo.
               cacheableResponse: { headers: { 'content-type': 'image/jpeg' } },
               expiration: {
-                maxEntries: 120,
+                maxEntries: 200, // every vegetable has a small and a big photo
                 maxAgeSeconds: 60 * 60 * 24 * 30,
               },
             },

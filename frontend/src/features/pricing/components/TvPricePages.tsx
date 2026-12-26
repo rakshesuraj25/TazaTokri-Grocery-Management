@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import type { PublicVegetable } from '@/features/catalog/types'
 import { translateCategory } from '@/lib/i18nFormatters'
 import { cn } from '@/lib/utils'
-import { PAGE_MS, boardColour, buildBoardPages, type TvLayout } from '../priceBoard'
+import { PAGE_MS, boardColour, buildBoardPages, fitPage, type TvLayout } from '../priceBoard'
 import { BoardItem } from './BoardItem'
 
 interface TvPricePagesProps {
@@ -40,10 +40,13 @@ export function TvPricePages({ items, layout, trending }: TvPricePagesProps) {
   if (!page) return null
 
   const firstPages = pages.flatMap((p, i) => (p.part === 1 ? [{ page: p, index: i }] : []))
-  const grid: CSSProperties = {
-    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-    gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-  }
+  const fit = fitPage(layout, page.items.length)
+  const grid = {
+    '--u': `${fit.unit}px`,
+    '--photo': fit.photo,
+    gridTemplateColumns: `repeat(${fit.columns}, minmax(0, 1fr))`,
+    gridTemplateRows: `repeat(${fit.rows}, minmax(0, 1fr))`,
+  } as CSSProperties
 
   return (
     <section

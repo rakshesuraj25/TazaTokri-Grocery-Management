@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { waitingWorkKey } from '@/features/orders/waitingWork'
 import { complaintsApi, type ComplaintStatus } from './api'
 
 export const complaintKeys = {
@@ -33,6 +34,7 @@ export function useResolveComplaint() {
   const done = () => {
     void qc.invalidateQueries({ queryKey: complaintKeys.all })
     void qc.invalidateQueries({ queryKey: ['payments'] })
+    void qc.invalidateQueries({ queryKey: waitingWorkKey })
   }
   return {
     approve: useMutation({

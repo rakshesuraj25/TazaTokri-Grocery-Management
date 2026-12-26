@@ -4,14 +4,22 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { getOfflineBills } from '@/features/sales/offlineBills'
-import { authApi } from './api'
+import { toApiError } from '@/lib/api'
+import { accountApi, authApi } from './api'
 import { greetingFor } from './greeting'
 import { normalizeRoles, postLoginPath } from './roles'
 import { useAuthStore } from './store'
-import type { ChangePasswordRequest, LoginRequest, MeResponse, SignupRequest } from './types'
+import type {
+  ChangePasswordRequest,
+  LoginRequest,
+  MeResponse,
+  SignupRequest,
+  UpdateProfileRequest,
+} from './types'
 
 export const authKeys = {
   me: ['auth', 'me'] as const,
+  profile: ['auth', 'profile'] as const,
 }
 
 /** Log in, store the session, and navigate to `next` or the role's home. */
@@ -31,6 +39,7 @@ export function useLogin(next?: string | null) {
           userId: res.userId,
           fullName: res.fullName,
           phone: vars.phone,
+          avatar: res.avatar,
           roles,
           expiresInMinutes: res.expiresInMinutes,
         },
@@ -41,6 +50,7 @@ export function useLogin(next?: string | null) {
         userId: res.userId,
         fullName: res.fullName,
         phone: vars.phone,
+        avatar: res.avatar,
         roles,
       })
       toast.success(greetingFor(t, res.fullName))
@@ -88,12 +98,40 @@ export function useMe() {
           phone: query.data.phone,
           userId: query.data.userId,
           fullName: query.data.fullName,
+          avatar: query.data.avatar,
         })
       }
     }
   }, [query.data, syncFromMe])
 
   return query
+}
+
+/** The signed-in person as the server knows them, with the day they joined. */
+export function useProfile() {
+  return useQuery({
+    queryKey: authKeys.profile,
+    queryFn: () => accountApi.getProfile(),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  })
+}
+
+/** Saves a new name or picture and shows it everywhere at once. */
+export function useUpdateProfile() {
+  const syncFromMe = useAuthStore((s) => s.syncFromMe)
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: UpdateProfileRequest) => accountApi.updateProfile(body),
+    onSuccess: (saved) => {
+      const { fullName, avatar } = saved
+      qc.setQueryData(authKeys.profile, saved)
+      // The remembered answer of /api/me would bring the old name back on the next page.
+      qc.setQueryData<MeResponse>(authKeys.me, (me) => me && { ...me, fullName, avatar })
+      syncFromMe({ roles: useAuthStore.getState().user?.roles ?? [], fullName, avatar })
+    },
+    onError: (error) => toast.error(toApiError(error).message),
+  })
 }
 
 /** Logs out. Counter bills that still wait on this phone stay here and are not lost. */
