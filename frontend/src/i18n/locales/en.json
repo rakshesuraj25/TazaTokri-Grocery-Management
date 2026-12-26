@@ -214,6 +214,11 @@
     "clearFilters": "Clear filters",
     "favourites": "Favourites",
     "yourUsual": "Your usual",
+    "friends": {
+      "hello": "Namaste, {{name}}!",
+      "helloGuest": "Namaste!",
+      "show": "Show {{name}} in the shop"
+    },
     "favouriteToggle": "Favourite {{name}}",
     "noSearchMatch": "No matching vegetables",
     "editorialHeroTitle": "Freshness for every home",
@@ -1363,7 +1368,20 @@
     "nameSaved": "Your name is saved",
     "profileTitle": "My profile",
     "changePicture": "Choose your picture",
-    "pictureHint": "Pick a vegetable you like. You do not need a photo of yourself.",
+    "photo": {
+      "choose": "Choose a photo",
+      "take": "Take a photo",
+      "onlyYou": "Only you see your photo.",
+      "youAndOwner": "Only you and the owner see your photo.",
+      "fit": "Fit your photo",
+      "fitHint": "Move the photo until your face is in the circle.",
+      "window": "Your photo in the circle. The arrow keys move it.",
+      "zoom": "Bigger or smaller",
+      "other": "Another photo",
+      "use": "Use this photo",
+      "unreadable": "This photo cannot be opened. Please choose a JPG or PNG photo."
+    },
+    "pictureHint": "Use your own photo, or pick a vegetable you like.",
     "pictureLetter": "First letter",
     "pictureSaved": "Your picture is saved",
     "nameHintCustomer": "We greet you with it, and our rider sees it on your order.",

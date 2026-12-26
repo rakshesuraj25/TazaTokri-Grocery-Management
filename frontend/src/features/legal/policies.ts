@@ -9,7 +9,7 @@ interface Section {
 }
 type Policies = Record<PolicyId, Section[]>
 
-export const POLICY_DATE = '25-12-2026'
+export const POLICY_DATE = '26-12-2026'
 
 const en: Policies = {
   privacy: [
@@ -18,6 +18,7 @@ const en: Policies = {
       points: [
         'Your name, mobile number and password. The password is stored in a scrambled form nobody can read.',
         'Your email, only if you add it.',
+        'A profile photo, only if you add one. Only you see it. If you work in the shop, the owner sees it too.',
         'Delivery addresses and delivery notes you save.',
         'Your orders, bills, saved baskets, reward points, and photos you send with a complaint.',
         'A delivery photo, when the rider takes one as proof.',
@@ -52,7 +53,7 @@ const en: Policies = {
       title: 'Your choices',
       points: [
         'You can change your password and delivery addresses in the app.',
-        'You can delete your account from the Account page. Your name, number and email are then removed.',
+        'You can delete your account from the Account page. Your name, number, email and photo are then removed.',
         'Past orders, bills and addresses stay in the shop’s records.',
         'To see, correct or remove other data, contact us.',
       ],
@@ -126,6 +127,7 @@ const mr: Policies = {
       points: [
         'तुमचे नाव, मोबाइल नंबर आणि पासवर्ड. पासवर्ड कोणीही वाचू शकणार नाही अशा स्वरूपात ठेवतो.',
         'तुमचा ईमेल, तुम्ही दिला असेल तरच.',
+        'प्रोफाइल फोटो, तुम्ही लावला असेल तरच. तो फक्त तुम्हालाच दिसतो. तुम्ही दुकानात काम करत असाल, तर मालकांनाही दिसतो.',
         'तुम्ही सेव्ह केलेले पत्ते आणि डिलिव्हरीच्या सूचना.',
         'तुमच्या ऑर्डर, बिले, सेव्ह केलेल्या टोपल्या, रिवॉर्ड पॉइंट्स आणि तक्रारीसोबत पाठवलेले फोटो.',
         'डिलिव्हरीचा पुरावा म्हणून रायडरने काढलेला फोटो.',
@@ -160,7 +162,7 @@ const mr: Policies = {
       title: 'तुमचे पर्याय',
       points: [
         'पासवर्ड आणि डिलिव्हरीचे पत्ते तुम्ही अ‍ॅपमध्ये बदलू शकता.',
-        'खाते पानावरून तुम्ही खाते हटवू शकता. मग तुमचे नाव, नंबर आणि ईमेल काढले जातात.',
+        'खाते पानावरून तुम्ही खाते हटवू शकता. मग तुमचे नाव, नंबर, ईमेल आणि फोटो काढले जातात.',
         'जुन्या ऑर्डर, बिले आणि पत्ते दुकानाच्या नोंदीत राहतात.',
         'इतर माहिती पाहण्यासाठी, दुरुस्त करण्यासाठी किंवा काढण्यासाठी आमच्याशी संपर्क करा.',
       ],
@@ -234,6 +236,7 @@ const hi: Policies = {
       points: [
         'आपका नाम, मोबाइल नंबर और पासवर्ड। पासवर्ड ऐसे रूप में रहता है जिसे कोई पढ़ नहीं सकता।',
         'आपका ईमेल, सिर्फ़ अगर आपने दिया हो।',
+        'प्रोफ़ाइल फ़ोटो, सिर्फ़ अगर आपने लगाई हो। वह सिर्फ़ आपको दिखती है। आप दुकान में काम करते हैं, तो मालिक को भी दिखती है।',
         'आपके सेव किए पते और डिलीवरी के निर्देश।',
         'आपके ऑर्डर, बिल, सेव की टोकरियाँ, रिवॉर्ड पॉइंट और शिकायत के साथ भेजी फ़ोटो।',
         'डिलीवरी के सबूत के लिए राइडर की ली हुई फ़ोटो।',
@@ -268,7 +271,7 @@ const hi: Policies = {
       title: 'आपके विकल्प',
       points: [
         'पासवर्ड और डिलीवरी के पते आप ऐप में बदल सकते हैं।',
-        'खाता पेज से आप खाता हटा सकते हैं। तब आपका नाम, नंबर और ईमेल हटा दिए जाते हैं।',
+        'खाता पेज से आप खाता हटा सकते हैं। तब आपका नाम, नंबर, ईमेल और फ़ोटो हटा दिए जाते हैं।',
         'पुराने ऑर्डर, बिल और पते दुकान के रिकॉर्ड में रहते हैं।',
         'बाकी जानकारी देखने, सुधारने या हटवाने के लिए हमसे संपर्क करें।',
       ],

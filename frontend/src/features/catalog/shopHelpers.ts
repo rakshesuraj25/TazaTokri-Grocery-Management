@@ -45,3 +45,16 @@ export function sortPublicVegetables(
     return getName(a).localeCompare(getName(b))
   })
 }
+
+/** One of each kind in turn, so that a row of vegetables stays colourful. */
+export function mixKinds<T extends { category: string }>(vegetables: T[]): T[] {
+  const perKind = new Map<string, number>()
+  return vegetables
+    .map((v) => {
+      const nth = perKind.get(v.category) ?? 0
+      perKind.set(v.category, nth + 1)
+      return { v, nth }
+    })
+    .sort((a, b) => a.nth - b.nth)
+    .map(({ v }) => v)
+}

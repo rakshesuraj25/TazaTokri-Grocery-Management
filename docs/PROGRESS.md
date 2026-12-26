@@ -4,8 +4,9 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 26 December 2026
-**Live:** `qa-tidb` at `d710365` (release PR #74, 26 December 2026). Everything up to phase 14 is live.
-**Database:** Flyway at `V30` live (`V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
+**Live:** `qa-tidb` at `f351d74` (release PR #78, 26 December 2026). Everything up to step 15.2 is live. Phase 16 waits
+for the next release.
+**Database:** Flyway at `V30` live; `V31` (own profile photos) comes with phase 16 (`V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -28,7 +29,8 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 12 | Code quality: smaller delivery files, API documents, MySQL tests on the PC, updated libraries | ✅ Done, live |
 | 13 | Colour, welcome and the whole market: section colours, greeting, rate board, 76 vegetables with photos | ✅ Done, live |
 | 14 | A place for everyone: profiles, the team, waiting work, natural movement, cheaper now, fresh tips | ✅ Done, live |
-| 15 | Steady and quick: less memory, fewer questions to the database, database nearer | 🟡 First two steps ready |
+| 15 | Steady and quick: less memory, fewer questions to the database, database nearer | 🟡 First two steps live |
+| 16 | Living pictures: vegetables that greet, a rate board to scroll, your own profile photo | ✅ Done, waits for the release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -340,11 +342,11 @@ From the owner's 9 points of 26 December 2026. No price, cash, refund or stock r
 
 From the check of the whole app on 26 December 2026.
 
-- **15.1 Crash at 7:00, fixed.** On 26 December the live server needed more than its 512 MB at 7:00, when the morning
+- **15.1 Crash at 7:00, fixed (live).** On 26 December the live server needed more than its 512 MB at 7:00, when the morning
   message ran by itself for the first time, and was offline for 5 minutes. The start options were meant for big servers.
   With the new ones (`backend/Dockerfile`) the same busy test needs 414 MB at most, instead of 505 MB. The monthly note
-  now runs at 7:10, so two jobs never start together.
-- **15.2 Fewer questions to the database.** Simple pages ask 2 instead of 6 and lists 4 instead of 7
+  now runs at 7:10, so two jobs never start together. The live server also starts in 159 s instead of 293 s.
+- **15.2 Fewer questions to the database (live).** Simple pages ask 2 instead of 6 and lists 4 instead of 7
   (`application-prod.properties`). `LiveDatabaseSettingsRealMySqlTest` proves with exactly the live settings that a bill
   is really saved and that a failed bill leaves nothing behind. Tried on TiDB too: 348 bills by five people at once.
 
@@ -355,6 +357,28 @@ Next, the owner decides:
 - **15.4 Change the phone number with a code the shop sends,** as for forgotten passwords. The live app refuses every
   change today, because it has no paid SMS service.
 - **15.5 A safe place for delivery and complaint photos.** Render's own disk is wiped at every restart.
+
+## Phase 16 — Living pictures ✅
+
+From the owner's wishes of 26 December 2026. No price, cash, refund or stock rule changed. One new table (`V31`:
+`profile_photos`).
+
+- **Vegetables that greet.** 35 of our own pictures are cut out and have a face, arms and legs (`frontend/public/friends`,
+  280 KB together). In the shop's banner they say "Namaste" with the person's first name, wave, and tell their name and
+  price. A tap on one finds it in the shop. A person's favourites come first, with a heart. They also stand beside the
+  picture on the profile page.
+- **Login page:** the four pictures change by themselves, through everything that can be bought today.
+- **Rate board:** it can be scrolled with the mouse wheel, a finger or the keys. When nobody touches it, it goes on by
+  itself.
+- **Your own photo** as profile picture: from the photos or the camera of a phone, or from a PC. A round window shows what
+  will be seen; the photo can be moved and brought closer. The browser cuts out that part and makes it small (about
+  20 KB). Only the person sees it, and the owner sees those of staff and riders. It is kept in the database, so a restart
+  does not lose it and the nightly backup has it.
+- **Light for simple phones.** The graphics chip moves the vegetables, so a slow phone is 17% busy with them, not 65% as in
+  the first version. Nothing moves for people who asked their phone for less movement.
+- **Found and fixed on the way:** the server took photos up to 1 MB only, and most phone photos are bigger, so reporting a
+  problem with an order failed with such a photo. The website now makes it small before it sends it (6.4 MB become
+  0.4 MB), and the server takes up to 5 MB.
 
 ## Small helps for customers ✅
 
@@ -373,6 +397,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #78 | `f351d74` | Server stays within 512 MB, fewer questions to the database (#77); no database change |
 | #74 | `d710365` | Phase 14: greeting, profiles, team page, waiting work, cheaper now, small screens (#72); run-out choice in the cart and search in My Orders (#73); `V30` |
 | #71 | `8a2dfc6` | Phase 13: section colours, greeting, rate board, 76 vegetables, last labels in three languages (#70); no database change |
 | #69 | `ecfa388` | Backend build uses Google's copy when Maven Central refuses Render (#68); this finished release #67 |
