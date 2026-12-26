@@ -27,6 +27,18 @@ read the Render log, fix it and release again soon, or roll the website back so 
 Render's health check path is `/actuator/health/liveness`. A new version gets visitors only after it answers there.
 Changing this setting restarts the app.
 
+## The server is small
+
+Render's free server has 512 MB of memory and 0.15 of a processor. If the app needs more memory, Render stops it and
+starts it again, and the shop is offline for some minutes. The log shows nothing about it; Render's **Events** page does:
+"Ran out of memory".
+
+- The start options in `backend/Dockerfile` are chosen for this size. Do not put back `-XX:+UseG1GC`, and keep
+  `-XX:TieredStopAtLevel=1`.
+- Never start two timed jobs in the same minute. Morning message: every half hour from 7:00. Prices: from 7:15. Monthly
+  note: 7:10 on the 1st.
+- Before a change that loads a lot of data, try it with the same limit: `docker run --memory=512m --memory-swap=512m ...`.
+
 ## Undo a bad release
 
 - **The app is broken but the data is fine:** in Render and in Cloudflare Pages, roll back to the previous
