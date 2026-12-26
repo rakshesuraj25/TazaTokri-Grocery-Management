@@ -1,6 +1,14 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertCircle, BookmarkPlus, Package, ShoppingBasket, Trash2, Truck } from 'lucide-react'
+import {
+  AlertCircle,
+  BookmarkPlus,
+  ClipboardList,
+  Package,
+  ShoppingBasket,
+  Trash2,
+  Truck,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { EmptyState } from '@/components/EmptyState'
@@ -10,7 +18,8 @@ import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { useCartStore } from '@/features/cart/store'
 import { IfUnavailableChoice } from '@/features/orders/components/IfUnavailableChoice'
-import { TogetherSuggestions } from './TogetherSuggestions'
+import { nextGoal } from '../nextGoal'
+import { CartIdeas } from './CartIdeas'
 import {
   MAX_ITEM_COUNT,
   estimateDeliveryFee,
@@ -20,11 +29,13 @@ import {
 } from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { formatClock, translatePackLabel } from '@/lib/i18nFormatters'
-import { addMoney, dec, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
+import { addMoney, dec, mulMoney, sumMoney } from '@/lib/money'
 
 export interface CartContentsProps {
   onCheckout: () => void
   onSaveAsBasket?: () => void
+  /** Opens "paste your shopping list"; offered in an empty cart. */
+  onOpenList?: () => void
   prunedNames?: string[]
   onDismissPruned?: () => void
   rules?: StoreRules
@@ -34,6 +45,7 @@ export interface CartContentsProps {
 export function CartContents({
   onCheckout,
   onSaveAsBasket,
+  onOpenList,
   prunedNames = [],
   onDismissPruned,
   rules: rulesProp,
@@ -58,23 +70,7 @@ export function CartContents({
   const estimatedTotal = addMoney(subtotal, deliveryFee)
   const isEmpty = items.length === 0 && combos.length === 0
 
-  /** What the customer still has to add: first up to the smallest order, then up to free delivery. */
-  const nextGoal = subtotal.lt(rules.minOrder)
-    ? {
-        target: rules.minOrder,
-        text: t('shop.minOrderHint', {
-          amount: formatPrice(subMoney(rules.minOrder, subtotal)),
-          min: formatPrice(rules.minOrder),
-        }),
-      }
-    : subtotal.lt(rules.freeDeliveryAbove)
-      ? {
-          target: rules.freeDeliveryAbove,
-          text: t('shop.freeDeliveryHint', {
-            amount: formatPrice(subMoney(rules.freeDeliveryAbove, subtotal)),
-          }),
-        }
-      : null
+  const goal = nextGoal(subtotal, rules, t)
 
   return (
     <div className="flex min-h-0 flex-auto flex-col">
@@ -98,21 +94,29 @@ export function CartContents({
         )}
 
         {isEmpty ? (
-          <EmptyState
-            icon={<ShoppingBasket className="size-8" aria-hidden />}
-            title={t('shop.cartEmpty')}
-            description={t('shop.cartEmptyHint')}
-          />
+          <>
+            <EmptyState
+              icon={<ShoppingBasket className="size-8" aria-hidden />}
+              title={t('shop.cartEmpty')}
+              description={t('shop.cartEmptyHint')}
+              action={
+                onOpenList && (
+                  <Button type="button" variant="outline" onClick={onOpenList}>
+                    <ClipboardList aria-hidden />
+                    {t('shopList.open')}
+                  </Button>
+                )
+              }
+            />
+            <CartIdeas isEmpty />
+          </>
         ) : (
           <>
             <div className="bg-secondary/60 space-y-1.5 rounded-lg p-3 text-sm">
-              {nextGoal ? (
+              {goal ? (
                 <>
-                  <p className="font-semibold">{nextGoal.text}</p>
-                  <Progress
-                    value={Math.min(100, subtotal.div(nextGoal.target).mul(100).toNumber())}
-                    aria-label={nextGoal.text}
-                  />
+                  <p className="font-semibold">{goal.text}</p>
+                  <Progress value={goal.percent} aria-label={goal.text} />
                 </>
               ) : (
                 <p className="text-primary font-bold">{t('shop.freeDeliveryMet')}</p>
@@ -204,7 +208,7 @@ export function CartContents({
               <IfUnavailableChoice value={ifUnavailable} onChange={setIfUnavailable} />
             </div>
 
-            <TogetherSuggestions />
+            <CartIdeas isEmpty={false} />
           </>
         )}
       </div>

@@ -70,6 +70,7 @@ MySQL; with Docker running, `./mvnw test "-Dmysql.tests=docker"` starts one for 
 
 - [API addresses](docs/api/ENDPOINTS.md): every backend address and who may call it
 - [Progress](docs/PROGRESS.md): what is done, what is live and what is next
+- [Shop research](docs/SHOP-RESEARCH.md): what we learned from other grocery shops, and what we built from it
 - [Rules](docs/RULES.md): safety, branches, code style and responsive UI rules
 - [Testing](docs/TESTING.md): checks to run before a pull request and after a release
 - [AGENTS.md](AGENTS.md): short guide for AI coding assistants
