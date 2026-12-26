@@ -5,7 +5,7 @@
  */
 import { useMutation } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import { dec } from '@/lib/money'
+import { dec, type Decimalish } from '@/lib/money'
 import { sortPublicOptions } from './shopHelpers'
 import type { PublicUnitOption, PublicVegetable } from './types'
 
@@ -53,11 +53,14 @@ export type PlannedLine =
     }
   | { kind: 'unmatched' | 'notSold' | 'outOfStock'; line: ListLineDto; veg?: PublicVegetable }
 
+/** One pack size and how many of them. */
+export interface PackPlan {
+  option: PublicUnitOption
+  count: number
+}
+
 /** Picks one pack size and a count for the wanted quantity (in the vegetable's base unit). */
-export function planPacks(
-  quantity: string | number,
-  options: PublicUnitOption[],
-): { option: PublicUnitOption; count: number } | null {
+export function planPacks(quantity: Decimalish, options: PublicUnitOption[]): PackPlan | null {
   const priced = sortPublicOptions(options).filter(
     (o) => o.price !== null && o.price !== undefined && dec(o.quantityInBaseUnit).gt(0),
   )
@@ -75,6 +78,13 @@ export function planPacks(
     Math.max(1, want.div(dec(smallest.quantityInBaseUnit)).ceil().toNumber()),
   )
   return { option: smallest, count }
+}
+
+/** The same packs, but no more than there are in stock; null when there is not even one. */
+export function limitToStock(veg: PublicVegetable, { option, count }: PackPlan): PackPlan | null {
+  if (veg.availableStock === null || veg.availableStock === undefined) return { option, count }
+  const inStock = dec(veg.availableStock).div(dec(option.quantityInBaseUnit)).floor().toNumber()
+  return inStock > 0 ? { option, count: Math.min(count, inStock) } : null
 }
 
 /** The line as if the customer had written this vegetable's name: they picked it from the suggestions. */
@@ -114,25 +124,18 @@ export function planList(lines: ListLineDto[], catalog: PublicVegetable[]): Plan
     const plan = planPacks(line.quantity, veg.options)
     if (!plan) return { kind: 'notSold', line, veg }
 
-    let { count } = plan
-    let limited = false
-    if (veg.availableStock !== null && veg.availableStock !== undefined) {
-      const fits = dec(veg.availableStock).div(dec(plan.option.quantityInBaseUnit)).floor().toNumber()
-      if (fits < count) {
-        if (fits <= 0) return { kind: 'outOfStock', line, veg }
-        count = fits
-        limited = true
-      }
-    }
+    const packs = limitToStock(veg, plan)
+    if (!packs) return { kind: 'outOfStock', line, veg }
     return {
       kind: 'ok',
       line,
       veg,
-      option: plan.option,
-      count,
-      total: dec(plan.option.price ?? 0).mul(count).toFixed(2),
+      ...packs,
+      total: dec(packs.option.price ?? 0)
+        .mul(packs.count)
+        .toFixed(2),
       check: !line.quantityGiven || line.confidence !== 'HIGH',
-      limited,
+      limited: packs.count < plan.count,
     }
   })
 }

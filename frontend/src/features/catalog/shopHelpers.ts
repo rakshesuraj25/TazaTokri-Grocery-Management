@@ -22,19 +22,17 @@ export function isCheaperNow(veg: PublicVegetable): boolean {
 export type ShopSortOption = 'name' | 'priceAsc' | 'priceDesc'
 
 /**
- * Client-side sort over loaded catalog items. Unpriced items sort after priced items on price sorts.
+ * Client-side sort over loaded catalog items. What can be bought comes first and what is sold out last; unpriced items
+ * sort after priced items on price sorts.
  */
 export function sortPublicVegetables(
   list: PublicVegetable[],
   sortBy: ShopSortOption,
   getName: (veg: PublicVegetable) => string,
 ): PublicVegetable[] {
-  const copy = [...list]
-  if (sortBy === 'name') {
-    return copy.sort((a, b) => getName(a).localeCompare(getName(b)))
-  }
-
-  return copy.sort((a, b) => {
+  return [...list].sort((a, b) => {
+    if (a.inStock !== b.inStock) return a.inStock ? -1 : 1
+    if (sortBy === 'name') return getName(a).localeCompare(getName(b))
     const aHas = a.pricePerUnit !== null && a.pricePerUnit !== undefined && a.pricePerUnit !== ''
     const bHas = b.pricePerUnit !== null && b.pricePerUnit !== undefined && b.pricePerUnit !== ''
     if (!aHas && !bHas) return getName(a).localeCompare(getName(b))

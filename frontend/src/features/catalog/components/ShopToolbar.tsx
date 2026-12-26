@@ -12,6 +12,8 @@ interface ShopToolbarProps {
   onInStockOnlyChange: (value: boolean) => void
   /** Category names as the server sends them. */
   categories: string[]
+  /** How many vegetables there are in all. */
+  total: number
   favouritesCount: number
   /** How many vegetables went down in price since yesterday. */
   cheaperCount: number
@@ -26,6 +28,7 @@ export function ShopToolbar({
   inStockOnly,
   onInStockOnlyChange,
   categories,
+  total,
   favouritesCount,
   cheaperCount,
 }: ShopToolbarProps) {
@@ -48,7 +51,7 @@ export function ShopToolbar({
       )}
       <CategoryChips
         categories={categories}
-        allLabel={t('common.all')}
+        allLabel={total > 0 ? `${t('common.all')} (${total})` : t('common.all')}
         value={category}
         onChange={onCategoryChange}
       />

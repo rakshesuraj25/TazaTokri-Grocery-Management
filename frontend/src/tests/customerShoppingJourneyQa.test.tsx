@@ -186,7 +186,7 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
     expect(within(catalogEl).getByText('Onion (Kanda)')).toBeInTheDocument()
     expect(within(catalogEl).queryByText('Tomato')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /^all$/i }))
+    await user.click(screen.getByRole('button', { name: /^all \(/i }))
     catalogEl = document.getElementById('shop-catalog')!
     expect(within(catalogEl).getByText('Tomato')).toBeInTheDocument()
   })
@@ -221,7 +221,7 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
 
     // Header cart badge shows 1; open CartDrawer from header button
     const headerEl = document.querySelector('header')!
-    const cartHeaderBtn = within(headerEl).getByRole('button', { name: /cart \(1\)/i })
+    const cartHeaderBtn = within(headerEl).getByRole('link', { name: /cart \(1\)/i })
     await user.click(cartHeaderBtn)
 
     const drawer = await screen.findByRole('dialog')
@@ -237,7 +237,7 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
     await user.click(within(onionCard as HTMLElement).getByRole('button', { name: /^add$/i }))
     await user.click(within(onionCard as HTMLElement).getByRole('button', { name: /increase/i }))
 
-    await user.click(within(headerEl).getByRole('button', { name: /cart \(3\)/i }))
+    await user.click(within(headerEl).getByRole('link', { name: /cart \(3\)/i }))
     const drawerMid = await screen.findByRole('dialog')
     expect(within(drawerMid).getByText('₹260')).toBeInTheDocument()
     expect(within(drawerMid).getByText('₹30')).toBeInTheDocument()
@@ -248,7 +248,7 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
 
     // Increase Onion once more -> subtotal = 20 + 360 = ₹380 (>= ₹300 free delivery -> ₹0 delivery, ₹380 total)
     await user.click(within(onionCard as HTMLElement).getByRole('button', { name: /increase/i }))
-    await user.click(within(headerEl).getByRole('button', { name: /cart \(4\)/i }))
+    await user.click(within(headerEl).getByRole('link', { name: /cart \(4\)/i }))
     const drawerFree = await screen.findByRole('dialog')
     expect(within(drawerFree).getAllByText('₹380').length).toBeGreaterThanOrEqual(2)
     expect(within(drawerFree).getByText('₹0')).toBeInTheDocument()
@@ -260,6 +260,6 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
 
     renderStorefront()
     await waitFor(() => expect(document.getElementById('shop-catalog')).toBeInTheDocument())
-    expect(within(document.querySelector('header')!).getByRole('button', { name: /cart \(4\)/i })).toBeInTheDocument()
+    expect(within(document.querySelector('header')!).getByRole('link', { name: /cart \(4\)/i })).toBeInTheDocument()
   })
 })
