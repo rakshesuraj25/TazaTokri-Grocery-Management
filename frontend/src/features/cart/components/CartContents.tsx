@@ -9,6 +9,7 @@ import { Stepper } from '@/components/Stepper'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { useCartStore } from '@/features/cart/store'
+import { IfUnavailableChoice } from '@/features/orders/components/IfUnavailableChoice'
 import { TogetherSuggestions } from './TogetherSuggestions'
 import {
   MAX_ITEM_COUNT,
@@ -46,6 +47,8 @@ export function CartContents({
   const removeItem = useCartStore((s) => s.removeItem)
   const updateComboCount = useCartStore((s) => s.updateComboCount)
   const removeCombo = useCartStore((s) => s.removeCombo)
+  const ifUnavailable = useCartStore((s) => s.ifUnavailable)
+  const setIfUnavailable = useCartStore((s) => s.setIfUnavailable)
 
   const itemsSubtotal = sumMoney(items.map((i) => mulMoney(i.pricePerUnit, i.count)))
   const combosSubtotal = sumMoney(combos.map((c) => mulMoney(c.sellingPrice, c.count)))
@@ -181,6 +184,12 @@ export function CartContents({
                 )
               })}
             </ul>
+
+            {/* Before the suggestions: they load later and would push these choices away from the finger. */}
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold">{t('ifUnavailable.title')}</h3>
+              <IfUnavailableChoice value={ifUnavailable} onChange={setIfUnavailable} />
+            </div>
 
             <TogetherSuggestions />
           </>

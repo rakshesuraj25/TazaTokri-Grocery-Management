@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   queryOptions,
   useInfiniteQuery,
   useMutation,
@@ -20,7 +21,7 @@ import type {
 export const ordersKeys = {
   all: ['orders'] as const,
   customerList: (page = 0) => [...ordersKeys.all, 'customer', page] as const,
-  customerAll: () => [...ordersKeys.all, 'customer', 'all'] as const,
+  customerAll: (words = '') => [...ordersKeys.all, 'customer', 'all', words] as const,
   customerDetail: (id: number | string) =>
     [...ordersKeys.all, 'customer', 'detail', String(id)] as const,
   staffList: (date?: string, status?: OrderStatus) =>
@@ -38,13 +39,18 @@ export function useCustomerOrders(page = 0, enabled = true) {
   return useQuery({ ...customerOrdersQuery(page), enabled, refetchOnWindowFocus: false })
 }
 
-/** The customer's whole order history, newest first, loaded in parts of 20 while scrolling. */
-export function useCustomerOrderHistory() {
+/**
+ * The customer's whole order history, newest first, loaded in parts of 20 while scrolling. The server looks for
+ * the words in all of it, not only in the parts that are here.
+ */
+export function useCustomerOrderHistory(words = '') {
   return useInfiniteQuery({
-    queryKey: ordersKeys.customerAll(),
-    queryFn: ({ pageParam }) => ordersApi.listCustomerOrders(pageParam),
+    queryKey: ordersKeys.customerAll(words),
+    queryFn: ({ pageParam }) => ordersApi.listCustomerOrders(pageParam, words),
     initialPageParam: 0,
     getNextPageParam: nextPageOf(20),
+    // While a new search is on its way the old list stays, so the page does not jump.
+    placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
   })
 }

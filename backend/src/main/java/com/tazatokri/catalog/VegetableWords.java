@@ -2,6 +2,7 @@ package com.tazatokri.catalog;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -12,7 +13,7 @@ import java.util.Set;
 
 /**
  * The words people use for vegetables: English, Marathi, Hindi, and both languages in English letters.
- * Used to read shopping lists and spoken bills. Rules only, no AI.
+ * Used to read shopping lists and spoken bills, and to search past orders. Rules only, no AI.
  *
  * Every line below is one vegetable. A vegetable in the catalog belongs to a line when one of its own names is
  * on it, so renaming "Brinjal (Vangi)" to "Brinjal" changes nothing here.
@@ -29,46 +30,52 @@ public final class VegetableWords {
 			{ "potato", "potatoes", "batata", "aloo", "alu", "aaloo", "बटाटा", "बटाटे", "आलू" },
 			{ "tomato", "tomatoes", "tamatar", "tamata", "टोमॅटो", "टमाटर" },
 			{ "coriander", "fresh coriander", "coriander leaves", "kothimbir", "kothmir", "dhania", "dhaniya", "hara dhaniya",
-					"कोथिंबीर", "हरा धनिया", "धनिया" },
-			{ "green chilli", "green chili", "chilli", "chili", "mirchi", "mirch", "hari mirch", "hirvi mirchi", "हिरवी मिरची",
-					"मिरची", "हरी मिर्च", "मिर्ची" },
-			{ "ginger", "ale", "aale", "adrak", "adarak", "आले", "आलं", "अदरक" },
+					"cilantro", "कोथिंबीर", "हरा धनिया", "धनिया" },
+			{ "green chilli", "green chili", "green chillies", "chilli", "chili", "chillies", "mirchi", "mirch", "hari mirch",
+					"hirvi mirchi", "हिरवी मिरची", "मिरची", "मिरच्या", "हरी मिर्च", "मिर्ची" },
+			{ "ginger", "ale", "aale", "ala", "adrak", "adarak", "आले", "आलं", "अदरक" },
 			{ "garlic", "lasun", "lasoon", "lehsun", "lahsun", "लसूण", "लहसुन" },
-			{ "lemon", "lime", "limbu", "nimbu", "लिंबू", "नींबू" },
+			{ "lemon", "lime", "limbu", "nimbu", "लिंबू", "नींबू", "निम्बू" },
 			{ "spinach", "palak", "पालक" },
-			{ "fenugreek", "fenugreek leaves", "methi", "मेथी" },
+			{ "fenugreek", "fenugreek leaves", "methi", "मेथी", "मेथीची भाजी" },
 			{ "mint", "mint leaves", "pudina", "पुदिना", "पुदीना" },
-			{ "curry leaves", "kadipatta", "kadi patta", "kadhipatta", "karipatta", "kari patta", "कढीपत्ता", "कड़ी पत्ता",
-					"करी पत्ता" },
-			{ "spring onion", "spring onions", "kanda pat", "kandyachi pat", "paticha kanda", "hara pyaz", "पातीचा कांदा",
-					"कांदा पात", "कांद्याची पात", "हरा प्याज" },
-			{ "amaranth", "math", "chaulai", "lal math", "माठ", "लाल माठ", "चौलाई" },
-			{ "dill leaves", "dill", "shepu", "suva", "soya saag", "शेपू", "सोया साग" },
+			{ "curry leaves", "kadipatta", "kadi patta", "kadhipatta", "karipatta", "kari patta", "meetha neem", "कढीपत्ता",
+					"कड़ी पत्ता", "करी पत्ता", "मीठा नीम" },
+			{ "spring onion", "spring onions", "green onion", "scallion", "kanda pat", "kanda paat", "kandyachi pat",
+					"paticha kanda", "hara pyaz", "hara pyaaz", "hari pyaz", "पातीचा कांदा", "कांदा पात", "कांद्याची पात",
+					"हरा प्याज", "हरी प्याज", "प्याज की पत्ती" },
+			{ "amaranth", "math", "chaulai", "lal math", "tandulja", "माठ", "लाल माठ", "माठाची भाजी", "तांदुळजा", "चौलाई" },
+			{ "dill leaves", "dill", "shepu", "suva", "soya saag", "शेपू", "शेपूची भाजी", "सोया साग", "सोआ", "सुवा" },
 			{ "carrot", "carrots", "gajar", "गाजर" },
-			{ "beetroot", "beet", "beet root", "chukandar", "बीट", "चुकंदर" },
+			{ "beetroot", "beet", "beet root", "chukandar", "बीट", "बीटरूट", "चुकंदर", "चुकन्दर" },
 			{ "radish", "mula", "mooli", "muli", "मुळा", "मूली" },
-			{ "sweet potato", "ratala", "ratale", "shakarkand", "रताळे", "रताळी", "शकरकंद" },
+			{ "sweet potato", "ratala", "ratale", "shakarkand", "रताळे", "रताळी", "शकरकंद", "शकरकन्द" },
 			{ "yam", "elephant foot yam", "suran", "jimikand", "सुरण", "जिमीकंद" },
-			{ "cucumber", "kakdi", "kheera", "khira", "काकडी", "खीरा" },
-			{ "bottle gourd", "dudhi", "dudhi bhopla", "lauki", "ghiya", "दुधी भोपळा", "दुधी", "लौकी" },
+			{ "cucumber", "kakdi", "kheera", "khira", "काकडी", "खीरा", "ककड़ी" },
+			{ "bottle gourd", "dudhi", "dudhi bhopla", "lauki", "ghiya", "दुधी भोपळा", "दुधी", "लौकी", "घीया" },
 			{ "bitter gourd", "karle", "karela", "karli", "कारले", "कारली", "करेला" },
-			{ "ridge gourd", "dodka", "dodke", "turai", "tori", "दोडका", "दोडके", "तोरई", "तुरई" },
+			{ "ridge gourd", "dodka", "dodke", "turai", "tori", "shirale", "दोडका", "दोडके", "शिराळे", "तोरई", "तुरई", "तोरी" },
 			{ "pumpkin", "bhopla", "lal bhopla", "kaddu", "भोपळा", "लाल भोपळा", "कद्दू" },
-			{ "capsicum", "green capsicum", "bell pepper", "dhobli mirchi", "dhobali mirchi", "simla mirch", "shimla mirch",
-					"shimla mirchi", "simla mirchi", "ढोबळी मिरची", "सिमला मिरची", "शिमला मिरची", "शिमला मिर्च" },
-			{ "cabbage", "kobi", "patta gobi", "patta gobhi", "band gobi", "कोबी", "पत्ता गोभी", "पत्ता कोबी" },
+			{ "capsicum", "green capsicum", "bell pepper", "dhobli mirchi", "dhobali mirchi", "bhopli mirchi", "simla mirch",
+					"shimla mirch", "shimla mirchi", "simla mirchi", "ढोबळी मिरची", "भोपळी मिरची", "सिमला मिरची", "शिमला मिरची",
+					"शिमला मिर्च" },
+			{ "cabbage", "kobi", "patta gobi", "patta gobhi", "band gobi", "band gobhi", "pankobi", "कोबी", "पानकोबी", "पत्ता गोभी",
+					"पत्ता कोबी", "बंद गोभी", "बंदगोभी" },
 			{ "cauliflower", "flower", "phool gobi", "phul gobi", "phool gobhi", "phulkobi", "fulkobi", "gobi", "gobhi", "फ्लॉवर",
 					"फुलकोबी", "फूल गोभी", "फूलगोभी", "गोभी" },
 			{ "brinjal", "eggplant", "aubergine", "vangi", "vange", "wangi", "baingan", "baigan", "वांगी", "वांगे", "बैंगन" },
-			{ "okra", "lady finger", "ladies finger", "ladyfinger", "bhendi", "bhindi", "भेंडी", "भिंडी" },
+			{ "okra", "lady finger", "ladies finger", "ladyfinger", "bhendi", "bhindi", "भेंडी", "भेंड्या", "भिंडी",
+					"भिन्डी" },
 			{ "green peas", "peas", "matar", "mutter", "vatana", "watana", "हिरवे मटार", "मटार", "हिरवे वाटाणे", "वाटाणा", "मटर",
 					"हरी मटर" },
-			{ "french beans", "beans", "farasbi", "farsabi", "फरसबी", "फ्रेंच बीन्स" },
+			{ "french beans", "beans", "farasbi", "farsabi", "shravan ghevda", "फरसबी", "श्रावण घेवडा", "फ्रेंच बीन्स", "फरासबीन" },
 			{ "cluster beans", "gavar", "gawar", "guar", "gawar phali", "गवार", "ग्वार फली", "ग्वार" },
 			{ "drumstick", "drumsticks", "shevga", "shevgyachya shenga", "sahjan", "moringa", "शेवगा", "शेवगा शेंग",
-					"शेवग्याच्या शेंगा", "सहजन" },
-			{ "raw banana", "kaccha kela", "kacchi keli", "कच्ची केळी", "कच्चा केला" },
-			{ "sweet corn", "corn", "maka", "makka", "bhutta", "स्वीट कॉर्न", "मका", "मका कणीस", "भुट्टा" },
+					"शेवग्याच्या शेंगा", "सहजन", "मोरिंगा", "मुनगा" },
+			{ "raw banana", "green banana", "plantain", "kaccha kela", "kacchi keli", "कच्ची केळी", "कच्चे केळे", "कच्चा केला",
+					"कच्चे केले" },
+			{ "sweet corn", "corn", "maize", "maka", "makka", "bhutta", "स्वीट कॉर्न", "मका", "मका कणीस", "मक्याचे कणीस", "भुट्टा",
+					"मक्का", "मकई" },
 			{ "ivy gourd", "tondli", "tindora", "kundru", "तोंडली", "कुंदरू" },
 			{ "pointed gourd", "parval", "parwal", "परवल" },
 			{ "snake gourd", "padwal", "padval", "chichinda", "पडवळ", "चिचिंडा" },
@@ -147,6 +154,32 @@ public final class VegetableWords {
 		return lineIn(clean(written)) != null;
 	}
 
+	/**
+	 * Every vegetable the written words can mean, to look something up: "gourd" gives all gourds, and the first letters
+	 * are enough ("bhin" gives Okra). A word we know is taken as it is: "chuka" does not give "chukandar". Only when
+	 * nothing fits, a spelling that sounds almost the same counts too.
+	 */
+	public static List<Vegetable> search(String written, List<Vegetable> catalog) {
+		String text = clean(written);
+		if (text.isEmpty()) return List.of();
+		Integer line = lineIn(text);
+		String[] words = text.split(" ");
+		List<Vegetable> found = catalog.stream()
+				.filter(v -> (line != null && lines(v).contains(line))
+						|| allNames(v).stream().anyMatch(name -> hasWords(name, words, line != null)))
+				.toList();
+		if (line != null || !found.isEmpty()) return found;
+		return closest(written, catalog, catalog.size()).stream().filter(g -> g.score() >= SURE_FROM).map(Guess::vegetable)
+				.toList();
+	}
+
+	/** True when every written word is in the name, complete or (unless whole words are asked for) only its beginning. */
+	private static boolean hasWords(String name, String[] written, boolean whole) {
+		List<String> inName = List.of(name.split(" "));
+		return Arrays.stream(written)
+				.allMatch(word -> inName.stream().anyMatch(part -> whole ? part.equals(word) : part.startsWith(word)));
+	}
+
 	/** The nearest vegetables for a word we could not read, best first: "alo" gives Potato. */
 	public static List<Guess> closest(String written, List<Vegetable> catalog, int max) {
 		String text = clean(written).replaceAll("\\d+", " ").trim();
@@ -158,11 +191,9 @@ public final class VegetableWords {
 		}
 		List<Guess> guesses = new ArrayList<>();
 		for (Vegetable v : catalog) {
-			Set<String> names = new LinkedHashSet<>(ownNames(v));
-			for (int line : lines(v)) names.addAll(List.of(WORDS[line]));
 			double best = 0;
-			for (String name : names) {
-				String target = sound(clean(name));
+			for (String name : allNames(v)) {
+				String target = sound(name);
 				if (target.length() < 2) continue;
 				for (String part : parts) best = Math.max(best, likeness(part, target));
 			}
@@ -201,6 +232,15 @@ public final class VegetableWords {
 		}
 		// "Capsicum (Green)" and "Brinjal (Vangi)" are both on one line only; keep the one of the main name.
 		return found.size() > 1 ? Set.of(found.iterator().next()) : found;
+	}
+
+	/** What the shop calls it, and the everyday words for it. */
+	private static Set<String> allNames(Vegetable v) {
+		Set<String> names = ownNames(v);
+		for (int line : lines(v)) {
+			for (String word : WORDS[line]) names.add(clean(word));
+		}
+		return names;
 	}
 
 	private static Set<String> ownNames(Vegetable v) {
