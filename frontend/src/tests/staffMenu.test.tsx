@@ -3,11 +3,13 @@ import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { render, renderHook, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import i18n from '@/i18n'
 import { StaffMenu } from '@/components/layout/StaffMenu'
 import { findOpenPage, searchStaffPages, useStaffNav } from '@/components/layout/staffNav'
 import { useAuthStore } from '@/features/auth/store'
+import { waitingWorkKey } from '@/features/orders/waitingWork'
 
 const signIn = (role: 'OWNER' | 'STAFF') =>
   useAuthStore.setState({
@@ -18,13 +20,18 @@ function Address() {
   return <p data-testid="address">{useLocation().pathname}</p>
 }
 
-const renderMenu = (at = '/staff/orders') =>
-  render(
-    <MemoryRouter initialEntries={[at]}>
-      <StaffMenu />
-      <Address />
-    </MemoryRouter>,
+const renderMenu = (at = '/staff/orders') => {
+  const client = new QueryClient()
+  client.setQueryData(waitingWorkKey, {})
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[at]}>
+        <StaffMenu />
+        <Address />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
+}
 
 const pagesNow = () => renderHook(() => useStaffNav()).result.current.pages
 

@@ -50,6 +50,7 @@ import { OrderPlacedNote } from '../components/OrderPlacedNote'
 import { OrderStatusStepper } from '../components/OrderStatusStepper'
 import { PendingPaymentCard } from '../components/PendingPaymentCard'
 import { DeliveryCodeCard } from '../components/DeliveryCodeCard'
+import { KeepFreshCard } from '../components/KeepFreshCard'
 import { AlertsCard } from '@/features/push/components/AlertsCard'
 import { ReportProblemCard } from '@/features/complaints/components/ReportProblemCard'
 
@@ -375,9 +376,9 @@ export default function CustomerOrderDetailPage() {
             icon={<ShoppingBasket className="text-primary" aria-hidden />}
           >
             <ul className="grid grid-cols-1 gap-x-8 xl:grid-cols-2">
-              {order.items.map((item) => (
+              {order.items.map((item, index) => (
                 <li
-                  key={String(item.vegetableId)}
+                  key={`${item.vegetableId}-${index}`}
                   className="border-border/70 flex items-center gap-3 border-t py-2.5 text-sm"
                 >
                   <VegetableImage
@@ -410,6 +411,8 @@ export default function CustomerOrderDetailPage() {
               ))}
             </ul>
           </Panel>
+
+          <KeepFreshCard order={order} />
         </div>
 
         <div className="min-w-0 space-y-4">

@@ -111,7 +111,7 @@ public class ReportService {
 		List<DailyReport.QtyLine> wastage = movements.wastageBetween(from, to).stream()
 				.map(w -> new DailyReport.QtyLine(w.getVegetableId(), w.getName(), w.getQty().negate())).toList();
 
-		List<Vegetable> activeVegetables = vegetables.findByActiveTrueOrderByNameEnAsc();
+		List<Vegetable> activeVegetables = vegetables.findSoldHere();
 		Map<Long, BigDecimal> stockById = new HashMap<>();
 		if (!activeVegetables.isEmpty()) {
 			movements.stockForVegetables(activeVegetables.stream().map(Vegetable::getId).toList())
@@ -140,7 +140,7 @@ public class ReportService {
 		LocalDateTime periodStart = resolvedFrom.atStartOfDay();
 		LocalDateTime periodEnd = resolvedTo.plusDays(1).atStartOfDay();
 
-		List<Vegetable> activeVegetables = vegetables.findByActiveTrueOrderByNameEnAsc();
+		List<Vegetable> activeVegetables = vegetables.findSoldHere();
 		List<Long> vegIds = activeVegetables.stream().map(Vegetable::getId).toList();
 
 		Map<Long, BigDecimal> stockById = new HashMap<>();

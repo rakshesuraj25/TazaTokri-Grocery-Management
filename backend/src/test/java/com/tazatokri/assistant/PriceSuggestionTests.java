@@ -93,7 +93,7 @@ class PriceSuggestionTests {
 		when(settings.findById(1L)).thenReturn(Optional.empty());
 		when(days.findBySuggestionDate(TODAY)).thenAnswer(i -> Optional.ofNullable(saved));
 		when(days.save(any())).thenAnswer(i -> saved = i.getArgument(0));
-		when(vegetables.findByActiveTrueOrderByNameEnAsc()).thenReturn(List.of(methi, onion));
+		when(vegetables.findSoldHere()).thenReturn(List.of(methi, onion));
 		when(mandi.findDates()).thenReturn(List.of(TODAY.minusDays(1)));
 		when(mandi.findByPriceDateIn(any())).thenReturn(List.of(row(TODAY.minusDays(1), "APMC Pune", "Onion", "1900"),
 				row(TODAY.minusDays(1), "APMC Pune", "Methi(Leaves)", "1500")));

@@ -265,7 +265,7 @@ public class PriceSuggestionService {
 
 	private List<Line> lines(Settings s, List<MandiPrice> rows, Map<Long, Choice> ai, List<NoCost> noCost) {
 		LocalDate today = LocalDate.now(clock);
-		List<Vegetable> shop = vegetables.findByActiveTrueOrderByNameEnAsc();
+		List<Vegetable> shop = vegetables.findSoldHere();
 		if (shop.isEmpty()) return List.of();
 		List<Long> ids = shop.stream().map(Vegetable::getId).toList();
 		Map<Long, CityPrices.Price> market = CityPrices.forCity(s.city(), rows, shop);

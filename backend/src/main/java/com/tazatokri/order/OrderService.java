@@ -11,11 +11,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.tazatokri.catalog.Vegetable;
 import com.tazatokri.catalog.VegetableRepository;
 import com.tazatokri.catalog.VegetableUnit;
+import com.tazatokri.catalog.VegetableWords;
 import com.tazatokri.combo.Combo;
 import com.tazatokri.combo.ComboItem;
 import com.tazatokri.combo.ComboRepository;
@@ -44,6 +48,13 @@ import com.tazatokri.user.UserRepository;
 
 @Service
 public class OrderService {
+
+    /** Longer than any vegetable name; the rest of a pasted text is not searched. */
+    private static final int MAX_SEARCH_LENGTH = 60;
+    /** "504", "#504" or "५०४". */
+    private static final Pattern ORDER_NUMBER = Pattern.compile("[0-9०-९]{1,18}");
+    /** Nothing but digits, such as "504" or "#५०४": always an order, never a vegetable with a digit in its name. */
+    private static final Pattern ONLY_A_NUMBER = Pattern.compile("\\s*#?\\s*[0-9०-९]+\\s*");
 
     private final CustomerOrderRepository orders;
     private final UserRepository users;
@@ -475,16 +486,18 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public List<OrderResponse> list(String customerPhone, int page) {
+        return list(customerPhone, page, null);
+    }
+
+    /** The customer's own orders, newest first. With words: only the ones with that vegetable or order number. */
+    @Transactional(readOnly = true)
+    public List<OrderResponse> list(String customerPhone, int page, String words) {
 
         Long customerId = users.findByPhone(customerPhone)
                 .orElseThrow(() -> new BadRequestException("Unknown user"))
                 .getId();
 
-        int safePage = Math.max(0, page);
-        List<Long> ids = orders.findIdsByCustomerId(
-                customerId,
-                PageRequest.of(safePage, 20)
-        ).getContent();
+        List<Long> ids = findIds(customerId, words, PageRequest.of(Math.max(0, page), 20));
 
         if (ids.isEmpty()) {
             return List.of();
@@ -498,6 +511,24 @@ public class OrderService {
                 .filter(java.util.Objects::nonNull)
                 .map(o -> OrderResponse.from(o, true))
                 .toList();
+    }
+
+    private List<Long> findIds(Long customerId, String words, Pageable page) {
+        if (words == null || words.isBlank()) {
+            return orders.findIdsByCustomerId(customerId, page).getContent();
+        }
+        String text = words.length() > MAX_SEARCH_LENGTH ? words.substring(0, MAX_SEARCH_LENGTH) : words;
+        if (!ONLY_A_NUMBER.matcher(text).matches()) {
+            List<Long> meant = VegetableWords.search(text, vegetables.findAll()).stream().map(Vegetable::getId).toList();
+            if (!meant.isEmpty()) {
+                return orders.findIdsWithVegetables(customerId, meant, page);
+            }
+        }
+        Matcher number = ORDER_NUMBER.matcher(text);
+        // parseLong reads both kinds of digits, so the database always gets 504.
+        return number.find()
+                ? orders.findIdsByNumberLike(customerId, Long.parseLong(number.group()) + "%", page)
+                : List.of();
     }
 
     @Transactional

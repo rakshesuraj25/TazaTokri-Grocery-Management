@@ -53,6 +53,14 @@ public class AccountController {
         return accountSecurityService.updateOwnerPhoneDirect(auth.getName(), request);
     }
 
+    /** Everybody can choose a picture; customers and the owner can also change their own name. */
+    @PutMapping("/profile")
+    public UserResponse updateProfile(
+            @Valid @RequestBody AccountSecurityService.UpdateProfileRequest request,
+            Authentication auth) {
+        return accountSecurityService.updateProfile(auth.getName(), request);
+    }
+
     @PostMapping("/email/request-verification")
     public AccountSecurityService.VerificationChallengeResponse requestEmailVerification(
             @Valid @RequestBody AccountSecurityService.ChangeEmailRequest request,

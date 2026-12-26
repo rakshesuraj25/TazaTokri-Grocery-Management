@@ -156,6 +156,7 @@ export const router = createBrowserRouter([
           { path: '/staff/categories', element: wrap(<CategoriesPage />) },
           { path: '/staff/purchases', element: wrap(<PurchasesPage />) },
           { path: '/staff/purchases/new', element: wrap(<NewPurchasePage />) },
+          { path: '/staff/profile', element: wrap(<AccountPage />) },
           // Owner-only (UX guard; server enforces)
           {
             element: <RouteGuard requiredRoles={['OWNER']} />,
@@ -194,7 +195,10 @@ export const router = createBrowserRouter([
     children: [
       {
         element: wrap(<DeliveryLayout />),
-        children: [{ path: '/delivery', element: wrap(<DeliveryOrdersPage />) }],
+        children: [
+          { path: '/delivery', element: wrap(<DeliveryOrdersPage />) },
+          { path: '/delivery/profile', element: wrap(<AccountPage />) },
+        ],
       },
     ],
   },

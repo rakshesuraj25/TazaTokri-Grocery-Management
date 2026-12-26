@@ -43,7 +43,16 @@ public class RiderOperationsService {
             long deliveredToday,
             long failedToday,
             BigDecimal cashCollectedToday,
-            BigDecimal cashToHandOver) {}
+            BigDecimal cashToHandOver,
+            List<FinishedDrop> finished) {}
+
+    /** One finished delivery, so the rider can check the cash order by order. No customer data. */
+    public record FinishedDrop(
+            Long orderId,
+            boolean delivered,
+            LocalDateTime finishedAt,
+            BigDecimal cash,
+            String failureReason) {}
 
     private final UserRepository users;
     private final DeliveryAttemptRepository attempts;
@@ -74,13 +83,23 @@ public class RiderOperationsService {
         User me = users.findByPhone(phone)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         LocalDateTime startOfToday = LocalDate.now(clock).atStartOfDay();
-        long delivered = attempts.countByDeliveryUserIdAndStatusAndFinishedAtGreaterThanEqual(
-                me.getId(), DeliveryStatus.DELIVERED, startOfToday);
-        long failed = attempts.countByDeliveryUserIdAndStatusAndFinishedAtGreaterThanEqual(
-                me.getId(), DeliveryStatus.FAILED, startOfToday);
-        BigDecimal collectedToday = scale(payments.sumCashCollectedByRiderSince(me.getId(), startOfToday));
+        Map<Long, BigDecimal> cash = new HashMap<>();
+        payments.cashByOrderOfRiderSince(me.getId(), startOfToday)
+                .forEach(row -> cash.put(row.getOrderId(), scale(row.getTotal())));
+        List<FinishedDrop> finished = attempts
+                .findByDeliveryUserIdAndStatusInAndFinishedAtGreaterThanEqualOrderByFinishedAtDesc(
+                        me.getId(), List.of(DeliveryStatus.DELIVERED, DeliveryStatus.FAILED), startOfToday)
+                .stream()
+                .map(a -> {
+                    boolean delivered = a.getStatus() == DeliveryStatus.DELIVERED;
+                    return new FinishedDrop(a.getOrderId(), delivered, a.getFinishedAt(),
+                            delivered ? cash.getOrDefault(a.getOrderId(), zero()) : zero(), a.getFailureReason());
+                })
+                .toList();
+        long delivered = finished.stream().filter(FinishedDrop::delivered).count();
+        BigDecimal collectedToday = cash.values().stream().reduce(zero(), BigDecimal::add);
         BigDecimal toHandOver = scale(payments.sumUnsettledCashByRider(me.getId()));
-        return new RiderDayDto(delivered, failed, collectedToday, toHandOver);
+        return new RiderDayDto(delivered, finished.size() - delivered, collectedToday, toHandOver, finished);
     }
 
     @Transactional(readOnly = true)

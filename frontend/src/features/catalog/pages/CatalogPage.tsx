@@ -24,7 +24,7 @@ import { CatalogToolbar, type CatalogStatusFilter } from '../components/CatalogT
 import { CatalogCardsGrid } from '../components/CatalogCardsGrid'
 import { CatalogImportDialog } from '../components/CatalogImportDialog'
 import { QuickPriceDialog, type QuickPriceTarget } from '../components/QuickPriceDialog'
-import { deriveProductVisibility } from '../visibility'
+import { deriveProductVisibility, isNotSoldYet } from '../visibility'
 import { matchesVegetableSearch } from '../shopHelpers'
 import type { SeedCatalogSummary } from '../defaultCatalog'
 import type { StaffCatalogItem } from '../types'
@@ -97,7 +97,10 @@ export default function CatalogPage() {
         })
         if (vis.code !== 'HIDDEN_STOCKED') return false
       }
-      if (statusFilter === 'out' && dec(staffItem?.stock ?? '0').gt(0)) return false
+      if (statusFilter === 'out') {
+        if (dec(staffItem?.stock ?? '0').gt(0) || (staffItem && isNotSoldYet(staffItem)))
+          return false
+      }
       if (statusFilter === 'noprice' && staffItem?.pricePerUnit !== null) return false
       return matchesVegetableSearch(v, search)
     })

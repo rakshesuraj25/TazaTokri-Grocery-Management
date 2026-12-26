@@ -9,9 +9,11 @@ import { CustomerAccountOnly } from '@/features/auth/components/CustomerAccountO
 import { GreetingBand } from '@/features/auth/components/Greeting'
 import { WorkHomeLink } from '@/features/auth/components/WorkHomeLink'
 import { greetingFor } from '@/features/auth/greeting'
+import { accountApi } from '@/features/auth/api'
 import { useAuthStore } from '@/features/auth/store'
 import type { Role } from '@/features/auth/types'
 import { flyToCart, useFlights } from '@/features/cart/flights'
+import { loyaltyApi } from '@/features/loyalty/api'
 import { ordersApi } from '@/features/orders/api'
 import { usersApi } from '@/features/users/api'
 import AccountPage from '@/features/users/pages/AccountPage'
@@ -21,6 +23,8 @@ const signIn = (...roles: Role[]) =>
   useAuthStore.setState({
     user: roles.length ? { userId: 1, fullName: 'Test Person', phone: '9000000000', roles } : null,
   })
+
+const INDIA = 'Asia/Kolkata'
 
 /** The given time in India. */
 const india = (time: string) => new Date(`2026-12-26T${time}:00+05:30`)
@@ -37,20 +41,35 @@ describe('greeting by the time of day', () => {
     ['12:00', 'afternoon'],
     ['16:59', 'afternoon'],
     ['17:00', 'evening'],
-    ['02:59', 'evening'],
+    ['20:59', 'evening'],
+    ['21:00', 'night'],
+    ['02:59', 'night'],
   ])('at %s in India it is %s', (time, part) => {
     expect(dayPart(india(time))).toBe(part)
   })
 
   it('uses the first name, in every language, and works for guests', async () => {
     const morning = india('08:00')
-    expect(greetingFor(i18n.t, ' Test  Person ', morning)).toBe('Good morning, Test')
-    expect(greetingFor(i18n.t, null, morning)).toBe('Good morning')
+    const greet = (name: string | null, time = morning) => greetingFor(i18n.t, name, time, INDIA)
+    expect(greet(' Test  Person ')).toBe('Good morning, Test')
+    expect(greet(null)).toBe('Good morning')
+    expect(greet('Test', india('22:15'))).toBe('Good night, Test')
     for (const lang of ['mr', 'hi']) {
       await i18n.changeLanguage(lang)
-      expect(greetingFor(i18n.t, 'Test', morning)).toMatch(/Test/)
-      expect(greetingFor(i18n.t, 'Test', morning)).not.toMatch(/Good|greeting/)
+      const texts = ['08:00', '13:00', '18:00', '23:00'].map((time) => greet('Test', india(time)))
+      expect(new Set(texts).size).toBe(4)
+      for (const text of texts) {
+        expect(text).toMatch(/Test/)
+        expect(text).not.toMatch(/Good|greeting/)
+      }
     }
+  })
+
+  it("follows the person's own clock, also outside India", () => {
+    const moment = india('08:00')
+    expect(greetingFor(i18n.t, 'Test', moment, INDIA)).toBe('Good morning, Test')
+    expect(greetingFor(i18n.t, 'Test', moment, 'America/New_York')).toBe('Good night, Test')
+    expect(greetingFor(i18n.t, 'Test', moment, 'Australia/Sydney')).toBe('Good afternoon, Test')
   })
 
   it('keeps the page name as the heading, for screen readers', () => {
@@ -104,13 +123,15 @@ describe('people who work here, inside the shop', () => {
 })
 
 describe('the account page', () => {
-  const open = (role: Role) => {
+  const open = (role: Role, path = '/shop/account') => {
     signIn(role)
     const orders = vi.spyOn(ordersApi, 'listCustomerOrders').mockResolvedValue([])
     const addresses = vi.spyOn(usersApi, 'listAddresses').mockResolvedValue([])
+    vi.spyOn(loyaltyApi, 'getMyLoyalty').mockRejectedValue(new Error('off'))
+    vi.spyOn(accountApi, 'getProfile').mockRejectedValue(new Error('off'))
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[path]}>
           <AccountPage />
         </MemoryRouter>
       </QueryClientProvider>,
@@ -126,6 +147,7 @@ describe('the account page', () => {
     expect(screen.getByTestId('work-home-link')).toHaveAttribute('href', '/staff/dashboard')
     expect(screen.queryByRole('heading', { name: i18n.t('addresses.title') })).toBeNull()
     expect(screen.getByRole('heading', { name: i18n.t('account.securityTitle') })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Change your name' })).toBeVisible()
   })
 
   it('shows customers their orders and addresses', () => {
@@ -133,6 +155,18 @@ describe('the account page', () => {
     expect(orders).toHaveBeenCalled()
     expect(addresses).toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: i18n.t('addresses.title') })).toBeVisible()
+    expect(screen.queryByTestId('work-home-link')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Change your name' })).toBeVisible()
+  })
+
+  it.each([
+    ['STAFF', '/staff/profile'],
+    ['DELIVERY', '/delivery/profile'],
+  ] as const)('opens inside the work area of %s, whose name the owner gives', (role, path) => {
+    open(role, path)
+    expect(screen.getByRole('heading', { name: 'Test Person' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Change your name' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Choose your picture' })).toBeVisible()
     expect(screen.queryByTestId('work-home-link')).toBeNull()
   })
 })

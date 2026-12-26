@@ -16,21 +16,25 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]', className)}
+    className={cn(
+      'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]',
+      className,
+    )}
     {...props}
   />
 ))
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName
 
 const sheetVariants = cva(
-  'bg-card text-card-foreground fixed z-50 flex flex-col gap-4 p-5 shadow-lg transition-transform duration-200 ease-out',
+  'bg-card text-card-foreground fixed z-50 flex flex-col gap-4 p-5 shadow-lg data-[state=open]:animate-slide-in data-[state=closed]:animate-slide-out',
   {
     variants: {
       side: {
-        top: 'inset-x-0 top-0 border-b rounded-b-2xl max-h-[85vh] overflow-y-auto',
-        bottom: 'inset-x-0 bottom-0 border-t rounded-t-2xl max-h-[85vh] overflow-y-auto',
-        left: 'inset-y-0 left-0 h-full w-4/5 max-w-sm border-r overflow-y-auto',
-        right: 'inset-y-0 right-0 h-full w-4/5 max-w-md border-l overflow-y-auto',
+        top: '[--from-y:-100%] inset-x-0 top-0 border-b rounded-b-2xl max-h-[85vh] overflow-y-auto',
+        bottom:
+          '[--from-y:100%] inset-x-0 bottom-0 border-t rounded-t-2xl max-h-[85vh] overflow-y-auto',
+        left: '[--from-x:-100%] inset-y-0 left-0 h-full w-4/5 max-w-sm border-r overflow-y-auto',
+        right: '[--from-x:100%] inset-y-0 right-0 h-full w-4/5 max-w-md border-l overflow-y-auto',
       },
     },
     defaultVariants: { side: 'bottom' },

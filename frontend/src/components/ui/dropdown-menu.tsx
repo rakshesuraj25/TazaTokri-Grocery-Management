@@ -18,7 +18,7 @@ const DropdownMenuContent = React.forwardRef<
       sideOffset={sideOffset}
       align={align}
       className={cn(
-        'bg-popover text-popover-foreground border-border z-50 min-w-48 overflow-hidden rounded-xl border p-1 shadow-[var(--shadow-floating)]',
+        'data-[state=open]:animate-grow-in bg-popover text-popover-foreground border-border z-50 min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-xl border p-1 shadow-[var(--shadow-floating)]',
         className,
       )}
       {...props}

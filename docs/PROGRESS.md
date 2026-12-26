@@ -4,7 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 26 December 2026
-**Live:** `qa-tidb` at `ecfa388` (release PRs #67 and #69). Phase 13 waits on `main` for its release.
+**Live:** `qa-tidb` at `8a2dfc6` (release PR #71). Phase 14 waits for a release; it adds one database column (`V30`).
 **Database:** Flyway at `V29` live (`V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -26,7 +26,8 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 10 | Fast and offline: list kept in memory, counter billing without internet | ✅ Done, live |
 | 11 | Smarter buying: weekday and festival forecast, price effect, bill photo score, AI test | ✅ Done, live |
 | 12 | Code quality: smaller delivery files, API documents, MySQL tests on the PC, updated libraries | ✅ Done, live |
-| 13 | Colour, welcome and the whole market: section colours, greeting, rate board, 76 vegetables with photos | 🟡 Done, waits for release |
+| 13 | Colour, welcome and the whole market: section colours, greeting, rate board, 76 vegetables with photos | ✅ Done, live |
+| 14 | A place for everyone: profiles, the team, waiting work, natural movement, cheaper now, fresh tips | 🟡 Done, waits for release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -274,7 +275,7 @@ Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
 - **SQL Server practice** is on its own branch, `practice-sql-server`, and is never merged: all 55 tables, sample data
   and the MySQL-only queries, started with one script. The app itself does not run on it.
 
-## Phase 13 — Colour, welcome and the whole market 🟡 waits for release
+## Phase 13 — Colour, welcome and the whole market ✅ live
 
 From the owner's 20 points of 25 December 2026. No price, cash, refund or stock rule changed; no database change.
 
@@ -299,13 +300,59 @@ From the owner's 20 points of 25 December 2026. No price, cash, refund or stock 
 - **Light and dark** is one button. Without a choice the app still follows the phone.
 - Pack sizes on the shop's cards are translated ("1 जुडी", "500 ग्रॅम").
 
-**After the release, for the owner:** press *Add missing vegetables*, set prices and stock, and replace the free photos
-with the shop's own whenever possible.
+**In the live catalog since 26 December 2026:** all 76 vegetables. The 37 new ones have no price and no stock, so customers
+do not see them yet; the 39 old ones were compared before and after and did not change.
+
+**Left for the owner:** set prices and stock for the new vegetables the shop really sells, and replace the free photos with
+the shop's own whenever possible.
+
+## Phase 14 — A place for everyone 🟡 waits for release
+
+From the owner's 9 points of 26 December 2026. No price, cash, refund or stock rule changed. One new database column
+(`V30`: `users.avatar`, the picture a person chose).
+
+- **Greeting** follows the clock of the phone: morning, afternoon, evening and night, with the person's first name.
+- **Profile for everyone:** name, a vegetable as picture, password, and for customers their addresses. Owner and staff open
+  it from the menu, riders from their page. The owner's own name replaces "TazaTokri Owner" in the greeting and on bills.
+- **Team page (owner):** everybody who works here, with their roles. The owner changes a name or a role, and switches a
+  login off when somebody leaves; it stops at once. A rider who still has cash cannot lose the rider role. People who
+  work here can no longer delete their own account, because bills and cash belong to it.
+- **Waiting work:** red numbers in the menu and a line at the top of *Quick Sale* show what waits: orders,
+  packed orders without a rider, complaints and, for the owner, forgotten passwords.
+- **Rider page:** the day's finished orders, the cash to give the shop, and one route through all stops.
+- **Natural movement:** *Shop by category* shows every vegetable of a category in a loop, the photo flies to the cart in a
+  curve, leaves fall when an order is placed, and the scooter rides while an order is on its way. Nothing moves for people
+  who asked their phone for less movement.
+- **New signs:** one basket drawing for the logo, the app icon, the phone alerts and the browser tab.
+- **Rate board** fills every screen: TV, laptop and tablet turn pages with letters as big as possible, a phone gets a list.
+- **Cheaper now:** a yellow sign and the old price crossed out when a price is at least 5% lower than a day ago, in the
+  shop, on the rate board and on the poster. A price typed wrong and corrected on the same day does not count.
+- **Delivery day in the cart**, before checkout. **"How to keep them fresh"** on a delivered order, for four days, only for
+  what was bought.
+- **Without internet** the app keeps its letters (fonts) too.
+- **Small phones:** the buttons of a page go to a second row when they do not fit, instead of hiding at the edge; on the
+  smallest phones (below 360 px) the three languages become one short list. Short messages use the shop's own colours.
+- **Checked:** every page of every role in seven screen sizes and three languages, in the dark theme on a phone and a PC,
+  and all 82 pop-up windows one by one.
+
+## Small helps for customers 🟡 waits for release
+
+Two wishes after phase 13. No price, cash, refund or stock rule changed; no database change.
+
+- **"If a vegetable runs out" is asked in the cart**, with the same three choices and the same words as at checkout. The
+  answer stays with the cart, and checkout then shows only the answer, with *Change*. Anyone who did not choose in the
+  cart is still asked at checkout. Without any choice the vegetable is left out, as before.
+- **Search in *My Orders*:** a vegetable in English, Marathi or Hindi (everyday words and small spelling mistakes too) or
+  an order number. The server looks through all orders of that customer, also the ones not on the screen yet, and never
+  through somebody else's. The vegetable that was looked for stands first on the card.
+- **One word list for both:** the server learned about 50 everyday words that only the shop's search knew ("मिरच्या",
+  "band gobhi"). Pasted shopping lists and spoken bills understand them now too.
 
 ## Release history (recent)
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #71 | `8a2dfc6` | Phase 13: section colours, greeting, rate board, 76 vegetables, last labels in three languages (#70); no database change |
 | #69 | `ecfa388` | Backend build uses Google's copy when Maven Central refuses Render (#68); this finished release #67 |
 | #67 | `94a0be1` | Phases 7 to 12 (#61–#66); `V25`–`V29`. Website live at once, backend with #69 |
 | #60 | `9a4cbfc` | Daily price suggestions (#59) and the assistant's market fix; `V24` |

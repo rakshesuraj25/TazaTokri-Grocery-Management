@@ -64,12 +64,17 @@ export function Tile({
   const content = (
     <>
       <span className="text-muted-foreground block text-xs leading-snug break-words">{label}</span>
-      <span className={cn('money-num font-display block text-base font-bold', TILE_TONE[tone])}>
+      <span
+        className={cn(
+          'money-num font-display block text-sm font-bold @[6.75rem]:text-base',
+          TILE_TONE[tone],
+        )}
+      >
         {value}
       </span>
     </>
   )
-  const box = 'flex flex-col justify-between gap-1 rounded-lg border p-2.5'
+  const box = '@container flex flex-col justify-between gap-1 rounded-lg border p-2.5'
   return to ? (
     <Link
       to={to}

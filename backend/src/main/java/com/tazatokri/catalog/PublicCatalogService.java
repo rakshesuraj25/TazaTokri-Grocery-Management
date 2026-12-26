@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +53,30 @@ public class PublicCatalogService {
         this.clock = clock;
     }
 
+    /** A price that fell less than this is not worth a "cheaper now" sign. */
+    private static final BigDecimal WORTH_A_SIGN = new BigDecimal("0.95");
+
+    /**
+     * What a vegetable cost a day ago, only where that was clearly more than now. A mistake that was corrected on the
+     * same day never shows, because the price of a day ago was right.
+     */
+    private Map<Long, BigDecimal> pricesBefore(List<VegetablePrice> current) {
+        LocalDateTime aDayAgo = LocalDateTime.now(clock.withZone(DeliveryRules.IST)).minusDays(1);
+        Map<Long, BigDecimal> changed = new HashMap<>();
+        for (VegetablePrice p : current) {
+            if (!p.getCreatedAt().isBefore(aDayAgo)) changed.put(p.getVegetable().getId(), p.getPricePerUnit());
+        }
+        if (changed.isEmpty()) return Map.of();
+        Map<Long, BigDecimal> before = new HashMap<>();
+        for (VegetablePrice old : prices.findPricesAt(changed.keySet(), aDayAgo)) {
+            Long id = old.getVegetable().getId();
+            if (changed.get(id).compareTo(old.getPricePerUnit().multiply(WORTH_A_SIGN)) <= 0) {
+                before.put(id, old.getPricePerUnit());
+            }
+        }
+        return before;
+    }
+
     private Set<Long> arrivedToday() {
         return purchases == null ? Set.of()
                 : purchases.findVegetableIdsBoughtOn(LocalDate.now(clock.withZone(DeliveryRules.IST)));
@@ -70,10 +95,12 @@ public class PublicCatalogService {
         }
 
         // 1 query: current price of every vegetable
+        List<VegetablePrice> current = prices.findAllCurrent();
         Map<Long, BigDecimal> priceById = new HashMap<>();
-        for (VegetablePrice p : prices.findAllCurrent()) {
+        for (VegetablePrice p : current) {
             priceById.put(p.getVegetable().getId(), p.getPricePerUnit());
         }
+        Map<Long, BigDecimal> before = pricesBefore(current);
 
         // 1 query: stock for these vegetables
         Map<Long, BigDecimal> stockById = new HashMap<>();
@@ -86,11 +113,12 @@ public class PublicCatalogService {
                 .filter(v -> priceById.containsKey(v.getId()))
                 .map(v -> toResponse(v, priceById.get(v.getId()),
                         reserve.online(v.getBaseUnit(), stockById.getOrDefault(v.getId(), BigDecimal.ZERO)),
-                        arrived.contains(v.getId())))
+                        arrived.contains(v.getId()), before.get(v.getId())))
                 .toList();
     }
 
-    private PublicVegetableResponse toResponse(Vegetable v, BigDecimal price, BigDecimal stock, boolean arrived) {
+    private PublicVegetableResponse toResponse(Vegetable v, BigDecimal price, BigDecimal stock, boolean arrived,
+                                               BigDecimal priceBefore) {
         List<PublicVegetableResponse.Option> options = v.getUnits().stream()
                 .filter(VegetableUnit::isActive)
                 .map(u -> new PublicVegetableResponse.Option(u.getId(), u.getLabel(),
@@ -103,6 +131,7 @@ public class PublicCatalogService {
         BigDecimal availableStock = inStock ? stock : BigDecimal.ZERO;
         String category = v.getCategory().getName();
         return new PublicVegetableResponse(v.getId(), v.getNameEn(), v.getNameMr(), v.getNameHi(),
-                v.getImageUrl(), category, v.getBaseUnit(), price, inStock, availableStock, inStock && arrived, options);
+                v.getImageUrl(), category, v.getBaseUnit(), price, inStock, availableStock, inStock && arrived,
+                priceBefore, options);
     }
 }

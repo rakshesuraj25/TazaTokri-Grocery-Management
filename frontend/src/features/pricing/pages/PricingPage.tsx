@@ -29,6 +29,7 @@ import { PriceLine } from '@/features/catalog/components/PriceLine'
 import { useStaffCatalog } from '@/features/catalog/hooks'
 import { matchesVegetableSearch } from '@/features/catalog/shopHelpers'
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { isNotSoldYet } from '@/features/catalog/visibility'
 import { useShowMore } from '@/hooks/useShowMore'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
@@ -61,6 +62,11 @@ export default function PricingPage() {
   const categories = useMemo(() => Array.from(new Set(items.map((item) => item.category))), [items])
   const priced = useMemo(() => items.filter(hasPrice).length, [items])
   const unpriced = items.length - priced
+  // In the shop but without a price: nobody can buy it. A new name without stock can wait.
+  const cannotBeSold = useMemo(
+    () => items.some((item) => !hasPrice(item) && !isNotSoldYet(item)),
+    [items],
+  )
 
   const filtered = useMemo(
     () =>
@@ -131,7 +137,7 @@ export default function PricingPage() {
             <Stat
               label={t('pricing.priceNotSet')}
               value={unpriced}
-              tone={unpriced > 0 ? 'danger' : 'neutral'}
+              tone={cannotBeSold ? 'danger' : 'neutral'}
               icon={<CircleDashed />}
               active={priceFilter === 'unset'}
               onClick={() => togglePriceFilter('unset')}

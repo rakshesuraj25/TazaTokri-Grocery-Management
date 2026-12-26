@@ -212,7 +212,7 @@ describe('VegetableImage, QuickSaleTile & QuickSaleBill verification', () => {
       </MemoryRouter>,
     )
     expect(screen.getByTestId('quick-sale-card-44')).toHaveAttribute('aria-disabled', 'true')
-    expect(screen.getByRole('link', { name: /set price/i })).toHaveAttribute('href', '/staff/pricing')
+    expect(screen.queryByRole('link', { name: /set price/i })).toBeNull() // only the owner can: see quickSaleAvailability
     expect(screen.getByRole('button', { name: /1 piece/i })).toBeDisabled()
 
     rerender(

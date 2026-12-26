@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { waitingWorkKey } from '@/features/orders/waitingWork'
 import { customerHelpApi } from './api'
 
 const keys = {
@@ -20,7 +21,10 @@ export function useMakePasswordCode() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: customerHelpApi.makeCode,
-    onSettled: () => qc.invalidateQueries({ queryKey: keys.requests }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: waitingWorkKey })
+      return qc.invalidateQueries({ queryKey: keys.requests })
+    },
   })
 }
 
@@ -28,7 +32,10 @@ export function useRefusePasswordRequest() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: customerHelpApi.refuse,
-    onSettled: () => qc.invalidateQueries({ queryKey: keys.requests }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: waitingWorkKey })
+      return qc.invalidateQueries({ queryKey: keys.requests })
+    },
   })
 }
 

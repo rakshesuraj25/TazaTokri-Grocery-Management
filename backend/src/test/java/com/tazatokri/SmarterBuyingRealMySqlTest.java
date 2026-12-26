@@ -3,9 +3,13 @@ package com.tazatokri;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -15,9 +19,12 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.tazatokri.ai.AiAssistantService;
+import com.tazatokri.catalog.Vegetable;
+import com.tazatokri.catalog.VegetableRepository;
 import com.tazatokri.forecast.DailySales;
 import com.tazatokri.forecast.SalesHistory;
 import com.tazatokri.inventory.BuyListService;
+import com.tazatokri.inventory.InventoryInsightsService;
 import com.tazatokri.pricing.PriceEffectService;
 
 /** Phase 11 on a real MySQL database (provided by CI, never the live one): adding up sales per day. */
@@ -88,6 +95,35 @@ class SmarterBuyingRealMySqlTest {
 		assertNotNull(list.forecast());
 		assertFalse(list.forecast().inUse());
 		assertNotNull(app.getBean(PriceEffectService.class).report());
+	}
+
+	private static void moved(long vegetable, String kg) {
+		jdbc.update("insert into stock_movements (created_at, created_by, quantity, type, vegetable_id) "
+				+ "values (now(6), 1, ?, 'ADJUSTMENT', ?)", kg, vegetable);
+	}
+
+	@Test
+	void aNewNameWithoutPriceAndStockGivesNoWarnings() {
+		long newName = vegetable();
+		long priced = vegetable();
+		jdbc.update("insert into vegetable_prices (created_at, created_by, price_per_unit, source, vegetable_id) "
+				+ "values (now(6), 1, 40, 'MANUAL', ?)", priced);
+		long inStock = vegetable();
+		moved(inStock, "5");
+		long emptyAgain = vegetable();
+		moved(emptyAgain, "5");
+		moved(emptyAgain, "-5");
+
+		Set<Long> sold = app.getBean(VegetableRepository.class).findSoldHere().stream().map(Vegetable::getId)
+				.collect(Collectors.toSet());
+		assertTrue(sold.containsAll(List.of(priced, inStock)));
+		assertFalse(sold.contains(newName));
+		assertFalse(sold.contains(emptyAgain));
+
+		Set<Long> watched = app.getBean(InventoryInsightsService.class).getDashboard(7).products().stream()
+				.map(InventoryInsightsService.ProductDemandInsight::vegetableId).collect(Collectors.toSet());
+		assertTrue(watched.contains(priced)); // a price and no stock: "out of stock" is a real warning
+		assertFalse(watched.contains(newName));
 	}
 
 	@Test
