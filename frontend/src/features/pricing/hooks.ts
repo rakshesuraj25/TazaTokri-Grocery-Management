@@ -6,17 +6,9 @@ import type { MarkdownPriceRequest, SetPriceRequest } from './types'
 
 export const pricingKeys = {
   all: ['pricing'] as const,
-  current: () => [...pricingKeys.all, 'current'] as const,
   history: (vegId: number | string) => [...pricingKeys.all, 'history', String(vegId)] as const,
   suggestion: (vegId: number | string) =>
     [...pricingKeys.all, 'suggestion', String(vegId)] as const,
-}
-
-export function useCurrentPrices() {
-  return useQuery({
-    queryKey: pricingKeys.current(),
-    queryFn: () => pricingApi.listCurrentPrices(),
-  })
 }
 
 /** The server sends 20 prices at a time, newest first. */

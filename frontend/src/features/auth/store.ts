@@ -105,8 +105,3 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 )
-
-export const selectUser = (s: AuthState) => s.user
-export const selectRoles = (s: AuthState) => s.user?.roles ?? []
-export const selectActiveRole = (s: AuthState) => s.activeRole
-export const selectIsAuthenticated = (s: AuthState) => !!s.user

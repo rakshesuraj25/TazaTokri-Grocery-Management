@@ -43,28 +43,16 @@ export const DEFAULT_LOYALTY_SETTINGS: LoyaltySettings = {
   expiryDays: null,
 }
 
-export const loyaltyKeys = {
-  publicSettings: ['public', 'loyalty', 'settings'] as const,
+const loyaltyKeys = {
   my: ['my', 'loyalty'] as const,
   ownerSettings: ['owner', 'loyalty', 'settings'] as const,
 }
 
 export const loyaltyApi = {
-  getPublicSettings: () => api.get<LoyaltySettings>('/api/loyalty/settings'),
   getMyLoyalty: () => api.get<CustomerLoyaltySummary>('/api/my/loyalty'),
   getOwnerSettings: () => api.get<LoyaltySettings>('/api/owner/loyalty/settings'),
   updateOwnerSettings: (body: LoyaltySettings) =>
     api.put<LoyaltySettings>('/api/owner/loyalty/settings', body),
-}
-
-export function usePublicLoyaltySettings() {
-  const q = useQuery({
-    queryKey: loyaltyKeys.publicSettings,
-    queryFn: () => loyaltyApi.getPublicSettings(),
-    staleTime: 60_000,
-    retry: false,
-  })
-  return { ...q, settings: q.data ?? DEFAULT_LOYALTY_SETTINGS }
 }
 
 export function useMyLoyalty(enabled = true) {
@@ -89,7 +77,6 @@ export function useUpdateOwnerLoyaltySettings() {
     mutationFn: (body: LoyaltySettings) => loyaltyApi.updateOwnerSettings(body),
     onSuccess: (updated) => {
       qc.setQueryData(loyaltyKeys.ownerSettings, updated)
-      qc.setQueryData(loyaltyKeys.publicSettings, updated)
     },
   })
 }

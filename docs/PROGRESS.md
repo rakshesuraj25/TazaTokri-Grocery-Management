@@ -171,6 +171,9 @@ offers by area.
 - An app left open during a release loads the new version by itself
 - Checked on made-up data at 360 to 1600 px in all three languages, and in dark mode. No price, cash or stock rule changed
 
+**Tidy-up (26 December 2026), waits for release:** website code that nothing used any more is gone: 9 files, 148 texts in
+each language and one library. Nothing on the screens changed.
+
 **Next upkeep items:**
 
 - [ ] Three moderate npm findings are left, in the tool that builds the offline part (never sent to customers). They go

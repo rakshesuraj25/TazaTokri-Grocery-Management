@@ -215,32 +215,6 @@ describe('Phase H — Redesign, i18n parity & screen regressions', () => {
           recentActivity: [],
         }),
       ),
-      http.get('*/api/reports/daily', () =>
-        HttpResponse.json({
-          date: '2026-11-15',
-          totalSales: '3450.00',
-          totalBills: 18,
-          averageBill: '191.67',
-          purchaseSpend: '2100.00',
-          byPayment: [{ method: 'CASH', total: '2200.00', bills: 12 }],
-          topItems: [{ vegetableId: 1, name: 'Tomato', revenue: '1200.00', quantity: '30.000' }],
-          wastage: [],
-          stock: [{ vegetableId: 1, name: 'Tomato', quantity: '3.000' }],
-        }),
-      ),
-      http.get('*/api/pricing/current', () =>
-        HttpResponse.json([
-          {
-            vegetableId: 1,
-            nameEn: 'Tomato',
-            baseUnit: 'KG',
-            pricePerUnit: '40.00',
-            source: 'MANUAL',
-            note: null,
-            createdAt: '2026-11-15T06:00:00Z',
-          },
-        ]),
-      ),
       http.get('*/api/vegetables', () =>
         HttpResponse.json([{ ...staffTomato, stock: '3.000' }]),
       ),

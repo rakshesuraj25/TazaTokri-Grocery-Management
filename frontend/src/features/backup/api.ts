@@ -69,10 +69,9 @@ export const backupApi = {
   },
 }
 
-export const backupKeys = {
+const backupKeys = {
   all: ['backups'] as const,
   dashboard: () => [...backupKeys.all, 'dashboard'] as const,
-  readiness: (id: string) => [...backupKeys.all, 'readiness', id] as const,
 }
 
 export function useBackupDashboard() {

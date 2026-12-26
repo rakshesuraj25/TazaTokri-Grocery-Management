@@ -22,10 +22,6 @@ export const deliveryKeys = {
     ] as const,
   history: (orderId: number | string) =>
     [...deliveryKeys.all, 'history', String(orderId)] as const,
-  audit: (orderId: number | string) =>
-    [...deliveryKeys.all, 'audit', String(orderId)] as const,
-  evidence: (orderId: number | string) =>
-    [...deliveryKeys.all, 'evidence', String(orderId)] as const,
   myOrders: () => [...deliveryKeys.all, 'mine'] as const,
   myDay: () => [...deliveryKeys.all, 'my-day'] as const,
 }
@@ -59,22 +55,6 @@ export function useOrderDeliveries(orderId?: number | string) {
     queryKey: deliveryKeys.history(orderId ?? ''),
     queryFn: () => deliveryApi.listOrderDeliveries(orderId!),
     enabled: orderId !== undefined && orderId !== '',
-  })
-}
-
-export function useOrderDeliveryAudit(orderId?: number | string, enabled = true) {
-  return useQuery({
-    queryKey: deliveryKeys.audit(orderId ?? ''),
-    queryFn: () => deliveryApi.listOrderAuditTrail(orderId!),
-    enabled: enabled && orderId !== undefined && orderId !== '',
-  })
-}
-
-export function useOrderDeliveryEvidences(orderId?: number | string, enabled = true) {
-  return useQuery({
-    queryKey: deliveryKeys.evidence(orderId ?? ''),
-    queryFn: () => deliveryApi.listOrderEvidences(orderId!),
-    enabled: enabled && orderId !== undefined && orderId !== '',
   })
 }
 
@@ -174,25 +154,6 @@ export function useManualOtpOverride() {
   return useMutation({
     mutationFn: ({ orderId, reason }: { orderId: number | string; reason: string }) =>
       deliveryApi.manualOtpOverride(orderId, reason),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: deliveryKeys.all })
-      void qc.invalidateQueries({ queryKey: ordersKeys.all })
-    },
-  })
-}
-
-export function useUploadDeliveryProof() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: ({
-      orderId,
-      file,
-      note,
-    }: {
-      orderId: number | string
-      file: File
-      note?: string
-    }) => deliveryApi.uploadProofPhoto(orderId, file, note),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: deliveryKeys.all })
       void qc.invalidateQueries({ queryKey: ordersKeys.all })

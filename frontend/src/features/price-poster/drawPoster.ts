@@ -13,8 +13,8 @@ export interface PosterText {
   footer: string[]
 }
 
-export const POSTER_WIDTH = 1080
-export const POSTER_HEIGHT = 1920
+const POSTER_WIDTH = 1080
+const POSTER_HEIGHT = 1920
 export const POSTER_MAX_ITEMS = 24
 
 const FONT = "'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif"

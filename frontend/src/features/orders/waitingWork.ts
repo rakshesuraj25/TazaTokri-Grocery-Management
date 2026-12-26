@@ -14,7 +14,7 @@ export interface WaitingWork {
 }
 
 /** The page where each kind of work is done. */
-export const WAITING_AT: Record<keyof WaitingWork, string> = {
+const WAITING_AT: Record<keyof WaitingWork, string> = {
   orders: '/staff/orders',
   riders: '/staff/riders',
   complaints: '/staff/complaints',
