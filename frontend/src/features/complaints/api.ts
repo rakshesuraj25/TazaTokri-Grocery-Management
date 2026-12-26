@@ -1,4 +1,5 @@
-import { api } from '@/lib/api'
+import { api, privatePhoto } from '@/lib/api'
+import { shrinkPhoto } from '@/lib/cropPhoto'
 
 export type ComplaintStatus = 'OPEN' | 'APPROVED' | 'REJECTED'
 
@@ -22,24 +23,17 @@ export interface Complaint {
   createdAt: string
 }
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? ''
-
-/** Photos need the login token, so they are fetched and shown as a local object URL. */
-async function photoUrl(path: string): Promise<string> {
-  const token = localStorage.getItem('token')
-  const res = await fetch(`${BASE_URL}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  })
-  if (!res.ok) throw new Error(`Photo could not be loaded (HTTP ${res.status})`)
-  return URL.createObjectURL(await res.blob())
-}
-
 export const complaintsApi = {
-  submit: (orderId: number | string, vegetableIds: (number | string)[], description: string, photo: File) => {
+  submit: async (
+    orderId: number | string,
+    vegetableIds: (number | string)[],
+    description: string,
+    photo: File,
+  ) => {
     const form = new FormData()
     vegetableIds.forEach((id) => form.append('vegetableIds', String(id)))
     form.append('description', description.trim())
-    form.append('photo', photo)
+    form.append('photo', await shrinkPhoto(photo), 'problem.jpg')
     return api.post<Complaint>(`/api/customer/orders/${orderId}/complaint`, form)
   },
   mine: (orderId: number | string) =>
@@ -49,5 +43,5 @@ export const complaintsApi = {
   approve: (id: number, body: { amount: string; upiReference?: string; note?: string }) =>
     api.post<Complaint>(`/api/staff/complaints/${id}/approve`, body),
   reject: (id: number, note: string) => api.post<Complaint>(`/api/staff/complaints/${id}/reject`, { note }),
-  shopPhotoUrl: (id: number) => photoUrl(`/api/staff/complaints/${id}/photo`),
+  shopPhotoUrl: (id: number) => privatePhoto(`/api/staff/complaints/${id}/photo`),
 }

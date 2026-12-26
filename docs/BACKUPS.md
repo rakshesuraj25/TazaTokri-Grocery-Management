@@ -21,7 +21,9 @@ mysql -h HOST -P 4000 -u USER -p --ssl-mode=VERIFY_IDENTITY NEW_EMPTY_DATABASE <
 
 ## Delivery and complaint photos
 
-**Photos are not in the database backup.** By default they are saved on the server's own disk, which
+Own profile photos are small and live in the database, so the backup has them.
+
+**Delivery and complaint photos are not in the database backup.** By default they are saved on the server's own disk, which
 Render wipes on every restart. To keep them, use a private S3-compatible bucket and set these in Render:
 
 | Variable | Value |
