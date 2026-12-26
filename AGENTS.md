@@ -20,7 +20,7 @@ rules. This file does not repeat them.
 ## Hard limits
 
 - **Never push to `qa-tidb` or merge a release without the owner's explicit yes.** It goes live.
-- Never edit a Flyway migration that already ran (`V1`–`V24` on the live database). Add a new one.
+- Never edit a Flyway migration that already ran (`V1`–`V30` on the live database). Add a new one.
 - Never run destructive database commands, never touch the live database directly.
 - Never commit, print or ask for secrets (`.env`, passwords, keys, tokens).
 - Never put real customer names or phone numbers in tests, screenshots, logs or reports.
