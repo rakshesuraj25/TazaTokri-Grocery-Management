@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { aiApi } from './api'
 
-export const aiKeys = {
+const aiKeys = {
   all: ['ai'] as const,
   status: () => [...aiKeys.all, 'status'] as const,
 }

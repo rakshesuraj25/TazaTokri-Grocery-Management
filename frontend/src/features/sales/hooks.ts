@@ -8,7 +8,6 @@ import type { CreateSaleRequest } from './types'
 export const salesKeys = {
   all: ['sales'] as const,
   byDate: (date: string) => [...salesKeys.all, 'date', date] as const,
-  detail: (id: number | string) => [...salesKeys.all, 'detail', String(id)] as const,
 }
 
 export function useSalesByDate(date: string) {
@@ -16,14 +15,6 @@ export function useSalesByDate(date: string) {
     queryKey: salesKeys.byDate(date),
     queryFn: () => salesApi.listSalesByDate(date),
     enabled: Boolean(date),
-  })
-}
-
-export function useSale(id?: number | string) {
-  return useQuery({
-    queryKey: salesKeys.detail(id ?? ''),
-    queryFn: () => salesApi.getSale(id!),
-    enabled: id !== undefined && id !== '',
   })
 }
 

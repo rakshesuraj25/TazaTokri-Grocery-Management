@@ -39,7 +39,6 @@ export const WASTAGE_REASONS = [
   'Returned',
   'Other',
 ] as const
-export type WastageReason = (typeof WASTAGE_REASONS)[number]
 
 const wastageSchema = z.object({
   quantity: z

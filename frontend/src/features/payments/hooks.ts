@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { paymentsApi } from './api'
 import type { SettleCashRequest } from './types'
 
-export const paymentsKeys = {
+const paymentsKeys = {
   all: ['payments'] as const,
   order: (orderId: number | string) =>
     [...paymentsKeys.all, 'order', String(orderId)] as const,

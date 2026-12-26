@@ -6,11 +6,9 @@ import type {
   UpdateNotificationPreferenceRequest,
 } from './types'
 
-export const notificationKeys = {
+const notificationKeys = {
   all: ['notifications'] as const,
   preferences: () => [...notificationKeys.all, 'preferences'] as const,
-  orderShare: (orderId: number | string, lang?: NotificationLanguage) =>
-    [...notificationKeys.all, 'order-share', String(orderId), lang ?? 'default'] as const,
 }
 
 export function useNotificationPreferences(enabled = true) {

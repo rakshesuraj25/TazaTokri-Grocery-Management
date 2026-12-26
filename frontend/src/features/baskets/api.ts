@@ -8,8 +8,6 @@ import type {
 export const basketsApi = {
   list: () => api.get<SavedBasketDto[]>('/api/my/baskets'),
 
-  reminders: () => api.get<SavedBasketDto[]>('/api/my/baskets/reminders'),
-
   create: (body: BasketUpsertRequest) =>
     api.post<SavedBasketDto>('/api/my/baskets', body),
 

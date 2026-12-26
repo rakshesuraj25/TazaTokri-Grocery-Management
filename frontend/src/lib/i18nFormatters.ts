@@ -3,26 +3,20 @@ import i18n from '@/i18n'
 import { toApiError } from './api'
 import { dec, formatQty, type Decimalish } from './money'
 
-export function activeIntlLocale(): 'en-IN' | 'mr-IN' | 'hi-IN' {
+function activeIntlLocale(): 'en-IN' | 'mr-IN' | 'hi-IN' {
   const lang = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0]
   if (lang === 'mr') return 'mr-IN'
   if (lang === 'hi') return 'hi-IN'
   return 'en-IN'
 }
 
-export function formatLocaleNumber(
+function formatLocaleNumber(
   value: number | string | null | undefined,
   options?: Intl.NumberFormatOptions,
 ): string {
   const n = Number(value ?? 0)
   if (!Number.isFinite(n)) return '0'
   return new Intl.NumberFormat(activeIntlLocale(), options).format(n)
-}
-
-export function formatLocalePercent(value: number | string | null | undefined): string {
-  const n = Number(value ?? 0)
-  if (!Number.isFinite(n)) return '0%'
-  return `${new Intl.NumberFormat(activeIntlLocale(), { maximumFractionDigits: 1 }).format(n)}%`
 }
 
 const CATEGORY_KEY_MAP: Record<string, string> = {

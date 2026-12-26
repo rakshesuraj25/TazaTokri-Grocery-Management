@@ -16,7 +16,7 @@ import type {
   RecordSupplierPaymentRequest,
 } from './types'
 
-export const purchaseKeys = {
+const purchaseKeys = {
   all: ['purchase'] as const,
   suppliers: () => [...purchaseKeys.all, 'suppliers'] as const,
   supplierDashboard: (q?: string, active?: boolean) =>

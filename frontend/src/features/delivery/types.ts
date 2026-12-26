@@ -99,32 +99,6 @@ export interface OtpVerifyResponse {
   message: string
 }
 
-export interface DeliveryEvidenceResponse {
-  id: number | string
-  orderId: number | string
-  deliveryAttemptId: number | string
-  mimeType: string
-  fileSizeBytes: number
-  uploadedBy: number | string
-  verificationMethod: string | null
-  deliveryNote: string | null
-  uploadedAt: string
-  downloadPath: string
-}
-
-export interface DeliveryAuditLogResponse {
-  id: number | string
-  orderId: number | string
-  deliveryAttemptId: number | string | null
-  actionType: string
-  fromStatus: string | null
-  toStatus: string | null
-  actorUserId: number | string
-  actorRole: string | null
-  note: string | null
-  createdAt: string
-}
-
 export interface StaffDeliveryOrderItem {
   orderId: number | string
   orderStatus: OrderStatus

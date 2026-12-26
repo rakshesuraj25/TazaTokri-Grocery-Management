@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/store'
 import { assistantApi } from './api'
 
-export const assistantKeys = {
+const assistantKeys = {
   all: ['assistant'] as const,
   status: (role: string | null) => [...assistantKeys.all, 'status', role] as const,
   morning: (lang: string) => [...assistantKeys.all, 'morning', lang] as const,

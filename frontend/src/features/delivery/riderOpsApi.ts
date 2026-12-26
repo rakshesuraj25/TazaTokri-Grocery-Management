@@ -28,7 +28,7 @@ export interface RiderDeliveryAttempt {
   otpVerified: boolean
 }
 
-export const riderOpsKeys = {
+const riderOpsKeys = {
   summary: ['delivery', 'riders', 'summary'] as const,
   history: (id: number) => ['delivery', 'riders', id, 'history'] as const,
 }

@@ -63,10 +63,6 @@ export interface InventoryInsightsDashboard {
 export const inventoryInsightsApi = {
   getDashboard: (horizonDays: PlanningHorizon = 7) =>
     api.get<InventoryInsightsDashboard>(`/api/inventory/insights?horizonDays=${horizonDays}`),
-  getProductInsight: (vegetableId: number | string, horizonDays: PlanningHorizon = 7) =>
-    api.get<ProductDemandInsight>(
-      `/api/inventory/insights/${vegetableId}?horizonDays=${horizonDays}`,
-    ),
 }
 
 export function useInventoryInsights(horizonDays: PlanningHorizon) {

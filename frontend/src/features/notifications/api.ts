@@ -14,11 +14,6 @@ export const notificationsApi = {
   updateMyPreferences: (body: UpdateNotificationPreferenceRequest) =>
     api.put<NotificationPreference>('/api/my/notifications/preferences', body),
 
-  getCustomerOrderShare: (orderId: number | string, language?: NotificationLanguage) => {
-    const qs = language ? `?language=${encodeURIComponent(language)}` : ''
-    return api.get<OrderNotificationResponse>(`/api/my/orders/${orderId}/whatsapp-share${qs}`)
-  },
-
   triggerOrderNotification: (
     orderId: number | string,
     eventType: NotificationEventType,

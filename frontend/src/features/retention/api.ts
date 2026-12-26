@@ -99,7 +99,7 @@ export interface PromoPreview {
   description: string | null
 }
 
-export const retentionKeys = {
+const retentionKeys = {
   insights: (params: Record<string, string | number | undefined>) =>
     ['owner', 'retention', params] as const,
   promos: ['owner', 'promos'] as const,
