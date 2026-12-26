@@ -23,6 +23,8 @@ import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.common.InvalidCredentialsException;
 import com.tazatokri.notification.WhatsAppCloudApiProvider;
 import com.tazatokri.push.PushSubscriptionRepository;
+import com.tazatokri.user.ProfilePhotoRepository;
+import com.tazatokri.user.ProfilePhotoService;
 import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
@@ -80,6 +82,14 @@ public class AccountSecurityService {
     @Autowired(required = false)
     public void setPhoneAlerts(PushSubscriptionRepository phoneAlerts) {
         this.phoneAlerts = phoneAlerts;
+    }
+
+    private ProfilePhotoRepository photos;
+
+    /** An own photo goes away with the account, or when the person chooses another picture. */
+    @Autowired(required = false)
+    public void setPhotos(ProfilePhotoRepository photos) {
+        this.photos = photos;
     }
 
     private PasswordHelpService passwordHelp;
@@ -427,6 +437,10 @@ public class AccountSecurityService {
             user.setFullName(request.fullName().trim().replaceAll("\\s+", " "));
         }
         if (request.avatar() != null) {
+            if (ProfilePhotoService.isOwnPhoto(request.avatar())) {
+                throw new BadRequestException("Choose one of the pictures");
+            }
+            removeOwnPhoto(user);
             user.setAvatar(request.avatar().isEmpty() ? null : request.avatar());
         }
         return toUserResponse(userRepository.save(user));
@@ -527,10 +541,18 @@ public class AccountSecurityService {
         user.setFullName("Deleted User");
         user.setPhone("DEL" + user.getId());
         user.setEmail(null);
+        removeOwnPhoto(user);
+        user.setAvatar(null);
         user.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
         userRepository.save(user);
         if (phoneAlerts != null) {
             phoneAlerts.deleteAllOf(user.getId());
+        }
+    }
+
+    private void removeOwnPhoto(User user) {
+        if (photos != null && ProfilePhotoService.isOwnPhoto(user.getAvatar())) {
+            photos.remove(user.getId());
         }
     }
 

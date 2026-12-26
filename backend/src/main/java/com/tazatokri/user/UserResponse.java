@@ -20,7 +20,7 @@ public class UserResponse {
 	
 	private Set<Role> roles;
 
-	/** The vegetable chosen as profile picture, or null. */
+	/** The profile picture: a vegetable, "photo-…" for an own photo, or null. */
 	private String avatar;
 
 	private LocalDate memberSince;

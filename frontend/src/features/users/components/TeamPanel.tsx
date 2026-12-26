@@ -76,6 +76,7 @@ function PersonRow({ person, onChange }: { person: TeamMember; onChange?: () => 
       <ProfilePicture
         name={fullName}
         picture={avatar}
+        teamMemberId={person.id}
         className={cn('size-10', !active && 'opacity-50 grayscale')}
       />
       <div className="min-w-0 flex-1">
