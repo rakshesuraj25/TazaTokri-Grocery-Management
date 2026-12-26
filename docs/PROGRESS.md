@@ -308,6 +308,19 @@ do not see them yet; the 39 old ones were compared before and after and did not 
 **Left for the owner:** set prices and stock for the new vegetables the shop really sells, and replace the free photos with
 the shop's own whenever possible.
 
+## Small helps for customers 🟡 waits for release
+
+Two wishes after phase 13. No price, cash, refund or stock rule changed; no database change.
+
+- **"If a vegetable runs out" is asked in the cart**, with the same three choices and the same words as at checkout. The
+  answer stays with the cart, and checkout then shows only the answer, with *Change*. Anyone who did not choose in the
+  cart is still asked at checkout. Without any choice the vegetable is left out, as before.
+- **Search in *My Orders*:** a vegetable in English, Marathi or Hindi (everyday words and small spelling mistakes too) or
+  an order number. The server looks through all orders of that customer, also the ones not on the screen yet, and never
+  through somebody else's. The vegetable that was looked for stands first on the card.
+- **One word list for both:** the server learned about 50 everyday words that only the shop's search knew ("मिरच्या",
+  "band gobhi"). Pasted shopping lists and spoken bills understand them now too.
+
 ## Release history (recent)
 
 | Release PR | Live commit | What went out |
