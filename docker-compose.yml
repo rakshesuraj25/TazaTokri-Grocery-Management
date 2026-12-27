@@ -77,7 +77,7 @@ services:
       WHATSAPP_WEBHOOK_VERIFY_TOKEN: ${WHATSAPP_WEBHOOK_VERIFY_TOKEN:-}
       GEMINI_ENABLED: ${GEMINI_ENABLED:-false}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-LOCAL}
+      PHOTO_STORAGE: ${PHOTO_STORAGE:-DATABASE}
       STORAGE_LOCAL_DIR: /app/data/private-uploads
       APP_BACKUP_DIR: /app/data/backups
       BACKUP_STATUS_FILE: /app/data/backup-status/backup-status.json

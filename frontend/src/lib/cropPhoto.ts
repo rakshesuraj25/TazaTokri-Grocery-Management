@@ -15,6 +15,9 @@ const PROFILE_SIDE = 320
 /** The server keeps a profile photo only up to this size. */
 const PROFILE_BYTES = 60 * 1024
 
+/** The other photos are kept in the shop's database too, so they stay well below the server's limit of 2 MB. */
+const PHOTO_BYTES = 500 * 1024
+
 /**
  * Makes a new JPEG from only the part inside the box. Everything outside it is really gone, and so are the
  * hidden details a phone adds to a photo, such as the place and time.
@@ -67,14 +70,16 @@ export async function cutProfilePhoto(img: HTMLImageElement, box: CropBox): Prom
  * Makes a whole photo small enough to send: 5 MB from a phone become less than 0.5 MB, without the hidden place and
  * time. A photo that this browser cannot open is sent as it is, and the server decides.
  */
-export async function shrinkPhoto(photo: File): Promise<Blob> {
+export async function shrinkPhoto(photo: File, longestSide = LONGEST_SIDE): Promise<Blob> {
   let address: string | null = null
   try {
     address = URL.createObjectURL(photo)
     const img = new Image()
     img.src = address
     await img.decode()
-    return await cropPhoto(img, { left: 0, top: 0, right: 1, bottom: 1 })
+    const whole = { left: 0, top: 0, right: 1, bottom: 1 }
+    const small = await cropPhoto(img, whole, longestSide, 0.82)
+    return small.size <= PHOTO_BYTES ? small : await cropPhoto(img, whole, longestSide * 0.75, 0.7)
   } catch {
     return photo
   } finally {

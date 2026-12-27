@@ -39,6 +39,7 @@ import com.tazatokri.assistant.AssistantTools;
 import com.tazatokri.assistant.AssistantTools.Caller;
 import com.tazatokri.assistant.GuideService;
 import com.tazatokri.inventory.BuyListService;
+import com.tazatokri.mandi.MandiPrice;
 import com.tazatokri.catalog.UnitType;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.report.MissedSalesService;
@@ -116,6 +117,46 @@ class AssistantTests {
 		assertEquals(Map.of("error", "not allowed for this user"), tools.run("today_summary", Map.of(), CUSTOMER));
 		assertEquals(Map.of("error", "not allowed for this user"), tools.run("my_orders", Map.of(), OWNER));
 		assertEquals(Map.of("error", "unknown tool"), tools.run("delete_everything", Map.of(), OWNER));
+	}
+
+	/** What the AI gets back from the mandi_prices tool when the shop's nearest mandi is APMC Pune. */
+	private static JsonNode mandiPrices(Map<String, Object> args, MandiPrice... file) {
+		AssistantTools tools = new AssistantTools(null, null, null, null, null, null, null,
+				MandiPriceTests.service("APMC Pune", file), null, null, null, null, null, null, null, null, CLOCK);
+		return JSON.valueToTree(tools.run("mandi_prices", args, OWNER));
+	}
+
+	private static String tomatoPerKg(JsonNode result) {
+		return result.path("lines").path(0).path("mandiModalPerKg").decimalValue().toPlainString();
+	}
+
+	@Test
+	void mandiPricesUseTheNearestMarketUnlessAnotherIsAskedForAndSayWhichOne() {
+		JsonNode nearest = mandiPrices(Map.of(), MandiPriceTests.STATE);
+		assertEquals("APMC Pune", nearest.path("pricesFrom").asText());
+		assertEquals("20.00", tomatoPerKg(nearest));
+		assertFalse(nearest.has("note"));
+
+		JsonNode asked = mandiPrices(Map.of("market", "Kolhapur"), MandiPriceTests.STATE);
+		assertEquals("APMC Kolhapur", asked.path("pricesFrom").asText());
+		assertEquals("40.00", tomatoPerKg(asked));
+
+		JsonNode all = mandiPrices(Map.of("market", "all"), MandiPriceTests.STATE);
+		assertEquals("average of 3 markets", all.path("pricesFrom").asText());
+		assertEquals("30.00", tomatoPerKg(all));
+	}
+
+	@Test
+	void mandiPricesSayWhenAMarketIsNotInTheFile() {
+		JsonNode withoutPune = mandiPrices(Map.of(), MandiPriceTests.row("APMC Kolhapur", "Tomato", "4000"));
+		assertEquals("average of 1 markets", withoutPune.path("pricesFrom").asText());
+		assertEquals("APMC Pune has no prices on this day", withoutPune.path("note").asText());
+
+		JsonNode unknown = mandiPrices(Map.of("market", "APMC Nagpur"), MandiPriceTests.STATE);
+		assertTrue(unknown.path("error").asText().startsWith("no saved prices for that market"));
+		assertEquals(3, unknown.path("markets").size());
+
+		assertEquals("no mandi price file has been loaded yet", mandiPrices(Map.of()).path("note").asText());
 	}
 
 	@Test

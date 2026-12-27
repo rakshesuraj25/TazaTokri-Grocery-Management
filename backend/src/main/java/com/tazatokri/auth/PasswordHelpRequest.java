@@ -15,7 +15,10 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Someone forgot the password and asked the shop. Kept after closing, to show who made a code and when. */
+/**
+ * Someone forgot the password, or wants a new phone number, and asked the shop. Kept after closing, to show who made a
+ * code and when.
+ */
 @Entity
 @Table(name = "password_help_requests")
 @DynamicUpdate
@@ -23,7 +26,7 @@ import lombok.Setter;
 @Setter
 public class PasswordHelpRequest {
 
-	public enum Outcome { PASSWORD_CHANGED, REFUSED, REPLACED }
+	public enum Outcome { PASSWORD_CHANGED, NUMBER_CHANGED, REFUSED, REPLACED, WITHDRAWN }
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,6 +34,10 @@ public class PasswordHelpRequest {
 
 	@Column(name = "user_id", nullable = false, updatable = false)
 	private Long userId;
+
+	/** The wished number; the code goes there. Null = a forgotten password. Emptied when the request is closed. */
+	@Column(name = "new_phone", length = 15)
+	private String newPhone;
 
 	@Column(name = "requested_at", nullable = false, updatable = false)
 	private LocalDateTime requestedAt;

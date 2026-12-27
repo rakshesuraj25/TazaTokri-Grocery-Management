@@ -65,6 +65,9 @@ class GuideSearchTests {
 			{"Why does tomato show cheaper now?", "cheaper-now"},
 			{"जुना भाव कापलेला का दिसतो?", "cheaper-now"},
 			{"मेरी प्रोफ़ाइल का चित्र कैसे बदलें?", "my-profile"},
+			{"A customer has a new phone number, what do I do?", "new-number"},
+			{"ग्राहकाचा फोन नंबर बदलला, काय करायचे?", "new-number"},
+			{"राइडर का नंबर बदल गया, लॉगिन कैसे करे?", "new-number"},
 	};
 
 	private static GuideService guide(AssistantModel model) {
@@ -79,7 +82,7 @@ class GuideSearchTests {
 			List<String> ids = guide.search(q[0], Role.OWNER).sections().stream().map(GuideService.Hit::id).toList();
 			if (!ids.contains(q[1])) missed.add(q[0] + " -> " + ids);
 		}
-		assertEquals(36, QUESTIONS.length);
+		assertEquals(39, QUESTIONS.length);
 		assertTrue(missed.size() <= 3, "missed: " + missed);
 	}
 

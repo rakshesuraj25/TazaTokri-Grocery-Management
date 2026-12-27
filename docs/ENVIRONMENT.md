@@ -34,11 +34,11 @@ values. With the `prod` profile the backend refuses to start if a required one i
 
 | Variable Name | Purpose | Default / Staging Path |
 | --- | --- | --- |
-| `STORAGE_PROVIDER` | Where proof photos are kept: `LOCAL`, `S3` or `R2`. Use `R2`/`S3` on Render, whose disk is wiped on redeploy | `LOCAL` |
-| `STORAGE_LOCAL_DIR` | Private upload directory (POD, etc.) | `/app/data/private-uploads` |
+| `PHOTO_STORAGE` | Where delivery and complaint photos are kept: `DATABASE`, `S3`, `R2` or `LOCAL`. Never `LOCAL` on Render, whose disk is wiped at every restart. The old name `STORAGE_PROVIDER` is not read any more | `DATABASE` |
+| `STORAGE_LOCAL_DIR` | Private folder for photos with `LOCAL`, and for photos from before | `/app/data/private-uploads` |
 | `APP_BACKUP_DIR` | Private writable directory for ZIP backups | `/app/data/backups` |
 | `BACKUP_STATUS_FILE` | Optional external backup status JSON path | `/app/data/backup-status/backup-status.json` |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | S3-compatible storage for proof photos; bucket and both keys are required when `STORAGE_PROVIDER` is `S3`/`R2` (see `BACKUPS.md`) | Empty |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | S3-compatible storage for proof photos; bucket and both keys are required when `PHOTO_STORAGE` is `S3`/`R2` (see `BACKUPS.md`) | Empty |
 
 ## 4. Payments (Razorpay)
 
@@ -72,6 +72,7 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `ASSISTANT_EMBEDDING_MODEL` | Finds the right part of the shop guide by meaning | `gemini-embedding-2` |
 | `ASSISTANT_ROLES` | Who may use the assistant. Keep `OWNER,STAFF` on Gemini's free tier | `OWNER,STAFF` |
 | `ASSISTANT_LIMIT_OWNER` / `_STAFF` / `_DELIVERY` / `_CUSTOMER` | Questions per person per day | `200` / `100` / `50` / `20` |
+| `MANDI_NEAREST_MARKET` | The shop's nearest mandi, as named in the price file. The Mandi prices page and the assistant compare with it unless another is chosen; on a day it has no prices they use the average of all markets. Empty: always the average | `APMC Pune` |
 | `DELIVERY_OTP_TTL_MINUTES` | Delivery OTP expiration window | `30` |
 | `DELIVERY_OTP_MAX_ATTEMPTS` | Max OTP verification attempts | `5` |
 | `DELIVERY_POD_MAX_UPLOAD_BYTES` | Max POD photo upload size | `5242880` |

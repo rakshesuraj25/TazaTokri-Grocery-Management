@@ -31,7 +31,12 @@ export interface MandiComparison {
   date: string | null
   dates: string[]
   markets: string[]
+  /** The market our prices are compared with; null = the average of all markets. */
   market: string | null
+  /** The shop's nearest mandi, spelled as in the file when that day has it. */
+  nearestMarket: string
+  /** The market that was wanted but has no prices that day, so another one is shown. */
+  missingMarket: string | null
   lines: MandiLine[]
   unmatched: string[]
 }

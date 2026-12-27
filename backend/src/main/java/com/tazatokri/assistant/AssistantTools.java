@@ -134,7 +134,7 @@ public class AssistantTools {
 			new Tool("trending", "Vegetables selling clearly more this week than in the three weeks before.", noParams(), SHOP),
 			new Tool("bought_together", "Pairs of vegetables most often bought in the same order in the last 90 days.", noParams(), OWNER),
 			new Tool("quiet_regulars", "How many regular customers are overdue compared with their own usual gap between orders. Names and phones are not given; the owner sees them on the Marketing page.", noParams(), OWNER),
-			new Tool("mandi_prices", "Latest saved mandi (wholesale) prices per kg next to our price per kg, flagged when we sell below mandi or above 2.5 times it. Always tell the person the date and which market the prices are from.", params("market", "string", "The market the person named, for example 'APMC Pune'. Leave empty for the average of all markets."), OWNER),
+			new Tool("mandi_prices", "Latest saved mandi (wholesale) prices per kg next to our price per kg, flagged when we sell below mandi or above 2.5 times it. Always tell the person the date and which market the prices are from.", params("market", "string", "The market the person named, for example 'APMC Pune'. Leave empty for the shop's nearest mandi; 'ALL' gives the average of all markets."), OWNER),
 			new Tool("stock_levels", "Current stock of each vegetable in its base unit.", noParams(), SHOP),
 			new Tool("orders_today", "Today's online orders: count by status, and each order's number, token, status and number of items. No customer details.", noParams(), SHOP),
 			new Tool("my_orders", "The signed-in customer's own last 10 orders: number, date, status, total and items.", noParams(), EnumSet.of(Role.CUSTOMER)),
@@ -176,17 +176,21 @@ public class AssistantTools {
 
 	/** Says which market the numbers are from, and never passes off the average as the market that was asked for. */
 	private Object mandiPrices(String asked) {
-		var all = mandi.compare(null, null);
-		String market = findMarket(asked, all.markets());
-		boolean named = asked != null && !asked.isBlank();
-		if (named && market == null) {
-			return Map.of("error", "no saved prices for that market; say so and offer the average of all markets",
-					"markets", all.markets());
+		var c = mandi.compare(null, null); // the shop's nearest mandi
+		if (c.date() == null) return Map.of("note", "no mandi price file has been loaded yet");
+		if (asked != null && !asked.isBlank()) {
+			boolean all = MandiPriceService.ALL_MARKETS.equalsIgnoreCase(asked);
+			String market = all ? MandiPriceService.ALL_MARKETS : findMarket(asked, c.markets());
+			if (market == null) {
+				return Map.of("error", "no saved prices for that market; say so and offer another market or the average of all",
+						"markets", c.markets());
+			}
+			c = mandi.compare(null, market);
 		}
-		var c = market == null ? all : mandi.compare(null, market);
 		Map<String, Object> out = new LinkedHashMap<>();
 		out.put("date", String.valueOf(c.date()));
-		out.put("pricesFrom", market == null ? "average of " + all.markets().size() + " markets" : market);
+		out.put("pricesFrom", c.market() != null ? c.market() : "average of " + c.markets().size() + " markets");
+		if (c.missingMarket() != null) out.put("note", c.missingMarket() + " has no prices on this day");
 		out.put("lines", c.lines());
 		return out;
 	}

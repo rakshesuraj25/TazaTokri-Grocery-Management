@@ -12,13 +12,13 @@ import { toApiError } from '@/lib/api'
 import { accountApi } from '../api'
 import { useAuthStore } from '../store'
 import { normalizeRoles } from '../roles'
+import { ChangePhoneForm } from './ChangePhoneForm'
 
 /** Change phone, change email, delete account: three rows for a settings list. */
 export function AccountSecuritySection() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
-  const setUser = useAuthStore((s) => s.setUser)
   const logout = useAuthStore((s) => s.logout)
   // The owner stops a worker's login, on the People page.
   const roles = normalizeRoles(user?.roles ?? [])
@@ -26,16 +26,6 @@ export function AccountSecuritySection() {
     !roles.includes('OWNER') && (roles.includes('STAFF') || roles.includes('DELIVERY'))
 
   const [currentEmail, setCurrentEmail] = useState<string | null>(null)
-
-  // Change phone state
-  const [phoneStep, setPhoneStep] = useState<'request' | 'confirm'>('request')
-  const [newPhone, setNewPhone] = useState('')
-  const [phonePassword, setPhonePassword] = useState('')
-  const [phoneChallengeToken, setPhoneChallengeToken] = useState('')
-  const [phoneOtp, setPhoneOtp] = useState('')
-  const [phoneDevOtp, setPhoneDevOtp] = useState<string | null>(null)
-  const [phoneError, setPhoneError] = useState<string | null>(null)
-  const [phoneLoading, setPhoneLoading] = useState(false)
 
   // Change email state
   const [emailStep, setEmailStep] = useState<'request' | 'confirm'>('request')
@@ -68,73 +58,6 @@ export function AccountSecuritySection() {
     }
   }, [])
 
-  const handleRequestPhoneVerification = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setPhoneError(null)
-    const trimmed = newPhone.trim()
-    if (!/^[6-9]\d{9}$/.test(trimmed)) {
-      setPhoneError(t('auth.invalidIndianMobile'))
-      return
-    }
-    if (!phonePassword) {
-      setPhoneError(t('auth.currentPasswordRequired'))
-      return
-    }
-    setPhoneLoading(true)
-    try {
-      const res = await accountApi.requestPhoneVerification({
-        newPhone: trimmed,
-        currentPassword: phonePassword,
-      })
-      setPhoneChallengeToken(res.challengeToken)
-      setPhoneDevOtp(res.devOtp ?? null)
-      setPhoneStep('confirm')
-      toast.info(res.message)
-    } catch (err) {
-      setPhoneError(toApiError(err).message)
-    } finally {
-      setPhoneLoading(false)
-    }
-  }
-
-  const handleConfirmPhoneChange = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setPhoneError(null)
-    if (!/^\d{6}$/.test(phoneOtp.trim())) {
-      setPhoneError(t('auth.otpSixDigits'))
-      return
-    }
-    setPhoneLoading(true)
-    try {
-      const res = await accountApi.confirmPhoneChange({
-        newPhone: newPhone.trim(),
-        otp: phoneOtp.trim(),
-        challengeToken: phoneChallengeToken,
-      })
-      setUser(
-        {
-          userId: res.user.id,
-          fullName: res.user.fullName,
-          phone: res.user.phone,
-          roles: normalizeRoles(res.user.roles),
-          expiresInMinutes: res.expiresInMinutes,
-        },
-        res.token,
-      )
-      toast.success(res.message)
-      setPhoneStep('request')
-      setNewPhone('')
-      setPhonePassword('')
-      setPhoneOtp('')
-      setPhoneChallengeToken('')
-      setPhoneDevOtp(null)
-    } catch (err) {
-      setPhoneError(toApiError(err).message)
-    } finally {
-      setPhoneLoading(false)
-    }
-  }
-
   const handleRequestEmailVerification = async (e: React.FormEvent) => {
     e.preventDefault()
     setEmailError(null)
@@ -153,7 +76,7 @@ export function AccountSecuritySection() {
         newEmail: trimmed,
         currentPassword: emailPassword,
       })
-      setEmailChallengeToken(res.challengeToken)
+      setEmailChallengeToken(res.challengeToken ?? '')
       setEmailDevOtp(res.devOtp ?? null)
       setEmailStep('confirm')
       toast.info(res.message)
@@ -231,70 +154,7 @@ export function AccountSecuritySection() {
           </>
         }
       >
-        {phoneStep === 'request' ? (
-          <form onSubmit={handleRequestPhoneVerification} className="space-y-3" noValidate>
-            <Field id="new-phone" label={t('accountSecurity.newMobileLabel')}>
-              <Input
-                id="new-phone"
-                type="tel"
-                inputMode="numeric"
-                maxLength={10}
-                placeholder={t('account.newPhone')}
-                value={newPhone}
-                onChange={(e) => setNewPhone(e.target.value)}
-              />
-            </Field>
-            <Field id="phone-current-password" label={t('auth.currentPassword')}>
-              <Input
-                id="phone-current-password"
-                type="password"
-                autoComplete="current-password"
-                value={phonePassword}
-                onChange={(e) => setPhonePassword(e.target.value)}
-              />
-            </Field>
-            {phoneError && <FormMessage tone="error">{phoneError}</FormMessage>}
-            <Button type="submit" loading={phoneLoading}>
-              {t('auth.sendVerificationCode')}
-            </Button>
-          </form>
-        ) : (
-          <form onSubmit={handleConfirmPhoneChange} className="space-y-3" noValidate>
-            {phoneDevOtp && (
-              <p className="text-muted-foreground font-mono text-xs">
-                {t('auth.devOtpLabel')}: <strong>{phoneDevOtp}</strong>
-              </p>
-            )}
-            <Field id="phone-otp" label={t('accountSecurity.codeForTarget', { target: newPhone })}>
-              <Input
-                id="phone-otp"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                placeholder={t('auth.enterSixDigitCode')}
-                value={phoneOtp}
-                onChange={(e) => setPhoneOtp(e.target.value)}
-              />
-            </Field>
-            {phoneError && <FormMessage tone="error">{phoneError}</FormMessage>}
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" loading={phoneLoading}>
-                {t('accountSecurity.verifyAndUpdateBtn')}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setPhoneStep('request')
-                  setPhoneOtp('')
-                  setPhoneError(null)
-                }}
-              >
-                {t('common.cancel')}
-              </Button>
-            </div>
-          </form>
-        )}
+        <ChangePhoneForm />
       </Disclosure>
 
       <Disclosure

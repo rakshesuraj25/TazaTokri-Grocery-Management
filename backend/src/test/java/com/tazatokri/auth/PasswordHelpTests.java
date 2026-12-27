@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -29,6 +30,7 @@ import com.tazatokri.auth.AccountSecurityService.ForgotPasswordRequest;
 import com.tazatokri.auth.AccountSecurityService.ResetPasswordRequest;
 import com.tazatokri.auth.PhoneCheckService.ConfirmPhoneRequest;
 import com.tazatokri.common.BadRequestException;
+import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.common.ResourceNotFoundException;
 import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
@@ -42,6 +44,7 @@ class PasswordHelpTests {
 	private static final String CUSTOMER = "9000000003";
 	private static final String OTHER = "9000000004";
 	private static final String STRANGER = "9000000099";
+	private static final String NEW_NUMBER = "9000000050";
 
 	private final PasswordEncoder encoder = new BCryptPasswordEncoder(4);
 	private final JwtService jwt = new JwtService("test-jwt-secret-key-must-be-at-least-32-bytes-long!", 60);
@@ -161,11 +164,119 @@ class PasswordHelpTests {
 	}
 
 	@Test
-	void codesForPhoneAndEmailChangesAreRefusedWhenTheyCannotBeSent() {
-		assertThrows(BadRequestException.class, () -> accounts.requestPhoneVerification(CUSTOMER,
-				new AccountSecurityService.ChangePhoneRequest("9000000050", "OldPass123")));
+	void aCodeForAnEmailIsRefusedWhenItCannotBeSent() {
 		assertThrows(BadRequestException.class, () -> accounts.requestEmailVerification(CUSTOMER,
 				new AccountSecurityService.ChangeEmailRequest("asha@example.com", "OldPass123")));
+	}
+
+	// ---------- a new phone number ----------
+
+	@Test
+	void theShopsCodeGoesToTheNewNumberAndChangesItOnce() {
+		var asked = askForNumber(CUSTOMER, NEW_NUMBER);
+		assertTrue(asked.shopSendsCode());
+		assertNull(asked.challengeToken());
+		assertNull(asked.devOtp());
+		assertFalse(accounts.waitingNumber(CUSTOMER).orElseThrow().codeMade());
+
+		var open = help.open().get(0);
+		assertEquals(CUSTOMER, open.phone());
+		assertEquals(NEW_NUMBER, open.newPhone());
+		var code = help.makeCode(open.id(), OWNER);
+		assertEquals(NEW_NUMBER, code.phone(), "only a person who has the new phone may get the code");
+		assertTrue(accounts.waitingNumber(CUSTOMER).orElseThrow().codeMade());
+		assertEquals(CUSTOMER, byId(3).getPhone(), "nothing changes before the code is typed");
+
+		var changed = confirmNumber(CUSTOMER, code.code());
+		assertEquals(NEW_NUMBER, changed.user().getPhone());
+		assertEquals(NEW_NUMBER, jwt.parseToken(changed.token()).getSubject(), "the person stays logged in");
+		assertEquals(1L, byId(3).getPhoneCheckedBy());
+		assertTrue(phones.mine(NEW_NUMBER).checked(), "the shop has just proved this number");
+		assertTrue(help.open().isEmpty());
+		assertTrue(accounts.waitingNumber(NEW_NUMBER).isEmpty());
+		assertNull(rows.get(0).getNewPhone(), "a closed request keeps no number");
+
+		assertThrows(BadRequestException.class, () -> confirmNumber(NEW_NUMBER, code.code()));
+	}
+
+	@Test
+	void aCodeWorksOnlyForWhatItWasMadeFor() {
+		accounts.forgotPassword(new ForgotPasswordRequest(CUSTOMER));
+		askForNumber(CUSTOMER, NEW_NUMBER);
+		assertEquals(2, help.open().size(), "both stay on the owner's list");
+		var password = help.makeCode(openId(null), OWNER);
+		var number = help.makeCode(openId(NEW_NUMBER), OWNER);
+		assertEquals(CUSTOMER, password.phone(), "a password code never goes to a number that is not proved");
+
+		if (!password.code().equals(number.code())) {
+			assertWrongCode(CUSTOMER, number.code());
+			assertWrongNumberCode(CUSTOMER, password.code());
+		}
+		assertEquals(NEW_NUMBER, confirmNumber(CUSTOMER, number.code()).user().getPhone());
+		assertEquals(1, help.open().size());
+		assertWrongCode(CUSTOMER, password.code());
+	}
+
+	@Test
+	void anotherWishReplacesTheFirstAndItsCodeStopsWorking() {
+		askForNumber(CUSTOMER, NEW_NUMBER);
+		String first = help.makeCode(openId(NEW_NUMBER), OWNER).code();
+		askForNumber(CUSTOMER, NEW_NUMBER);
+		assertEquals(1, rows.size(), "the same wish again keeps its place and its code");
+
+		askForNumber(CUSTOMER, "9000000051");
+		assertEquals(List.of("9000000051"), help.open().stream().map(PasswordHelpService.OpenRequest::newPhone).toList());
+		assertWrongNumberCode(CUSTOMER, first);
+		assertEquals(CUSTOMER, byId(3).getPhone());
+
+		accounts.withdrawNumber(CUSTOMER);
+		assertTrue(help.open().isEmpty());
+		assertTrue(accounts.waitingNumber(CUSTOMER).isEmpty());
+	}
+
+	@Test
+	void triesAndTimeAreLimitedForANumberToo() {
+		askForNumber(CUSTOMER, NEW_NUMBER);
+		String code = help.makeCode(openId(NEW_NUMBER), OWNER).code();
+		String wrong = code.equals("111111") ? "222222" : "111111";
+		assertWrongNumberCode(OTHER, code);
+		for (int i = 0; i < PasswordHelpService.MAX_TRIES; i++) assertWrongNumberCode(CUSTOMER, wrong);
+		assertWrongNumberCode(CUSTOMER, code);
+
+		String late = help.makeCode(openId(NEW_NUMBER), OWNER).code();
+		now = now.plusSeconds(PasswordHelpService.CODE_MINUTES * 60L);
+		assertWrongNumberCode(CUSTOMER, late);
+		now = now.plusSeconds((PasswordHelpService.LIST_DAYS * 24L + 1) * 3600);
+		assertTrue(accounts.waitingNumber(CUSTOMER).isEmpty(), "after three days the person asks again");
+	}
+
+	@Test
+	void aNumberThatSomebodyElseTookMeanwhileIsRefused() {
+		askForNumber(CUSTOMER, NEW_NUMBER);
+		String code = help.makeCode(openId(NEW_NUMBER), OWNER).code();
+		byId(4).setPhone(NEW_NUMBER);
+		assertThrows(DuplicateResourceException.class, () -> confirmNumber(CUSTOMER, code));
+		assertThrows(DuplicateResourceException.class, () -> help.makeCode(openId(NEW_NUMBER), OWNER));
+		assertEquals(CUSTOMER, byId(3).getPhone());
+	}
+
+	@Test
+	void onlyThePersonWithThePasswordCanAskForANewNumber() {
+		assertThrows(BadRequestException.class, () -> accounts.requestPhoneVerification(CUSTOMER,
+				new AccountSecurityService.ChangePhoneRequest(NEW_NUMBER, "WrongPass1")));
+		assertThrows(BadRequestException.class, () -> askForNumber(CUSTOMER, CUSTOMER));
+		assertThrows(DuplicateResourceException.class, () -> askForNumber(CUSTOMER, OTHER));
+		assertThrows(BadRequestException.class, () -> askForNumber(OWNER, NEW_NUMBER));
+		assertTrue(rows.isEmpty());
+	}
+
+	@Test
+	void aDeletedAccountLeavesNoRequestAndNoNumberBehind() {
+		accounts.forgotPassword(new ForgotPasswordRequest(CUSTOMER));
+		askForNumber(CUSTOMER, NEW_NUMBER);
+		accounts.deleteAccount(CUSTOMER, new AccountSecurityService.DeleteAccountRequest("OldPass123", "DELETE"));
+		assertTrue(rows.stream().allMatch(r -> r.getClosedAt() != null && r.getNewPhone() == null));
+		assertTrue(help.open().isEmpty());
 	}
 
 	// ---------- phone check ----------
@@ -202,6 +313,29 @@ class PasswordHelpTests {
 		var e = assertThrows(BadRequestException.class,
 				() -> accounts.resetPassword(new ResetPasswordRequest(phone, code, null, "Another123")));
 		assertEquals(PasswordHelpService.WRONG_CODE, e.getMessage());
+	}
+
+	private AccountSecurityService.VerificationChallengeResponse askForNumber(String phone, String newPhone) {
+		return accounts.requestPhoneVerification(phone,
+				new AccountSecurityService.ChangePhoneRequest(newPhone, "OldPass123"));
+	}
+
+	private AccountSecurityService.PhoneUpdateResponse confirmNumber(String phone, String code) {
+		return accounts.confirmPhoneChange(phone,
+				new AccountSecurityService.ConfirmPhoneChangeRequest(NEW_NUMBER, code, null));
+	}
+
+	private void assertWrongNumberCode(String phone, String code) {
+		var e = assertThrows(BadRequestException.class, () -> confirmNumber(phone, code));
+		assertEquals(PasswordHelpService.WRONG_CODE, e.getMessage());
+	}
+
+	private Long openId(String newPhone) {
+		return help.open().stream().filter(r -> Objects.equals(r.newPhone(), newPhone)).findFirst().orElseThrow().id();
+	}
+
+	private User byId(long id) {
+		return people.stream().filter(u -> u.getId() == id).findFirst().orElseThrow();
 	}
 
 	private User byPhone(String phone) {
@@ -249,7 +383,10 @@ class PasswordHelpTests {
 					case "findByClosedAtIsNullAndRequestedAtAfterOrderByRequestedAtAsc" -> rows.stream()
 							.filter(r -> r.getClosedAt() == null && r.getRequestedAt().isAfter((LocalDateTime) a[0]))
 							.toList();
-					case "findFirstByUserIdAndClosedAtIsNullOrderByIdDesc" -> newestOpen((Long) a[0]);
+					case "findFirstByUserIdAndNewPhoneIsNullAndClosedAtIsNullOrderByIdDesc" ->
+						newestOpen((Long) a[0], false);
+					case "findFirstByUserIdAndNewPhoneIsNotNullAndClosedAtIsNullOrderByIdDesc" ->
+						newestOpen((Long) a[0], true);
 					case "countAttempt" -> {
 						PasswordHelpRequest r = rows.get(((Long) a[0]).intValue() - 1);
 						if (r.getClosedAt() != null || r.getAttempts() >= (int) a[1]) yield 0;
@@ -262,15 +399,17 @@ class PasswordHelpTests {
 						r.setClosedAt((LocalDateTime) a[1]);
 						r.setOutcome((PasswordHelpRequest.Outcome) a[2]);
 						r.setCodeDigest(null);
+						r.setNewPhone(null);
 						yield 1;
 					}
 					default -> throw new UnsupportedOperationException(m.getName());
 				});
 	}
 
-	private Optional<PasswordHelpRequest> newestOpen(Long userId) {
+	private Optional<PasswordHelpRequest> newestOpen(Long userId, boolean number) {
 		Collection<PasswordHelpRequest> all = rows;
-		return all.stream().filter(r -> r.getUserId().equals(userId) && r.getClosedAt() == null)
+		return all.stream().filter(r -> r.getUserId().equals(userId) && r.getClosedAt() == null
+						&& (r.getNewPhone() != null) == number)
 				.max(Comparator.comparing(PasswordHelpRequest::getId));
 	}
 }

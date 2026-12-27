@@ -9,7 +9,7 @@ interface Section {
 }
 type Policies = Record<PolicyId, Section[]>
 
-export const POLICY_DATE = '26-12-2026'
+export const POLICY_DATE = '27-12-2026'
 
 const en: Policies = {
   privacy: [
@@ -52,7 +52,7 @@ const en: Policies = {
     {
       title: 'Your choices',
       points: [
-        'You can change your password and delivery addresses in the app.',
+        'You can change your password, mobile number and delivery addresses in the app.',
         'You can delete your account from the Account page. Your name, number, email and photo are then removed.',
         'Past orders, bills and addresses stay in the shop’s records.',
         'To see, correct or remove other data, contact us.',
@@ -161,7 +161,7 @@ const mr: Policies = {
     {
       title: 'तुमचे पर्याय',
       points: [
-        'पासवर्ड आणि डिलिव्हरीचे पत्ते तुम्ही अ‍ॅपमध्ये बदलू शकता.',
+        'पासवर्ड, मोबाइल नंबर आणि डिलिव्हरीचे पत्ते तुम्ही अ‍ॅपमध्ये बदलू शकता.',
         'खाते पानावरून तुम्ही खाते हटवू शकता. मग तुमचे नाव, नंबर, ईमेल आणि फोटो काढले जातात.',
         'जुन्या ऑर्डर, बिले आणि पत्ते दुकानाच्या नोंदीत राहतात.',
         'इतर माहिती पाहण्यासाठी, दुरुस्त करण्यासाठी किंवा काढण्यासाठी आमच्याशी संपर्क करा.',
@@ -270,7 +270,7 @@ const hi: Policies = {
     {
       title: 'आपके विकल्प',
       points: [
-        'पासवर्ड और डिलीवरी के पते आप ऐप में बदल सकते हैं।',
+        'पासवर्ड, मोबाइल नंबर और डिलीवरी के पते आप ऐप में बदल सकते हैं।',
         'खाता पेज से आप खाता हटा सकते हैं। तब आपका नाम, नंबर, ईमेल और फ़ोटो हटा दिए जाते हैं।',
         'पुराने ऑर्डर, बिल और पते दुकान के रिकॉर्ड में रहते हैं।',
         'बाकी जानकारी देखने, सुधारने या हटवाने के लिए हमसे संपर्क करें।',

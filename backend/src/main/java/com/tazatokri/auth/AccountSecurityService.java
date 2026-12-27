@@ -6,6 +6,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -179,7 +180,7 @@ public class AccountSecurityService {
             @Pattern(regexp = "^\\d{6}$", message = "Verification code must be 6 digits")
             String otp,
 
-            @NotBlank(message = "Verification token is required")
+            /** Empty when the shop sent the code. */
             String challengeToken) {}
 
     /** What a person can change on their profile page. A part that is missing (null) stays as it is. */
@@ -215,7 +216,8 @@ public class AccountSecurityService {
             String challengeToken,
             String maskedTarget,
             int expiresInMinutes,
-            String devOtp) {}
+            String devOtp,
+            boolean shopSendsCode) {}
 
     public record PhoneUpdateResponse(
             String message,
@@ -317,7 +319,7 @@ public class AccountSecurityService {
         return toUserResponse(user);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public VerificationChallengeResponse requestPhoneVerification(String authenticatedPhone, ChangePhoneRequest request) {
         pruneExpired();
         User user = loadActiveUser(authenticatedPhone);
@@ -330,8 +332,11 @@ public class AccountSecurityService {
         if (userRepository.existsByPhone(newPhone)) {
             throw new DuplicateResourceException("Phone already registered");
         }
-        if (!canSendCodes()) {
-            throw new BadRequestException("The app cannot send codes yet, so the number cannot be changed here.");
+        if (passwordHelp != null && !canSendCodes()) {
+            passwordHelp.askForNumber(user, newPhone);
+            return new VerificationChallengeResponse(
+                    "The shop will send a code to the new number on WhatsApp.",
+                    null, maskPhone(newPhone), PasswordHelpService.CODE_MINUTES, null, true);
         }
 
         String jti = UUID.randomUUID().toString();
@@ -354,13 +359,31 @@ public class AccountSecurityService {
                 challengeToken,
                 maskPhone(newPhone),
                 (int) VERIFY_TTL_MINUTES,
-                exposeDevOtp ? otp : null);
+                exposeDevOtp ? otp : null,
+                false);
+    }
+
+    /** The number this person asked for and has not confirmed yet, if any. */
+    @Transactional(readOnly = true)
+    public Optional<PasswordHelpService.WaitingNumber> waitingNumber(String authenticatedPhone) {
+        return passwordHelp == null ? Optional.empty() : passwordHelp.waitingNumber(loadActiveUser(authenticatedPhone));
     }
 
     @Transactional
+    public void withdrawNumber(String authenticatedPhone) {
+        if (passwordHelp != null) {
+            passwordHelp.withdrawNumber(loadActiveUser(authenticatedPhone));
+        }
+    }
+
+    // A wrong code from the shop must stay counted, so this error does not undo what was saved.
+    @Transactional(noRollbackFor = BadRequestException.class)
     public PhoneUpdateResponse confirmPhoneChange(String authenticatedPhone, ConfirmPhoneChangeRequest request) {
         pruneExpired();
         User user = loadActiveUser(authenticatedPhone);
+        if (request.challengeToken() == null || request.challengeToken().isBlank()) {
+            return changeNumberWithShopCode(user, request);
+        }
         Claims claims = parsePurposeToken(request.challengeToken(), PURPOSE_CHANGE_PHONE, "Invalid or expired verification token");
 
         Number userIdNum = claims.get("userId", Number.class);
@@ -386,13 +409,28 @@ public class AccountSecurityService {
 
         markConsumed(jti, claims.getExpiration().toInstant());
         user.setPhone(newPhone);
-        User saved = userRepository.save(user);
-        String freshToken = jwtService.generateToken(saved);
+        return numberChanged(user);
+    }
 
+    /** The code was sent to the new number, so the number is checked as well: the shop knows it works. */
+    private PhoneUpdateResponse changeNumberWithShopCode(User user, ConfirmPhoneChangeRequest request) {
+        if (passwordHelp == null) {
+            throw new BadRequestException(PasswordHelpService.WRONG_CODE);
+        }
+        PasswordHelpService.ProvenNumber proven = passwordHelp.useNumberCode(user, request.otp().trim());
+        user.setPhone(proven.phone());
+        user.setPhoneCheckedAt(proven.provenAt());
+        user.setPhoneCheckedBy(proven.codeMadeBy());
+        return numberChanged(user);
+    }
+
+    /** Logins with the old number stop working, so the person gets a new one at once. */
+    private PhoneUpdateResponse numberChanged(User user) {
+        User saved = userRepository.save(user);
         return new PhoneUpdateResponse(
                 "Mobile number updated successfully",
                 toUserResponse(saved),
-                freshToken,
+                jwtService.generateToken(saved),
                 jwtService.getExpirationMinutes(saved));
     }
 
@@ -481,7 +519,8 @@ public class AccountSecurityService {
                 challengeToken,
                 maskEmail(normalizedEmail),
                 (int) VERIFY_TTL_MINUTES,
-                exposeDevOtp ? otp : null);
+                exposeDevOtp ? otp : null,
+                false);
     }
 
     @Transactional
@@ -547,6 +586,9 @@ public class AccountSecurityService {
         userRepository.save(user);
         if (phoneAlerts != null) {
             phoneAlerts.deleteAllOf(user.getId());
+        }
+        if (passwordHelp != null) {
+            passwordHelp.forget(user);
         }
     }
 
