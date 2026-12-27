@@ -14,6 +14,7 @@ import type {
   UpdateProfileRequest,
   UserResponse,
   VerificationChallengeResponse,
+  WaitingNumber,
 } from './types'
 
 export const authApi = {
@@ -42,6 +43,11 @@ export const accountApi = {
 
   requestPhoneVerification: (body: { newPhone: string; currentPassword: string }) =>
     api.post<VerificationChallengeResponse>('/api/account/phone/request-verification', body),
+
+  /** The number a person asked for and has not confirmed yet; nothing (204) when there is none. */
+  waitingNumber: () => api.get<WaitingNumber | undefined>('/api/account/phone/waiting'),
+
+  withdrawNumber: () => api.delete<void>('/api/account/phone/waiting'),
 
   confirmPhoneChange: (body: { newPhone: string; otp: string; challengeToken: string }) =>
     api.post<PhoneUpdateResponse>('/api/account/phone/confirm', body),

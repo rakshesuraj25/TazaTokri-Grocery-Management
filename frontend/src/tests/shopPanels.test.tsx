@@ -174,6 +174,26 @@ describe('the cart', () => {
     expect(panel.queryByText('Your cart is empty')).not.toBeInTheDocument()
   })
 
+  it('shows the dishes of the day when it is empty, and "back" leads from a dish to the shop', async () => {
+    openShop()
+    await screen.findAllByText('Tomato')
+    const menu = within(screen.getByTestId('customer-mobile-nav'))
+    fireEvent.click(menu.getByRole('link', { name: 'Cart' }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Your Cart' }))
+    fireEvent.click(await panel.findByTestId('dish-batata-bhaji'))
+
+    const dish = await screen.findByRole('dialog', { name: 'Batata bhaji' })
+    expect(where()).toBe('/shop?dish=batata-bhaji')
+    expect(screen.queryByRole('dialog', { name: 'Your Cart' })).not.toBeInTheDocument()
+    fireEvent.click(within(dish).getByRole('button', { name: /^Add \d/ }))
+    expect(cart().length).toBeGreaterThan(0)
+    await waitFor(() => expect(where()).toBe('/shop'))
+
+    fireEvent.click(menu.getByRole('link', { name: /Cart$/ }))
+    const full = within(await screen.findByRole('dialog', { name: 'Your Cart' }))
+    expect(full.queryByTestId('dish-shelf')).not.toBeInTheDocument()
+  })
+
   it('reminds a customer of what they usually take, and names nothing twice', async () => {
     const order = (id: number, vegetableIds: number[]) => ({
       id,

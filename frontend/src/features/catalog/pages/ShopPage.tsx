@@ -273,13 +273,13 @@ export default function ShopPage() {
     <ShopCombosSection combos={publicCombos.data ?? []} usualVegetables={usualVegetables} />
   )
 
-  const dishShelf = (
+  const dishShelf = (onOpen: (id: string) => void) => (
     <DishShelf
       title={t(isSameDay ? 'dishes.today' : 'dishes.tomorrow')}
       subtitle={t('dishes.hint')}
       dishes={dishes}
       vegetables={bySlugNow}
-      onOpen={openDish}
+      onOpen={onOpen}
     />
   )
 
@@ -325,7 +325,7 @@ export default function ShopPage() {
             {!onlyResults && (
               <>
                 {/* Somebody who has bought here before starts with that; a new customer with an idea for dinner. */}
-                {combosBeside && dishShelf}
+                {combosBeside && dishShelf(openDish)}
 
                 {/* Side by side on a PC; when there is only one of them it gets the full width. */}
                 <div className="grid gap-6 empty:hidden max-xl:grid-cols-1 xl:auto-cols-fr xl:grid-flow-col">
@@ -353,7 +353,7 @@ export default function ShopPage() {
                   {combosBeside && comboPacks}
                 </div>
 
-                {!combosBeside && dishShelf}
+                {!combosBeside && dishShelf(openDish)}
 
                 {user && <SavedBasketsSection compact />}
 
@@ -493,6 +493,7 @@ export default function ShopPage() {
           onCheckout={handleCheckout}
           onSaveAsBasket={handleOpenSaveBasket}
           onOpenList={hasCatalogData ? handleOpenList : undefined}
+          whenEmpty={dishShelf((id) => panel.swap('dish', id))}
           prunedNames={prunedNames}
           onDismissPruned={() => setPrunedNames([])}
         />

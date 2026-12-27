@@ -59,7 +59,8 @@ Only what we saw. "Not looked at" means that it needs an account or an order.
 | Trust | Easy returns | Customer reviews, farm story | Three signs on the product page, own story | Origin of the food, number of farmers | Certificates | Pay for the real weight, clear refund page |
 | Languages | English, Marathi names | Names in two languages | English, Marathi names | English | English | English, Marathi, Hindi |
 
-We did not measure accessibility (screen readers, contrast) at other shops, so there is no line about it.
+We did not measure accessibility (screen readers, contrast) at other shops, so there is no line about it. At ours we did,
+on 12 screens in light and dark: every text has enough contrast, and every button, field and picture has a name.
 
 **The strongest ideas:** the price of a kilo beside every pack; a place with everything about one vegetable; thinking in
 dishes, not in products; the way to free delivery always in sight; an empty cart that helps.
@@ -74,9 +75,13 @@ dishes, not in products; the way to free delivery always in sight; an empty cart
 | The hint about free delivery was on phones only | A cart bar with a progress line on every screen |
 | A guest who tapped *Cart* had to log in | The cart opens for everybody; only the checkout asks for a login |
 | "Back" on a phone left the shop when a panel was open | "Back" closes the panel |
-| The empty cart was a dead end | It offers the usual vegetables, what others buy this week and *paste your list* |
+| The empty cart was a dead end | It offers the usual vegetables, what others buy this week and *paste your list* (see the note below) |
 | Sold-out vegetables stood between the others | They come last |
 | A link in WhatsApp showed no picture | It shows our basket, in three languages |
+
+**Checked on the live shop on 27 December 2026:** *what others buy this week* and *what goes with it* are still empty there,
+because they need enough recorded bills and orders (5 for a vegetable in a week, 3 with the same two vegetables). So the
+empty cart shows the dishes of the day too (phase 18).
 
 **Already there, and as good or better than what we saw:** three languages everywhere, search with everyday words, the
 usual vegetables, paste a list, saved baskets, cheaper-now and arrived-today signs, one choice for vegetables that run out,
@@ -164,7 +169,8 @@ show what the shop earns.
 
 These change how the shop works, so nothing was built:
 
-- **Which PIN codes do we deliver to?** Every PIN code in India is accepted now.
+- **Which PIN codes do we deliver to?** Two are saved in the settings, but the app does not use that list: it accepts every
+  PIN code in India.
 - **"Our story"**: a page with real facts and a real photo of the shop and the family. Trust was the strongest point of the
   small shops we looked at.
 - **Delivery times**, such as morning or evening, instead of only the day.

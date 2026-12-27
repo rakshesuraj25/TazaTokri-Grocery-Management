@@ -1,5 +1,6 @@
 package com.tazatokri;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -54,6 +55,7 @@ import com.tazatokri.payment.PaymentRepository;
     "spring.flyway.password=tazatokri_test_pass",
     "spring.flyway.baseline-on-migrate=false",
     "spring.jpa.hibernate.ddl-auto=validate",
+    "app.storage.provider=DATABASE",
     "app.storage.local-dir=${java.io.tmpdir}/tazatokri-complaint-test",
     "app.jwt.secret=test-isolated-jwt-secret-for-tests-only-must-be-32bytes-long",
     "app.jwt.expiration-minutes=60",
@@ -161,7 +163,10 @@ class Phase6a5ComplaintRealMySqlTest {
         assertEquals(0, new BigDecimal("160.00").compareTo(open.requestedAmount()));
         assertFalse(open.paidOnline());
         assertEquals(1, open.items().size());
-        assertTrue(complaints.photoForCustomer(id, CUSTOMER_PHONE).bytes().length > 0);
+        assertArrayEquals(PNG, complaints.photoForCustomer(id, CUSTOMER_PHONE).bytes());
+        assertEquals("DATABASE 1", one("SELECT CONCAT(c.photo_storage_provider, ' ', COUNT(p.storage_key)) FROM order_complaints c "
+                + "LEFT JOIN stored_photos p ON p.storage_key = c.photo_storage_key WHERE c.id = " + open.id()
+                + " GROUP BY c.photo_storage_provider"), "the photo is in the database, not on the server's disk");
 
         assertThrows(DuplicateResourceException.class, () -> report(id, ONION));
         Long cid = open.id();

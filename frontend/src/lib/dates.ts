@@ -1,8 +1,8 @@
 /**
  * Date/time helpers scoped to Asia/Kolkata timezone.
  */
-import { addDays, format, parseISO, isToday, isSameDay } from 'date-fns'
-import { formatInTimeZone, toZonedTime } from 'date-fns-tz'
+import { addDays, format, parseISO } from 'date-fns'
+import { formatInTimeZone } from 'date-fns-tz'
 import i18n from '@/i18n'
 
 const IST = 'Asia/Kolkata'
@@ -104,28 +104,6 @@ export function fmtDateTime(date: string | Date): string {
   }).format(d)
 }
 
-/** Check if an ISO datetime is today in IST. */
-export function isDateToday(date: string | Date): boolean {
-  const d = typeof date === 'string' ? parseISO(date) : date
-  const ist = toZonedTime(d, IST)
-  return isToday(ist)
-}
-
-/** Format as YYYY-MM-DD for API calls. */
-export function toApiDate(date: Date): string {
-  return formatInTimeZone(date, IST, 'yyyy-MM-dd')
-}
-
-/** Check if two dates are the same day in IST. */
-export function isSameDayIST(a: Date, b: Date): boolean {
-  return isSameDay(toZonedTime(a, IST), toZonedTime(b, IST))
-}
-
-/** Get current IST hour (0-23) for cutoff checks. */
-export function currentHourIST(now: Date = new Date()): number {
-  return Number(formatInTimeZone(now, IST, 'H'))
-}
-
 /** Get current minutes since midnight in IST (0-1439) for HH:mm cutoff checks. */
 export function currentMinutesIST(now: Date = new Date()): number {
   const hhmm = formatInTimeZone(now, IST, 'HH:mm')
@@ -139,5 +117,3 @@ export function fmtCountdown(seconds: number): string {
   const s = seconds % 60
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
-
-export { format, parseISO }

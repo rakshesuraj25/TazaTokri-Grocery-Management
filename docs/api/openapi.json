@@ -1248,6 +1248,12 @@
             },
             "type" : "array"
           },
+          "missingMarket" : {
+            "type" : "string"
+          },
+          "nearestMarket" : {
+            "type" : "string"
+          },
           "unmatched" : {
             "items" : {
               "type" : "string"
@@ -1344,7 +1350,6 @@
       "ConfirmPhoneChangeRequest" : {
         "properties" : {
           "challengeToken" : {
-            "minLength" : 1,
             "type" : "string"
           },
           "newPhone" : {
@@ -1358,7 +1363,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "challengeToken", "newPhone", "otp" ],
+        "required" : [ "newPhone", "otp" ],
         "type" : "object"
       },
       "ConfirmPhoneRequest" : {
@@ -2880,6 +2885,9 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "newPhone" : {
+            "type" : "string"
           },
           "phone" : {
             "type" : "string"
@@ -6377,6 +6385,9 @@
           },
           "message" : {
             "type" : "string"
+          },
+          "shopSendsCode" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -6500,6 +6511,21 @@
           "vegetableId" : {
             "format" : "int64",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "WaitingNumber" : {
+        "properties" : {
+          "codeMade" : {
+            "type" : "boolean"
+          },
+          "newPhone" : {
+            "type" : "string"
+          },
+          "requestedAt" : {
+            "format" : "date-time",
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -6876,6 +6902,35 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/VerificationChallengeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ],
+        "x-roles" : "signed in"
+      }
+    },
+    "/api/account/phone/waiting" : {
+      "delete" : {
+        "operationId" : "withdrawNumber",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "account-controller" ],
+        "x-roles" : "signed in"
+      },
+      "get" : {
+        "operationId" : "waitingNumber",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WaitingNumber"
                 }
               }
             },

@@ -26,10 +26,10 @@ export const ONLINE_ORDER_EXPIRY_MINUTES = 15 // server is the authority
 export const MAX_ITEM_COUNT = 20 // server is the authority
 
 /** Display-only low-stock threshold in kg (kg vegetables). */
-export const LOW_STOCK_THRESHOLD_KG = 5
+const LOW_STOCK_THRESHOLD_KG = 5
 
 /** Display-only low-stock threshold for piece/bunch items. */
-export const LOW_STOCK_THRESHOLD_UNIT = 5
+const LOW_STOCK_THRESHOLD_UNIT = 5
 
 export interface LowStockThresholds {
   KG: number
@@ -137,12 +137,6 @@ export function getStockStatus(
 
 /** Seconds to poll order status after Razorpay closes. */
 export const PAYMENT_POLL_INTERVAL_MS = 3000
-
-/** Max milliseconds to poll before giving up. */
-export const PAYMENT_POLL_MAX_MS = 60000
-
-/** IST timezone string. */
-export const IST_TIMEZONE = 'Asia/Kolkata'
 
 /** Valid 6-digit Indian PIN code (first digit 1-9, followed by 5 digits). */
 export const INDIAN_PIN_REGEX = /^[1-9][0-9]{5}$/

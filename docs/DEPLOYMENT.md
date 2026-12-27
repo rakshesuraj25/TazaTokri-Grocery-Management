@@ -39,6 +39,35 @@ starts it again, and the shop is offline for some minutes. The log shows nothing
   note: 7:10 on the 1st.
 - Before a change that loads a lot of data, try it with the same limit: `docker run --memory=512m --memory-swap=512m ...`.
 
+## Moving the database to Singapore
+
+The server is in Singapore and the database in Tokyo, so every question to it takes about 0.07 s. A second free TiDB Cloud
+database in Singapore costs nothing. The private repository `tazatokri-backups` has the workflow **Move the database**. It
+only reads the old database, never overwrites a new one that has tables, and compares every row afterwards.
+
+**By day, without touching the shop**
+
+1. TiDB Cloud: create a *Starter* instance on AWS in Singapore, with a spending limit of 0. Open *Connect* and make a
+   password.
+2. `tazatokri-backups` → Settings → Secrets: add `NEW_DB_HOST`, `NEW_DB_USER` and `NEW_DB_PASSWORD`.
+3. Run *Move the database* with `practice`. It must end with "Old and new are the same".
+
+**At night, shop closed, with the owner's yes**
+
+1. Run *Nightly backup* once more.
+2. Render: suspend the service, so nobody can write.
+3. Run *Move the database* with `real`. It must end with "Old and new are the same". It fails if somebody still writes.
+4. Render → Environment: change the host in `SPRING_DATASOURCE_URL`, the user names and the passwords
+   (`DB_APP_PASSWORD`, `DB_PASSWORD`). Resume the service.
+5. Check the live app as after a release.
+6. `tazatokri-backups` → Secrets: put the new host and the new `.backup` user in `BACKUP_DB_HOST` and `BACKUP_DB_USER`, and
+   run *Nightly backup* once.
+
+**Way back:** put the old values back in Render. That is safe only until the first new bill or order; after that they
+would be missing in the old database. Keep the old database for two weeks, then delete it.
+
+Order numbers can jump after the move, for example from 120 to 30,001. TiDB does that, and it does no harm.
+
 ## Undo a bad release
 
 - **The app is broken but the data is fine:** in Render and in Cloudflare Pages, roll back to the previous

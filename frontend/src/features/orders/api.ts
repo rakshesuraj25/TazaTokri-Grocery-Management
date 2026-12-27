@@ -1,6 +1,5 @@
 import { api } from '@/lib/api'
 import type {
-  OrderHistoryEntry,
   OrderResponse,
   OrderStatus,
   PackOrderRequest,
@@ -34,9 +33,6 @@ export const ordersApi = {
   cashLimit: () => api.get<{ left: string | number | null }>('/api/customer/orders/cash-limit'),
 
   getCustomerOrder: (id: number | string) => api.get<OrderResponse>(`/api/customer/orders/${id}`),
-
-  getCustomerOrderHistory: (id: number | string) =>
-    api.get<OrderHistoryEntry[]>(`/api/customer/orders/${id}/history`),
 
   cancelCustomerOrder: (id: number | string, reason?: string) =>
     api.post<OrderResponse>(`/api/customer/orders/${id}/cancel`, reason ? { reason } : {}),
@@ -76,9 +72,6 @@ export const ordersApi = {
   },
 
   getStaffOrder: (id: number | string) => api.get<OrderResponse>(`/api/orders/${id}`),
-
-  getStaffOrderHistory: (id: number | string) =>
-    api.get<OrderHistoryEntry[]>(`/api/orders/${id}/history`),
 
   confirmOrder: (id: number | string) => api.post<OrderResponse>(`/api/orders/${id}/confirm`),
 

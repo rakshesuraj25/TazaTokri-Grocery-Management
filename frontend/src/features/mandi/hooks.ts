@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { mandiApi } from './api'
 
-export const mandiKeys = {
+const mandiKeys = {
   all: ['mandi'] as const,
   compare: (date: string | null, market: string | null) => [...mandiKeys.all, 'compare', date, market] as const,
 }

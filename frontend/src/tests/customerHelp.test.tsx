@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
@@ -101,6 +101,41 @@ describe('customer help', () => {
     const href = screen.getByRole('link', { name: /9000000003/ }).getAttribute('href') ?? ''
     expect(href).toContain('wa.me/919000000003')
     expect(decodeURIComponent(href)).toContain('482913')
+  })
+
+  it('sends the code for a new number only to that new number', async () => {
+    const user = userEvent.setup()
+    loginAs('OWNER')
+    vi.spyOn(customerHelpApi, 'passwordRequests').mockResolvedValue([
+      {
+        id: 8,
+        fullName: 'Test Customer',
+        phone: '9000000003',
+        requestedAt: '2026-12-25T10:00:00',
+        codeExpiresAt: null,
+        newPhone: '9000000050',
+      },
+    ])
+    const makeCode = vi.spyOn(customerHelpApi, 'makeCode').mockResolvedValue({
+      fullName: 'Test Customer',
+      phone: '9000000050',
+      code: '482913',
+      validMinutes: 30,
+    })
+    show(<CustomerHelpPage />)
+    const panel = await screen.findByTestId('password-help')
+    expect(await within(panel).findByText('9000000050')).toBeInTheDocument()
+    expect(panel).toHaveTextContent('9000000003')
+    expect(panel).toHaveTextContent(/has a new phone number/i)
+    expect(panel).toHaveTextContent(/call the old number first/i)
+
+    await user.click(within(panel).getByRole('button', { name: /make code/i }))
+    expect(makeCode.mock.calls[0][0]).toBe(8)
+    const link = await within(panel).findByRole('link', { name: /9000000050/ })
+    const href = decodeURIComponent(link.getAttribute('href') ?? '')
+    expect(href).toContain('wa.me/919000000050')
+    expect(href).toContain('482913')
+    expect(href).toMatch(/new phone number/i)
   })
 
   it('hides passwords from staff and refuses a number that does not match', async () => {

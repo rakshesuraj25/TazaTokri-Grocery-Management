@@ -17,6 +17,7 @@ import {
   useVerifyDeliveryOtp,
 } from '../hooks'
 import type { DeliveryOrder, OtpIssueResponse } from '../types'
+import { TakeBagPhoto } from './BagPhoto'
 
 interface DeliverOrderDialogProps {
   order: DeliveryOrder | null
@@ -283,6 +284,8 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                   </>
                 )}
               </div>
+
+              <TakeBagPhoto key={order.orderId} order={order} />
             </div>
 
             <div className={SHEET_FOOT}>

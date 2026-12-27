@@ -13,6 +13,7 @@ import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
 import { formatPrice } from '@/lib/money'
+import { ALL_MARKETS } from '../api'
 import { useImportMandiPrices, useMandiComparison } from '../hooks'
 import type { MandiFlag, MandiLine } from '../types'
 
@@ -34,6 +35,7 @@ export default function MandiPricesPage() {
   const { t } = useTranslation()
   const [csv, setCsv] = useState('')
   const [date, setDate] = useState<string | null>(null)
+  /** null = not chosen: the server compares with the shop's nearest mandi. */
   const [market, setMarket] = useState<string | null>(null)
   const query = useMandiComparison(date, market)
   const importPrices = useImportMandiPrices()
@@ -128,19 +130,40 @@ export default function MandiPricesPage() {
             </select>
             <select
               aria-label={t('mandi.marketLabel')}
-              value={data.market ?? ''}
-              onChange={(e) => setMarket(e.target.value || null)}
+              value={data.market ?? ALL_MARKETS}
+              onChange={(e) => setMarket(e.target.value)}
               className="border-input bg-background h-11 max-w-full rounded-full border px-3 text-sm"
               data-testid="mandi-market"
             >
-              <option value="">{t('mandi.allMarkets', { count: data.markets.length })}</option>
-              {data.markets.map((m) => (
-                <option key={m} value={m}>
-                  {m}
+              {data.markets.includes(data.nearestMarket) && (
+                <option value={data.nearestMarket}>
+                  {t('mandi.nearestMarket', { name: data.nearestMarket })}
                 </option>
-              ))}
+              )}
+              <option value={ALL_MARKETS}>
+                {t('mandi.allMarkets', { count: data.markets.length })}
+              </option>
+              {data.markets
+                .filter((m) => m !== data.nearestMarket)
+                .map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
             </select>
           </div>
+          {data.missingMarket && (
+            <p
+              role="status"
+              className="text-warning text-sm font-medium break-words"
+              data-testid="mandi-missing-market"
+            >
+              {t('mandi.missingMarket', {
+                name: data.missingMarket,
+                shown: data.market ?? t('mandi.averageOfAll'),
+              })}
+            </p>
+          )}
           <p className="text-muted-foreground text-xs">{t('mandi.howItWorks')}</p>
 
           {data.lines.length === 0 ? (
