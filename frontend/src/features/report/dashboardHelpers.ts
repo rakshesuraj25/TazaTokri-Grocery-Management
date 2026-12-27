@@ -3,7 +3,14 @@ import type { StaffCatalogItem } from '@/features/catalog/types'
 import type { OrderResponse } from '@/features/orders/types'
 import { isLowStock } from '@/lib/businessRules'
 import { dec, formatMoney, sumMoney } from '@/lib/money'
-import type { AttentionItem } from './components/NeedsAttentionCard'
+
+export interface AttentionItem {
+  id: string
+  label: string
+  countLabel: string
+  to: string
+  tone: 'warning' | 'destructive' | 'secondary'
+}
 
 export interface DashboardAttentionInput {
   catalog: StaffCatalogItem[]

@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { combosApi } from './api'
 import type { ComboUpsertRequest } from './types'
 
-export const comboKeys = {
+const comboKeys = {
   all: ['combos'] as const,
   public: () => [...comboKeys.all, 'public'] as const,
   staff: () => [...comboKeys.all, 'staff'] as const,

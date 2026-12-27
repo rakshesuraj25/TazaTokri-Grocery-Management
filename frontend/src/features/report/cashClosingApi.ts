@@ -55,7 +55,7 @@ export interface ClosedCashRecord {
   closedAt: string
 }
 
-export const cashClosingKeys = {
+const cashClosingKeys = {
   tally: (date: string) => ['owner', 'cash-closing', date] as const,
   history: ['owner', 'cash-closing', 'history'] as const,
 }

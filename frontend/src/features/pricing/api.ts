@@ -7,8 +7,6 @@ import type {
 } from './types'
 
 export const pricingApi = {
-  listCurrentPrices: () => api.get<CurrentPriceItem[]>('/api/pricing/current'),
-
   setPrice: (vegetableId: number | string, body: SetPriceRequest) =>
     api.put<CurrentPriceItem>(`/api/pricing/vegetables/${vegetableId}`, body),
 

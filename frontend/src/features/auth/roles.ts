@@ -13,7 +13,7 @@ export const ROLE_HOME: Record<Role, string> = {
 }
 
 /** Which role "owns" a path — used to keep activeRole in sync with the URL. */
-export function areaForPath(path: string): Role[] {
+function areaForPath(path: string): Role[] {
   if (path.startsWith('/staff')) return ['OWNER', 'STAFF']
   if (path.startsWith('/delivery')) return ['DELIVERY']
   if (path.startsWith('/shop')) return ['CUSTOMER']

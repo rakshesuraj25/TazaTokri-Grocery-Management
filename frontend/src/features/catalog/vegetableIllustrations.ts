@@ -17,7 +17,7 @@ export interface VegetableIllustrationSpec {
   paths: readonly IllustrationPath[]
 }
 
-export const GENERIC_LEAF_ILLUSTRATION: VegetableIllustrationSpec = {
+const GENERIC_LEAF_ILLUSTRATION: VegetableIllustrationSpec = {
   slug: 'generic-leaf',
   needsLabelEmphasis: true,
   paths: [

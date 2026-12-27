@@ -3,8 +3,6 @@ import type {
   RiderDay,
   DeliverCollectionInput,
   DeliveryAttempt,
-  DeliveryAuditLogResponse,
-  DeliveryEvidenceResponse,
   DeliveryOrder,
   DeliveryPerson,
   OtpIssueResponse,
@@ -45,12 +43,6 @@ export const deliveryApi = {
   listOrderDeliveries: (orderId: number | string) =>
     api.get<DeliveryAttempt[]>(`/api/orders/${orderId}/deliveries`),
 
-  listOrderAuditTrail: (orderId: number | string) =>
-    api.get<DeliveryAuditLogResponse[]>(`/api/orders/${orderId}/delivery-audit`),
-
-  listOrderEvidences: (orderId: number | string) =>
-    api.get<DeliveryEvidenceResponse[]>(`/api/orders/${orderId}/delivery-evidence`),
-
   /** Delivery role: own assigned orders */
   listMyOrders: () => api.get<DeliveryOrder[]>('/api/delivery/orders'),
   myDay: () => api.get<RiderDay>('/api/delivery/my-day'),
@@ -68,15 +60,6 @@ export const deliveryApi = {
     api.post<OtpVerifyResponse>(`/api/delivery/orders/${orderId}/otp/manual-override`, {
       reason,
     }),
-
-  uploadProofPhoto: (orderId: number | string, file: File, note?: string) => {
-    const form = new FormData()
-    form.append('file', file)
-    if (note && note.trim()) {
-      form.append('note', note.trim())
-    }
-    return api.post<DeliveryEvidenceResponse>(`/api/delivery/orders/${orderId}/proof`, form)
-  },
 
   markDelivered: (orderId: number | string, body?: DeliverCollectionInput) =>
     api.post<DeliveryAttempt>(`/api/delivery/orders/${orderId}/deliver`, body ?? {}),
