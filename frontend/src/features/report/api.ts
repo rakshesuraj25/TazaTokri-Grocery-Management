@@ -2,7 +2,6 @@ import { api } from '@/lib/api'
 import type {
   BoughtTogetherResponse,
   BusinessIntelligenceReportResponse,
-  DailyReportResponse,
   DaySummaryResponse,
   MissedSalesResponse,
   OperationalHealthResponse,
@@ -10,12 +9,6 @@ import type {
 } from './types'
 
 export const reportApi = {
-  /** OWNER only */
-  getDailyReport: (date?: string) => {
-    const qs = date ? `?date=${encodeURIComponent(date)}` : ''
-    return api.get<DailyReportResponse>(`/api/reports/daily${qs}`)
-  },
-
   /** OWNER and STAFF — Daily & weekly wastage report with actual purchase landed cost */
   getWastageReport: (date?: string) => {
     const qs = date ? `?date=${encodeURIComponent(date)}` : ''

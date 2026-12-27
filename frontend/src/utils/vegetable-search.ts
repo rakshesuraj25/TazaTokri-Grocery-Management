@@ -106,7 +106,7 @@ function isWithinEditDistanceOne(a: string, b: string): boolean {
 /**
  * Returns all normalized candidate strings & tokens for a vegetable item.
  */
-export function getVegetableSearchCandidates(veg: SearchableVegetable): string[] {
+function getVegetableSearchCandidates(veg: SearchableVegetable): string[] {
   const slug = vegetableSlug(veg.nameEn)
   const dictSynonyms = VEGETABLE_SYNONYMS[slug] ?? []
 

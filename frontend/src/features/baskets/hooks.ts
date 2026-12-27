@@ -2,10 +2,9 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { basketsApi } from './api'
 import type { BasketUpsertRequest, ScheduleUpsertRequest } from './types'
 
-export const basketKeys = {
+const basketKeys = {
   all: ['baskets'] as const,
   list: () => [...basketKeys.all, 'list'] as const,
-  reminders: () => [...basketKeys.all, 'reminders'] as const,
 }
 
 export const savedBasketsQuery = queryOptions({
@@ -15,14 +14,6 @@ export const savedBasketsQuery = queryOptions({
 
 export function useSavedBaskets(enabled = true) {
   return useQuery({ ...savedBasketsQuery, enabled })
-}
-
-export function useBasketReminders(enabled = true) {
-  return useQuery({
-    queryKey: basketKeys.reminders(),
-    queryFn: () => basketsApi.reminders(),
-    enabled,
-  })
 }
 
 export function useCreateBasket() {

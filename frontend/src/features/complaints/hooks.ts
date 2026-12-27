@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { waitingWorkKey } from '@/features/orders/waitingWork'
 import { complaintsApi, type ComplaintStatus } from './api'
 
-export const complaintKeys = {
+const complaintKeys = {
   all: ['complaints'] as const,
   mine: (orderId: number | string) => [...complaintKeys.all, 'mine', String(orderId)] as const,
   list: (status?: ComplaintStatus) => [...complaintKeys.all, 'list', status ?? 'ALL'] as const,
