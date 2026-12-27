@@ -1,4 +1,5 @@
-import { api } from '@/lib/api'
+import { api, privatePhoto } from '@/lib/api'
+import { shrinkPhoto } from '@/lib/cropPhoto'
 import type {
   RiderDay,
   DeliverCollectionInput,
@@ -9,6 +10,9 @@ import type {
   OtpVerifyResponse,
   StaffDeliveryBoardResponse,
 } from './types'
+
+/** Enough to see the bag and the door, and small: every delivery can have one. */
+const BAG_PHOTO_SIDE = 1000
 
 export const deliveryApi = {
   /** Staff / Owner: list delivery personnel and assign orders */
@@ -60,6 +64,16 @@ export const deliveryApi = {
     api.post<OtpVerifyResponse>(`/api/delivery/orders/${orderId}/otp/manual-override`, {
       reason,
     }),
+
+  sendBagPhoto: async (orderId: number | string, photo: File) => {
+    const form = new FormData()
+    form.append('file', await shrinkPhoto(photo, BAG_PHOTO_SIDE), 'bag.jpg')
+    return api.post<void>(`/api/delivery/orders/${orderId}/proof`, form)
+  },
+
+  /** Needs a login, so it comes as an address on this device. */
+  bagPhoto: (orderId: number | string, evidenceId: number | string) =>
+    privatePhoto(`/api/orders/${orderId}/delivery-evidence/${evidenceId}/photo`),
 
   markDelivered: (orderId: number | string, body?: DeliverCollectionInput) =>
     api.post<DeliveryAttempt>(`/api/delivery/orders/${orderId}/deliver`, body ?? {}),

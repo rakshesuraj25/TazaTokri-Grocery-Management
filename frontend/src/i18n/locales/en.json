@@ -913,7 +913,15 @@
     "earlierTries": "Earlier tries",
     "wholeRoute": "Route with all {{count}} stops",
     "finishedToday": "Finished today",
-    "noCash": "No cash"
+    "noCash": "No cash",
+    "bagPhoto": "Photo of the bag (optional)",
+    "bagPhotoHint": "Helpful when somebody else takes the order. Please no faces.",
+    "takePhoto": "Take a photo",
+    "takeAgain": "Take another photo",
+    "photoSaved": "Photo saved",
+    "photoNotSent": "The photo could not be sent. You can still finish the delivery.",
+    "seePhoto": "See photo",
+    "bagPhotoOf": "Photo of the bag, order #{{id}}"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -925,7 +933,11 @@
     "unexpectedError": "This page has a problem. Try again, or open another page.",
     "tryAgain": "Try again",
     "serverError": "An unexpected server error occurred. Please try again later.",
-    "pageNotLoaded": "This page could not be opened. Check the internet and try again."
+    "pageNotLoaded": "This page could not be opened. Check the internet and try again.",
+    "phoneTaken": "This number already has an account.",
+    "samePhone": "This is already your number.",
+    "wrongCode": "This code is wrong or too old. Check it, or ask the shop for a new one.",
+    "wrongCurrentPassword": "The current password is not right."
   },
   "app": {
     "name": "TazaTokri",
@@ -1230,7 +1242,12 @@
     "lastBackupStatus": "Last Database Backup",
     "backupReady": "Script Ready (Not Run Yet)",
     "storageAndProviders": "Storage & Optional Providers",
-    "photos": "Delivery photos: {{place}}",
+    "photos": "Photos: {{place}}",
+    "photoPlace": {
+      "DATABASE": "in the database",
+      "S3": "in cloud storage",
+      "LOCAL": "on the server, lost at a restart"
+    },
     "crashAlerts": "Crash alerts",
     "on": "{{name}}: on",
     "off": "{{name}}: off"
@@ -1872,7 +1889,10 @@
     "newEmailLabel": "New email address",
     "deleteTitle": "Delete Account",
     "deleteDesc": "Deactivates your login and anonymizes your personal details. Historical orders, payments, and business records are safely preserved.",
-    "typeDeleteLabel": "Type DELETE to confirm"
+    "typeDeleteLabel": "Type DELETE to confirm",
+    "shopSendsCode": "The shop will send a 6-digit code to {{phone}} on WhatsApp. It can take a while: you can leave this page and type the code later.",
+    "askShopMessage": "Hello TazaTokri, I have a new phone number: {{phone}}. I asked for a code in the app. Please send it to me.",
+    "numberChanged": "Your number is now {{phone}}. Log in with it from now on."
   },
   "categories": {
     "everydayVegetables": "Everyday Vegetables",
@@ -2208,6 +2228,9 @@
     "allMarkets": "All markets (average of {{count}})",
     "allMarkets_one": "{{count}} market",
     "allMarkets_other": "All markets (average of {{count}})",
+    "nearestMarket": "{{name}} (nearest)",
+    "averageOfAll": "the average of all markets",
+    "missingMarket": "{{name}} has no prices on this day, so this shows {{shown}}.",
     "howItWorks": "Mandi prices are per quintal in the file; here they are per kg. Items we sell below the mandi's usual price, or at more than 2.5 times it, come first. Nothing here changes our prices.",
     "noMatches": "None of the vegetables in this file matched our vegetables.",
     "unmatched": "Not in our shop or named differently: {{names}}",
@@ -2358,8 +2381,8 @@
     "wastage": "Wastage in this price {{used}}% · really wasted {{real}}%"
   },
   "customerHelp": {
-    "passwordTitle": "Forgotten passwords",
-    "passwordHint": "Make a code and send it only to the number shown here. Never read it out on a call.",
+    "passwordTitle": "Codes to send",
+    "passwordHint": "Somebody forgot the password or has a new phone number. Make a code and send it only to the number on the button. Never read it out on a call.",
     "noRequests": "Nobody is waiting for a code.",
     "askedAt": "Asked {{time}}",
     "refuse": "Remove",
@@ -2381,8 +2404,13 @@
     "myButton": "Send on WhatsApp",
     "myMessage": "Hello TazaTokri, this is my number. My code: {{code}}",
     "notChecked": "Number not checked",
-    "attention_one": "{{count}} person forgot the password",
-    "attention_other": "{{count}} people forgot the password"
+    "attention_one": "{{count}} person waits for a code",
+    "attention_other": "{{count}} people wait for a code",
+    "forgotPassword": "Forgot the password",
+    "wantsNumber": "Has a new phone number",
+    "newNumber": "New number:",
+    "callOldNumber": "Not sure that it is really this person? Call the old number first.",
+    "numberMessage": "TazaTokri code for your new phone number: {{code}}. It works for {{minutes}} minutes. Type it in your account in the app. Do not share it. If you did not ask for it, ignore this message."
   },
   "shopContact": {
     "title": "Shop details for customers",

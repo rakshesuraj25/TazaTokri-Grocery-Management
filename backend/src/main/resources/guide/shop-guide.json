@@ -1327,7 +1327,7 @@
         "mr": "ग्राहक पासवर्ड विसरला",
         "hi": "ग्राहक पासवर्ड भूल गया"
       },
-      "text": "The customer first asks for a code in the app, on 'Forgot password'. Then: 1. Open 'Customer help'. The request is under 'Forgotten passwords'. 2. Tap 'Make code'. 3. Tap the WhatsApp button. It opens a ready message to the number on the account; press send there. Send the code only to that number and never read it out on a call. The code works once, for 30 minutes. If you do not know who asked, tap 'Remove'.",
+      "text": "The customer first asks for a code in the app, on 'Forgot password'. Then: 1. Open 'Customer help'. The request is under 'Codes to send'. 2. Tap 'Make code'. 3. Tap the WhatsApp button. It opens a ready message to the number on the account; press send there. Send the code only to that number and never read it out on a call. The code works once, for 30 minutes. If you do not know who asked, tap 'Remove'.",
       "words": "forgot password reset code login otp cannot log in पासवर्ड विसरला कोड लॉगिन पासवर्ड भूल कोड लॉगिन",
       "buttons": [
         {
@@ -1347,6 +1347,37 @@
           "en": "Remove",
           "mr": "काढा",
           "hi": "हटाएँ"
+        }
+      ]
+    },
+    {
+      "id": "new-number",
+      "owner": true,
+      "title": {
+        "en": "A customer or worker has a new phone number",
+        "mr": "ग्राहकाचा किंवा कामगाराचा फोन नंबर बदलला",
+        "hi": "ग्राहक या कर्मचारी का फ़ोन नंबर बदल गया"
+      },
+      "text": "The person logs in with the old number, opens the account page, taps 'Change Mobile Number', and types the new number and the password. Then: 1. Open 'Customer help'. The request is under 'Codes to send', with the old and the new number. 2. If you are not sure that it is really this person, call the old number first. 3. Tap 'Make code' and then the WhatsApp button. It opens a ready message to the new number; press send there. The person types the code on the account page and logs in with the new number from then on. Old orders stay on the account. The code works once, for 30 minutes. You change your own number on the 'Users' page, without a code.",
+      "words": "change phone number new number mobile sim customer worker rider login नंबर बदलला नवीन नंबर मोबाईल नंबर बदलायचा नंबर बदल गया नया नंबर मोबाइल नंबर बदलना",
+      "buttons": [
+        {
+          "key": "nav.customerHelp",
+          "en": "Customer help",
+          "mr": "ग्राहक मदत",
+          "hi": "ग्राहक मदद"
+        },
+        {
+          "key": "customerHelp.makeCode",
+          "en": "Make code",
+          "mr": "कोड बनवा",
+          "hi": "कोड बनाएँ"
+        },
+        {
+          "key": "accountSecurity.changePhoneTitle",
+          "en": "Change Mobile Number",
+          "mr": "मोबाईल नंबर बदला",
+          "hi": "मोबाइल नंबर बदलें"
         }
       ]
     },

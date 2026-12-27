@@ -4,8 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 27 December 2026
-**Live:** `qa-tidb` at `536c8b3` (release PR #80, 26 December 2026). Everything up to phase 16 is live. Phase 17 goes out
-with the next release.
+**Live:** `qa-tidb` at `8b01a87` (release PR #82, 27 December 2026). Everything up to phase 17 is live.
 **Database:** Flyway at `V31` live (`V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -31,7 +30,8 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 14 | A place for everyone: profiles, the team, waiting work, natural movement, cheaper now, fresh tips | ✅ Done, live |
 | 15 | Steady and quick: less memory, fewer questions to the database, database nearer | 🟡 First two steps live |
 | 16 | Living pictures: vegetables that greet, a rate board to scroll, your own profile photo | ✅ Done, live |
-| 17 | What are you cooking?: dishes that fill the cart, details of every vegetable, price per kilo, a cart that helps | ✅ Done, goes out with the next release |
+| 17 | What are you cooking?: dishes that fill the cart, details of every vegetable, price per kilo, a cart that helps | ✅ Done, live |
+| 18 | Open points: new phone number with the shop's code, photos that stay, APMC Pune first, dishes in the empty cart | ✅ Done, goes out with the next release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -354,13 +354,11 @@ From the check of the whole app on 26 December 2026.
   (`application-prod.properties`). `LiveDatabaseSettingsRealMySqlTest` proves with exactly the live settings that a bill
   is really saved and that a failed bill leaves nothing behind. Tried on TiDB too: 348 bills by five people at once.
 
-Next, the owner decides:
-
 - **15.3 Move the database from Tokyo to Singapore,** where the server is. Every question costs about 0.07 s now, and
-  saving a bill of three vegetables asks 24.
-- **15.4 Change the phone number with a code the shop sends,** as for forgotten passwords. The live app refuses every
-  change today, because it has no paid SMS service.
-- **15.5 A safe place for delivery and complaint photos.** Render's own disk is wiped at every restart.
+  saving a bill of three vegetables asks 24. The owner said yes on 27 December 2026; the steps are in
+  [DEPLOYMENT.md](DEPLOYMENT.md#moving-the-database-to-singapore).
+- **15.4 Change the phone number with a code the shop sends** ✅ see phase 18.
+- **15.5 A safe place for delivery and complaint photos** ✅ see phase 18.
 
 ## Phase 16 — Living pictures ✅ live
 
@@ -384,7 +382,7 @@ From the owner's wishes of 26 December 2026. No price, cash, refund or stock rul
   problem with an order failed with such a photo. The website now makes it small before it sends it (6.4 MB become
   0.4 MB), and the server takes up to 5 MB.
 
-## Phase 17 — What are you cooking? ✅
+## Phase 17 — What are you cooking? ✅ live
 
 We looked at nine grocery shops the owner named and at four more, and compared them with ours. What we saw, what we took and
 what we left out on purpose is in [SHOP-RESEARCH.md](SHOP-RESEARCH.md). No price, cash, refund or stock rule changed; no
@@ -406,6 +404,25 @@ server and no database change.
 - **For the owner to decide** (nothing built): which PIN codes we deliver to, an "our story" page with a real photo,
   delivery times, a weekly basket, cut vegetables, "tell me when it is back".
 
+## Phase 18 — Open points ✅ goes out with the next release
+
+The points that were left on 27 December 2026. No price, cash, refund or stock rule changed. Database: `V32` (a column for
+the new number and the table `stored_photos`).
+
+- **A new phone number, without paid SMS.** A customer, worker or rider types the new number and the password. The owner
+  sees it under *Customer help → Codes to send*, makes a code and sends it to **the new number** on WhatsApp. The code
+  works 30 minutes and five tries, and cannot be used for a password. The person may close the page and type it later.
+  Afterwards the number counts as checked, and old logins stop. The owner changes the own number with the password only.
+- **Photos stay.** Photos of a problem and of the delivered bag are kept in the database now, so a restart does not lose
+  them. The website makes each one smaller than 0.5 MB. Photos in the database still open if we ever use cloud storage.
+- **A photo of the bag:** riders have a new button for it in *Mark Delivered*. It is optional and never holds up a delivery.
+  The shop opens it on the delivery board with *See photo*. The server could do this before, but no button existed.
+- **Mandi prices** compare with APMC Pune first, and the assistant does too. Before it was the average of all markets. When
+  Pune has no prices that day, the page says so and shows the average.
+- **An empty cart shows the dishes of the day,** for guests too.
+- **Tidy:** about 1,500 unused lines of website code and texts are gone (#76). The health card says in words where photos
+  are kept.
+
 ## Small helps for customers ✅
 
 Two wishes after phase 13. No price, cash, refund or stock rule changed; no database change.
@@ -423,6 +440,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #82 | `8b01a87` | Phase 17: dishes that fill the cart, vegetable details, price per kilo, a cart that helps, links with a picture (#81); no database change |
 | #80 | `536c8b3` | Phase 16: vegetables that greet, rate board to scroll, own profile photo, lighter photos (#79); `V31` |
 | #78 | `f351d74` | Server stays within 512 MB, fewer questions to the database (#77); no database change |
 | #74 | `d710365` | Phase 14: greeting, profiles, team page, waiting work, cheaper now, small screens (#72); run-out choice in the cart and search in My Orders (#73); `V30` |

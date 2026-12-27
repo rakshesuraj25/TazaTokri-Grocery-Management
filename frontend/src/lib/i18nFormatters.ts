@@ -205,6 +205,10 @@ const KNOWN_BACKEND_ERRORS: [RegExp, string][] = [
   [/^Forbidden$/i, 'errors.forbidden'],
   [/^Resource not found$/i, 'errors.notFound'],
   [/^An unexpected server error occurred/i, 'errors.serverError'],
+  [/^Phone already registered$/i, 'errors.phoneTaken'],
+  [/^New mobile number must be different/i, 'errors.samePhone'],
+  [/^This code is wrong or too old/i, 'errors.wrongCode'],
+  [/^Current password is incorrect/i, 'errors.wrongCurrentPassword'],
 ]
 
 export function translateApiErrorMessage(err: unknown, t: TFunction): string {

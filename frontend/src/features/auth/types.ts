@@ -98,10 +98,19 @@ export interface ResetPasswordRequest {
 
 export interface VerificationChallengeResponse {
   message: string
-  challengeToken: string
+  /** Empty when the shop sends the code by hand. */
+  challengeToken: string | null
   maskedTarget: string
   expiresInMinutes: number
   devOtp?: string | null
+  shopSendsCode?: boolean
+}
+
+/** A new number that waits for the code from the shop. */
+export interface WaitingNumber {
+  newPhone: string
+  requestedAt: string
+  codeMade: boolean
 }
 
 export interface PhoneUpdateResponse {

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BadgeCheck, KeyRound, MessageCircle, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, KeyRound, MessageCircle, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { Field } from '@/components/Field'
@@ -15,6 +15,7 @@ import { useAuthStore } from '@/features/auth/store'
 import { buildWaMeUrl } from '@/features/notifications/whatsappTemplates'
 import { toApiError } from '@/lib/api'
 import { fmtDateTime } from '@/lib/dates'
+import { translateApiErrorMessage } from '@/lib/i18nFormatters'
 import {
   useConfirmPhone,
   useMakePasswordCode,
@@ -23,7 +24,7 @@ import {
 } from '../hooks'
 import type { PasswordCode, PasswordHelpRequest } from '../types'
 
-/** Forgotten passwords (owner) and phone checks (owner and staff). */
+/** One-time codes for forgotten passwords and new numbers (owner), and phone checks (owner and staff). */
 export default function CustomerHelpPage() {
   const { t } = useTranslation()
   const isOwner = useAuthStore((s) => s.user?.roles.includes('OWNER') ?? false)
@@ -89,10 +90,13 @@ function RequestRow({
   const { t } = useTranslation()
   const makeCode = useMakePasswordCode()
   const refuse = useRefusePasswordRequest()
-  const showError = (err: unknown) => toast.error(toApiError(err).message)
+  const showError = (err: unknown) => toast.error(translateApiErrorMessage(err, t))
 
   const message = code
-    ? t('customerHelp.codeMessage', { code: code.code, minutes: code.validMinutes })
+    ? t(request.newPhone ? 'customerHelp.numberMessage' : 'customerHelp.codeMessage', {
+        code: code.code,
+        minutes: code.validMinutes,
+      })
     : ''
 
   return (
@@ -100,7 +104,18 @@ function RequestRow({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold break-words">{request.fullName}</p>
-          <p className="money-num text-muted-foreground text-sm">{request.phone}</p>
+          <p className="text-sm">
+            {t(request.newPhone ? 'customerHelp.wantsNumber' : 'customerHelp.forgotPassword')}
+          </p>
+          <p className="money-num text-muted-foreground flex flex-wrap items-center gap-x-1.5 text-sm">
+            {request.phone}
+            {request.newPhone && (
+              <>
+                <ArrowRight className="size-3.5" aria-label={t('customerHelp.newNumber')} />
+                <strong className="text-foreground">{request.newPhone}</strong>
+              </>
+            )}
+          </p>
           <p className="text-muted-foreground text-xs">
             {t('customerHelp.askedAt', { time: fmtDateTime(request.requestedAt) })}
           </p>
@@ -132,14 +147,19 @@ function RequestRow({
           <p className="text-muted-foreground text-xs">{t('customerHelp.sendOnlyHere')}</p>
         </div>
       ) : (
-        <Button
-          className="w-full sm:w-auto"
-          loading={makeCode.isPending}
-          onClick={() => makeCode.mutate(request.id, { onSuccess: onCode, onError: showError })}
-        >
-          <KeyRound aria-hidden />
-          {request.codeExpiresAt ? t('customerHelp.newCode') : t('customerHelp.makeCode')}
-        </Button>
+        <>
+          {request.newPhone && (
+            <p className="text-muted-foreground text-xs">{t('customerHelp.callOldNumber')}</p>
+          )}
+          <Button
+            className="w-full sm:w-auto"
+            loading={makeCode.isPending}
+            onClick={() => makeCode.mutate(request.id, { onSuccess: onCode, onError: showError })}
+          >
+            <KeyRound aria-hidden />
+            {request.codeExpiresAt ? t('customerHelp.newCode') : t('customerHelp.makeCode')}
+          </Button>
+        </>
       )}
     </li>
   )

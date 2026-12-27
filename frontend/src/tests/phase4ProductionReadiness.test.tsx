@@ -100,6 +100,12 @@ vi.mock('@/features/delivery/hooks', () => ({
     isPending: false,
     mutate: vi.fn(),
   }),
+  useSendBagPhoto: () => ({
+    isPending: false,
+    isSuccess: false,
+    isError: false,
+    mutate: vi.fn(),
+  }),
   useIssueDeliveryOtp: () => ({
     isPending: false,
     mutate: (
@@ -277,7 +283,7 @@ describe('Phase 4 — Delivery Dispatch, OTP, Proof of Delivery, Health & Sentry
     const card = screen.getByTestId('operational-health-card')
     expect(card.textContent).toContain('Connected & Healthy')
     expect(card.textContent).toContain('tazatokri_backup_20261118_235429.sql')
-    expect(card.textContent).toContain('Delivery photos: LOCAL')
+    expect(card.textContent).toContain('Photos: on the server')
 
     const scrubbed = scrubSensitiveFrontendText(
       'Failed with Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig and otp=123456 password=Secret123',

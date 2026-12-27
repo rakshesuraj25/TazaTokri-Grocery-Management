@@ -16,6 +16,8 @@ customer still gets only their own things; the code behind the address checks th
 | PUT | `/api/account/phone` | OWNER |
 | POST | `/api/account/phone/confirm` | signed in |
 | POST | `/api/account/phone/request-verification` | signed in |
+| GET | `/api/account/phone/waiting` | signed in |
+| DELETE | `/api/account/phone/waiting` | signed in |
 | GET | `/api/account/profile` | signed in |
 | PUT | `/api/account/profile` | signed in |
 
