@@ -36,6 +36,8 @@ export interface CartContentsProps {
   onSaveAsBasket?: () => void
   /** Opens "paste your shopping list"; offered in an empty cart. */
   onOpenList?: () => void
+  /** Below an empty cart, so that it is never a dead end: the dishes of the day. */
+  whenEmpty?: ReactNode
   prunedNames?: string[]
   onDismissPruned?: () => void
   rules?: StoreRules
@@ -46,6 +48,7 @@ export function CartContents({
   onCheckout,
   onSaveAsBasket,
   onOpenList,
+  whenEmpty,
   prunedNames = [],
   onDismissPruned,
   rules: rulesProp,
@@ -109,6 +112,7 @@ export function CartContents({
               }
             />
             <CartIdeas isEmpty />
+            {whenEmpty}
           </>
         ) : (
           <>

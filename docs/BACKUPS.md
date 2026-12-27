@@ -21,14 +21,21 @@ mysql -h HOST -P 4000 -u USER -p --ssl-mode=VERIFY_IDENTITY NEW_EMPTY_DATABASE <
 
 ## Delivery and complaint photos
 
-Own profile photos are small and live in the database, so the backup has them.
+Own profile photos are small and in the nightly backup.
 
-**Delivery and complaint photos are not in the database backup.** By default they are saved on the server's own disk, which
-Render wipes on every restart. To keep them, use a private S3-compatible bucket and set these in Render:
+Photos of a problem and of the delivered bag are kept in the database too, in the table `stored_photos`. They
+survive every restart and cost nothing. The website makes each one smaller than 0.5 MB before it is sent; the
+server takes at most 2 MB.
+
+**These photos are not in the nightly backup.** GitHub keeps only 500 MB for free, and 30 copies of all photos
+would fill that. The orders, complaints and refunds they belong to are in the backup.
+
+With very many photos, use a private S3-compatible bucket instead and set these in Render. Photos that are in
+the database already still open.
 
 | Variable | Value |
 | --- | --- |
-| `STORAGE_PROVIDER` | `R2` or `S3` |
+| `PHOTO_STORAGE` | `R2` or `S3` |
 | `S3_ENDPOINT` | Cloudflare R2: `https://<account-id>.r2.cloudflarestorage.com`. AWS S3: leave empty |
 | `S3_REGION` | Cloudflare R2: `auto`. AWS S3: the bucket's region |
 | `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | the bucket and a key that can open only that bucket |

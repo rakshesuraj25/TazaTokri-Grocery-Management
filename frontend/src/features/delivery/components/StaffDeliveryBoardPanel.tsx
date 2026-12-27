@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Camera, MapPin, Phone, RotateCcw, ShieldCheck, UserCheck, UserX } from 'lucide-react'
+import { MapPin, Phone, RotateCcw, ShieldCheck, UserCheck, UserX } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,6 +21,7 @@ import {
 import { useReturnDeliveryToStore, useStaffDeliveryBoard, useUnassignDelivery } from '../hooks'
 import type { GroupBucket, StaffDeliveryOrderItem } from '../types'
 import { ApproveWithoutCode } from './ApproveWithoutCode'
+import { SeeBagPhoto } from './BagPhoto'
 
 interface StaffDeliveryBoardPanelProps {
   date?: string
@@ -265,11 +266,8 @@ function BoardCard({
               : t('delivery.otpVerifiedBadge')}
           </Badge>
         )}
-        {item.hasProofPhoto && (
-          <Badge variant="secondary" className="gap-1">
-            <Camera className="size-3" aria-hidden />
-            {t('delivery.podUploadedBadge')}
-          </Badge>
+        {item.latestProofEvidenceId != null && (
+          <SeeBagPhoto orderId={item.orderId} evidenceId={item.latestProofEvidenceId} />
         )}
       </div>
 

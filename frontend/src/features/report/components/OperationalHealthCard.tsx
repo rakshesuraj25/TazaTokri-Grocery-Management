@@ -76,7 +76,9 @@ export function OperationalHealthCard() {
             </span>
             <div className="mt-0.5 flex flex-wrap gap-1">
               <Badge variant="outline" className="text-[10px]">
-                {t('ops.photos', { place: health.providers.proofStorageProvider })}
+                {t('ops.photos', {
+                  place: t(`ops.photoPlace.${health.providers.proofStorageProvider}`),
+                })}
               </Badge>
               <Badge
                 variant={health.providers.whatsappCloudConfigured ? 'success' : 'secondary'}

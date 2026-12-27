@@ -115,9 +115,52 @@ class PasswordHelpRealMySqlTest {
 		assertTrue(help.open().stream().noneMatch(r -> r.phone().equals(CUSTOMER)));
 	}
 
+	@Test
+	void aNewNumberNeedsTheCodeThatWentThere() {
+		String phone = "9000000073";
+		String newPhone = "9000000074";
+		person(phone, Role.CUSTOMER);
+		Long userId = app.getBean(UserRepository.class).findByPhone(phone).orElseThrow().getId();
+		AccountSecurityService accounts = app.getBean(AccountSecurityService.class);
+		PasswordHelpService help = app.getBean(PasswordHelpService.class);
+		JdbcTemplate db = app.getBean(JdbcTemplate.class);
+		try {
+			assertTrue(accounts.requestPhoneVerification(phone,
+					new AccountSecurityService.ChangePhoneRequest(newPhone, "OldPass123")).shopSendsCode());
+			Long id = help.open().stream().filter(r -> newPhone.equals(r.newPhone())).findFirst().orElseThrow().id();
+			String code = help.makeCode(id, OWNER).code();
+			String wrong = code.equals("111111") ? "222222" : "111111";
+			assertThrows(BadRequestException.class, () -> confirmNumber(phone, newPhone, wrong));
+			assertThrows(BadRequestException.class, () -> reset(phone, code, "NewPass123"), "not a password code");
+			assertEquals(1, db.queryForObject("SELECT attempts FROM password_help_requests WHERE id = ?",
+					Integer.class, id), "the wrong try is counted although the request failed");
+
+			String token = confirmNumber(phone, newPhone, code).token();
+			assertEquals(newPhone, app.getBean(JwtService.class).parseToken(token).getSubject());
+			assertEquals(newPhone, db.queryForObject("SELECT phone FROM users WHERE id = ? AND phone_checked_at IS NOT NULL",
+					String.class, userId));
+			assertEquals("NUMBER_CHANGED", db.queryForObject("SELECT outcome FROM password_help_requests WHERE id = ? "
+					+ "AND new_phone IS NULL AND code_digest IS NULL", String.class, id));
+			assertThrows(BadRequestException.class, () -> confirmNumber(newPhone, newPhone, code), "used up");
+		} finally {
+			db.update("DELETE FROM password_help_requests WHERE user_id = ?", userId);
+			db.update("DELETE FROM user_roles WHERE user_id = ?", userId);
+			db.update("DELETE FROM users WHERE id = ?", userId);
+		}
+	}
+
+	private static AccountSecurityService.PhoneUpdateResponse confirmNumber(String phone, String newPhone, String code) {
+		return app.getBean(AccountSecurityService.class).confirmPhoneChange(phone,
+				new AccountSecurityService.ConfirmPhoneChangeRequest(newPhone, code, null));
+	}
+
 	private static void reset(String code, String password) {
+		reset(CUSTOMER, code, password);
+	}
+
+	private static void reset(String phone, String code, String password) {
 		app.getBean(AccountSecurityService.class)
-				.resetPassword(new ResetPasswordRequest(CUSTOMER, code, null, password));
+				.resetPassword(new ResetPasswordRequest(phone, code, null, password));
 	}
 
 	@Test

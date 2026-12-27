@@ -161,6 +161,17 @@ export function useManualOtpOverride() {
   })
 }
 
+export function useSendBagPhoto() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ orderId, photo }: { orderId: number | string; photo: File }) =>
+      deliveryApi.sendBagPhoto(orderId, photo),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: deliveryKeys.all })
+    },
+  })
+}
+
 export function useMarkDelivered() {
   const qc = useQueryClient()
   return useMutation({

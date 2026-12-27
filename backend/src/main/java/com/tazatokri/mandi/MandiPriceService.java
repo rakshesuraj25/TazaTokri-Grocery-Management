@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +41,8 @@ public class MandiPriceService {
 	/** Selling for more than 2.5 times the mandi's usual price per kg is flagged as high. */
 	public static final BigDecimal HIGH_ABOVE = new BigDecimal("2.5");
 	public static final int MAX_CHARS = 3_000_000;
+	/** Asks for the average of all markets in the file. Not choosing a market means the nearest one instead. */
+	public static final String ALL_MARKETS = "ALL";
 	private static final BigDecimal QUINTAL_KG = BigDecimal.valueOf(100);
 
 	public enum Flag { BELOW_MANDI, HIGH, OK, NO_OUR_PRICE, NOT_PER_KG }
@@ -50,20 +53,29 @@ public class MandiPriceService {
 			BigDecimal mandiMaxPerKg, Long vegetableId, String nameEn, String nameMr, String nameHi,
 			UnitType baseUnit, BigDecimal ourPrice, Integer ourVsMandiPercent, Flag flag) {}
 
+	/**
+	 * {@code market} is the one our prices are compared with; null = the average of all markets in the file.
+	 * {@code nearestMarket} is the shop's nearest mandi, spelled as in the file when that day has it.
+	 * {@code missingMarket} is the market that was wanted but has no prices that day, so another was used; else null.
+	 */
 	public record Comparison(LocalDate date, List<LocalDate> dates, List<String> markets, String market,
-			List<Line> lines, List<String> unmatched) {}
+			String nearestMarket, String missingMarket, List<Line> lines, List<String> unmatched) {}
 
 	private final MandiPriceRepository mandi;
 	private final VegetableRepository vegetables;
 	private final VegetablePriceRepository prices;
 	private final Clock clock;
+	private final String nearestMarket;
 
 	public MandiPriceService(MandiPriceRepository mandi, VegetableRepository vegetables,
-			VegetablePriceRepository prices, Clock clock) {
+			VegetablePriceRepository prices, Clock clock,
+			@Value("${app.mandi.nearest-market:APMC Pune}") String nearestMarket) {
 		this.mandi = mandi;
 		this.vegetables = vegetables;
 		this.prices = prices;
 		this.clock = clock;
+		// Left empty: the shop has no nearest mandi, so always the average.
+		this.nearestMarket = nearestMarket == null || nearestMarket.isBlank() ? ALL_MARKETS : nearestMarket.trim();
 	}
 
 	@Transactional
@@ -111,22 +123,37 @@ public class MandiPriceService {
 		return new ImportResult(saved, updated, parsed.skipped(), sorted.first(), sorted.last());
 	}
 
+	/** {@code market} empty = not chosen, so the shop's nearest mandi; {@link #ALL_MARKETS} = the average of all. */
 	@Transactional(readOnly = true)
 	public Comparison compare(LocalDate date, String market) {
 		List<LocalDate> dates = mandi.findDates();
 		LocalDate day = date != null ? date : (dates.isEmpty() ? null : dates.get(0));
-		if (day == null) return new Comparison(null, List.of(), List.of(), null, List.of(), List.of());
+		if (day == null) return new Comparison(null, List.of(), List.of(), null, nearestMarket, null, List.of(), List.of());
 		List<MandiPrice> rows = mandi.findByPriceDateOrderByCommodityAscMarketAsc(day);
-		List<String> markets = rows.stream().map(MandiPrice::getMarket).distinct().sorted().toList();
-		String chosen = market != null && markets.contains(market) ? market : null;
 		Map<Long, BigDecimal> ours = new HashMap<>();
 		for (VegetablePrice p : prices.findAllCurrent()) ours.put(p.getVegetable().getId(), p.getPricePerUnit());
-		return build(day, dates, markets, chosen, rows, vegetables.findByActiveTrueOrderByNameEnAsc(), ours);
+		return build(day, dates, market, nearestMarket, rows, vegetables.findByActiveTrueOrderByNameEnAsc(), ours);
 	}
 
-	/** Pure. {@code market} null = average of all markets in the file for that day. */
-	public static Comparison build(LocalDate day, List<LocalDate> dates, List<String> markets, String market,
+	/**
+	 * Pure. {@code asked} empty = compare with the {@code nearest} market, {@link #ALL_MARKETS} = with the average
+	 * of all. A market without prices that day falls back to the nearest one, and that one to the average.
+	 */
+	public static Comparison build(LocalDate day, List<LocalDate> dates, String asked, String nearest,
 			List<MandiPrice> rows, List<Vegetable> shop, Map<Long, BigDecimal> ourPrices) {
+		List<String> markets = rows.stream().map(MandiPrice::getMarket).distinct().sorted().toList();
+		String nearestHere = findMarket(nearest, markets);
+		String wanted = asked == null || asked.isBlank() ? nearest : asked.trim();
+		String market = null; // the average of all
+		String missing = null;
+		if (!ALL_MARKETS.equalsIgnoreCase(wanted)) {
+			market = findMarket(wanted, markets);
+			if (market == null) {
+				missing = wanted;
+				market = nearestHere;
+			}
+		}
+
 		Map<String, List<MandiPrice>> byCommodity = new LinkedHashMap<>();
 		for (MandiPrice r : rows) {
 			if (market != null && !market.equals(r.getMarket())) continue;
@@ -162,7 +189,24 @@ public class MandiPriceService {
 					v.getNameHi(), v.getBaseUnit(), our, pct, flag));
 		}
 		lines.sort(Comparator.comparing((Line l) -> l.flag().ordinal()).thenComparing(Line::nameEn));
-		return new Comparison(day, dates, markets, market, lines, unmatched);
+		return new Comparison(day, dates, markets, market, nearestHere != null ? nearestHere : nearest, missing,
+				lines, unmatched);
+	}
+
+	/**
+	 * The market as the file spells it, or null. An exact name wins; otherwise "APMC" does not count, because
+	 * Agmarknet writes "Pune" where data.gov.in writes "APMC Pune". "APMC Pune(Moshi)" is another market.
+	 */
+	static String findMarket(String name, List<String> markets) {
+		if (name == null) return null;
+		for (String m : markets) if (m.equalsIgnoreCase(name.trim())) return m;
+		String bare = bareMarket(name);
+		for (String m : markets) if (!bare.isEmpty() && bareMarket(m).equals(bare)) return m;
+		return null;
+	}
+
+	private static String bareMarket(String name) {
+		return name.toLowerCase(Locale.ROOT).replaceAll("\\bapmc\\b", " ").replaceAll("[^a-z0-9]+", " ").trim();
 	}
 
 	/**

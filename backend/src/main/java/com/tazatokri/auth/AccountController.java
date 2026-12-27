@@ -2,13 +2,17 @@ package com.tazatokri.auth;
 
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.tazatokri.user.UserResponse;
@@ -36,6 +40,20 @@ public class AccountController {
             @Valid @RequestBody AccountSecurityService.ChangePhoneRequest request,
             Authentication auth) {
         return accountSecurityService.requestPhoneVerification(auth.getName(), request);
+    }
+
+    /** Empty (204) when this person is not waiting for a code from the shop. */
+    @GetMapping("/phone/waiting")
+    public ResponseEntity<PasswordHelpService.WaitingNumber> waitingNumber(Authentication auth) {
+        return accountSecurityService.waitingNumber(auth.getName())
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    @DeleteMapping("/phone/waiting")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void withdrawNumber(Authentication auth) {
+        accountSecurityService.withdrawNumber(auth.getName());
     }
 
     @PostMapping("/phone/confirm")

@@ -3,8 +3,11 @@ package com.tazatokri;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,13 +18,18 @@ import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.tazatokri.catalog.UnitType;
 import com.tazatokri.catalog.Vegetable;
+import com.tazatokri.catalog.VegetableRepository;
 import com.tazatokri.mandi.MandiCsv;
 import com.tazatokri.mandi.MandiPrice;
 import com.tazatokri.mandi.MandiPriceController;
+import com.tazatokri.mandi.MandiPriceRepository;
 import com.tazatokri.mandi.MandiPriceService;
 import com.tazatokri.mandi.MandiPriceService.Comparison;
 import com.tazatokri.mandi.MandiPriceService.Flag;
 import com.tazatokri.mandi.MandiPriceService.Line;
+import com.tazatokri.pricing.PriceSource;
+import com.tazatokri.pricing.VegetablePrice;
+import com.tazatokri.pricing.VegetablePriceRepository;
 
 /** Phase 5.6: mandi prices from a price file, compared with ours. Prices in files are per quintal. */
 class MandiPriceTests {
@@ -76,7 +84,7 @@ class MandiPriceTests {
 		return v;
 	}
 
-	private static MandiPrice row(String market, String commodity, String modal) {
+	static MandiPrice row(String market, String commodity, String modal) {
 		MandiPrice p = new MandiPrice();
 		p.setPriceDate(DAY);
 		p.setMarket(market);
@@ -135,7 +143,7 @@ class MandiPriceTests {
 				row("Pune", "Garlic", "9000"));
 		Map<Long, BigDecimal> ours = Map.of(1L, d("40"), 2L, d("18"), 3L, d("45"), 4L, d("10"));
 
-		Comparison c = MandiPriceService.build(DAY, List.of(DAY), List.of("Pune", "Vashi"), null, rows, shop, ours);
+		Comparison c = MandiPriceService.build(DAY, List.of(DAY), MandiPriceService.ALL_MARKETS, "Pune", rows, shop, ours);
 
 		Line onion = c.lines().get(0); // problems first
 		assertEquals("Onion", onion.nameEn());
@@ -156,8 +164,92 @@ class MandiPriceTests {
 	void oneMarketCanBeChosen() {
 		List<Vegetable> shop = List.of(veg(1, "Tomato", UnitType.KG));
 		List<MandiPrice> rows = List.of(row("Pune", "Tomato", "2000"), row("Vashi", "Tomato", "3000"));
-		Comparison c = MandiPriceService.build(DAY, List.of(DAY), List.of("Pune", "Vashi"), "Vashi", rows, shop, Map.of());
+		Comparison c = MandiPriceService.build(DAY, List.of(DAY), "Vashi", "Pune", rows, shop, Map.of());
+		assertEquals("Vashi", c.market());
 		assertEquals(0, d("30").compareTo(c.lines().get(0).mandiModalPerKg()));
+	}
+
+	/** The service with one loaded file (none when there are no rows). We sell tomato at ₹25 per kg. */
+	static MandiPriceService service(String nearestMarket, MandiPrice... rows) {
+		Vegetable tomato = veg(1, "Tomato", UnitType.KG);
+		MandiPriceRepository mandi = mock(MandiPriceRepository.class);
+		VegetableRepository vegetables = mock(VegetableRepository.class);
+		VegetablePriceRepository prices = mock(VegetablePriceRepository.class);
+		when(mandi.findDates()).thenReturn(rows.length == 0 ? List.of() : List.of(DAY));
+		when(mandi.findByPriceDateOrderByCommodityAscMarketAsc(DAY)).thenReturn(List.of(rows));
+		when(vegetables.findByActiveTrueOrderByNameEnAsc()).thenReturn(List.of(tomato));
+		when(prices.findAllCurrent()).thenReturn(List.of(new VegetablePrice(tomato, d("25"), PriceSource.MANUAL, null, 1L)));
+		return new MandiPriceService(mandi, vegetables, prices, Clock.systemDefaultZone(), nearestMarket);
+	}
+
+	/** A whole-state file: tomato is ₹20 per kg in Pune, ₹30 on average. */
+	static final MandiPrice[] STATE = { row("APMC Kolhapur", "Tomato", "4000"), row("APMC Pune", "Tomato", "2000"),
+			row("APMC Pune(Moshi)", "Tomato", "3000") };
+
+	private static void assertTomato(Comparison c, String market, String missing, String mandiPerKg, Flag flag) {
+		assertEquals(market, c.market());
+		assertEquals(missing, c.missingMarket());
+		assertEquals(0, d(mandiPerKg).compareTo(c.lines().get(0).mandiModalPerKg()));
+		assertEquals(flag, c.lines().get(0).flag());
+	}
+
+	@Test
+	void whenNoMarketIsChosenTheNearestOneIsUsed() {
+		MandiPriceService service = service("APMC Pune", STATE);
+		assertTomato(service.compare(null, null), "APMC Pune", null, "20", Flag.OK);
+		assertTomato(service.compare(null, " "), "APMC Pune", null, "20", Flag.OK);
+		assertEquals("APMC Pune", service.compare(null, null).nearestMarket());
+	}
+
+	@Test
+	void allMarketsIsAChoiceOfItsOwn() {
+		Comparison c = service("APMC Pune", STATE).compare(null, "ALL");
+		assertTomato(c, null, null, "30", Flag.BELOW_MANDI);
+		assertEquals(3, c.lines().get(0).markets());
+	}
+
+	@Test
+	void aPriceEqualToTheNearestMandiIsNotBelowIt() {
+		// Seen on the live app: our ₹50 is exactly APMC Pune's price, but below the ₹51.50 average of all markets.
+		List<Vegetable> shop = List.of(veg(1, "French Beans", UnitType.KG));
+		List<MandiPrice> rows = List.of(row("APMC Nagpur", "French Beans (Frasbean)", "5300"),
+				row("APMC Pune", "French Beans (Frasbean)", "5000"));
+		Map<Long, BigDecimal> ours = Map.of(1L, d("50"));
+
+		Line average = MandiPriceService.build(DAY, List.of(DAY), "ALL", "APMC Pune", rows, shop, ours).lines().get(0);
+		assertEquals(Flag.BELOW_MANDI, average.flag());
+		assertEquals(-3, average.ourVsMandiPercent());
+
+		Line pune = MandiPriceService.build(DAY, List.of(DAY), null, "APMC Pune", rows, shop, ours).lines().get(0);
+		assertEquals(Flag.OK, pune.flag());
+		assertEquals(0, pune.ourVsMandiPercent());
+	}
+
+	@Test
+	void aFileWithoutTheNearestMarketUsesTheAverageAndSaysSo() {
+		Comparison c = service("APMC Pune", row("APMC Kolhapur", "Tomato", "4000"), row("APMC Pune(Moshi)", "Tomato", "3000"))
+				.compare(null, null);
+		assertTomato(c, null, "APMC Pune", "35", Flag.BELOW_MANDI); // Moshi is another market, not Pune
+		assertEquals("APMC Pune", c.nearestMarket());
+	}
+
+	@Test
+	void aChosenMarketWithoutPricesThatDayFallsBackToTheNearestAndSaysSo() {
+		assertTomato(service("APMC Pune", STATE).compare(null, "APMC Nagpur"), "APMC Pune", "APMC Nagpur", "20", Flag.OK);
+	}
+
+	@Test
+	void theSameMarketIsFoundWithOrWithoutApmcInItsName() {
+		// Agmarknet's own file says "Pune"; an exact name still wins when both files were loaded.
+		MandiPrice agmarknet = row("Pune", "Tomato", "2200");
+		assertTomato(service("APMC Pune", agmarknet, STATE[0]).compare(null, null), "Pune", null, "22", Flag.OK);
+		assertTomato(service("APMC Pune", agmarknet, STATE[1]).compare(null, null), "APMC Pune", null, "20", Flag.OK);
+		assertTomato(service("APMC Pune", STATE).compare(null, "kolhapur"), "APMC Kolhapur", null, "40", Flag.BELOW_MANDI);
+	}
+
+	@Test
+	void withoutANearestMarketInTheSettingsTheAverageIsUsed() {
+		assertTomato(service("", STATE).compare(null, null), null, null, "30", Flag.BELOW_MANDI);
 	}
 
 	@Test
