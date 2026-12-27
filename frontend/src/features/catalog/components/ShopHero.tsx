@@ -6,22 +6,39 @@ import { GreetingLine } from '@/features/auth/components/Greeting'
 import { isSameDayDeliveryIST } from '@/lib/businessRules'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { useDayPart } from '@/hooks/useDayPart'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { fmtDate, todayIST } from '@/lib/dates'
 import { formatClock } from '@/lib/i18nFormatters'
 import { formatPrice } from '@/lib/money'
+import type { PublicVegetable } from '../types'
 import { FallingLeaves } from './FallingLeaves'
+import { GreetingFriends } from './GreetingFriends'
 
 /** The shop's welcome: one low card with the delivery rules and the "paste your list" button. */
-export function ShopHero({ onOpenList }: { onOpenList?: () => void }) {
+export function ShopHero({
+  onOpenList,
+  friends = [],
+  onPickFriend,
+}: {
+  onOpenList?: () => void
+  /** The vegetables that greet in front of the photo, in this order. */
+  friends?: PublicVegetable[]
+  onPickFriend?: (vegetable: PublicVegetable) => void
+}) {
   const { t } = useTranslation()
   const { settings } = usePublicStoreSettings()
   const part = useDayPart()
   const isSameDay = isSameDayDeliveryIST(new Date(), settings.cutoffTime)
   const [photoFailed, setPhotoFailed] = useState(false)
+  const isTablet = useMediaQuery('(min-width: 640px)')
+  const isPc = useMediaQuery('(min-width: 1024px)')
   const title = t('shop.editorialHeroTitle')
 
   return (
-    <section className="bg-card border-border/80 grid grid-cols-[minmax(0,1fr)_6.5rem] overflow-hidden rounded-xl border shadow-[var(--shadow-card)] sm:grid-cols-[minmax(0,1fr)_12rem] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(16rem,0.9fr)]">
+    <section
+      data-eyes-follow
+      className="bg-card border-border/80 grid grid-cols-[minmax(0,1fr)_6.5rem] overflow-hidden rounded-xl border shadow-[var(--shadow-card)] sm:grid-cols-[minmax(0,1fr)_12rem] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(16rem,0.9fr)]"
+    >
       <div className="min-w-0 space-y-1.5 p-4 lg:self-center lg:px-6 lg:py-5">
         <GreetingLine>{t(`greeting.cook.${part}`)}</GreetingLine>
         <p className="text-primary flex items-start gap-1.5 text-xs font-semibold">
@@ -89,6 +106,18 @@ export function ShopHero({ onOpenList }: { onOpenList?: () => void }) {
             onError={() => setPhotoFailed(true)}
             className="animate-settle absolute inset-0 h-full w-full object-cover object-center"
           />
+        )}
+        {friends.length > 0 && (
+          <>
+            {/* As with a real camera: what is behind them is a little out of focus. */}
+            <div className="absolute inset-0 bg-linear-to-t from-black/45 to-transparent to-70% mask-t-from-55% mask-t-to-90% backdrop-blur-[2px]" />
+            <GreetingFriends
+              vegetables={friends}
+              places={isPc ? 3 : isTablet ? 2 : 1}
+              withPrices
+              onPick={onPickFriend}
+            />
+          </>
         )}
         <FallingLeaves />
       </div>

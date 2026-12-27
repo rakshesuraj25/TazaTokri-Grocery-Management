@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
 /** Where each leaf starts, how big it is and how fast it falls: no two alike, as with real leaves. */
@@ -8,8 +9,10 @@ const LEAVES = [
   { shape: 'methi', place: 'left-[80%] size-7', wait: 2.6, fall: 7.1, sway: 1.25, turn: 4.6 },
 ] as const
 
-/** A few leaves fall once when the shop opens. They are only there for the eye. */
+/** A few leaves fall once when the shop opens, and are gone. They are only there for the eye. */
 export function FallingLeaves() {
+  const [inTheAir, setInTheAir] = useState<number>(LEAVES.length)
+  if (inTheAir === 0) return null
   return LEAVES.map(({ shape, place, wait, fall, sway, turn }) => (
     <span
       key={place}
@@ -19,6 +22,9 @@ export function FallingLeaves() {
         place,
       )}
       style={{ animationDelay: `${wait}s`, animationDuration: `${fall}s` }}
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget) setInTheAir((n) => n - 1)
+      }}
     >
       <span
         className="animate-leaf-sway block size-full perspective-near"

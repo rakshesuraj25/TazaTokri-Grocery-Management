@@ -344,6 +344,14 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
   --animate-slide-out: slide-out 0.2s ease-in forwards;
   --animate-halo: halo 2s ease-out infinite;
   --animate-tick: tick 0.5s 0.25s ease-out both;
+  --animate-friend-sway: friend-sway 3.4s ease-in-out infinite;
+  --animate-friend-wave: friend-wave 2.6s 0.35s ease-in-out infinite;
+  --animate-friend-bow: friend-bow 2.6s ease-in-out both;
+  --animate-friend-hop: friend-hop 0.75s ease-in-out 3;
+  --animate-friend-blink: friend-blink 4.2s linear infinite;
+  --animate-friend-speak: friend-speak 2.2s 0.2s ease-in-out;
+  --animate-friend-enter: friend-enter 0.65s 0.25s ease-out backwards;
+  --animate-friend-leave: friend-leave 0.35s ease-in forwards;
 
   /* Like something soft that was hit: a big swing, a smaller one, and rest. */
   @keyframes bump {
@@ -494,6 +502,114 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
     to {
       transform: translate(-1.1rem, -0.3rem) scale(1.5);
       opacity: 0;
+    }
+  }
+  /* Vegetables that have come alive (VegetableFriend): they breathe, wave, bow, hop and blink. */
+  @keyframes friend-sway {
+    0%,
+    100% {
+      transform: rotate(-1.6deg);
+    }
+    50% {
+      transform: rotate(1.6deg) scaleY(1.015);
+    }
+  }
+  @keyframes friend-wave {
+    0%,
+    82%,
+    100% {
+      transform: none;
+    }
+    10%,
+    34%,
+    58% {
+      transform: rotate(26deg);
+    }
+    22%,
+    46%,
+    70% {
+      transform: rotate(-20deg);
+    }
+  }
+  @keyframes friend-bow {
+    0%,
+    15%,
+    80%,
+    100% {
+      transform: none;
+    }
+    35%,
+    60% {
+      transform: translateY(1.5%) scale(1.03, 0.93);
+    }
+  }
+  @keyframes friend-hop {
+    0%,
+    100% {
+      transform: none;
+    }
+    18% {
+      transform: scale(1.06, 0.9);
+    }
+    50% {
+      transform: translateY(-10%) scale(0.97, 1.04);
+    }
+    82% {
+      transform: scale(1.05, 0.93);
+    }
+  }
+  /* Never the same twice in a row, as with real words. */
+  @keyframes friend-speak {
+    0%,
+    16%,
+    48%,
+    66%,
+    86%,
+    100% {
+      transform: none;
+    }
+    8%,
+    56% {
+      transform: scale(0.86, 0.45);
+    }
+    24% {
+      transform: scale(0.92, 0.65);
+    }
+    40%,
+    74% {
+      transform: scale(0.8, 0.4);
+    }
+  }
+  @keyframes friend-enter {
+    from {
+      transform: translateY(115%) scale(0.85, 1.1);
+    }
+    55% {
+      transform: translateY(-7%) scale(0.97, 1.05);
+    }
+    78% {
+      transform: scale(1.06, 0.93);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes friend-leave {
+    25% {
+      transform: translateY(-5%);
+    }
+    to {
+      transform: translateY(115%);
+    }
+  }
+  @keyframes friend-blink {
+    0%,
+    93%,
+    100% {
+      transform: none;
+    }
+    96.5% {
+      transform: scaleY(0.08);
     }
   }
   /* Dialogs, menus and side panels come in from where they belong, and leave the same way. */

@@ -10,7 +10,7 @@ Everyone follows them, people and AI assistants alike ([AGENTS.md](../AGENTS.md)
 | Never push straight to `qa-tidb` | Every push to `qa-tidb` goes live in a few minutes |
 | Release only through a pull request `main` → `qa-tidb`, after its checks pass, with the owner's yes | Releases restart the backend; the counter is offline for about 5 minutes |
 | Release after the shop closes, unless the owner says otherwise | Same reason |
-| Never edit a Flyway migration that already ran (`V1` … `V30` on the live database) | TiDB refuses to start if a ran migration changes; add a new one with the next free number instead |
+| Never edit a Flyway migration that already ran (`V1` … `V31` on the live database) | TiDB refuses to start if a ran migration changes; add a new one with the next free number instead |
 | No destructive database commands (`DROP`, `TRUNCATE`, mass `DELETE`) | There is one copy of the live data; backups are a last resort |
 | Never commit secrets (`.env`, passwords, API keys, tokens) | The repository is on GitHub |
 | Never print secrets in logs, screenshots or reports | Logs are kept on Render |
@@ -73,6 +73,8 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
   changes, and jQuery would add 30 KB for things React already does. Use React state, `useRef` for focus
   and scrolling, and TanStack Query for server data.
 - TypeScript strict mode; no `any` unless a comment explains why.
+- A photo that a person chooses goes through `lib/cropPhoto.ts` before it is sent. It becomes small, and the place and time
+  that a phone hides in it are gone.
 - Server calls go through `src/lib/api.ts` and a hook in the feature's `hooks.ts`.
 - Every piece of text a user sees comes from `src/i18n/locales/{en,mr,hi}.json`, and all three files get
   the new key in the same change. Marathi and Hindi use everyday shop words.

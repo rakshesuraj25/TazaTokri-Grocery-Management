@@ -114,8 +114,11 @@ public class ProductHealthService {
 		return body.length() > 4000 ? body.substring(0, 4000) : body;
 	}
 
-	/** On the 1st at 7 am, write last month's note in all three languages. Skipped when the assistant is off. */
-	@Scheduled(cron = "0 0 7 1 * *", zone = "Asia/Kolkata")
+	/**
+	 * On the 1st at 7:10 am, write last month's note in all three languages. Skipped when the assistant is off.
+	 * Not at 7:00: the morning message runs then, and both together need too much memory.
+	 */
+	@Scheduled(cron = "0 10 7 1 * *", zone = "Asia/Kolkata")
 	public void writeLastMonth() {
 		if (!assistant.isEnabled()) return;
 		String last = YearMonth.now(clock).minusMonths(1).toString();
