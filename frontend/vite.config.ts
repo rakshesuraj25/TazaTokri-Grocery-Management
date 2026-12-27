@@ -56,6 +56,18 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
+/** Our own pictures: shown at once from the phone, then checked for a newer one in the background. */
+const keptOnPhone = (cacheName: string, urlPattern: RegExp, type: string) => ({
+  urlPattern,
+  handler: 'StaleWhileRevalidate' as const,
+  options: {
+    cacheName,
+    // The host answers a missing file with the app's own page; never keep that as a picture.
+    cacheableResponse: { headers: { 'content-type': type } },
+    expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
+  },
+})
+
 export default defineConfig({
   plugins: [
     react(),
@@ -105,20 +117,13 @@ export default defineConfig({
               expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 365 },
             },
           },
-          {
-            // Shown at once from the phone, then checked for a newer photo in the background.
-            urlPattern: /\/(vegetables\/(small\/)?[\w-]+|hero-produce)\.jpg$/i,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'vegetables-images-cache',
-              // The host answers a missing file with the app's own page; never keep that as a photo.
-              cacheableResponse: { headers: { 'content-type': 'image/jpeg' } },
-              expiration: {
-                maxEntries: 200, // every vegetable has a small and a big photo
-                maxAgeSeconds: 60 * 60 * 24 * 30,
-              },
-            },
-          },
+          // Every vegetable has a small and a big photo, and many have a picture with a face.
+          keptOnPhone(
+            'vegetables-images-cache',
+            /\/(vegetables\/(small\/)?[\w-]+|hero-produce)\.jpg$/i,
+            'image/jpeg',
+          ),
+          keptOnPhone('friends-images-cache', /\/friends\/[\w-]+\.webp$/i, 'image/webp'),
         ],
       },
     }),

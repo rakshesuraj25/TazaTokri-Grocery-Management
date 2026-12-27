@@ -42,7 +42,9 @@ const UNIT_KEY_MAP: Record<string, string> = {
   gram: 'units.GRAM',
   g: 'units.GRAM',
   bunch: 'units.BUNCH',
+  bunches: 'units.BUNCH',
   piece: 'units.PIECE',
+  pieces: 'units.PIECE',
   litre: 'units.LITRE',
   l: 'units.LITRE',
 }

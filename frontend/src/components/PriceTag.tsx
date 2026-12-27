@@ -8,6 +8,8 @@ export interface PriceTagProps {
   unitLabel?: string | null
   /** The higher price of a day ago, shown crossed out. */
   before?: string | number | null
+  /** The price of a whole kilo, beside the price of a smaller or bigger pack. */
+  kiloPrice?: string | number | null
   estimated?: boolean
   size?: 'sm' | 'md' | 'lg'
   className?: string
@@ -23,6 +25,7 @@ export function PriceTag({
   price,
   unitLabel,
   before,
+  kiloPrice,
   estimated = false,
   size = 'md',
   className,
@@ -65,6 +68,11 @@ export function PriceTag({
           <span className="sr-only">{t('shop.priceBefore')} </span>
           {formatPrice(before)}
         </s>
+      )}
+      {kiloPrice != null && (
+        <span className="money-num text-muted-foreground text-xs font-medium whitespace-nowrap">
+          ({t('shop.perKilo', { price: formatPrice(kiloPrice) })})
+        </span>
       )}
       {estimated && (
         <span className="text-muted-foreground text-xs font-normal">

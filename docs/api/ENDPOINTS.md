@@ -327,6 +327,14 @@ customer still gets only their own things; the code behind the address checks th
 | POST | `/api/pricing/vegetables/{id}/markdown` | OWNER, STAFF |
 | GET | `/api/pricing/vegetables/{id}/suggestion` | OWNER |
 
+## profile photo
+
+| Method | Address | Who |
+| --- | --- | --- |
+| GET | `/api/account/photo` | signed in |
+| POST | `/api/account/photo` | signed in |
+| GET | `/api/owner/team/{id}/photo` | OWNER |
+
 ## public catalog
 
 | Method | Address | Who |

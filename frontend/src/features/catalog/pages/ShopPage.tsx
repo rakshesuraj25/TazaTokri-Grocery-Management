@@ -1,18 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LayoutGrid, List, Plus, Search, ShoppingBag, Sprout } from 'lucide-react'
+import { LayoutGrid, List, Plus, Search, Sprout } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { FilterSelect } from '@/components/Filters'
 import { PageShell } from '@/components/layout/PageShell'
 import { LoadMore } from '@/components/LoadMore'
-import { EstimatedAmount } from '@/components/MoneyDisplay'
 import { ProductGridSkeleton } from '@/components/Skeletons'
 import { ViewSwitch } from '@/components/ViewSwitch'
+import { cartItemOf } from '@/features/cart/cartItem'
 import { useCartStore } from '@/features/cart/store'
 import { pruneCartWithCatalog } from '@/features/cart/pruneCart'
+import { CartBar } from '@/features/cart/components/CartBar'
 import { CartDrawer } from '@/features/cart/components/CartDrawer'
 import { useAuthStore } from '@/features/auth/store'
 import { usePublicCombos } from '@/features/combos/hooks'
@@ -20,16 +21,26 @@ import { ShopCombosSection } from '@/features/combos/components/ShopCombosSectio
 import { SaveCurrentBasketDialog } from '@/features/baskets/components/SaveCurrentBasketDialog'
 import { SavedBasketsSection } from '@/features/baskets/components/SavedBasketsSection'
 import { useSavedBaskets } from '@/features/baskets/hooks'
+import { DishPanel } from '@/features/dishes/components/DishPanel'
+import { DishShelf } from '@/features/dishes/components/DishShelf'
+import {
+  bySlug,
+  dishById,
+  dishesOfTheDay,
+  dishesWith,
+  findDishes,
+} from '@/features/dishes/dishPlan'
 import { useCustomerOrders } from '@/features/orders/hooks'
 import { buildUsualVegetables } from '@/features/orders/orderAgain'
 import { useShowMore } from '@/hooks/useShowMore'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
-import { estimateDeliveryFee } from '@/lib/businessRules'
+import { isSameDayDeliveryIST } from '@/lib/businessRules'
 import { translateCategory } from '@/lib/i18nFormatters'
-import { addMoney, mulMoney, subMoney, sumMoney, formatPrice } from '@/lib/money'
 import { usePublicVegetables, useTrendingIds } from '../hooks'
 import { useFavouritesStore } from '../favouritesStore'
+import { friendsFor } from '../friends'
+import { OpenVegetable } from '../openVegetable'
 import { SHOP_GRID } from '../shopGrid'
 import {
   filterVegetablesBySearch,
@@ -38,6 +49,8 @@ import {
   type ShopSortOption,
   isCheaperNow,
 } from '../shopHelpers'
+import { useShopPanel } from '../useShopPanel'
+import { vegetableSlug } from '../vegetableImages'
 import { ListToBasketDialog } from '../components/ListToBasketDialog'
 import { ProductShelf } from '../components/ProductShelf'
 import { ShopFeaturedCategories } from '../components/ShopFeaturedCategories'
@@ -46,6 +59,7 @@ import { ShopToolbar } from '../components/ShopToolbar'
 import { ShopTrustFooter } from '../components/ShopTrustFooter'
 import { TrendingSection } from '../components/TrendingSection'
 import { VegetableCard } from '../components/VegetableCard'
+import { VegetablePanel } from '../components/VegetablePanel'
 
 const SHOP_VIEW_KEY = 'tazatokri-shop-view'
 type ShopView = 'card' | 'row'
@@ -79,7 +93,6 @@ export default function ShopPage() {
   const trending = useTrendingIds()
   const savedBaskets = useSavedBaskets(Boolean(user))
   const items = useCartStore((s) => s.items)
-  const combos = useCartStore((s) => s.combos)
   const addItem = useCartStore((s) => s.addItem)
   const replaceItems = useCartStore((s) => s.replaceItems)
   const favouriteIds = useFavouritesStore((s) => s.ids)
@@ -89,10 +102,13 @@ export default function ShopPage() {
   const [category, setCategory] = useState<string>('ALL')
   const [inStockOnly, setInStockOnly] = useState(false)
   const [view, setView] = useState<ShopView>(savedView)
-  const [cartOpen, setCartOpen] = useState(false)
   const [saveBasketOpen, setSaveBasketOpen] = useState(false)
   const [listOpen, setListOpen] = useState(false)
   const [prunedNames, setPrunedNames] = useState<string[]>([])
+  const panel = useShopPanel()
+  const { open: openPanel, cart: isCartOpen } = panel
+  const openVegetable = useCallback((id: number) => openPanel('veg', id), [openPanel])
+  const openDish = useCallback((id: string) => openPanel('dish', id), [openPanel])
 
   const changeView = (next: ShopView) => {
     setView(next)
@@ -104,10 +120,10 @@ export default function ShopPage() {
   }
 
   useEffect(() => {
-    const onOpenCart = () => setCartOpen(true)
+    const onOpenCart = () => openPanel('cart')
     window.addEventListener('tazatokri:open-cart', onOpenCart)
     return () => window.removeEventListener('tazatokri:open-cart', onOpenCart)
-  }, [])
+  }, [openPanel])
 
   // Prune cart lines missing/out-of-stock/unpriced once live catalog loads, preserving clientRef
   useEffect(() => {
@@ -131,6 +147,16 @@ export default function ShopPage() {
     [pastOrders.data, vegetables],
   )
 
+  const friends = useMemo(
+    () =>
+      friendsFor(
+        vegetables.filter((v) => v.inStock),
+        favouriteIds,
+        usualVegetables,
+      ),
+    [vegetables, favouriteIds, usualVegetables],
+  )
+
   const filtered = useMemo(() => {
     const byCategoryAndStock = vegetables.filter((v) => {
       if (inStockOnly && !v.inStock) return false
@@ -143,11 +169,22 @@ export default function ShopPage() {
     return sortPublicVegetables(matches, sortBy, (veg) => name(veg))
   }, [vegetables, category, favouriteIds, inStockOnly, name, search, sortBy])
 
+  const bySlugNow = useMemo(() => bySlug(vegetables), [vegetables])
+  const dishes = useMemo(() => dishesOfTheDay(bySlugNow), [bySlugNow])
+  const isSameDay = isSameDayDeliveryIST(new Date(), settings.cutoffTime)
+
   const list = useShowMore(filtered, 24, `${category}|${inStockOnly}|${search}|${sortBy}|${view}`)
   const hasCatalogData = vegetables.length > 0
   const query = search.trim()
   /** Somebody who searches or filters wants the vegetables, not the welcome and the offers above them. */
   const onlyResults = query !== '' || category !== 'ALL' || inStockOnly
+  /** The dishes somebody searched for, and what to cook with it when just one vegetable was found. */
+  const foundDishes = useMemo(() => {
+    if (query === '') return []
+    const byName = findDishes(query, bySlugNow)
+    if (filtered.length !== 1) return byName
+    return [...new Set([...byName, ...dishesWith(vegetableSlug(filtered[0].nameEn), bySlugNow)])]
+  }, [query, bySlugNow, filtered])
   /**
    * The parts above the list have their own requests. They appear together with it, so nothing jumps while
    * reading, but they may hold the vegetables back for a moment only. Once shown, the list never goes away
@@ -165,28 +202,11 @@ export default function ShopPage() {
   }, [opened, listReady])
   const isOpening = !opened
 
-  const subtotal = useMemo(
-    () =>
-      addMoney(
-        sumMoney(items.map((i) => mulMoney(i.pricePerUnit, i.count))),
-        sumMoney(combos.map((c) => mulMoney(c.sellingPrice, c.count))),
-      ),
-    [items, combos],
-  )
-  const estimatedTotal = useMemo(
-    () => addMoney(subtotal, estimateDeliveryFee(subtotal, settings)),
-    [subtotal, settings],
-  )
-  const totalCartLines =
-    items.reduce((acc, i) => acc + i.count, 0) + combos.reduce((acc, c) => acc + c.count, 0)
-
   const handleCheckout = () => {
-    setCartOpen(false)
     navigate(user ? '/shop/checkout' : '/login?next=%2Fshop%2Fcheckout')
   }
 
   const handleOpenSaveBasket = () => {
-    setCartOpen(false)
     if (!user) {
       navigate('/login?next=%2Fshop')
       return
@@ -209,21 +229,7 @@ export default function ShopPage() {
       const sorted = sortPublicOptions(veg.options)
       const defOpt = sorted.find((o) => o.defaultOption) ?? sorted[0]
       if (!defOpt || defOpt.price === null || defOpt.price === undefined) continue
-      addItem({
-        vegetableId: String(veg.id),
-        unitId: String(defOpt.unitId),
-        count: 1,
-        nameEn: veg.nameEn,
-        nameMr: veg.nameMr ?? undefined,
-        nameHi: veg.nameHi ?? undefined,
-        unitLabel: defOpt.label,
-        pricePerUnit: String(defOpt.price),
-        quantityInBaseUnit: String(defOpt.quantityInBaseUnit),
-        availableStock:
-          veg.availableStock !== undefined && veg.availableStock !== null
-            ? String(veg.availableStock)
-            : undefined,
-      })
+      addItem(cartItemOf(veg, defOpt))
       added += 1
     }
     if (added > 0) toast.success(t('orders.orderAgainAdded'))
@@ -240,6 +246,16 @@ export default function ShopPage() {
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
+  const listStart = useRef<HTMLElement>(null)
+  const changeCategory = (next: string) => {
+    setCategory(next)
+    // "All" on the open page means: show me the list. The bar goes back to the start first, so this comes after it.
+    if (next === 'ALL' && !onlyResults) {
+      requestAnimationFrame(() => listStart.current?.scrollIntoView({ behavior: 'instant' }))
+    }
+  }
+
+  const onlyDishesFound = filtered.length === 0 && foundDishes.length > 0
   const listTitle = query
     ? t('shop.resultsFor', { text: query })
     : category === 'FAVOURITES'
@@ -257,231 +273,237 @@ export default function ShopPage() {
     <ShopCombosSection combos={publicCombos.data ?? []} usualVegetables={usualVegetables} />
   )
 
+  const dishShelf = (
+    <DishShelf
+      title={t(isSameDay ? 'dishes.today' : 'dishes.tomorrow')}
+      subtitle={t('dishes.hint')}
+      dishes={dishes}
+      vegetables={bySlugNow}
+      onOpen={openDish}
+    />
+  )
+
   return (
-    <PageShell className="space-y-6">
-      <ShopToolbar
-        search={search}
-        onSearchChange={setSearch}
-        category={category}
-        onCategoryChange={setCategory}
-        inStockOnly={inStockOnly}
-        onInStockOnlyChange={setInStockOnly}
-        categories={categories}
-        favouritesCount={favouriteIds.length}
-        cheaperCount={cheaperCount}
-      />
+    <OpenVegetable value={openVegetable}>
+      <PageShell className="space-y-6">
+        <ShopToolbar
+          search={search}
+          onSearchChange={setSearch}
+          category={category}
+          onCategoryChange={changeCategory}
+          inStockOnly={inStockOnly}
+          onInStockOnlyChange={setInStockOnly}
+          categories={categories}
+          total={vegetables.length}
+          favouritesCount={favouriteIds.length}
+          cheaperCount={cheaperCount}
+        />
 
-      {!settings.storeOpen && (
-        <p
-          role="status"
-          className="bg-turmeric-light text-turmeric-foreground border-turmeric/40 rounded-xl border px-4 py-3 text-sm font-medium"
-        >
-          {t('shop.storePausedBanner')}
-        </p>
-      )}
+        {!settings.storeOpen && (
+          <p
+            role="status"
+            className="bg-turmeric-light text-turmeric-foreground border-turmeric/40 rounded-xl border px-4 py-3 text-sm font-medium"
+          >
+            {t('shop.storePausedBanner')}
+          </p>
+        )}
 
-      {!onlyResults && (
-        <ShopHero onOpenList={catalog.isPending || hasCatalogData ? handleOpenList : undefined} />
-      )}
+        {!onlyResults && (
+          <ShopHero
+            onOpenList={catalog.isPending || hasCatalogData ? handleOpenList : undefined}
+            friends={friends}
+            onPickFriend={(vegetable) => setSearch(name(vegetable))}
+          />
+        )}
 
-      {isOpening ? (
-        <div className="@container">
-          <ProductGridSkeleton count={12} className={SHOP_GRID} />
-        </div>
-      ) : (
-        <>
-          {!onlyResults && (
-            <>
-              {/* Side by side on a PC; when there is only one of them it gets the full width. */}
-              <div className="grid gap-6 empty:hidden max-xl:grid-cols-1 xl:auto-cols-fr xl:grid-flow-col">
-                {usualVegetables.length > 0 && (
-                  <ProductShelf
-                    data-testid="shop-your-usual-section"
-                    title={t('shop.yourUsual')}
-                    vegetables={usualVegetables}
-                    priority
-                    action={
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleAddAllUsuals}
-                        className="pointer-coarse:h-11"
-                      >
-                        <Plus aria-hidden />
-                        {t('shop.addAllUsuals')}
-                      </Button>
-                    }
-                  />
-                )}
-                <TrendingSection catalog={vegetables} />
-                {combosBeside && comboPacks}
-              </div>
-
-              {user && <SavedBasketsSection compact />}
-
-              {!combosBeside && comboPacks}
-
-              <ShopFeaturedCategories
-                categories={categories}
-                vegetables={vegetables}
-                onSelectCategory={openCategory}
-              />
-            </>
-          )}
-
-          <section className="@container space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <div className="flex min-w-0 items-baseline gap-2.5">
-                <ListHeading className="font-organic text-foreground min-w-0 text-2xl leading-tight font-semibold break-words">
-                  {listTitle}
-                </ListHeading>
-                {hasCatalogData && (
-                  <span className="text-muted-foreground money-num shrink-0 text-sm" role="status">
-                    {t('shop.categoryCount', { count: filtered.length })}
-                  </span>
-                )}
-              </div>
-              {hasCatalogData && (
-                <div className="ml-auto flex items-center gap-2">
-                  <FilterSelect
-                    label={t('common.sort')}
-                    value={sortBy}
-                    onChange={setSortBy}
-                    options={[
-                      { value: 'name', label: t('shop.sortName') },
-                      { value: 'priceAsc', label: t('shop.sortPriceAsc') },
-                      { value: 'priceDesc', label: t('shop.sortPriceDesc') },
-                    ]}
-                  />
-                  <ViewSwitch
-                    label={t('shop.viewLabel')}
-                    value={view}
-                    onChange={changeView}
-                    options={[
-                      {
-                        value: 'card',
-                        label: t('shop.viewCards'),
-                        icon: LayoutGrid,
-                        testId: 'shop-view-card',
-                      },
-                      {
-                        value: 'row',
-                        label: t('shop.viewList'),
-                        icon: List,
-                        testId: 'shop-view-row',
-                      },
-                    ]}
-                  />
-                </div>
-              )}
-            </div>
-
-            {catalog.isError ? (
-              <ErrorState onRetry={() => void catalog.refetch()} />
-            ) : !hasCatalogData ? (
-              <EmptyState
-                icon={<Sprout className="size-8" aria-hidden />}
-                title={t('shop.emptyCatalog')}
-                actionLabel={t('common.retry')}
-                onAction={() => void catalog.refetch()}
-              />
-            ) : filtered.length === 0 ? (
-              <EmptyState
-                icon={<Search className="size-8" aria-hidden />}
-                title={t('common.noResults')}
-                description={t('shop.noSearchMatchHint')}
-                actionLabel={t('shop.clearFilters')}
-                onAction={clearFilters}
-              />
-            ) : (
+        {isOpening ? (
+          <div className="@container">
+            <ProductGridSkeleton count={12} className={SHOP_GRID} />
+          </div>
+        ) : (
+          <>
+            {!onlyResults && (
               <>
-                <div
-                  id="shop-catalog"
-                  className={
-                    view === 'row'
-                      ? 'grid grid-cols-1 gap-2 @4xl:grid-cols-2 @min-[84rem]:grid-cols-3'
-                      : SHOP_GRID
-                  }
-                >
-                  {list.visible.map((veg, idx) => (
-                    <VegetableCard
-                      key={veg.id}
-                      vegetable={veg}
-                      priority={onlyResults && idx < 4}
-                      layout={view}
+                {/* Somebody who has bought here before starts with that; a new customer with an idea for dinner. */}
+                {combosBeside && dishShelf}
+
+                {/* Side by side on a PC; when there is only one of them it gets the full width. */}
+                <div className="grid gap-6 empty:hidden max-xl:grid-cols-1 xl:auto-cols-fr xl:grid-flow-col">
+                  {usualVegetables.length > 0 && (
+                    <ProductShelf
+                      data-testid="shop-your-usual-section"
+                      title={t('shop.yourUsual')}
+                      vegetables={usualVegetables}
+                      priority
+                      action={
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleAddAllUsuals}
+                          className="pointer-coarse:h-11"
+                        >
+                          <Plus aria-hidden />
+                          {t('shop.addAllUsuals')}
+                        </Button>
+                      }
                     />
-                  ))}
+                  )}
+                  <TrendingSection catalog={vegetables} />
+                  {combosBeside && comboPacks}
                 </div>
-                <LoadMore
-                  shown={list.shown}
-                  total={list.total}
-                  hasMore={list.hasMore}
-                  onMore={list.showMore}
+
+                {!combosBeside && dishShelf}
+
+                {user && <SavedBasketsSection compact />}
+
+                {!combosBeside && comboPacks}
+
+                <ShopFeaturedCategories
+                  categories={categories}
+                  vegetables={vegetables}
+                  onSelectCategory={openCategory}
                 />
               </>
             )}
-          </section>
-        </>
-      )}
 
-      <ShopTrustFooter />
+            <section ref={listStart} className="@container scroll-mt-46 space-y-3 xl:scroll-mt-32">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div className="flex min-w-0 items-baseline gap-2.5">
+                  <ListHeading className="font-organic text-foreground min-w-0 text-2xl leading-tight font-semibold break-words">
+                    {listTitle}
+                  </ListHeading>
+                  {hasCatalogData && !onlyDishesFound && (
+                    <span
+                      className="text-muted-foreground money-num shrink-0 text-sm"
+                      role="status"
+                    >
+                      {t('shop.categoryCount', { count: filtered.length })}
+                    </span>
+                  )}
+                </div>
+                {filtered.length > 0 && (
+                  <div className="ml-auto flex items-center gap-2">
+                    <FilterSelect
+                      label={t('common.sort')}
+                      value={sortBy}
+                      onChange={setSortBy}
+                      options={[
+                        { value: 'name', label: t('shop.sortName') },
+                        { value: 'priceAsc', label: t('shop.sortPriceAsc') },
+                        { value: 'priceDesc', label: t('shop.sortPriceDesc') },
+                      ]}
+                    />
+                    <ViewSwitch
+                      label={t('shop.viewLabel')}
+                      value={view}
+                      onChange={changeView}
+                      options={[
+                        {
+                          value: 'card',
+                          label: t('shop.viewCards'),
+                          icon: LayoutGrid,
+                          testId: 'shop-view-card',
+                        },
+                        {
+                          value: 'row',
+                          label: t('shop.viewList'),
+                          icon: List,
+                          testId: 'shop-view-row',
+                        },
+                      ]}
+                    />
+                  </div>
+                )}
+              </div>
 
-      {/* Phones: the cart stays in reach, with how much is missing for free delivery. */}
-      {(totalCartLines > 0 || prunedNames.length > 0) && (
-        <div
-          data-cart-bar
-          className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-3 pb-2 lg:hidden"
-        >
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="bg-primary text-primary-foreground hover:bg-deep-green flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-2 text-left shadow-[var(--shadow-floating)] transition-colors"
-          >
-            <ShoppingBag className="size-5 shrink-0" aria-hidden />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold">
-                {t('shop.viewCart')} ({totalCartLines})
-              </span>
-              {subtotal.gt(0) && (
-                <span className="block text-xs leading-snug opacity-90">
-                  {subtotal.lt(settings.minOrder)
-                    ? t('shop.minOrderHint', {
-                        amount: formatPrice(subMoney(settings.minOrder, subtotal)),
-                        min: formatPrice(settings.minOrder),
-                      })
-                    : subtotal.lt(settings.freeDeliveryAbove)
-                      ? t('shop.freeDeliveryHint', {
-                          amount: formatPrice(subMoney(settings.freeDeliveryAbove, subtotal)),
-                        })
-                      : t('shop.freeDeliveryMet')}
-                </span>
+              {catalog.isError ? (
+                <ErrorState onRetry={() => void catalog.refetch()} />
+              ) : !hasCatalogData ? (
+                <EmptyState
+                  icon={<Sprout className="size-8" aria-hidden />}
+                  title={t('shop.emptyCatalog')}
+                  actionLabel={t('common.retry')}
+                  onAction={() => void catalog.refetch()}
+                />
+              ) : filtered.length === 0 ? (
+                !onlyDishesFound && (
+                  <EmptyState
+                    icon={<Search className="size-8" aria-hidden />}
+                    title={t('common.noResults')}
+                    description={t('shop.noSearchMatchHint')}
+                    actionLabel={t('shop.clearFilters')}
+                    onAction={clearFilters}
+                  />
+                )
+              ) : (
+                <>
+                  <div
+                    id="shop-catalog"
+                    className={
+                      view === 'row'
+                        ? 'grid grid-cols-1 gap-2 @4xl:grid-cols-2 @min-[84rem]:grid-cols-3'
+                        : SHOP_GRID
+                    }
+                  >
+                    {list.visible.map((veg, idx) => (
+                      <VegetableCard
+                        key={veg.id}
+                        vegetable={veg}
+                        priority={onlyResults && idx < 4}
+                        layout={view}
+                      />
+                    ))}
+                  </div>
+                  <LoadMore
+                    shown={list.shown}
+                    total={list.total}
+                    hasMore={list.hasMore}
+                    onMore={list.showMore}
+                  />
+                </>
               )}
-            </span>
-            <EstimatedAmount
-              trimZeroPaise
-              value={subtotal.gt(0) ? estimatedTotal.toFixed(2) : '0.00'}
-              className="font-display shrink-0 text-base font-extrabold [&>span:last-child]:text-current [&>span:last-child]:opacity-90"
+            </section>
+
+            <DishShelf
+              title={t('dishes.found')}
+              subtitle={t('dishes.hint')}
+              dishes={foundDishes}
+              vegetables={bySlugNow}
+              onOpen={openDish}
             />
-          </button>
-        </div>
-      )}
+          </>
+        )}
 
-      <CartDrawer
-        open={cartOpen}
-        onOpenChange={setCartOpen}
-        onCheckout={handleCheckout}
-        onSaveAsBasket={handleOpenSaveBasket}
-        prunedNames={prunedNames}
-        onDismissPruned={() => setPrunedNames([])}
-      />
+        <ShopTrustFooter />
 
-      <ListToBasketDialog open={listOpen} onOpenChange={setListOpen} catalog={vegetables} />
-      <SaveCurrentBasketDialog
-        open={saveBasketOpen}
-        items={items}
-        onClose={() => setSaveBasketOpen(false)}
-      />
-    </PageShell>
+        <CartBar onOpen={() => openPanel('cart')} hasNews={prunedNames.length > 0} />
+
+        <VegetablePanel
+          vegetable={vegetables.find((v) => String(v.id) === panel.veg)}
+          vegetables={bySlugNow}
+          onOpenDish={(id) => panel.swap('dish', id)}
+          onClose={panel.close}
+        />
+        <DishPanel dish={dishById(panel.dish)} vegetables={bySlugNow} onClose={panel.close} />
+
+        <CartDrawer
+          open={isCartOpen}
+          onOpenChange={(open) => !open && panel.close()}
+          onCheckout={handleCheckout}
+          onSaveAsBasket={handleOpenSaveBasket}
+          onOpenList={hasCatalogData ? handleOpenList : undefined}
+          prunedNames={prunedNames}
+          onDismissPruned={() => setPrunedNames([])}
+        />
+
+        <ListToBasketDialog open={listOpen} onOpenChange={setListOpen} catalog={vegetables} />
+        <SaveCurrentBasketDialog
+          open={saveBasketOpen}
+          items={items}
+          onClose={() => setSaveBasketOpen(false)}
+        />
+      </PageShell>
+    </OpenVegetable>
   )
 }

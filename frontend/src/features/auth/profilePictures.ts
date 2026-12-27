@@ -1,4 +1,4 @@
-/** Our own vegetable photos a person can choose as profile picture. Nobody uploads a photo of themselves. */
+/** Our own vegetable photos, for everybody who does not want to use a photo of themselves. */
 export const PROFILE_PICTURES = [
   'tomato',
   'carrot',
@@ -12,3 +12,7 @@ export const PROFILE_PICTURES = [
   'beetroot',
   'cauliflower',
 ] as const
+
+/** True when the picture is a person's own photo. The server gives it a new name each time. */
+export const isOwnPhoto = (picture?: string | null): picture is string =>
+  !!picture?.startsWith('photo-')

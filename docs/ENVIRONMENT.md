@@ -26,6 +26,7 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `SPRING_DATASOURCE_USERNAME` | JDBC username | `tazatokri_app` |
 | `SPRING_FLYWAY_USER` | Flyway migration user | `root` |
 | `TZ` | Container timezone | `Asia/Kolkata` |
+| `JAVA_TOOL_OPTIONS` | Extra start options for Java, set in Render. The options in `backend/Dockerfile` win, so change them there | not needed |
 | `APP_VERSION` | Application version tag | `0.4.0` |
 | `PUSH_CONTACT` | Address of the app, told to Google, Mozilla and Apple with each phone alert | The live site's address |
 
