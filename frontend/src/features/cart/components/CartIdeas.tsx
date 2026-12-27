@@ -12,7 +12,7 @@ const MOST = 4
 
 /**
  * Below the cart: what this customer usually buys and has not put in it yet, and what others buy together with what is
- * in it. An empty cart shows what others buy this week to somebody without earlier orders, so it is never a dead end.
+ * in it. An empty cart shows what others buy this week to somebody without earlier orders.
  */
 export function CartIdeas({ isEmpty }: { isEmpty: boolean }) {
   const { t } = useTranslation()

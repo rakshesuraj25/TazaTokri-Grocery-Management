@@ -34,10 +34,13 @@ import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
+/** Keeps photos of deliveries and complaints: in our database, in an S3 store, or (development only) on this disk. */
 @Component
 public class ProofStorageProvider {
 
 	private static final Logger log = LoggerFactory.getLogger(ProofStorageProvider.class);
+	/** The database keeps small photos only: a row in TiDB may have 6 MB. The website sends less than 0.5 MB. */
+	private static final long DATABASE_MAX_BYTES = 2 * 1024 * 1024;
 
 	public record StoredProofFile(
 			String storageProvider,
@@ -51,46 +54,51 @@ public class ProofStorageProvider {
 	private final Path localRootDir;
 	private final long maxUploadBytes;
 	private final String s3Bucket;
-	/** Null when photos are kept on local disk. */
+	/** Null unless photos are kept in an S3 store. */
 	private final S3Client s3;
+	/** Photos in the database. They still open when new ones are kept elsewhere. */
+	private final StoredPhotoRepository database;
 
 	@Autowired
 	public ProofStorageProvider(
-			@Value("${app.storage.provider:LOCAL}") String providerMode,
+			@Value("${app.storage.provider:DATABASE}") String providerMode,
 			@Value("${app.storage.local-dir:./data/private-uploads}") String localDir,
 			@Value("${app.delivery.pod.max-upload-bytes:5242880}") long maxUploadBytes,
 			@Value("${app.storage.s3.bucket:}") String s3Bucket,
 			@Value("${app.storage.s3.endpoint:}") String s3Endpoint,
 			@Value("${app.storage.s3.region:auto}") String s3Region,
 			@Value("${app.storage.s3.access-key:}") String s3AccessKey,
-			@Value("${app.storage.s3.secret-key:}") String s3SecretKey) {
+			@Value("${app.storage.s3.secret-key:}") String s3SecretKey,
+			StoredPhotoRepository photos) {
 		this.providerMode = (providerMode == null || providerMode.isBlank())
-				? "LOCAL"
+				? "DATABASE"
 				: providerMode.trim().toUpperCase();
 		this.localRootDir = Paths.get(localDir == null || localDir.isBlank()
 				? "./data/private-uploads"
 				: localDir.trim()).toAbsolutePath().normalize();
-		this.maxUploadBytes = maxUploadBytes > 0 ? maxUploadBytes : 5242880L;
+		this.database = photos;
+		long most = maxUploadBytes > 0 ? maxUploadBytes : 5242880L;
+		this.maxUploadBytes = keepsInDatabase() ? Math.min(most, DATABASE_MAX_BYTES) : most;
 		this.s3Bucket = trim(s3Bucket);
 		this.s3 = switch (this.providerMode) {
-			case "LOCAL" -> null;
+			case "DATABASE", "LOCAL" -> null;
 			case "S3", "R2", "S3_R2" -> buildClient(trim(s3Endpoint), trim(s3Region), trim(s3AccessKey),
 					trim(s3SecretKey));
 			// A typo must not silently fall back to a disk that is wiped on redeploy.
 			default -> throw new IllegalStateException(
-					"Unknown STORAGE_PROVIDER '" + this.providerMode + "': use LOCAL, S3 or R2");
+					"Unknown PHOTO_STORAGE '" + this.providerMode + "': use DATABASE, S3, R2 or LOCAL");
 		};
 	}
 
-	/** Local-disk storage, for tests. */
+	/** Storage without a database, for tests. */
 	public ProofStorageProvider(String providerMode, String localDir, long maxUploadBytes, String s3Bucket,
 			String s3Endpoint) {
-		this(providerMode, localDir, maxUploadBytes, s3Bucket, s3Endpoint, "auto", "", "");
+		this(providerMode, localDir, maxUploadBytes, s3Bucket, s3Endpoint, "auto", "", "", null);
 	}
 
 	private S3Client buildClient(String endpoint, String region, String accessKey, String secretKey) {
 		if (s3Bucket.isBlank() || accessKey.isBlank() || secretKey.isBlank()) {
-			throw new IllegalStateException("STORAGE_PROVIDER=" + providerMode
+			throw new IllegalStateException("PHOTO_STORAGE=" + providerMode
 					+ " needs S3_BUCKET, S3_ACCESS_KEY and S3_SECRET_KEY");
 		}
 		S3ClientBuilder builder = S3Client.builder()
@@ -115,9 +123,13 @@ public class ProofStorageProvider {
 		return value == null ? "" : value.trim();
 	}
 
+	private boolean keepsInDatabase() {
+		return "DATABASE".equals(providerMode);
+	}
+
 	/** Reports the storage actually in use. */
 	public String getProviderMode() {
-		return s3 == null ? "LOCAL" : "S3";
+		return s3 != null ? "S3" : keepsInDatabase() ? "DATABASE" : "LOCAL";
 	}
 
 	public long getMaxUploadBytes() {
@@ -159,6 +171,8 @@ public class ProofStorageProvider {
 				log.error("Proof photo upload to object storage failed", e);
 				throw new BadRequestException("Failed to store " + label.toLowerCase() + " securely.");
 			}
+		} else if (keepsInDatabase()) {
+			database.save(new StoredPhoto(storageKey, bytes));
 		} else {
 			try {
 				Path target = resolveSafeLocalPath(storageKey);
@@ -186,10 +200,16 @@ public class ProofStorageProvider {
 						.key(storageKey)
 						.build()).asByteArray();
 			} catch (NoSuchKeyException e) {
-				// photos saved before the switch to object storage may still be on disk
+				// a photo from before the switch may be in the database or on disk
 			} catch (SdkException e) {
 				log.error("Proof photo download from object storage failed", e);
 				throw new ResourceNotFoundException("Unable to read proof of delivery image");
+			}
+		}
+		if (database != null) {
+			StoredPhoto kept = database.findById(storageKey).orElse(null);
+			if (kept != null) {
+				return kept.getImage();
 			}
 		}
 		if (!Files.exists(target) || !Files.isRegularFile(target)) {

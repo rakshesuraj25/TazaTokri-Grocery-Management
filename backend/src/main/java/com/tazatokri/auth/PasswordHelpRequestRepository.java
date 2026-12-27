@@ -13,7 +13,11 @@ public interface PasswordHelpRequestRepository extends JpaRepository<PasswordHel
 
 	List<PasswordHelpRequest> findByClosedAtIsNullAndRequestedAtAfterOrderByRequestedAtAsc(LocalDateTime after);
 
-	Optional<PasswordHelpRequest> findFirstByUserIdAndClosedAtIsNullOrderByIdDesc(Long userId);
+	/** The open request for a forgotten password. */
+	Optional<PasswordHelpRequest> findFirstByUserIdAndNewPhoneIsNullAndClosedAtIsNullOrderByIdDesc(Long userId);
+
+	/** The open request for a new phone number. */
+	Optional<PasswordHelpRequest> findFirstByUserIdAndNewPhoneIsNotNullAndClosedAtIsNullOrderByIdDesc(Long userId);
 
 	/** Counts a try before the code is compared, so tries made at the same moment cannot pass the limit. */
 	@Modifying
@@ -21,9 +25,10 @@ public interface PasswordHelpRequestRepository extends JpaRepository<PasswordHel
 			+ "where r.id = :id and r.closedAt is null and r.attempts < :max")
 	int countAttempt(@Param("id") Long id, @Param("max") int max);
 
-	/** Returns 0 when the request was closed already, so one code changes a password only once. */
+	/** Returns 0 when the request was closed already, so one code works only once. */
 	@Modifying
-	@Query("update PasswordHelpRequest r set r.closedAt = :now, r.outcome = :outcome, r.codeDigest = null "
+	@Query("update PasswordHelpRequest r set r.closedAt = :now, r.outcome = :outcome, r.codeDigest = null, "
+			+ "r.newPhone = null "
 			+ "where r.id = :id and r.closedAt is null")
 	int close(@Param("id") Long id, @Param("now") LocalDateTime now,
 			@Param("outcome") PasswordHelpRequest.Outcome outcome);
