@@ -39,34 +39,41 @@ starts it again, and the shop is offline for some minutes. The log shows nothing
   note: 7:10 on the 1st.
 - Before a change that loads a lot of data, try it with the same limit: `docker run --memory=512m --memory-swap=512m ...`.
 
-## Moving the database to Singapore
+## Moving the database to another server
 
-The server is in Singapore and the database in Tokyo, so every question to it takes about 0.07 s. A second free TiDB Cloud
-database in Singapore costs nothing. The private repository `tazatokri-backups` has the workflow **Move the database**. It
-only reads the old database, never overwrites a new one that has tables, and compares every row afterwards.
+Done on 27 December 2026: the database moved from Tokyo to Singapore, where the server is. One question to it took about
+70 ms before and takes a few milliseconds at most now. The app was stopped for 23 minutes; the copy itself took 8.
+
+The private repository `tazatokri-backups` has the workflow **Move the database**. It only reads the old database, never
+overwrites a new one that has tables, and compares every row afterwards. The steps, if we ever need them again:
 
 **By day, without touching the shop**
 
-1. TiDB Cloud: create a *Starter* instance on AWS in Singapore, with a spending limit of 0. Open *Connect* and make a
-   password.
+1. TiDB Cloud: create a free *Starter* instance next to the server, with a spending limit of 0. Open *Connect* and make a
+   password. TiDB shows it only once, and it is needed twice: today and at night.
 2. `tazatokri-backups` → Settings → Secrets: add `NEW_DB_HOST`, `NEW_DB_USER` and `NEW_DB_PASSWORD`.
 3. Run *Move the database* with `practice`. It must end with "Old and new are the same".
 
 **At night, shop closed, with the owner's yes**
 
-1. Run *Nightly backup* once more.
-2. Render: suspend the service, so nobody can write.
+1. Run *Nightly backup* once more. If a release is waiting, release it first and check it.
+2. Render → Settings: suspend the service, so nobody can write.
 3. Run *Move the database* with `real`. It must end with "Old and new are the same". It fails if somebody still writes.
-4. Render → Environment: change the host in `SPRING_DATASOURCE_URL`, the user names and the passwords
-   (`DB_APP_PASSWORD`, `DB_PASSWORD`). Resume the service.
-5. Check the live app as after a release.
-6. `tazatokri-backups` → Secrets: put the new host and the new `.backup` user in `BACKUP_DB_HOST` and `BACKUP_DB_USER`, and
+4. While it runs, prepare Render → Environment: the host in `SPRING_DATASOURCE_URL`, both user names, and the new password
+   in `DB_APP_PASSWORD` and in `DB_PASSWORD`. Press *Save* only when the copy is finished: a server that starts on an empty
+   database makes its own tables there.
+5. Resume the service, then **Manual Deploy → Deploy latest commit**. Saved settings count only from the next deploy on;
+   *Resume* alone would start the server on the old database. Do not ask a sleeping server again and again: Render then
+   answers 429 for a while.
+6. The log must name the new host in the line `FlywayExecutor … Database:`. Then check the live app as after a release.
+7. `tazatokri-backups` → Secrets: put the new host and the new `.backup` user in `BACKUP_DB_HOST` and `BACKUP_DB_USER`, and
    run *Nightly backup* once.
 
-**Way back:** put the old values back in Render. That is safe only until the first new bill or order; after that they
-would be missing in the old database. Keep the old database for two weeks, then delete it.
+**Way back:** put the old host and user names back in Render, with a new password made in TiDB for the old database, and
+deploy. That is safe only until the first new bill or order; after that they would be missing in the old database. The old
+database in Tokyo stays until 10 January 2027 and can be deleted then.
 
-Order numbers can jump after the move, for example from 120 to 30,001. TiDB does that, and it does no harm.
+Order numbers can jump after a move, for example from 120 to 30,001. TiDB does that, and it does no harm.
 
 ## Undo a bad release
 
