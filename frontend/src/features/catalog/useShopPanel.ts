@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, type MouseEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-const PANELS = ['veg', 'dish', 'cart'] as const
+const PANELS = ['veg', 'dish', 'cook', 'chef', 'cart'] as const
 export type ShopPanel = (typeof PANELS)[number]
 
 /** The panel in this part of an address: one at a time, whatever somebody types there. */
@@ -34,8 +34,8 @@ export function useShopPanel() {
   const { key, search, state } = useLocation()
   const params = new URLSearchParams(search)
   const current = panelIn(params)
-  /** Opened from the shop, so the page before this one is the shop without the panel. */
-  const openedHere = Boolean((state as { panel?: boolean } | null)?.panel)
+  /** So many pages back is the shop without the panel; 0 when somebody came here by a link. */
+  const depth = Number((state as { panel?: number | boolean } | null)?.panel ?? 0)
   /** The second tap of a double tap on the cross must not go back once more, out of the shop. */
   const isClosing = useRef(false)
   useEffect(() => {
@@ -57,15 +57,24 @@ export function useShopPanel() {
   return {
     veg: current === 'veg' ? params.get('veg') : null,
     dish: current === 'dish' ? params.get('dish') : null,
+    /** The recipe of this dish. */
+    cook: current === 'cook' ? params.get('cook') : null,
+    /** The Chef's menu. */
+    chef: current === 'chef',
     cart: current === 'cart',
     open,
     /** Another panel in the place of this one: "back" still leads to the shop. */
     swap: (panel: ShopPanel, id: string | number) =>
-      void navigate({ search: `?${panel}=${id}` }, { state: { panel: openedHere }, replace: true }),
+      void navigate({ search: `?${panel}=${id}` }, { state: { panel: depth }, replace: true }),
+    /** The next page in the open panel: "back" leads to the page before it. */
+    goOn: (panel: ShopPanel, id: string | number) =>
+      void navigate({ search: `?${panel}=${id}` }, { state: { panel: depth > 0 ? depth + 1 : 0 } }),
+    /** The page of the panel before this one, if there was one. */
+    back: depth > 1 ? () => void navigate(-1) : undefined,
     close: () => {
       if (isClosing.current) return
       isClosing.current = true
-      void (openedHere ? navigate(-1) : navigate({ search: '' }, { replace: true }))
+      void (depth > 0 ? navigate(-depth) : navigate({ search: '' }, { replace: true }))
     },
   }
 }

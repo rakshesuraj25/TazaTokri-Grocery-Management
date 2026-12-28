@@ -119,6 +119,18 @@ public final class VegetableWords {
 			{ "banana flower", "kelphul", "kele ka phool", "केळफूल", "केले का फूल" },
 			{ "bajji chilli", "bhajji mirchi", "bhavnagri mirchi", "भजीची मिरची", "भावनगरी मिर्च" },
 			{ "cherry tomato", "cherry tomatoes", "चेरी टोमॅटो", "चेरी टमाटर" },
+			{ "sprouted moong", "moong", "mung", "moong sprouts", "mod aalele moong", "ankurit moong", "मोड आलेले मूग", "मूग",
+					"अंकुरित मूंग", "मूंग" },
+			{ "sprouted matki", "matki", "moth", "moth bean", "matki sprouts", "mod aaleli matki", "ankurit moth",
+					"मोड आलेली मटकी", "मटकी", "अंकुरित मोठ", "मोठ" },
+			{ "sprouted chana", "chana sprouts", "kala chana", "mod aalele harbhare", "ankurit chana", "मोड आलेले हरभरे",
+					"अंकुरित चना", "काला चना" },
+			{ "mixed sprouts", "sprouts", "mix sprouts", "kadhanya", "mix kadhanya", "मिक्स कडधान्ये", "मिक्स कडधान्य",
+					"कडधान्य", "कडधान्ये", "मिक्स स्प्राउट्स", "स्प्राउट्स", "अंकुरित" },
+			// Not sold here. Without this line "moong dal" on a customer's list would be taken for the sprouts.
+			{ "moong dal", "moong daal", "mung dal", "mung daal", "mug dal", "matki dal", "moth dal", "chana dal", "chana daal",
+					"harbhara dal", "sabut moong", "मूग डाळ", "मुगाची डाळ", "मूग दाल", "मटकी डाळ", "चणा डाळ", "हरभरा डाळ",
+					"हरभऱ्याची डाळ", "मूंग दाल", "मूंग की दाल", "मोठ दाल", "चना दाल", "चने की दाल", "साबुत मूंग" },
 	};
 
 	private static final Map<String, Integer> LINE_OF = new HashMap<>();

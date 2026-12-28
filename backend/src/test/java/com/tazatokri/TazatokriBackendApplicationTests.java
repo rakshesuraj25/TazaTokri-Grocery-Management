@@ -162,15 +162,15 @@ class TazatokriBackendApplicationTests {
     @Test
     void catalogSeedSpecificationHasEveryMarketVegetableOnceWithNullImageUrl() {
         List<CatalogSeedService.SeedVegetable> specs = CatalogSeedService.DEFAULT_VEGETABLES;
-        assertEquals(76, specs.size());
-        assertEquals(76, specs.stream().map(v -> v.nameEn().replaceAll("\\(.*", "").trim()).distinct().count(), "every vegetable once");
+        assertEquals(80, specs.size());
+        assertEquals(80, specs.stream().map(v -> v.nameEn().replaceAll("\\(.*", "").trim()).distinct().count(), "every vegetable once");
 
         long leafyCount = specs.stream().filter(v -> v.categoryName().equals("Leafy Greens")).count();
         long everydayCount = specs.stream().filter(v -> v.categoryName().equals("Everyday Vegetables")).count();
         long rootsCount = specs.stream().filter(v -> v.categoryName().equals("Roots & Tubers")).count();
 
         assertEquals(16, leafyCount);
-        assertEquals(46, everydayCount);
+        assertEquals(50, everydayCount);
         assertEquals(14, rootsCount);
 
         // Verify Sweet Corn
@@ -328,9 +328,9 @@ class TazatokriBackendApplicationTests {
         assertNotNull(firstRun);
         assertEquals(2, firstRun.categoriesCreated());
         assertEquals(1, firstRun.categoriesReused());
-        assertEquals(70, firstRun.vegetablesAdded());
+        assertEquals(74, firstRun.vegetablesAdded());
         assertEquals(6, firstRun.vegetablesReused());
-        assertEquals(76, firstRun.totalVegetables());
+        assertEquals(80, firstRun.totalVegetables());
         assertEquals(0, firstRun.pricesCreated(), "Default seed must NOT write any prices");
         assertEquals(1, pricesByVeg.size(), "Only the pre-existing Tomato price should exist");
         assertEquals("/vegetables/owner-custom-tomato.jpg", vegetables.get(6L).getImageUrl());
@@ -341,7 +341,7 @@ class TazatokriBackendApplicationTests {
         assertEquals(0, withPricesRun.categoriesCreated());
         assertEquals(3, withPricesRun.categoriesReused());
         assertEquals(0, withPricesRun.vegetablesAdded());
-        assertEquals(76, withPricesRun.vegetablesReused());
+        assertEquals(80, withPricesRun.vegetablesReused());
         assertEquals(0, withPricesRun.vegetablesUpdated());
         assertEquals(35, withPricesRun.pricesCreated(), "Tomato already had a manual price and must not be overwritten");
 
@@ -392,7 +392,7 @@ class TazatokriBackendApplicationTests {
 
         ReportService reportService = new ReportService(saleRepo, saleItemRepo, purchaseRepo, movementRepo, vegetableRepo);
         DailyReport report = reportService.daily(LocalDate.now());
-        assertEquals(76, report.stock().size(), "Daily report must include all active vegetables");
+        assertEquals(80, report.stock().size(), "Daily report must include all active vegetables");
         assertEquals(new BigDecimal("50.000"),
                 report.stock().stream().filter(s -> s.vegetableId().equals(1L)).findFirst().orElseThrow().quantity());
         assertEquals(BigDecimal.ZERO,

@@ -11,3 +11,10 @@ export const SHOP_GRID =
  */
 export const SHOP_SHELF =
   'grid grid-flow-col gap-2.5 @lg:gap-3 auto-cols-[calc((100%-1.25rem)/2.3)] @lg:auto-cols-[calc((100%-1.5rem)/3)] @2xl:auto-cols-[calc((100%-2.25rem)/4)] @4xl:auto-cols-[calc((100%-3rem)/5)] @min-[68rem]:auto-cols-[calc((100%-3.75rem)/6)] @min-[84rem]:auto-cols-[calc((100%-4.5rem)/7)] @min-[104rem]:auto-cols-[calc((100%-5.25rem)/8)]'
+
+/**
+ * Wider cards for dishes: the food has to look good, so fewer fit. On a phone one and a half; the dish of the day may
+ * take two places.
+ */
+export const DISH_SHELF =
+  'auto-cols-[62%] @lg:auto-cols-[calc((100%-1.5rem)/3)] @2xl:auto-cols-[calc((100%-2.25rem)/4)] @min-[68rem]:auto-cols-[calc((100%-3rem)/5)] @min-[84rem]:auto-cols-[calc((100%-3.75rem)/6)] @min-[104rem]:auto-cols-[calc((100%-4.5rem)/7)]'

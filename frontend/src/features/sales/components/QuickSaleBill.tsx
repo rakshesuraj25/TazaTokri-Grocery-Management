@@ -136,63 +136,63 @@ export function QuickSaleBill({
                       </p>
                     </div>
                   </div>
-                  <MoneyDisplay
-                    value={lineEst.toFixed(2)}
-                    className="font-display shrink-0 text-sm font-bold"
-                  />
+                  <div className="-my-1.5 -mr-2 flex shrink-0 items-center">
+                    <MoneyDisplay
+                      value={lineEst.toFixed(2)}
+                      className="font-display text-sm font-bold"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => onRemoveLine(line.item.id)}
+                      aria-label={t('common.delete')}
+                      className="touch-target text-muted-foreground hover:text-destructive inline-flex items-center justify-center rounded-lg"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => stepQty(line, -1)}
-                      aria-label={t('staff.sale.decreaseQtyAria')}
-                      className="touch-target bg-secondary text-secondary-foreground inline-flex items-center justify-center rounded-lg"
-                    >
-                      <Minus className="size-4" />
-                    </button>
-                    <Input
-                      type="number"
-                      inputMode="decimal"
-                      step={line.item.baseUnit === 'KG' ? '0.05' : '1'}
-                      min="0.001"
-                      value={line.quantity}
-                      aria-label={`${name(line.item)} ${t('staff.sale.quantity')}`}
-                      onChange={(e) => onChangeQuantity(line.item.id, e.target.value)}
-                      className="h-11 w-24 text-center font-mono text-sm"
-                    />
-                    <span className="text-muted-foreground text-xs font-medium">{unitLabel}</span>
-                    <button
-                      type="button"
-                      onClick={() => stepQty(line, 1)}
-                      aria-label={t('staff.sale.increaseQtyAria')}
-                      className="touch-target bg-secondary text-secondary-foreground inline-flex items-center justify-center rounded-lg"
-                    >
-                      <Plus className="size-4" />
-                    </button>
-                    {onOpenKeypad && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenKeypad(line.item, line.quantity)}
-                        aria-label={t('staff.sale.exactWeight', {
-                          defaultValue: 'Exact weight keypad',
-                        })}
-                        className="touch-target bg-secondary text-secondary-foreground inline-flex items-center justify-center rounded-lg"
-                      >
-                        <Calculator className="size-4" />
-                      </button>
-                    )}
-                  </div>
-
+                {/* The number gives way, so that every button fits beside it on a small laptop too. */}
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => onRemoveLine(line.item.id)}
-                    aria-label={t('common.delete')}
-                    className="touch-target text-muted-foreground hover:text-destructive inline-flex items-center justify-center rounded-lg"
+                    onClick={() => stepQty(line, -1)}
+                    aria-label={t('staff.sale.decreaseQtyAria')}
+                    className="touch-target bg-secondary text-secondary-foreground inline-flex shrink-0 items-center justify-center rounded-lg"
                   >
-                    <Trash2 className="size-4" />
+                    <Minus className="size-4" />
                   </button>
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    step={line.item.baseUnit === 'KG' ? '0.05' : '1'}
+                    min="0.001"
+                    value={line.quantity}
+                    aria-label={`${name(line.item)} ${t('staff.sale.quantity')}`}
+                    onChange={(e) => onChangeQuantity(line.item.id, e.target.value)}
+                    className="h-11 max-w-32 min-w-0 flex-1 px-1 text-center font-mono text-sm"
+                  />
+                  <span className="text-muted-foreground text-xs font-medium">{unitLabel}</span>
+                  <button
+                    type="button"
+                    onClick={() => stepQty(line, 1)}
+                    aria-label={t('staff.sale.increaseQtyAria')}
+                    className="touch-target bg-secondary text-secondary-foreground inline-flex shrink-0 items-center justify-center rounded-lg"
+                  >
+                    <Plus className="size-4" />
+                  </button>
+                  {onOpenKeypad && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenKeypad(line.item, line.quantity)}
+                      aria-label={t('staff.sale.exactWeight', {
+                        defaultValue: 'Exact weight keypad',
+                      })}
+                      className="touch-target bg-secondary text-secondary-foreground inline-flex shrink-0 items-center justify-center rounded-lg"
+                    >
+                      <Calculator className="size-4" />
+                    </button>
+                  )}
                 </div>
 
                 {!line.item.available && (
