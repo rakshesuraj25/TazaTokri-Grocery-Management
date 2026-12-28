@@ -241,7 +241,15 @@
     "inCart": "In your cart",
     "share": "Share {{name}}",
     "linkCopied": "Link copied. Paste it in a message.",
-    "keepIt": "How to keep it fresh"
+    "keepIt": "How to keep it fresh",
+    "freeSign": {
+      "title": "Free delivery",
+      "from": "from {{amount}}",
+      "always": "on every order",
+      "below": "Minimum order {{min}} · below {{free}}, delivery costs {{fee}}",
+      "min": "Minimum order {{min}}"
+    },
+    "cheaperBy": "{{percent}}% cheaper"
   },
   "cart": {
     "title": "Your Cart",
@@ -2702,12 +2710,12 @@
     "undo": "Undo",
     "otherWays": "Other ways:",
     "prices": {
-      "tab": "Prices",
+      "tab": "Prices & stock",
       "subtitle": "Say it, type it or tap it. Nothing changes until you save.",
       "box": "New prices, spoken or typed",
       "example": "onion 30, tomato 40, methi 15",
       "board": "Tap a vegetable",
-      "boardHint": "Selling price today",
+      "boardHint": "Price and stock on one tap",
       "check": "Check the new prices",
       "empty": "The new prices you fill in are listed here.",
       "count_one": "{{count}} new price",
@@ -2717,7 +2725,7 @@
       "saveHint": "The shop, the counter and the rate board change at once.",
       "saved_one": "{{count}} price saved",
       "saved_other": "{{count}} prices saved",
-      "undone": "The earlier prices are back",
+      "undone": "Everything is as it was before",
       "suggestAll": "Fill in the suggested prices",
       "suggestedChip": "Suggested {{price}}",
       "list": "Price list",
@@ -2727,10 +2735,19 @@
       "now": "Now {{price}} /{{unit}}",
       "paid": "you paid {{price}}",
       "market": "market {{price}}",
-      "field": "New price"
+      "field": "New price",
+      "stockField": "In the shop now",
+      "soldOut": "Sold out",
+      "newStock": "new stock {{amount}}, not saved yet",
+      "stockCount_one": "{{count}} stock set right",
+      "stockCount_other": "{{count}} stocks set right",
+      "stockSaved_one": "stock of {{count}} vegetable set right",
+      "stockSaved_other": "stock of {{count}} vegetables set right",
+      "saveAll_one": "Save {{count}} change",
+      "saveAll_other": "Save {{count}} changes"
     },
     "stock": {
-      "tab": "New stock",
+      "tab": "Goods that came",
       "subtitle": "Say, type or tap what came today. It is saved as one purchase.",
       "box": "What came, spoken or typed",
       "example": "onion 50 kg 18 rupees, methi 40 bunches 8 rupees",
@@ -2795,7 +2812,8 @@
       "CART": "From my cart",
       "BHAJI": "Bhaji & usal",
       "RICE": "Rice & dal",
-      "SNACK": "Snacks & sweets"
+      "SNACK": "Snacks & sweets",
+      "MAHARASHTRA": "Famous in Maharashtra"
     },
     "thought": {
       "look": "Looking at your vegetables…",

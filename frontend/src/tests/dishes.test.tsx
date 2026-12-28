@@ -17,12 +17,13 @@ import {
   dishSign,
   findDishes,
   healthyDishes,
+  maharashtrianDishes,
   mainParts,
   nextPacks,
   planDish,
   totalOf,
 } from '@/features/dishes/dishPlan'
-import { DISHES, HEALTHY_KINDS } from '@/features/dishes/dishes'
+import { DISHES, HEALTHY_KINDS, MAHARASHTRIAN } from '@/features/dishes/dishes'
 import { usePeople } from '@/features/dishes/people'
 import { SPROUT_SLUGS } from '@/features/dishes/sprouts'
 
@@ -214,7 +215,16 @@ describe('the dishes of the day', () => {
   it('only shows what can be cooked with the vegetables in stock', () => {
     const today = bySlug([ONION, POTATO])
     expect(new Set(ids('2026-12-27', today))).toEqual(
-      new Set(['pohe', 'batata-bhaji', 'batata-vada']),
+      new Set([
+        'pohe',
+        'batata-bhaji',
+        'batata-vada',
+        'misal-pav',
+        'pithla',
+        'sabudana-khichdi',
+        'sabudana-vada',
+        'thalipeeth',
+      ]),
     )
     expect(ids('2026-12-27', bySlug([]))).toEqual([])
   })
@@ -242,6 +252,31 @@ describe('the dishes of the day', () => {
   })
 })
 
+describe('the famous dishes of Maharashtra', () => {
+  it('are dishes of ours, each one once', () => {
+    expect(MAHARASHTRIAN.filter((id) => !dishById(id))).toEqual([])
+    expect(new Set(MAHARASHTRIAN).size).toBe(MAHARASHTRIAN.length)
+    expect(MAHARASHTRIAN.length).toBeGreaterThanOrEqual(50)
+  })
+
+  it('come with the most famous first, and only what can be cooked today', () => {
+    const today = bySlug([ONION, POTATO])
+    expect(maharashtrianDishes(today, '2026-12-27').map((d) => d.id)).toEqual([
+      'pohe',
+      'misal-pav',
+      'pithla',
+      'zunka',
+      'thalipeeth',
+      'sabudana-khichdi',
+      'sabudana-vada',
+      'batata-vada',
+      'batata-bhaji',
+      'mixed-usal',
+      'moong-dhirde',
+    ])
+  })
+})
+
 describe('finding a dish', () => {
   it.each([
     ['pohe', 'pohe'],
@@ -259,7 +294,7 @@ describe('finding a dish', () => {
 
   it('tells what to cook with a vegetable, where it matters most first', () => {
     const found = dishesWith('spinach', NOW, '2026-12-27').map((d) => d.id)
-    expect(found).toEqual(['palak-paneer', 'dal-palak', 'palak-soup'])
+    expect(found).toEqual(['palak-paneer', 'dal-palak', 'palak-soup', 'takatla-palak'])
   })
 
   it('knows what can be cooked from the cart, best where the cart has everything', () => {

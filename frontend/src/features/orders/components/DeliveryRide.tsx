@@ -154,7 +154,7 @@ function House({
 }
 
 /** The rider with a crate of vegetables. The wheels turn and the rest of it shakes a little, as on a real road. */
-function Scooter() {
+export function Scooter() {
   return (
     <svg viewBox="0 0 88 64" className="absolute inset-0 size-full overflow-visible">
       <g className="animate-bob origin-center [transform-box:fill-box]">
