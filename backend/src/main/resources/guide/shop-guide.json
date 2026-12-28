@@ -663,7 +663,7 @@
         "mr": "नवा माल सोप्या पद्धतीने भरणे",
         "hi": "नया माल आसानी से भरना"
       },
-      "text": "The owner opens 'Prices & stock' and chooses 'New stock'; staff open 'Add stock'. Say, type or tap what came: the name, how much, and the rate, such as 'onion 50 kg 18 rupees'. Sacks and crates are worked out when their weight is said: '3 sacks of onion, 50 kg each, 18 rupees'. When no rate is given, the owner's page uses the last one and says so. Check the list, choose the supplier, add the transport cost if there was one, and save. It is saved as one purchase, and the stock goes up at once. Afterwards the owner can set the selling prices of the same vegetables. For another date, a note or a bill photo use 'Full form or bill photo'.",
+      "text": "The owner opens 'Prices & stock' and chooses 'Goods that came'; staff open 'Add stock'. Say, type or tap what came: the name, how much, and the rate, such as 'onion 50 kg 18 rupees'. Sacks and crates are worked out when their weight is said: '3 sacks of onion, 50 kg each, 18 rupees'. When no rate is given, the owner's page uses the last one and says so. Check the list, choose the supplier, add the transport cost if there was one, and save. It is saved as one purchase, and the stock goes up at once. Afterwards the owner can set the selling prices of the same vegetables. For another date, a note or a bill photo use 'Full form or bill photo'.",
       "words": "stock came arrived add enter easy quick fast speak voice microphone sack bag crate transport माल आला स्टॉक भरा वाढवा सोपे पटकन बोलून माल आया स्टॉक भरें बढ़ाएँ आसान जल्दी बोलकर",
       "buttons": [
         {
@@ -680,7 +680,7 @@
         },
         {
           "key": "quickEntry.stock.tab",
-          "en": "New stock",
+          "en": "Goods that came",
           "mr": "आलेला माल",
           "hi": "आया हुआ माल"
         },
@@ -781,14 +781,26 @@
         "mr": "खूप भाव एकदम भरणे",
         "hi": "बहुत से भाव एक साथ भरना"
       },
-      "text": "Open 'Prices & stock' from the menu. Four ways, mix them as you like: tap 'Speak' and say names and prices, such as 'onion 30, tomato 40'; type or paste the same words; tap a vegetable on the board and type its price; or tap 'Fill in the suggested prices'. The new prices are listed beside the old ones, with a warning when a price is below what it cost or very different from now. Correct what is wrong, then save. Nothing changes before you save, and 'Undo' brings the earlier prices back. You can also tell the assistant, such as 'make all leafy vegetables 2 rupees dearer': it fills in the list, and you check and save it.",
-      "words": "many all fast easy quick speak voice microphone say undo board list together एकदम सगळे पटकन बोलून आवाज माइक भरायचे सोपे एक साथ सभी जल्दी बोलकर आवाज़ माइक भरना आसान",
+      "text": "Open 'Prices & stock' from the menu. Four ways, mix them as you like: tap 'Speak' and say names and prices, such as 'onion 30, tomato 40'; type or paste the same words; tap a vegetable on the board and type its price; or tap 'Fill in the suggested prices'. The same tap also sets the stock right: choose 'In the shop now' and type how much is really there, or tap 'Sold out', '−1', '+1', '+5' or '+10'. What is new is listed beside the old, with a warning when a price is below what it cost or very different from now. Correct what is wrong, then save. Nothing changes before you save, and 'Undo' brings the earlier prices and stock back. You can also tell the assistant, such as 'make all leafy vegetables 2 rupees dearer': it fills in the list, and you check and save it.",
+      "words": "stock count correct sold out many all fast easy quick speak voice microphone say undo board list together एकदम सगळे पटकन बोलून आवाज माइक भरायचे सोपे एक साथ सभी जल्दी बोलकर आवाज़ माइक भरना आसान",
       "buttons": [
         {
           "key": "quickEntry.title",
           "en": "Prices & stock",
           "mr": "भाव आणि माल भरा",
           "hi": "भाव और माल भरें"
+        },
+        {
+          "key": "quickEntry.prices.stockField",
+          "en": "In the shop now",
+          "mr": "आत्ता दुकानात",
+          "hi": "अभी दुकान में"
+        },
+        {
+          "key": "quickEntry.prices.soldOut",
+          "en": "Sold out",
+          "mr": "संपले",
+          "hi": "ख़त्म"
         },
         {
           "key": "quickEntry.speak",
@@ -1183,7 +1195,7 @@
         "mr": "ताजा टोकरी शेफ: ग्राहकाला पदार्थ बनवायला मदत",
         "hi": "ताज़ा टोकरी शेफ़: ग्राहक को पकवान बनाने में मदद"
       },
-      "text": "In the shop the tomato with the cook's hat, at the bottom right, opens 'TazaTokri Chef'. The customer picks a dish, says for how many people and how much, and puts its vegetables in the cart with one button; 'More vegetables' adds any other. 'Cook it with TazaTokri Chef' shows the recipe, what is needed from the kitchen and what to serve with it. 'Start cooking' shows one step at a time, with a timer that rings. The recipes are from our own book. The AI only writes them again for this family; it gets the dish and the choices, and nothing about the customer. Without the AI the customer gets our own recipe.",
+      "text": "In the shop the tomato with the cook's hat, at the bottom right, opens 'TazaTokri Chef'. The customer picks one of 88 dishes, also from the group 'Famous in Maharashtra', says for how many people and how much, and puts its vegetables in the cart with one button; 'More vegetables' adds any other. 'Cook it with TazaTokri Chef' shows the recipe, what is needed from the kitchen and what to serve with it. 'Start cooking' shows one step at a time, with a timer that rings. The recipes are from our own book. The AI only writes them again for this family; it gets the dish and the choices, and nothing about the customer. Without the AI the customer gets our own recipe.",
       "words": "recipe cook cooking chef dish menu meal timer how to make रेसिपी पाककृती पदार्थ शेफ स्वयंपाक जेवण कसे बनवायचे पकवान शेफ़ खाना बनाना विधि",
       "buttons": [
         {
