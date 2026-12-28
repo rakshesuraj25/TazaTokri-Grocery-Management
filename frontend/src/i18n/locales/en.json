@@ -946,6 +946,8 @@
   "pages": {
     "forbiddenTitle": "Not allowed",
     "forbiddenBody": "Your account doesn't have access to this page. If you think this is a mistake, ask the shop owner.",
+    "forbiddenAs": "You are logged in as {{name}} ({{role}}), and this account cannot open this page.",
+    "otherAccount": "Log in with another account",
     "notFoundTitle": "Page not found",
     "notFoundBody": "The page you are looking for doesn't exist or has moved.",
     "goHome": "Go to home"
@@ -1876,17 +1878,12 @@
     "ended": "Ended"
   },
   "accountSecurity": {
-    "invalidEmail": "Enter a valid email address",
     "typeDeleteErr": "Please type DELETE to confirm account deletion",
     "changePhoneTitle": "Change Mobile Number",
     "currentMobile": "Current mobile:",
     "newMobileLabel": "New mobile number",
     "codeForTarget": "6-digit code for {{target}}",
     "verifyAndUpdateBtn": "Verify & Update",
-    "changeEmailTitle": "Change Email Address",
-    "currentEmail": "Current email:",
-    "notSet": "Not set",
-    "newEmailLabel": "New email address",
     "deleteTitle": "Delete Account",
     "deleteDesc": "Deactivates your login and anonymizes your personal details. Historical orders, payments, and business records are safely preserved.",
     "typeDeleteLabel": "Type DELETE to confirm",
@@ -2106,7 +2103,7 @@
     "open": "Have a shopping list? Paste it here",
     "openHint": "We fill your cart from it, and you check everything first.",
     "title": "Your shopping list",
-    "hint": "Write it the way you speak: one item on a line, in English, Marathi or Hindi.",
+    "hint": "Write it the way you speak, one item on a line. Or just tap the vegetables.",
     "placeholder": "2 kg onion\npaav kilo ginger\n1 bunch coriander\nआधा किलो टमाटर",
     "privacy": "Your list is only used to fill the cart. It is not saved.",
     "read": "Read my list",
@@ -2124,12 +2121,10 @@
     "edit": "Edit list",
     "add": "Add {{count}} items · {{total}}",
     "added": "Added {{count}} items to your cart",
-    "tryIt": "Tap to add:",
-    "examples": {
-      "onion": "2 kg onion",
-      "chilli": "250 g green chilli",
-      "coriander": "1 bunch coriander"
-    },
+    "boardTitle": "Today's rates",
+    "boardHint": "Tap to add",
+    "less": "Less {{name}}",
+    "inList": "In your list: {{amount}}",
     "unclearTitle": "Which one did you mean?",
     "pickOther": "Choose another vegetable",
     "pickFor": "Choose a vegetable for “{{text}}”",
@@ -2438,7 +2433,7 @@
     "contactOrderProblem": "Problem with an order? Open it in the app and report it within 24 hours of delivery.",
     "photo-credits": "Photo credits",
     "photoTitle": "Photo credits",
-    "photoText": "Some vegetable photos were taken by these people, who let everybody use them. Thank you! We cropped the photos, and some got a new background.",
+    "photoText": "Some photos of vegetables and dishes were taken by these people, who let everybody use them. Thank you! We cropped the photos, and some got a new background.",
     "photoOriginal": "Original"
   },
   "stockCount": {

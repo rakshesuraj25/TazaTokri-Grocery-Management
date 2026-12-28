@@ -187,7 +187,7 @@ describe('Phase 4 Account Security UI', () => {
     expect(waiting).not.toHaveBeenCalled()
   })
 
-  it('supports verified mobile change, verified email change, and account deletion', async () => {
+  it('changes the mobile number, offers no email form that cannot work, and deletes the account', async () => {
     const user = userEvent.setup()
     vi.spyOn(accountApi, 'getProfile').mockResolvedValue({
       id: 10,
@@ -215,23 +215,6 @@ describe('Phase 4 Account Security UI', () => {
       token: 'fresh-jwt-token',
       expiresInMinutes: 60,
     })
-    vi.spyOn(accountApi, 'requestEmailVerification').mockResolvedValueOnce({
-      message: 'Verification code issued.',
-      challengeToken: 'email-token',
-      maskedTarget: 'n***@example.com',
-      expiresInMinutes: 10,
-      devOtp: '445566',
-    })
-    vi.spyOn(accountApi, 'confirmEmailChange').mockResolvedValueOnce({
-      message: 'Email updated successfully',
-      user: {
-        id: 10,
-        fullName: 'Asha Patil',
-        phone: '9876500001',
-        email: 'new@example.com',
-        roles: ['CUSTOMER'],
-      },
-    })
     const deleteSpy = vi.spyOn(accountApi, 'deleteAccount').mockResolvedValueOnce({
       message: 'Account deleted successfully.',
     })
@@ -248,14 +231,8 @@ describe('Phase 4 Account Security UI', () => {
     await user.click(screen.getByRole('button', { name: /verify & update/i }))
     await waitFor(() => expect(useAuthStore.getState().user?.phone).toBe('9876500001'))
 
-    // Change email
-    await user.type(screen.getByLabelText(/new email address/i), 'new@example.com')
-    await user.type(screen.getByLabelText(/current password/i, { selector: '#email-current-password' }), 'Secret123')
-    await user.click(screen.getAllByRole('button', { name: /send verification code/i })[1])
-
-    await user.type(await screen.findByLabelText(/6-digit code for new@example.com/i), '445566')
-    await user.click(screen.getByRole('button', { name: /verify & update/i }))
-    await waitFor(() => expect(screen.getByText('new@example.com')).toBeInTheDocument())
+    // The app cannot send emails, so there is no form for one.
+    expect(screen.queryByText(/email/i)).not.toBeInTheDocument()
 
     // Delete account
     await user.type(screen.getByLabelText(/current password/i, { selector: '#delete-password' }), 'Secret123')

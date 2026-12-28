@@ -233,6 +233,67 @@ describe('List to cart dialog (4.4)', () => {
     })
   })
 
+  const text = () => screen.getByTestId<HTMLTextAreaElement>('list-text')
+  const type = (value: string, cursor = value.length) => {
+    fireEvent.change(text(), { target: { value } })
+    text().setSelectionRange(cursor, cursor)
+    fireEvent.select(text())
+  }
+  const tile = (id: number) => screen.getByTestId(`list-tile-${id}`)
+  const less = (name: string) => screen.queryByRole('button', { name: `Less ${name}` })
+
+  it('puts a vegetable in the list with a tap on today’s rates, and takes it out again', () => {
+    renderDialog()
+    expect(tile(1)).toHaveTextContent('₹40/kg')
+    expect(screen.queryByTestId('list-tile-2')).toBeNull() // sold out
+
+    fireEvent.click(tile(1))
+    fireEvent.click(tile(4))
+    fireEvent.click(tile(1))
+    expect(text()).toHaveValue('1 kg Onion\n1 bunch Coriander Leaves\n')
+    expect(tile(1)).toHaveTextContent('In your list: 1 kg')
+
+    fireEvent.click(less('Onion')!)
+    expect(text()).toHaveValue('500 g Onion\n1 bunch Coriander Leaves\n')
+    fireEvent.click(less('Onion')!)
+    expect(text()).toHaveValue('1 bunch Coriander Leaves\n')
+    expect(less('Onion')).toBeNull()
+  })
+
+  it('never puts more in the list than there is', () => {
+    renderDialog()
+    for (let i = 0; i < 5; i++) fireEvent.click(tile(4))
+    expect(text()).toHaveValue('3 bunch Coriander Leaves\n')
+    expect(tile(4)).toBeDisabled()
+  })
+
+  it('shows what fits the word being typed, and a tap finishes that line', () => {
+    renderDialog()
+    type('1 bunch methi\n2 kg oni\npaneer', '1 bunch methi\n2 kg oni'.length)
+    expect(tile(1)).toBeInTheDocument()
+    expect(screen.queryByTestId('list-tile-4')).toBeNull()
+    fireEvent.click(tile(1))
+    expect(text()).toHaveValue('1 bunch methi\n2 kg Onion\npaneer\n')
+    // The line is finished, so everything is there again and the next tap adds to it.
+    expect(tile(4)).toBeInTheDocument()
+    fireEvent.click(tile(1))
+    expect(text()).toHaveValue('1 bunch methi\n2.5 kg Onion\npaneer\n')
+
+    type('dragon fruit')
+    expect(screen.getByTestId('list-board')).toHaveTextContent('No vegetable with this name')
+    fireEvent.click(screen.getByRole('button', { name: /Show all/ }))
+    expect(text()).toHaveValue('dragon fruit\n')
+    expect(tile(1)).toBeInTheDocument()
+  })
+
+  it('writes in the language of the customer', async () => {
+    await i18n.changeLanguage('mr')
+    renderDialog()
+    fireEvent.click(tile(1))
+    fireEvent.click(tile(4))
+    expect(text()).toHaveValue('500 ग्रॅम कांदा\n1 जुडी कोथिंबीर\n')
+  })
+
   it('shows a plain message if the list cannot be read', async () => {
     vi.spyOn(api, 'post').mockRejectedValue(new Error('500'))
     renderDialog()

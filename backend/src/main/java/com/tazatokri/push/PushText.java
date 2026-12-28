@@ -37,6 +37,20 @@ final class PushText {
 				"₹" + amount + " च्या वस्तू. फोटो पाहून निर्णय घ्या.", "₹" + amount + " की चीज़ें। फ़ोटो देखकर फ़ैसला करें।");
 	}
 
+	static String codeTitle(String lang) {
+		return pick(lang, "Somebody needs a code", "कोणाला तरी कोड हवा आहे", "किसी को कोड चाहिए");
+	}
+
+	static String codeBody(String lang, boolean newNumber) {
+		return newNumber
+				? pick(lang, "New phone number. Open Customer help, make the code and send it.",
+						"नवीन फोन नंबर. ‘ग्राहक मदत’ उघडा, कोड बनवा आणि पाठवा.",
+						"नया फ़ोन नंबर। ‘ग्राहक मदद’ खोलें, कोड बनाएँ और भेजें।")
+				: pick(lang, "Forgot the password. Open Customer help, make the code and send it.",
+						"पासवर्ड विसरला. ‘ग्राहक मदत’ उघडा, कोड बनवा आणि पाठवा.",
+						"पासवर्ड भूल गए। ‘ग्राहक मदद’ खोलें, कोड बनाएँ और भेजें।");
+	}
+
 	static String orderTitle(String lang, Long orderId) {
 		return pick(lang, "Order #", "ऑर्डर #", "ऑर्डर #") + orderId;
 	}

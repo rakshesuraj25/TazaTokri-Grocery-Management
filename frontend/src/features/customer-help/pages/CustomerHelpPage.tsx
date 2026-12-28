@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAuthStore } from '@/features/auth/store'
 import { buildWaMeUrl } from '@/features/notifications/whatsappTemplates'
+import { ShopAlertsButton } from '@/features/push/components/ShopAlertsButton'
 import { toApiError } from '@/lib/api'
 import { fmtDateTime } from '@/lib/dates'
 import { translateApiErrorMessage } from '@/lib/i18nFormatters'
@@ -34,6 +35,8 @@ export default function CustomerHelpPage() {
       <PageHeader
         title={t('nav.customerHelp')}
         breadcrumbs={[{ label: t('staff.groups.orders') }, { label: t('nav.customerHelp') }]}
+        // The phone of the owner also rings when somebody asks for a code.
+        actions={isOwner && <ShopAlertsButton />}
       />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {isOwner && <PasswordPanel />}
