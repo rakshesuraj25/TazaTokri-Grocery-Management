@@ -238,6 +238,110 @@ export const DISH_PHOTOS: Readonly<Partial<Record<string, PhotoSource>>> = {
     source:
       'https://commons.wikimedia.org/wiki/File:Sunday_roast_vegetable_side_dish_Cock_Inn_Henham_Essex_England_focus_01.jpg',
   },
+  pithla: {
+    author: 'Om Bankar',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Pithla_NMM_Soc_Thane_Maharashtra_01.jpg',
+  },
+  zunka: {
+    author: 'Dheerajk88',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Zunka_from_Maharashtra.JPG',
+  },
+  'misal-pav': {
+    author: 'Dheerajk88',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Misal_Pav_from_Maharashtra.JPG',
+  },
+  'sabudana-khichdi': {
+    author: 'Mrudit161187',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Alu_Sabudana_Khichdi.jpg',
+  },
+  'sabudana-vada': {
+    author: 'Archana Joshi',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Sabudana_vada.JPG',
+  },
+  thalipeeth: {
+    author: 'ShashiBellamkonda',
+    licence: 'CC BY 2.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/2.0',
+    source: 'https://www.flickr.com/photos/35899785@N00/5990839628',
+  },
+  'alu-vadi': {
+    author: 'Sharvarism',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Crispy_Alu_Vadi_from_my_Kitchen,_Pune,_Maharashtra.jpg',
+  },
+  dodka: {
+    author: 'Mdsmds0',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Turai_ki_Sabzi_(Ridge_Gourd_Curry).JPG',
+  },
+  bhopla: {
+    author: 'Mdsmds0',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Pumpkin_Curry_(Kaddu_Ki_Sabzi).JPG',
+  },
+  kelphul: {
+    author: 'Yakshitha',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Banana_Flower_curry.jpg',
+  },
+  solkadhi: {
+    author: 'Kashmira3091',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Solkadhi.jpg',
+  },
+  phanas: {
+    author: 'Vis M',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Jackfruit_curry_2023.jpg',
+  },
+  'bharli-bhendi': {
+    author: 'Sonia Goyal Jaipur',
+    licence: 'CC BY-SA 2.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Stuffed_Okra_Recipe_From_Indian_Cuisine_By_Sonia_Goyal.jpg',
+  },
+  'mixed-usal': {
+    author: 'rovingI',
+    licence: 'CC BY 2.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/2.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Mixed_sprouts_(1604752427).jpg',
+  },
+  'steamed-corn': {
+    author: 'Daderot',
+    licence: 'CC0',
+    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+    source: 'https://commons.wikimedia.org/wiki/File:Corn_kernels_in_bowl_-_Massachusetts.jpg',
+  },
+  'steamed-ratale': {
+    author: 'Sannidhishetty',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Boiled_Sweet_Potato.jpg',
+  },
+  'dadpe-pohe': {
+    author: 'सुबोध कुलकर्णी',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Lawlele_pohe3-Belgaum-Karnataka.jpg',
+  },
 }
 
 export const dishPhotoUrl = (id: string, size: 'small' | 'big') =>

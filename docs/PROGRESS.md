@@ -34,6 +34,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 18 | Open points: new phone number with the shop's code, photos that stay, APMC Pune first, dishes in the empty cart | ✅ Done, live |
 | 19 | Easier every day: cancelled purchases, dish photos, rates inside the list, faster prices and stock, a livelier AI helper | ✅ Done, live |
 | 20 | TazaTokri Chef: recipes and menus with AI, tempting dish cards, the Healthy Tokri with sprouts, a tomato for the AI | ✅ Live |
+| 21 | Classic look in light and dark, stock on the same tap as the price, 88 dishes with 59 from Maharashtra | 🟡 In `main`, not live yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -502,6 +503,26 @@ that Google broke (two vowel signs in a row, "पोिी") is never shown, als
 
 Still without a photo, because no free one fits: `upvas`, `bhogi`, `shepu`, `math`, and raw matki sprouts. Our own basket or
 drawing stands there.
+
+## Phase 21 — Classic look 🟡 in `main`, not live yet
+
+The owner's wishes of 28 December 2026, evening. No price, cash, refund, delivery or stock rule changed; no database change.
+
+- **New colours for every page.** Light is ivory, bottle green and gold; dark is warm charcoal and gold. Headings of the shop
+  and of staff pages use the serif letter. Every pair of text and ground has a contrast of 4.5 or more. Gold is only for
+  lines and signs, never for text on a light ground. The colours are all in `frontend/src/styles/globals.css`.
+- **Shop banner** in deep green with a golden sign: "Free delivery from ₹300". The amount comes from the shop settings.
+- **Vegetable cards** are bigger, with the price always in the same place and "20% cheaper" instead of "Cheaper now".
+- **Catalog** as classic cards, and wooden frames around the blackboards.
+- **Stock on the same tap as the price** (*Prices & stock*): *In the shop now*, with *Sold out*, −1, +1, +5 and +10. It is
+  saved like a daily stock count of the owner, so it stands in the stock history. *Undo* puts only the difference back, so
+  what was sold in between stays sold.
+- **88 dishes** (46 new) with recipes in three languages; 59 are Maharashtrian, in a group of their own in the Chef. 31 are
+  healthy ones for the Healthy Tokri.
+
+- **Photos:** 55 of the 88 dishes have one, 17 of them new, with free licences, named at `/photo-credits`. The other 33 show our
+  own basket: only a photo that surely shows the dish is used. The list is in `frontend/docs/IMAGES.md`.
+- **Fixed:** the grey boxes on the Purchases page no longer stay when the totals cannot be loaded.
 
 ## Small helps for customers ✅
 

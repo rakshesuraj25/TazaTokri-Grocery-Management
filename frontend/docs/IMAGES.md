@@ -123,4 +123,9 @@ To add or replace one (a photo taken at home is always the best one):
    `/photo-credits`. Only free licences: CC0, CC BY, CC BY-SA or public domain.
 3. Run `npm run images:small` for the phone-size copy.
 
-Still without a photo, because no free one was found: `upvas`, `bhogi`, `shepu`, `math`.
+Still without a photo (33), because no free one was found that surely shows this dish:
+`upvas`, `bhogi`, `shepu`, `math`, `kothimbir-vadi`, `alu-bhaji`, `shevga-amti`, `kairi-dal`, `tondli-bhat`,
+`gharge`, `suran`, `chavli`, `harbhara-usal`, `ambadi`, `takatla-palak`, `tomato-saar`, `vangi-bhat`,
+`kandyachi-pat`, `mirchi-thecha`, `shev-bhaji`, `veg-kolhapuri`, `mung-usal`, `chana-chaat`, `moong-dhirde`,
+`kobi-pachadi`, `mula-koshimbir`, `khamang-kakdi`, `bhopla-soup`, `shevga-soup`, `corn-soup`, `panhe`, `lemon-
+sharbat`, `steamed-broccoli`.

@@ -138,14 +138,14 @@ describe('the details of a vegetable', () => {
 describe('the card of a vegetable', () => {
   it('compares sizes by the price of a kilo', () => {
     show(<VegetableCard vegetable={veg(1, 'Tomato')} />)
-    expect(screen.getByText('(₹40/kg)')).toBeInTheDocument()
+    expect(screen.getByText(/₹40\/kg/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: '1kg' }))
-    expect(screen.queryByText(/\/kg\)/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/₹40\/kg/)).not.toBeInTheDocument()
   })
 
   it('shows no kilo price for a bunch', () => {
     show(<VegetableCard vegetable={veg(1, 'Mint', { baseUnit: 'BUNCH' })} />)
-    expect(screen.queryByText(/\/kg\)/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/₹40\/kg/)).not.toBeInTheDocument()
   })
 
   it('tells that another size of it is in the cart', () => {
