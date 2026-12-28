@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import type { StaffCatalogItem } from '@/features/catalog/types'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useVegetableName } from '@/hooks/useVegetableName'
+import { dockBottom } from '@/lib/dock'
 
 export interface CheckRow {
   vegetable: StaffCatalogItem
@@ -78,7 +79,10 @@ export function CheckList({
   if (rows.length === 0) return null
   return (
     <>
-      <div className="bg-card border-border sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-3 rounded-xl border p-3 shadow-lg">
+      <div
+        ref={dockBottom}
+        className="bg-card border-border sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-3 rounded-xl border p-3 shadow-lg"
+      >
         <div className="min-w-0 flex-1 text-sm leading-snug font-semibold">{summary}</div>
         <Button type="button" size="lg" onClick={() => setIsOpen(true)} data-testid="open-check">
           <ListChecks aria-hidden />

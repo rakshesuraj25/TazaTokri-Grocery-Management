@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { GreetingLine } from '@/features/auth/components/Greeting'
 import { WaitingStrip } from '@/features/orders/components/WaitingStrip'
 import { useVegetableName } from '@/hooks/useVegetableName'
+import { dockBottom } from '@/lib/dock'
 import { dec } from '@/lib/money'
 import { useQuickSaleController } from '../useQuickSaleController'
 import { QuickSaleCatalogPanel } from '../components/QuickSaleCatalogPanel'
@@ -159,7 +160,11 @@ export default function QuickSalePage() {
       </Tabs>
 
       {ctrl.syncedLines.length > 0 && (
-        <div className="bg-card fixed inset-x-0 bottom-0 z-30 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg lg:hidden">
+        <div
+          ref={dockBottom}
+          data-making-bill
+          className="bg-card fixed inset-x-0 bottom-0 z-30 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg lg:hidden"
+        >
           <Button
             size="xl"
             className="flex w-full items-center justify-between rounded-2xl"
@@ -171,7 +176,7 @@ export default function QuickSalePage() {
             </span>
             <EstimatedAmount
               value={dec(ctrl.estimatedTotal).toFixed(2)}
-              className="font-display text-base font-extrabold"
+              className="font-display text-base font-extrabold [&>span:last-child]:text-current [&>span:last-child]:opacity-90"
             />
           </Button>
         </div>

@@ -117,6 +117,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
             // Bounds guessing, since a new code resets the per-code attempt limit.
             return new Rule("delivery_otp_verify", 30, 60, true);
         }
+        if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/public/chef/") && uri.endsWith("/for-you")) {
+            // All customers share the AI's free daily limit: nobody may use it up alone.
+            return new Rule("chef", 30, 300, false);
+        }
         if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/public/")) {
             return new Rule("public_catalog", 120, 60, false);
         }

@@ -73,6 +73,10 @@ class GuideSearchTests {
 			{"बोलकर भाव कैसे भरें?", "quick-prices"},
 			{"New stock came, what is the easy way to enter it?", "quick-stock"},
 			{"नवा माल आला, स्टॉक कसा भरायचा?", "quick-stock"},
+			{"How do I sell sprouts?", "healthy-tokri"},
+			{"मोड आलेली मटकी कशी विकायची?", "healthy-tokri"},
+			{"A customer wants a recipe, what can I show?", "chef"},
+			{"ग्राहक को रेसिपी कैसे दिखाऊँ?", "chef"},
 	};
 
 	private static GuideService guide(AssistantModel model) {
@@ -87,7 +91,7 @@ class GuideSearchTests {
 			List<String> ids = guide.search(q[0], Role.OWNER).sections().stream().map(GuideService.Hit::id).toList();
 			if (!ids.contains(q[1])) missed.add(q[0] + " -> " + ids);
 		}
-		assertEquals(44, QUESTIONS.length);
+		assertEquals(48, QUESTIONS.length);
 		assertTrue(missed.size() <= 3, "missed: " + missed);
 	}
 

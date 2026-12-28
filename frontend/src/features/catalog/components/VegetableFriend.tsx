@@ -2,7 +2,8 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { FRIENDS, type FriendShape } from '../friends'
 
-export type Gesture = 'rest' | 'wave' | 'namaste' | 'cheer'
+/** `lift` holds a barbell up and `lower` lets it down again; `stir` has a spoon for the pot at its side. */
+export type Gesture = 'rest' | 'wave' | 'namaste' | 'cheer' | 'lift' | 'lower' | 'stir'
 
 /** Each vegetable stands on the ground, in the middle of a drawing this big. */
 const WIDTH = 320
@@ -22,12 +23,21 @@ const HANGING: Bend = [52, 22]
 /** Beside a thin vegetable a hand goes out first and then up; a wide one lifts it straight, to stay in the picture. */
 const RAISED = { thin: [-12, -58], wide: [-42, -38] } as const
 const UP = { thin: [-22, -44], wide: [-60, -10] } as const
+/** With the barbell at the shoulders. */
+const AT_SHOULDER: Bend = [14, -96]
+/** Over the pot that stands beside it, so that the spoon hangs into it. */
+const OVER_POT: Bend = [-34, 4]
+
+const LOWER_ARM = { wave: 'animate-friend-wave', stir: 'animate-friend-stir' } as const
 
 const BODY: Record<Gesture, string> = {
   rest: 'animate-friend-sway',
   wave: 'animate-friend-sway',
   namaste: 'animate-friend-bow',
   cheer: 'animate-friend-hop',
+  lift: '',
+  lower: '',
+  stir: 'animate-friend-sway',
 }
 
 /** How the arm bends to bring the hand `x` towards the middle of the body and `y` down. */
@@ -100,6 +110,7 @@ export function VegetableFriend({
   slug,
   photo,
   gesture = 'rest',
+  isChef = false,
   className,
 }: {
   /** The name of its photo. */
@@ -107,6 +118,8 @@ export function VegetableFriend({
   /** Its ordinary photo, for when it is not among the friends. */
   photo?: string
   gesture?: Gesture
+  /** Wears a cook's hat. */
+  isChef?: boolean
   /** Gives the width or the height; the drawing keeps its shape. */
   className?: string
 }) {
@@ -122,12 +135,26 @@ export function VegetableFriend({
       data-gesture={gesture}
       className={cn('relative block aspect-[320/338]', className)}
     >
-      <Puppet url={url} shape={shape} gesture={gesture} />
+      <Puppet url={url} shape={shape} gesture={gesture} isChef={isChef} />
     </span>
   )
 }
 
-function Puppet({ url, shape, gesture }: { url: string; shape: FriendShape; gesture: Gesture }) {
+/** How far down from the shoulder the hand is, in lengths of half an arm. */
+const handBelow = ([shoulder, elbow]: Bend) =>
+  Math.sin((shoulder * Math.PI) / 180) + Math.sin(((shoulder + elbow) * Math.PI) / 180)
+
+function Puppet({
+  url,
+  shape,
+  gesture,
+  isChef,
+}: {
+  url: string
+  shape: FriendShape
+  gesture: Gesture
+  isChef: boolean
+}) {
   const [width, height] = shape.size
   const left = (WIDTH - width) / 2
   const top = GROUND - LEG - height
@@ -146,7 +173,11 @@ function Puppet({ url, shape, gesture }: { url: string; shape: FriendShape; gest
     wave: [HANGING, RAISED[build]],
     cheer: [UP[build], UP[build]],
     namaste: [fold(sides[0]), fold(sides[1])],
+    lift: [UP[build], UP[build]],
+    lower: [AT_SHOULDER, AT_SHOULDER],
+    stir: [HANGING, OVER_POT],
   }
+  const hasBarbell = gesture === 'lift' || gesture === 'lower'
 
   return (
     <>
@@ -199,6 +230,23 @@ function Puppet({ url, shape, gesture }: { url: string; shape: FriendShape; gest
         </Layer>
         <Eyes x={faceX} y={faceY} size={faceSize} />
         <Mouth x={faceX} y={faceY} size={faceSize} speaks={gesture !== 'rest'} />
+        {isChef && (
+          <Layer>
+            <g transform={`translate(${faceX} ${top + 16}) scale(${Math.min(1.25, width / 130)})`}>
+              <path
+                d="M-31 -14C-54 -20 -52 -54 -27 -52C-22 -74 22 -74 27 -52C52 -54 54 -20 31 -14V7Q0 15 -31 7Z"
+                {...GLOVE}
+              />
+              <path d="M-31 -10Q0 -2 31 -10" stroke={INK} strokeWidth="3" fill="none" />
+              <path
+                d="M-13 -20V-34M13 -20V-34"
+                stroke="#cfc6bd"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+            </g>
+          </Layer>
+        )}
         {sides.map((side, i) => (
           <Arm
             key={i}
@@ -207,10 +255,28 @@ function Puppet({ url, shape, gesture }: { url: string; shape: FriendShape; gest
             y={shoulder}
             part={part}
             bend={bends[gesture][i]}
-            waving={gesture === 'wave' && i === 1}
+            moves={
+              i === 0
+                ? undefined
+                : gesture === 'wave'
+                  ? 'wave'
+                  : gesture === 'stir'
+                    ? 'stir'
+                    : undefined
+            }
             hand={!folded}
           />
         ))}
+        {hasBarbell && (
+          <Layer
+            className="transition-transform duration-500 ease-[cubic-bezier(0.3,1.4,0.5,1)]"
+            style={{
+              transform: `translateY(${((shoulder + part * handBelow(bends[gesture][0]) - 12) / HEIGHT) * 100}%)`,
+            }}
+          >
+            <Barbell from={sides[0] - part - 26} to={sides[1] + part + 26} />
+          </Layer>
+        )}
         <Layer
           className={cn('transition-opacity duration-200', folded ? 'delay-200' : 'opacity-0')}
         >
@@ -221,6 +287,29 @@ function Puppet({ url, shape, gesture }: { url: string; shape: FriendShape; gest
           </g>
         </Layer>
       </span>
+    </>
+  )
+}
+
+/** The bar lies on the upper edge of the drawing; whoever uses it moves it down to the hands. */
+function Barbell({ from, to }: { from: number; to: number }) {
+  return (
+    <>
+      <path d={`M${from - 8} 0H${to + 8}`} stroke="#fff" strokeWidth="13" strokeLinecap="round" />
+      <path d={`M${from - 8} 0H${to + 8}`} stroke={INK} strokeWidth="6" strokeLinecap="round" />
+      {[from, to].map((end) => (
+        <g key={end} stroke={INK} strokeWidth="4">
+          <rect x={end - 9} y="-34" width="18" height="68" rx="8" fill="#f2b632" />
+          <rect
+            x={end - (end === from ? 22 : -10)}
+            y="-23"
+            width="12"
+            height="46"
+            rx="6"
+            fill="#e2572b"
+          />
+        </g>
+      ))}
     </>
   )
 }
@@ -270,7 +359,7 @@ function Arm({
   y,
   part,
   bend,
-  waving,
+  moves,
   hand,
 }: {
   /** The side it hangs on: -1 is left, 1 is right. */
@@ -280,7 +369,8 @@ function Arm({
   /** From the shoulder to the elbow, and again to the hand. */
   part: number
   bend: Bend
-  waving: boolean
+  /** What the lower arm does all the time. */
+  moves?: 'wave' | 'stir'
   hand: boolean
 }) {
   const joint = (px: number, degrees: number) => ({
@@ -297,7 +387,17 @@ function Arm({
         <path d={`M${x} ${y}H${elbow}`} {...LIMB} />
       </Layer>
       <span {...joint(elbow, bend[1])}>
-        <Layer className={cn(waving && 'animate-friend-wave')} style={around(elbow, y)}>
+        <Layer className={moves && LOWER_ARM[moves]} style={around(elbow, y)}>
+          {moves === 'stir' && (
+            // The spoon hangs straight down into the pot, whatever the arm does.
+            <g
+              transform={`translate(${wrist + 12 * towards} ${y}) rotate(${-(bend[0] + bend[1]) * towards})`}
+            >
+              <path d="M0 -40V66" stroke="#fff" strokeWidth="14" strokeLinecap="round" />
+              <path d="M0 -40V66" stroke="#a9713b" strokeWidth="8" strokeLinecap="round" />
+              <ellipse cy="74" rx="13" ry="17" fill="#a9713b" />
+            </g>
+          )}
           <path d={`M${elbow + 9 * towards} ${y}H${wrist}`} {...EDGE} />
           <path d={`M${elbow} ${y}H${wrist}`} {...LIMB} />
           <path

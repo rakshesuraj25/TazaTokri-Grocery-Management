@@ -12,8 +12,9 @@ import {
   Store,
 } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { AssistantButton, AssistantHost } from '@/features/assistant/components/AssistantButton'
+import { AssistantHost } from '@/features/assistant/components/AssistantHost'
 import { TalkingVegetableHost } from '@/features/assistant/components/TalkingVegetableHost'
+import { StaffTomato } from '@/features/assistant/components/TomatoButton'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Logo, LogoMark } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
@@ -300,17 +301,17 @@ export function StaffLayout() {
             </div>
 
             <RoleSwitcher />
-            <AssistantButton labelFrom="lg" />
             <ThemeSwitcher />
             <LanguageSwitcher />
           </div>
         </header>
 
-        <main data-tone={section?.tone ?? 'leaf'} className="flex-1 pb-8">
+        <main data-tone={section?.tone ?? 'leaf'} className="flex-1 pb-28 print:pb-0">
           <StaffChromeContext.Provider value={{ icon: SectionIcon }}>
             <Outlet />
             <AssistantHost />
             <TalkingVegetableHost />
+            <StaffTomato />
           </StaffChromeContext.Provider>
         </main>
       </div>
