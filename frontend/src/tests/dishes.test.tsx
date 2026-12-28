@@ -5,6 +5,7 @@ import { useCartStore } from '@/features/cart/store'
 import type { PublicVegetable } from '@/features/catalog/types'
 import { EXPECTED_VEGETABLE_IMAGES } from '@/features/catalog/vegetableImages'
 import { DishPanel } from '@/features/dishes/components/DishPanel'
+import { DishPicture } from '@/features/dishes/components/DishPicture'
 import {
   bySlug,
   dishById,
@@ -197,6 +198,30 @@ describe('finding a dish', () => {
   it('tells what to cook with a vegetable, where it matters most first', () => {
     const found = dishesWith('spinach', NOW, '2026-12-27').map((d) => d.id)
     expect(found).toEqual(['palak-paneer', 'dal-palak'])
+  })
+})
+
+describe('the picture of a dish', () => {
+  const slugs = ['onion', 'potato']
+
+  it('is a photo of the cooked dish, with its vegetables passing by', () => {
+    render(<DishPicture dish={dish('pohe')} slugs={slugs} />)
+    expect(screen.getByTestId('dish-photo')).toHaveAttribute('src', '/dishes/small/pohe.webp')
+    const passing = screen.getByTestId('passing-vegetables')
+    const seen = [...passing.querySelectorAll('img')].map((img) => img.getAttribute('src'))
+    expect(new Set(seen)).toEqual(new Set(['/friends/onion.webp', '/friends/potato.webp']))
+  })
+
+  it('is the basket with the vegetables when there is no photo, or it does not load', () => {
+    const { unmount } = render(<DishPicture dish={dish('shepu')} slugs={slugs} />)
+    expect(screen.queryByTestId('dish-photo')).toBeNull()
+    expect(screen.getByTestId('dish-basket')).toBeInTheDocument()
+    unmount()
+
+    render(<DishPicture dish={dish('pohe')} slugs={slugs} />)
+    fireEvent.error(screen.getByTestId('dish-photo'))
+    expect(screen.queryByTestId('dish-photo')).toBeNull()
+    expect(screen.getByTestId('dish-basket')).toBeInTheDocument()
   })
 })
 

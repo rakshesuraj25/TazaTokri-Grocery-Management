@@ -68,6 +68,7 @@ export interface BuyList {
 /** What the buy list hands to the New Purchase form through router state. */
 export interface PurchasePrefill {
   supplierId: number | null
+  transportCost?: string
   items: { vegetableId: number; quantity: string; ratePerUnit: string }[]
 }
 

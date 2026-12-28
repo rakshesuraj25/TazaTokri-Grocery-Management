@@ -378,7 +378,7 @@ public class ReportService {
 			}
 		}
 
-		long counterCount = periodSales.size();
+		long counterCount = periodSales.stream().filter(s -> s.getStatus() != SaleStatus.CANCELLED).count();
 		long onlineCount = periodOrders.size();
 		BigDecimal periodTotalRevenue = counterRevenue.add(onlineRevenue).setScale(2, RoundingMode.HALF_UP);
 		long periodTotalTransactions = counterCount + onlineCount;

@@ -133,6 +133,12 @@
             },
             "type" : "array"
           },
+          "prices" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PriceLine"
+            },
+            "type" : "array"
+          },
           "remainingToday" : {
             "format" : "int64",
             "type" : "integer"
@@ -3587,6 +3593,27 @@
         },
         "type" : "object"
       },
+      "PriceLine" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "now" : {
+            "type" : "number"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "vegetableId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "PriceResponse" : {
         "properties" : {
           "baseUnit" : {
@@ -3623,6 +3650,9 @@
       },
       "PriceToApply" : {
         "properties" : {
+          "byHand" : {
+            "type" : "boolean"
+          },
           "price" : {
             "type" : "number"
           },

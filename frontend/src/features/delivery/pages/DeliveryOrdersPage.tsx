@@ -26,6 +26,7 @@ import { toApiError } from '@/lib/api'
 import { dec, formatMoney, sumMoney } from '@/lib/money'
 import { useMyDeliveryDay, useMyDeliveryOrders, useStartDelivery } from '../hooks'
 import { useOrderLiveUpdates } from '@/features/orders/useOrderLiveUpdates'
+import { AlertsCard } from '@/features/push/components/AlertsCard'
 import type { DeliveryOrder } from '../types'
 import { DeliverOrderDialog, FailOrderDialog } from '../components/DeliveryModals'
 import { DeliveryOrderCard } from '../components/DeliveryOrderCard'
@@ -185,6 +186,8 @@ export default function DeliveryOrdersPage() {
             tone="warning"
           />
         </StatGrid>
+
+        {!activeOrder && <AlertsCard onlyWhenOff rider />}
 
         <div
           className={cn(

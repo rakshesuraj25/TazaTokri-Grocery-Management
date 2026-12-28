@@ -88,6 +88,7 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, Lo
 		BigDecimal getWasted();
 	}
 
+	/** A purchase that was cancelled later was never really bought, so it is left out. */
 	@Query("""
 			select m.vegetable.id as vegetableId,
 			       sum(case when m.type = com.tazatokri.inventory.MovementType.PURCHASE then m.quantity end) as bought,
@@ -96,6 +97,9 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, Lo
 			from StockMovement m
 			where m.createdAt >= :from and m.type in (com.tazatokri.inventory.MovementType.PURCHASE,
 			      com.tazatokri.inventory.MovementType.WASTAGE)
+			  and not exists (select p.id from Purchase p
+			      where m.type = com.tazatokri.inventory.MovementType.PURCHASE and m.referenceType = 'PURCHASE'
+			        and p.id = m.referenceId and p.status = com.tazatokri.purchase.PurchaseStatus.CANCELLED)
 			group by m.vegetable.id
 			""")
 	List<BoughtAndWasted> boughtAndWastedSince(@Param("from") LocalDateTime from);

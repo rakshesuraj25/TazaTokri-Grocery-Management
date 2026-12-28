@@ -70,12 +70,6 @@ export const accountApi = {
       `${teamMemberId ? `/api/owner/team/${teamMemberId}` : '/api/account'}/photo?v=${picture}`,
     ),
 
-  requestEmailVerification: (body: { newEmail: string; currentPassword: string }) =>
-    api.post<VerificationChallengeResponse>('/api/account/email/request-verification', body),
-
-  confirmEmailChange: (body: { newEmail: string; otp: string; challengeToken: string }) =>
-    api.post<{ message: string; user: UserResponse }>('/api/account/email/confirm', body),
-
   deleteAccount: (body: { currentPassword: string; confirmation: string }) =>
     api.post<{ message: string }>('/api/account/delete', body),
 }

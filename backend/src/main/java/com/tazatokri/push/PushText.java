@@ -37,6 +37,34 @@ final class PushText {
 				"₹" + amount + " च्या वस्तू. फोटो पाहून निर्णय घ्या.", "₹" + amount + " की चीज़ें। फ़ोटो देखकर फ़ैसला करें।");
 	}
 
+	static String riderTitle(String lang, Long orderId, boolean given) {
+		return given
+				? pick(lang, "New delivery, order #", "नवीन डिलिव्हरी, ऑर्डर #", "नई डिलीवरी, ऑर्डर #") + orderId
+				: pick(lang, "Order #" + orderId + " is no longer yours", "ऑर्डर #" + orderId + " आता तुमच्याकडे नाही",
+						"ऑर्डर #" + orderId + " अब आपके पास नहीं है");
+	}
+
+	static String riderBody(String lang, boolean given) {
+		return given
+				? pick(lang, "Open the app for the address.", "पत्ता पाहण्यासाठी ॲप उघडा.", "पता देखने के लिए ऐप खोलें।")
+				: pick(lang, "You do not have to deliver it.", "ही डिलिव्हरी तुम्हाला करायची नाही.",
+						"यह डिलीवरी आपको नहीं करनी है।");
+	}
+
+	static String codeTitle(String lang) {
+		return pick(lang, "Somebody needs a code", "कोणाला तरी कोड हवा आहे", "किसी को कोड चाहिए");
+	}
+
+	static String codeBody(String lang, boolean newNumber) {
+		return newNumber
+				? pick(lang, "New phone number. Open Customer help, make the code and send it.",
+						"नवीन फोन नंबर. ‘ग्राहक मदत’ उघडा, कोड बनवा आणि पाठवा.",
+						"नया फ़ोन नंबर। ‘ग्राहक मदद’ खोलें, कोड बनाएँ और भेजें।")
+				: pick(lang, "Forgot the password. Open Customer help, make the code and send it.",
+						"पासवर्ड विसरला. ‘ग्राहक मदत’ उघडा, कोड बनवा आणि पाठवा.",
+						"पासवर्ड भूल गए। ‘ग्राहक मदद’ खोलें, कोड बनाएँ और भेजें।");
+	}
+
 	static String orderTitle(String lang, Long orderId) {
 		return pick(lang, "Order #", "ऑर्डर #", "ऑर्डर #") + orderId;
 	}

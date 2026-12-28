@@ -267,7 +267,7 @@
         "mr": "नवीन ऑर्डरची फोनवर सूचना",
         "hi": "नए ऑर्डर की फ़ोन पर सूचना"
       },
-      "text": "Open 'Orders' on the phone that should ring and tap 'Turn on alerts'. The browser asks for permission: tap Allow. A test alert comes at once. After that the phone shows an alert for every new order and every reported problem, also when the app is closed. Do this once on each phone. On an iPhone first add the app to the home screen and open it from there. Tap 'Alerts on' to switch it off. Logging out also switches it off.",
+      "text": "Open 'Orders' on the phone that should ring and tap 'Turn on alerts'. The browser asks for permission: tap Allow. A test alert comes at once. After that the phone shows an alert for every new order and every reported problem, also when the app is closed. The owner's phone also rings when somebody asks for a code, for a forgotten password or a new phone number. Do this once on each phone. On an iPhone first add the app to the home screen and open it from there. Tap 'Alerts on' to switch it off. Logging out also switches it off.",
       "words": "alert notification ring sound new order phone push bell सूचना नोटिफिकेशन घंटी नवीन ऑर्डर कळवा सूचनाएँ नोटिफ़िकेशन बजे नया",
       "buttons": [
         {
@@ -656,6 +656,43 @@
       ]
     },
     {
+      "id": "quick-stock",
+      "owner": false,
+      "title": {
+        "en": "Add new stock the easy way",
+        "mr": "नवा माल सोप्या पद्धतीने भरणे",
+        "hi": "नया माल आसानी से भरना"
+      },
+      "text": "The owner opens 'Prices & stock' and chooses 'New stock'; staff open 'Add stock'. Say, type or tap what came: the name, how much, and the rate, such as 'onion 50 kg 18 rupees'. Sacks and crates are worked out when their weight is said: '3 sacks of onion, 50 kg each, 18 rupees'. When no rate is given, the owner's page uses the last one and says so. Check the list, choose the supplier, add the transport cost if there was one, and save. It is saved as one purchase, and the stock goes up at once. Afterwards the owner can set the selling prices of the same vegetables. For another date, a note or a bill photo use 'Full form or bill photo'.",
+      "words": "stock came arrived add enter easy quick fast speak voice microphone sack bag crate transport माल आला स्टॉक भरा वाढवा सोपे पटकन बोलून माल आया स्टॉक भरें बढ़ाएँ आसान जल्दी बोलकर",
+      "buttons": [
+        {
+          "key": "quickEntry.title",
+          "en": "Prices & stock",
+          "mr": "भाव आणि माल भरा",
+          "hi": "भाव और माल भरें"
+        },
+        {
+          "key": "quickEntry.titleStaff",
+          "en": "Add stock",
+          "mr": "माल भरा",
+          "hi": "माल भरें"
+        },
+        {
+          "key": "quickEntry.stock.tab",
+          "en": "New stock",
+          "mr": "आलेला माल",
+          "hi": "आया हुआ माल"
+        },
+        {
+          "key": "quickEntry.stock.fullForm",
+          "en": "Full form or bill photo",
+          "mr": "पूर्ण फॉर्म किंवा बिलाचा फोटो",
+          "hi": "पूरा फ़ॉर्म या बिल की फ़ोटो"
+        }
+      ]
+    },
+    {
       "id": "bill-photo",
       "owner": false,
       "title": {
@@ -733,6 +770,43 @@
           "en": "Pricing",
           "mr": "किंमत",
           "hi": "दाम"
+        }
+      ]
+    },
+    {
+      "id": "quick-prices",
+      "owner": true,
+      "title": {
+        "en": "Set many prices at once",
+        "mr": "खूप भाव एकदम भरणे",
+        "hi": "बहुत से भाव एक साथ भरना"
+      },
+      "text": "Open 'Prices & stock' from the menu. Four ways, mix them as you like: tap 'Speak' and say names and prices, such as 'onion 30, tomato 40'; type or paste the same words; tap a vegetable on the board and type its price; or tap 'Fill in the suggested prices'. The new prices are listed beside the old ones, with a warning when a price is below what it cost or very different from now. Correct what is wrong, then save. Nothing changes before you save, and 'Undo' brings the earlier prices back. You can also tell the assistant, such as 'make all leafy vegetables 2 rupees dearer': it fills in the list, and you check and save it.",
+      "words": "many all fast easy quick speak voice microphone say undo board list together एकदम सगळे पटकन बोलून आवाज माइक भरायचे सोपे एक साथ सभी जल्दी बोलकर आवाज़ माइक भरना आसान",
+      "buttons": [
+        {
+          "key": "quickEntry.title",
+          "en": "Prices & stock",
+          "mr": "भाव आणि माल भरा",
+          "hi": "भाव और माल भरें"
+        },
+        {
+          "key": "quickEntry.speak",
+          "en": "Speak",
+          "mr": "बोला",
+          "hi": "बोलें"
+        },
+        {
+          "key": "quickEntry.prices.suggestAll",
+          "en": "Fill in the suggested prices",
+          "mr": "सुचवलेले भाव भरा",
+          "hi": "सुझाए गए भाव भरें"
+        },
+        {
+          "key": "quickEntry.undo",
+          "en": "Undo",
+          "mr": "पूर्वीसारखे करा",
+          "hi": "पहले जैसा करें"
         }
       ]
     },
@@ -1246,7 +1320,7 @@
         "mr": "माझी प्रोफाइल: चित्र, नाव आणि पासवर्ड",
         "hi": "मेरी प्रोफ़ाइल: चित्र, नाम और पासवर्ड"
       },
-      "text": "Tap your own picture or name in the menu to open 'My profile'. There you choose your own photo or one of our vegetables as your picture and use 'Change password', and you can change your mobile number and email. The owner changes their own name there. The names of staff and riders are changed by the owner, on 'Users'.",
+      "text": "Tap your own picture or name in the menu to open 'My profile'. There you choose your own photo or one of our vegetables as your picture and use 'Change password', and you can change your mobile number. The owner changes their own name there. The names of staff and riders are changed by the owner, on 'Users'.",
       "words": "my profile account picture photo avatar name password mobile number email change edit प्रोफाइल खाते चित्र फोटो नाव पासवर्ड नंबर बदला प्रोफ़ाइल खाता चित्र फ़ोटो नाम पासवर्ड नंबर बदलें",
       "buttons": [
         {
@@ -1327,7 +1401,7 @@
         "mr": "ग्राहक पासवर्ड विसरला",
         "hi": "ग्राहक पासवर्ड भूल गया"
       },
-      "text": "The customer first asks for a code in the app, on 'Forgot password'. Then: 1. Open 'Customer help'. The request is under 'Codes to send'. 2. Tap 'Make code'. 3. Tap the WhatsApp button. It opens a ready message to the number on the account; press send there. Send the code only to that number and never read it out on a call. The code works once, for 30 minutes. If you do not know who asked, tap 'Remove'.",
+      "text": "The customer first asks for a code in the app, on 'Forgot password'. If your alerts are on, your phone rings. Then: 1. Open 'Customer help'. The request is under 'Codes to send'. 2. Tap 'Make code'. 3. Tap the WhatsApp button. It opens a ready message to the number on the account; press send there. Send the code only to that number and never read it out on a call. The code works once, for 30 minutes. If you do not know who asked, tap 'Remove'.",
       "words": "forgot password reset code login otp cannot log in पासवर्ड विसरला कोड लॉगिन पासवर्ड भूल कोड लॉगिन",
       "buttons": [
         {
@@ -1358,7 +1432,7 @@
         "mr": "ग्राहकाचा किंवा कामगाराचा फोन नंबर बदलला",
         "hi": "ग्राहक या कर्मचारी का फ़ोन नंबर बदल गया"
       },
-      "text": "The person logs in with the old number, opens the account page, taps 'Change Mobile Number', and types the new number and the password. Then: 1. Open 'Customer help'. The request is under 'Codes to send', with the old and the new number. 2. If you are not sure that it is really this person, call the old number first. 3. Tap 'Make code' and then the WhatsApp button. It opens a ready message to the new number; press send there. The person types the code on the account page and logs in with the new number from then on. Old orders stay on the account. The code works once, for 30 minutes. You change your own number on the 'Users' page, without a code.",
+      "text": "The person logs in with the old number, opens the account page, taps 'Change Mobile Number', and types the new number and the password. If your alerts are on, your phone rings. Then: 1. Open 'Customer help'. The request is under 'Codes to send', with the old and the new number. 2. If you are not sure that it is really this person, call the old number first. 3. Tap 'Make code' and then the WhatsApp button. It opens a ready message to the new number; press send there. The person types the code on the account page and logs in with the new number from then on. Old orders stay on the account. The code works once, for 30 minutes. You change your own number on the 'Users' page, without a code.",
       "words": "change phone number new number mobile sim customer worker rider login नंबर बदलला नवीन नंबर मोबाईल नंबर बदलायचा नंबर बदल गया नया नंबर मोबाइल नंबर बदलना",
       "buttons": [
         {
@@ -1420,7 +1494,7 @@
         "mr": "अ‍ॅपच्या सहाय्यकाची चाचणी",
         "hi": "ऐप के सहायक की जाँच"
       },
-      "text": "Open 'Store Settings' and find 'Test the assistant'. Tap 'Start test'. The app asks the same 20 questions in three languages and marks each answer right or wrong. It takes about 4 minutes because Google's free plan allows only a few questions a minute, and it uses 20 of your questions for the day. Run it after a change of AI model or when answers look wrong.",
+      "text": "Open 'Store Settings' and find 'Test the assistant'. Tap 'Start test'. The app asks the same 22 questions in three languages and marks each answer right or wrong. It takes about 5 minutes because Google's free plan allows only a few questions a minute, and it uses 22 of your questions for the day. Run it after a change of AI model or when answers look wrong.",
       "words": "assistant ai test check questions answers wrong सहाय्यक चाचणी प्रश्न सहायक जाँच सवाल",
       "buttons": [
         {

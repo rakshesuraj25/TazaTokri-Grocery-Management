@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/store'
+import { todayIST } from '@/lib/dates'
 import { assistantApi } from './api'
 
 const assistantKeys = {
@@ -55,7 +56,32 @@ export function useWriteProductHealth(month: string, lang: string) {
   })
 }
 
-/** Opens the assistant panel from any button (the panel is mounted once per layout). */
-export function openAssistant() {
-  window.dispatchEvent(new Event('tazatokri:open-assistant'))
+/** Opens the assistant panel from any button (the panel is mounted once per layout), and may ask something at once. */
+export function openAssistant(question?: string) {
+  rememberAssistantUse()
+  window.dispatchEvent(new CustomEvent(OPEN_ASSISTANT, { detail: question }))
+}
+export const OPEN_ASSISTANT = 'tazatokri:open-assistant'
+
+/** What was asked together with opening the panel. */
+export const askedWith = (event: Event) =>
+  event instanceof CustomEvent && typeof event.detail === 'string' ? event.detail : undefined
+
+const USED_ON = 'tazatokri.assistant.used'
+
+/** The button draws attention to itself until the assistant was opened once today. */
+export function wasAssistantUsedToday(): boolean {
+  try {
+    return localStorage.getItem(USED_ON) === todayIST()
+  } catch {
+    return true
+  }
+}
+
+function rememberAssistantUse() {
+  try {
+    localStorage.setItem(USED_ON, todayIST())
+  } catch {
+    // Private window: the button only shines a little longer.
+  }
 }

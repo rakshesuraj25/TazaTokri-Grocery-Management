@@ -44,8 +44,8 @@ import jakarta.annotation.PreDestroy;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Alerts on phones that switched them on: new orders for the shop, order steps for the customer. An alert is only a
- * hint. It is sent after the order is saved, in the background, and a failed alert never stops an order.
+ * Alerts on phones that switched them on: new orders for the shop, order steps for the customer, deliveries for the
+ * rider. An alert is only a hint. It is sent after the order is saved, in the background, and a failed alert never stops an order.
  */
 @Service
 public class PushService {
@@ -53,8 +53,12 @@ public class PushService {
 	private static final Logger log = LoggerFactory.getLogger(PushService.class);
 	private static final int DEVICES_PER_PERSON = 5;
 	private static final Set<Role> SHOP = Set.of(Role.OWNER, Role.STAFF);
+	private static final Set<Role> OWNER_ONLY = Set.of(Role.OWNER);
 	private static final Duration SHOP_KEEP = Duration.ofHours(1);
+	/** Somebody cannot log in until the owner acts, so this one may arrive later too. */
+	private static final Duration CODE_KEEP = Duration.ofHours(12);
 	private static final Duration CUSTOMER_KEEP = Duration.ofHours(4);
+	private static final Duration RIDER_KEEP = Duration.ofHours(4);
 
 	record Alert(String title, String body, String url, String tag) {}
 
@@ -145,11 +149,13 @@ public class PushService {
 	/** One alert to this phone, so its owner can see that it works. */
 	@Transactional(readOnly = true)
 	public void test(String phone, String endpoint) {
-		Long me = user(phone).getId();
-		PushSubscription s = subscriptions.findByEndpointHash(hash(endpoint)).filter(x -> x.getUserId().equals(me))
+		User me = user(phone);
+		PushSubscription s = subscriptions.findByEndpointHash(hash(endpoint))
+				.filter(x -> x.getUserId().equals(me.getId()))
 				.orElseThrow(() -> new ResourceNotFoundException("Alerts are not switched on here"));
+		String own = me.getRoles().contains(Role.DELIVERY) ? "/delivery" : "/shop/orders";
 		inBackground(() -> List.of(s), to -> new Alert("TazaTokri", PushText.test(to.getLanguage()),
-				to.isForShop() ? "/staff/orders" : "/shop/orders", "test"), Duration.ofMinutes(5));
+				to.isForShop() ? "/staff/orders" : own, "test"), Duration.ofMinutes(5));
 	}
 
 	// ---------- what is told ----------
@@ -183,12 +189,34 @@ public class PushService {
 		}
 	}
 
+	/**
+	 * A delivery was given to this rider, or taken away again. An alert can be read on a locked phone, so it names only
+	 * the order; the address is in the app. The second alert takes the place of the first.
+	 */
+	public void riderDelivery(Long riderId, Long orderId, boolean given) {
+		afterCommit(() -> inBackground(() -> subscriptions.findForCustomer(riderId),
+				s -> new Alert(PushText.riderTitle(s.getLanguage(), orderId, given),
+						PushText.riderBody(s.getLanguage(), given), "/delivery", "delivery-" + orderId),
+				RIDER_KEEP));
+	}
+
 	public void problemReported(Long orderId, BigDecimal amount) {
 		String rupees = rupees(amount);
 		afterCommit(() -> inBackground(() -> subscriptions.findForShop(SHOP),
 				s -> new Alert(PushText.refundTitle(s.getLanguage(), orderId), PushText.refundBody(s.getLanguage(), rupees),
 						"/staff/complaints", "problem-" + orderId),
 				SHOP_KEEP));
+	}
+
+	/**
+	 * Somebody waits for a one-time code. Only the owner can make one, so only the owner is told. An alert can be read on
+	 * a locked phone, so it says neither who it is nor the number.
+	 */
+	public void codeNeeded(boolean newNumber) {
+		afterCommit(() -> inBackground(() -> subscriptions.findForShop(OWNER_ONLY),
+				s -> new Alert(PushText.codeTitle(s.getLanguage()), PushText.codeBody(s.getLanguage(), newNumber),
+						"/staff/customer-help", "code-needed"),
+				CODE_KEEP));
 	}
 
 	// ---------- sending ----------

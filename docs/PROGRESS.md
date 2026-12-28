@@ -3,9 +3,9 @@
 What is done, what is live and what is next. Update this file when a task is finished
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
-**Last updated:** 27 December 2026
-**Live:** `qa-tidb` at `8b01a87` (release PR #82, 27 December 2026). Everything up to phase 17 is live.
-**Database:** Flyway at `V31` live (`V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
+**Last updated:** 28 December 2026
+**Live:** `qa-tidb` at `362c750` (release PR #84, 27 December 2026). Everything up to phase 18 is live.
+**Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V32` live (`V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -28,10 +28,11 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 12 | Code quality: smaller delivery files, API documents, MySQL tests on the PC, updated libraries | ✅ Done, live |
 | 13 | Colour, welcome and the whole market: section colours, greeting, rate board, 76 vegetables with photos | ✅ Done, live |
 | 14 | A place for everyone: profiles, the team, waiting work, natural movement, cheaper now, fresh tips | ✅ Done, live |
-| 15 | Steady and quick: less memory, fewer questions to the database, database nearer | 🟡 First two steps live |
+| 15 | Steady and quick: less memory, fewer questions to the database, database nearer | ✅ Done, live |
 | 16 | Living pictures: vegetables that greet, a rate board to scroll, your own profile photo | ✅ Done, live |
 | 17 | What are you cooking?: dishes that fill the cart, details of every vegetable, price per kilo, a cart that helps | ✅ Done, live |
-| 18 | Open points: new phone number with the shop's code, photos that stay, APMC Pune first, dishes in the empty cart | ✅ Done, goes out with the next release |
+| 18 | Open points: new phone number with the shop's code, photos that stay, APMC Pune first, dishes in the empty cart | ✅ Done, live |
+| 19 | Easier every day: cancelled purchases, dish photos, rates inside the list, faster prices and stock, a livelier AI helper | 🟡 In `main`, not live |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -342,7 +343,7 @@ From the owner's 9 points of 26 December 2026. No price, cash, refund or stock r
 - **Checked:** every page of every role in seven screen sizes and three languages, in the dark theme on a phone and a PC,
   and all 82 pop-up windows one by one.
 
-## Phase 15 — Steady and quick 🟡
+## Phase 15 — Steady and quick ✅ live
 
 From the check of the whole app on 26 December 2026.
 
@@ -354,9 +355,11 @@ From the check of the whole app on 26 December 2026.
   (`application-prod.properties`). `LiveDatabaseSettingsRealMySqlTest` proves with exactly the live settings that a bill
   is really saved and that a failed bill leaves nothing behind. Tried on TiDB too: 348 bills by five people at once.
 
-- **15.3 Move the database from Tokyo to Singapore,** where the server is. Every question costs about 0.07 s now, and
-  saving a bill of three vegetables asks 24. The owner said yes on 27 December 2026; the steps are in
-  [DEPLOYMENT.md](DEPLOYMENT.md#moving-the-database-to-singapore).
+- **15.3 Database moved from Tokyo to Singapore ✅ (27 December 2026),** where the server is. Every question cost about
+  70 ms on the way, and saving a bill of three vegetables asks 24. Now a question takes a few milliseconds at most, and
+  opening a connection 0.37 s instead of 0.83 s. All 58 tables and 1,420 rows were compared and are the same. Steps and the
+  way back:
+  [DEPLOYMENT.md](DEPLOYMENT.md#moving-the-database-to-another-server).
 - **15.4 Change the phone number with a code the shop sends** ✅ see phase 18.
 - **15.5 A safe place for delivery and complaint photos** ✅ see phase 18.
 
@@ -404,7 +407,7 @@ server and no database change.
 - **For the owner to decide** (nothing built): which PIN codes we deliver to, an "our story" page with a real photo,
   delivery times, a weekly basket, cut vegetables, "tell me when it is back".
 
-## Phase 18 — Open points ✅ goes out with the next release
+## Phase 18 — Open points ✅ live
 
 The points that were left on 27 December 2026. No price, cash, refund or stock rule changed. Database: `V32` (a column for
 the new number and the table `stored_photos`).
@@ -423,6 +426,44 @@ the new number and the table `stored_photos`).
 - **Tidy:** about 1,500 unused lines of website code and texts are gone (#76). The health card says in words where photos
   are kept.
 
+## Phase 19 — Easier every day 🟡 in `main`, not live
+
+No price, cash, refund or stock rule changed; no database change. First part (four fixes, dish photos, list board):
+
+- **Cancelled purchases no longer count.** They were still in the suggested price, in the average costs of the reports, in
+  the list of batches and in the real wastage. Now only purchases that really arrived count.
+- **"Not allowed" helps on:** the page names the login you are using and has *Log in with another account*, which brings you
+  to the page you wanted.
+- **No dead ends:** the form for checking an e-mail address is gone from *My profile*. The app sends no e-mails, so its code
+  could never come.
+- **An alert when a customer needs a code:** phones with *Turn on alerts* ring when somebody asks for a password code or a
+  new number. The button is on the *Customer help* page too.
+- **Real photos of the dishes:** 25 of 29 dishes show a real photo (free licences, named under *Photo credits*), and their
+  vegetables slide past below it. Upvas, bhogi, shepu and math keep the drawing of the basket until we have a photo.
+- **Today's rates inside the shopping list:** tap a vegetable and it is written into the list; tap again for more, minus
+  takes one away. Writing by hand works as before, and only matching vegetables are shown while typing.
+
+Second part (prices and stock made easy, an AI you can see, order journey checked):
+
+- **New page "Prices & stock"** (menu "Today"), four ways for each job: say it, type or paste it, tap it on the board, or
+  let the AI fill it in. Everything lands on one list with the old and the new number and a warning when a price is below
+  the cost or very different. Only *Save* changes something, and prices have *Undo*. New stock is saved as one purchase, with
+  the usual supplier and the last rate filled in. Staff see only *Add stock*. The older pages are still there.
+- **Our own rules read the words**, not the AI: names in three languages, spoken numbers ("साडे बारा"), units and rates, and
+  sacks ("कांद्याची 3 पोती, प्रत्येकी 50 किलो" is 150 kg; without "each" the page asks instead of guessing). The
+  AI is asked only on a press, when the rules did not understand. A request such as "all of them ₹5 dearer" or "tomato 5 %
+  less" is never taken for a price of ₹5.
+- **The assistant fills in lists:** "make all leafy vegetables ₹2 dearer" or "50 kg onions came at ₹18" gives a ready list to
+  check and save. New tool `prepare_prices`; `prepare_purchase` takes a list too. The window greets by name, listens, and
+  writes its answers out.
+- **A talking vegetable:** shortly after opening the staff app one vegetable stands up, waves, and says what is wrong with
+  its own price or stock, with one tap to put it right or to ask the AI. It comes once, never where people bill, count or
+  type, and stays away for the day after the cross. Then it hops into the *Ask AI* button, which shines until it was used.
+- **The order journey was walked through** with the real server and all four roles, 145 checks. Put right: open order pages
+  follow every delivery step by themselves; a running order shows at the top of the shop; riders get an alert for a new
+  delivery (*Turn on alerts* in their profile); cancelled counter bills are not counted as bills; "slow movers" leaves out what
+  arrived today.
+
 ## Small helps for customers ✅
 
 Two wishes after phase 13. No price, cash, refund or stock rule changed; no database change.
@@ -440,6 +481,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #84 | `362c750` | Phase 18: new phone number without SMS, photos kept in the database, APMC Pune first, dishes in the empty cart (#83), unused website code removed (#76); `V32` |
 | #82 | `8b01a87` | Phase 17: dishes that fill the cart, vegetable details, price per kilo, a cart that helps, links with a picture (#81); no database change |
 | #80 | `536c8b3` | Phase 16: vegetables that greet, rate board to scroll, own profile photo, lighter photos (#79); `V31` |
 | #78 | `f351d74` | Server stays within 512 MB, fewer questions to the database (#77); no database change |

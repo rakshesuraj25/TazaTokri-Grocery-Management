@@ -180,7 +180,7 @@ public class CustomerListService {
 	}
 
 	private static boolean hasWrittenWeight(String line) {
-		return Pattern.compile("(kg|kilo|किलो|कि\\.?ग्रॅ)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE)
+		return Pattern.compile("(kg|kilo|किलो|कि\\.?ग्रॅ|कि\\.?ग्रा)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE)
 				.matcher(line).find();
 	}
 

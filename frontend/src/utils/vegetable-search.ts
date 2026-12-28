@@ -71,7 +71,7 @@ export function toPhoneticKey(token: string): string {
 /**
  * Bounded Levenshtein distance <= 1 check for typo tolerance on tokens >= 4 chars.
  */
-function isWithinEditDistanceOne(a: string, b: string): boolean {
+export function isWithinEditDistanceOne(a: string, b: string): boolean {
   if (a === b) return true
   const lenA = a.length
   const lenB = b.length
