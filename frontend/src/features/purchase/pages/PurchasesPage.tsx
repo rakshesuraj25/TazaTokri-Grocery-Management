@@ -61,7 +61,8 @@ export default function PurchasesPage() {
   const filtered = Boolean(words || fromDate || toDate || status !== 'ALL')
 
   // Totals of all purchases ever, so they do not change while the list is still loading.
-  const totals = useSupplierDashboard(undefined, undefined, isOwner).data
+  const dashboard = useSupplierDashboard(undefined, undefined, isOwner)
+  const totals = dashboard.data
   const purchaseCount = (totals?.suppliers ?? []).reduce(
     (sum, supplier) => sum + supplier.purchaseCount,
     0,
@@ -141,7 +142,7 @@ export default function PurchasesPage() {
               />
             </StatGrid>
           ) : (
-            <StatGridSkeleton count={4} />
+            dashboard.isPending && <StatGridSkeleton count={4} />
           )}
 
           <StickyBar

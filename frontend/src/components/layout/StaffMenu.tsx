@@ -145,7 +145,7 @@ export function StaffMenu({
           ROW,
           collapsed ? 'relative justify-center' : 'gap-3 px-3',
           isOpen
-            ? 'bg-tone-ink text-card font-bold'
+            ? 'bg-tone-ink text-card dark:bg-tone/20 dark:text-tone-ink dark:ring-tone/50 font-bold dark:ring-1 dark:ring-inset'
             : 'text-foreground/80 hover:bg-tone-light hover:text-tone-ink',
         )}
       >

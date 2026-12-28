@@ -38,7 +38,7 @@ export function SectionHeader({
           <span aria-hidden className={cn('h-6 w-1 shrink-0 rounded-full', theme.barClass)} />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="font-display text-foreground min-w-0 text-lg leading-tight font-bold break-words">
+              <h2 className="font-organic text-foreground min-w-0 text-xl leading-tight font-semibold break-words">
                 {title}
               </h2>
               {typeof count === 'number' && (

@@ -12,13 +12,14 @@ import {
   dishesOfKinds,
   dishesOfTheDay,
   findDishes,
+  maharashtrianDishes,
   type VegetablesBySlug,
 } from '@/features/dishes/dishPlan'
 import { HEALTHY_KINDS, type Dish } from '@/features/dishes/dishes'
 import { cn } from '@/lib/utils'
 import { DishTile } from './DishTile'
 
-const GROUPS = ['CART', 'TODAY', 'BHAJI', 'RICE', 'SNACK', 'HEALTHY'] as const
+const GROUPS = ['CART', 'TODAY', 'MAHARASHTRA', 'BHAJI', 'RICE', 'SNACK', 'HEALTHY'] as const
 type Group = (typeof GROUPS)[number]
 
 /** Everything the Chef can cook with the vegetables that are in the shop today. */
@@ -38,6 +39,7 @@ export function ChefMenu({
     return {
       CART: dishesFrom(inCart, vegetables),
       TODAY: dishesOfTheDay(vegetables),
+      MAHARASHTRA: maharashtrianDishes(vegetables),
       BHAJI: dishesOfKinds(['BHAJI'], vegetables),
       RICE: dishesOfKinds(['RICE'], vegetables),
       SNACK: dishesOfKinds(['SNACK'], vegetables),
