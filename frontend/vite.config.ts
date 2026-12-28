@@ -124,6 +124,7 @@ export default defineConfig({
             'image/jpeg',
           ),
           keptOnPhone('friends-images-cache', /\/friends\/[\w-]+\.webp$/i, 'image/webp'),
+          keptOnPhone('dishes-images-cache', /\/dishes\/(small\/)?[\w-]+\.webp$/i, 'image/webp'),
         ],
       },
     }),

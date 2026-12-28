@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Mail, Phone, Trash2 } from 'lucide-react'
+import { Phone, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,7 +14,7 @@ import { useAuthStore } from '../store'
 import { normalizeRoles } from '../roles'
 import { ChangePhoneForm } from './ChangePhoneForm'
 
-/** Change phone, change email, delete account: three rows for a settings list. */
+/** Change phone and delete account: two rows for a settings list. The app sends no emails, so there is none to change. */
 export function AccountSecuritySection() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -25,96 +25,11 @@ export function AccountSecuritySection() {
   const isWorker =
     !roles.includes('OWNER') && (roles.includes('STAFF') || roles.includes('DELIVERY'))
 
-  const [currentEmail, setCurrentEmail] = useState<string | null>(null)
-
-  // Change email state
-  const [emailStep, setEmailStep] = useState<'request' | 'confirm'>('request')
-  const [newEmail, setNewEmail] = useState('')
-  const [emailPassword, setEmailPassword] = useState('')
-  const [emailChallengeToken, setEmailChallengeToken] = useState('')
-  const [emailOtp, setEmailOtp] = useState('')
-  const [emailDevOtp, setEmailDevOtp] = useState<string | null>(null)
-  const [emailError, setEmailError] = useState<string | null>(null)
-  const [emailLoading, setEmailLoading] = useState(false)
-
   // Delete account state
   const [deletePassword, setDeletePassword] = useState('')
   const [deleteConfirmText, setDeleteConfirmText] = useState('')
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
-
-  useEffect(() => {
-    let active = true
-    accountApi
-      .getProfile()
-      .then((profile) => {
-        if (active) setCurrentEmail(profile.email)
-      })
-      .catch(() => {
-        // Non-blocking profile fetch
-      })
-    return () => {
-      active = false
-    }
-  }, [])
-
-  const handleRequestEmailVerification = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setEmailError(null)
-    const trimmed = newEmail.trim()
-    if (!trimmed || !trimmed.includes('@')) {
-      setEmailError(t('accountSecurity.invalidEmail'))
-      return
-    }
-    if (!emailPassword) {
-      setEmailError(t('auth.currentPasswordRequired'))
-      return
-    }
-    setEmailLoading(true)
-    try {
-      const res = await accountApi.requestEmailVerification({
-        newEmail: trimmed,
-        currentPassword: emailPassword,
-      })
-      setEmailChallengeToken(res.challengeToken ?? '')
-      setEmailDevOtp(res.devOtp ?? null)
-      setEmailStep('confirm')
-      toast.info(res.message)
-    } catch (err) {
-      setEmailError(toApiError(err).message)
-    } finally {
-      setEmailLoading(false)
-    }
-  }
-
-  const handleConfirmEmailChange = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setEmailError(null)
-    if (!/^\d{6}$/.test(emailOtp.trim())) {
-      setEmailError(t('auth.otpSixDigits'))
-      return
-    }
-    setEmailLoading(true)
-    try {
-      const res = await accountApi.confirmEmailChange({
-        newEmail: newEmail.trim(),
-        otp: emailOtp.trim(),
-        challengeToken: emailChallengeToken,
-      })
-      setCurrentEmail(res.user.email)
-      toast.success(res.message)
-      setEmailStep('request')
-      setNewEmail('')
-      setEmailPassword('')
-      setEmailOtp('')
-      setEmailChallengeToken('')
-      setEmailDevOtp(null)
-    } catch (err) {
-      setEmailError(toApiError(err).message)
-    } finally {
-      setEmailLoading(false)
-    }
-  }
 
   const handleDeleteAccount = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -155,81 +70,6 @@ export function AccountSecuritySection() {
         }
       >
         <ChangePhoneForm />
-      </Disclosure>
-
-      <Disclosure
-        icon={<Mail />}
-        title={t('accountSecurity.changeEmailTitle')}
-        hint={
-          <>
-            {t('accountSecurity.currentEmail')}{' '}
-            <strong>{currentEmail ?? t('accountSecurity.notSet')}</strong>
-          </>
-        }
-      >
-        {emailStep === 'request' ? (
-          <form onSubmit={handleRequestEmailVerification} className="space-y-3" noValidate>
-            <Field id="new-email" label={t('accountSecurity.newEmailLabel')}>
-              <Input
-                id="new-email"
-                type="email"
-                autoComplete="email"
-                placeholder="name@example.com"
-                value={newEmail}
-                onChange={(e) => setNewEmail(e.target.value)}
-              />
-            </Field>
-            <Field id="email-current-password" label={t('auth.currentPassword')}>
-              <Input
-                id="email-current-password"
-                type="password"
-                autoComplete="current-password"
-                value={emailPassword}
-                onChange={(e) => setEmailPassword(e.target.value)}
-              />
-            </Field>
-            {emailError && <FormMessage tone="error">{emailError}</FormMessage>}
-            <Button type="submit" loading={emailLoading}>
-              {t('auth.sendVerificationCode')}
-            </Button>
-          </form>
-        ) : (
-          <form onSubmit={handleConfirmEmailChange} className="space-y-3" noValidate>
-            {emailDevOtp && (
-              <p className="text-muted-foreground font-mono text-xs">
-                {t('auth.devOtpLabel')}: <strong>{emailDevOtp}</strong>
-              </p>
-            )}
-            <Field id="email-otp" label={t('accountSecurity.codeForTarget', { target: newEmail })}>
-              <Input
-                id="email-otp"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                placeholder={t('auth.enterSixDigitCode')}
-                value={emailOtp}
-                onChange={(e) => setEmailOtp(e.target.value)}
-              />
-            </Field>
-            {emailError && <FormMessage tone="error">{emailError}</FormMessage>}
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" loading={emailLoading}>
-                {t('accountSecurity.verifyAndUpdateBtn')}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setEmailStep('request')
-                  setEmailOtp('')
-                  setEmailError(null)
-                }}
-              >
-                {t('common.cancel')}
-              </Button>
-            </div>
-          </form>
-        )}
       </Disclosure>
 
       {!isWorker && (

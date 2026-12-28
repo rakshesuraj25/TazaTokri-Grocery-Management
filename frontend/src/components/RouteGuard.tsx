@@ -28,7 +28,11 @@ export function RouteGuard({ requiredRoles, redirectTo = '/login' }: RouteGuardP
 
     if (requiredRoles && requiredRoles.length > 0) {
       const hasRole = requiredRoles.some((r) => user.roles.includes(r))
-      if (!hasRole) navigate('/403', { replace: true })
+      if (!hasRole) {
+        // The page they wanted, so that they get there after logging in with the right account.
+        const from = location.pathname + location.search
+        navigate('/403', { replace: true, state: { from } })
+      }
     }
   }, [user, requiredRoles, redirectTo, navigate, location.pathname, location.search])
 

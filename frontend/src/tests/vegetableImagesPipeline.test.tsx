@@ -8,6 +8,8 @@ import { MemoryRouter } from 'react-router-dom'
 import i18n from '@/i18n'
 import { VegetableImage } from '@/components/VegetableImage'
 import { VegetablePlaceholder } from '@/components/VegetablePlaceholder'
+import { DISH_PHOTOS } from '@/features/dishes/dishPhotos'
+import { DISHES } from '@/features/dishes/dishes'
 import { PHOTO_CREDITS } from '@/features/legal/photoCredits'
 import {
   EXPECTED_VEGETABLE_IMAGES,
@@ -250,8 +252,23 @@ describe('photos made by others', () => {
     }
   })
 
+  it('names the photographer, licence and original of every dish photo', () => {
+    const files = fs.readdirSync(path.join(root, 'public/dishes')).filter((f) => f.endsWith('.webp'))
+    expect(files).toEqual(Object.keys(DISH_PHOTOS).map((id) => `${id}.webp`).sort())
+    const known = DISHES.map(({ id }) => id)
+    for (const [id, photo] of Object.entries(DISH_PHOTOS)) {
+      expect(known, id).toContain(id)
+      expect(photo!.author.trim(), id).not.toBe('')
+      expect(photo!.licence, id).toMatch(/^(CC0|CC BY(-SA)? \d\.\d|Public domain)$/)
+      expect(photo!.licenceUrl, id).toMatch(/^https:\/\/creativecommons\.org\//)
+      expect(photo!.source, id).toMatch(/^https:\/\/(commons\.wikimedia\.org|www\.flickr\.com)\//)
+    }
+  })
+
   it('has a phone-size copy of every photo', () => {
-    const photos = fs.readdirSync(path.join(root, 'public/vegetables')).filter((f) => f.endsWith('.jpg'))
-    expect(fs.readdirSync(path.join(root, 'public/vegetables/small'))).toEqual(photos)
+    for (const [folder, type] of [['vegetables', '.jpg'], ['dishes', '.webp']]) {
+      const photos = fs.readdirSync(path.join(root, 'public', folder)).filter((f) => f.endsWith(type))
+      expect(fs.readdirSync(path.join(root, 'public', folder, 'small')), folder).toEqual(photos)
+    }
   })
 })

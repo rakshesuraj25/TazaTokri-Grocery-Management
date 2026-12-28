@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
@@ -25,7 +27,14 @@ import com.tazatokri.forecast.DailySales;
 import com.tazatokri.forecast.SalesHistory;
 import com.tazatokri.inventory.BuyListService;
 import com.tazatokri.inventory.InventoryInsightsService;
+import com.tazatokri.inventory.StockMovementRepository;
 import com.tazatokri.pricing.PriceEffectService;
+import com.tazatokri.pricing.PricingService;
+import com.tazatokri.purchase.PurchaseItemRequest;
+import com.tazatokri.purchase.PurchaseRequest;
+import com.tazatokri.purchase.PurchaseService;
+import com.tazatokri.report.BusinessIntelligenceReport;
+import com.tazatokri.report.ReportService;
 
 /** Phase 11 on a real MySQL database (provided by CI, never the live one): adding up sales per day. */
 class SmarterBuyingRealMySqlTest {
@@ -95,6 +104,43 @@ class SmarterBuyingRealMySqlTest {
 		assertNotNull(list.forecast());
 		assertFalse(list.forecast().inUse());
 		assertNotNull(app.getBean(PriceEffectService.class).report());
+	}
+
+	private static Long buyTenKg(long supplier, long vegetable, String rate) {
+		return app.getBean(PurchaseService.class).create(new PurchaseRequest(supplier, LocalDate.now(), BigDecimal.ZERO,
+				null, null, null, List.of(new PurchaseItemRequest(vegetable, BigDecimal.TEN, new BigDecimal(rate)))),
+				"9999999999").id();
+	}
+
+	private static void same(String expected, BigDecimal actual) {
+		assertEquals(0, new BigDecimal(expected).compareTo(actual), expected + " expected, but it is " + actual);
+	}
+
+	/** Rs 300 typed instead of Rs 30, cancelled and entered again: only the second purchase may count. */
+	@Test
+	void aCancelledPurchaseCountsInNoPriceAndNoReport() {
+		Long tomato = vegetable();
+		String farmer = "Farmer " + System.nanoTime();
+		jdbc.update("insert into suppliers (active, created_at, name, type) values (1, now(6), ?, 'FARMER')", farmer);
+		Long supplier = jdbc.queryForObject("select id from suppliers where name = ?", Long.class, farmer);
+		Long wrong = buyTenKg(supplier, tomato, "300");
+		app.getBean(PurchaseService.class).cancel(wrong, "typed 300 instead of 30", "9999999999");
+		Long right = buyTenKg(supplier, tomato, "30");
+
+		var price = app.getBean(PricingService.class).suggest(tomato);
+		same("30", price.averageLandedCost());
+		same("40", price.suggestedPrice()); // 30 with 5 % wastage and 20 % margin, rounded up
+
+		BusinessIntelligenceReport report = app.getBean(ReportService.class).intelligence(LocalDate.now(), LocalDate.now());
+		same("300", report.inventoryValuation().items().stream().filter(v -> tomato.equals(v.vegetableId()))
+				.findFirst().orElseThrow().estimatedValue());
+		assertEquals(List.of(right), report.freshnessBatches().stream().filter(b -> tomato.equals(b.vegetableId()))
+				.map(BusinessIntelligenceReport.PurchaseBatchLine::purchaseId).toList());
+
+		var bought = app.getBean(StockMovementRepository.class).boughtAndWastedSince(LocalDateTime.now().minusDays(1))
+				.stream().filter(m -> tomato.equals(m.getVegetableId())).findFirst().orElseThrow();
+		same("10", bought.getBought());
+		assertEquals(1, bought.getPurchases());
 	}
 
 	private static void moved(long vegetable, String kg) {
