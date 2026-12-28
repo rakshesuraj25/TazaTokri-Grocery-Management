@@ -17,6 +17,7 @@ import { WaitingStrip } from '@/features/orders/components/WaitingStrip'
 import { usersApi } from '@/features/users/api'
 import UsersPage from '@/features/users/pages/UsersPage'
 import type { TeamMember } from '@/features/users/types'
+import { ApiRequestError } from '@/lib/api'
 import { server } from '@/mocks/server'
 
 const person = (id: number, fullName: string, roles: Role[], active = true): TeamMember => ({
@@ -96,6 +97,37 @@ describe('the team', () => {
     await user.click(await screen.findByRole('button', { name: 'Edit: Old Rider' }))
     await user.click(screen.getByRole('button', { name: 'Switch login on' }))
     await waitFor(() => expect(switched).toHaveBeenLastCalledWith(3, true))
+  })
+
+  it("says in the owner's language why a number cannot be used, and keeps the picture", async () => {
+    const taken = new ApiRequestError({ status: 409, message: 'Phone already registered' })
+    const change = vi.spyOn(accountApi, 'updateOwnerPhone').mockRejectedValueOnce(taken)
+    vi.spyOn(usersApi, 'registerUser').mockRejectedValueOnce(taken)
+    await i18n.changeLanguage('mr')
+    const user = userEvent.setup()
+    show(<UsersPage />)
+    await user.type(screen.getByLabelText('नवीन मोबाईल नंबर'), '9000000009')
+    await user.type(screen.getByLabelText('सध्याचा पासवर्ड'), 'Secret123')
+    await user.click(screen.getByRole('button', { name: 'नंबर बदला' }))
+    expect(await screen.findByText('या नंबरचे खाते आधीच आहे.')).toBeInTheDocument()
+
+    change.mockResolvedValueOnce({
+      message: 'Mobile number updated successfully',
+      user: { ...owner, phone: '9000000009', email: null, avatar: 'tomato' },
+      token: 'new-token',
+      expiresInMinutes: 60,
+    })
+    await user.click(screen.getByRole('button', { name: 'नंबर बदला' }))
+    await waitFor(() =>
+      expect(useAuthStore.getState().user).toMatchObject({ phone: '9000000009', avatar: 'tomato' }),
+    )
+
+    expect(screen.queryByText('या नंबरचे खाते आधीच आहे.')).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText('पूर्ण नाव'), 'New Person')
+    await user.type(screen.getByLabelText('फोन नंबर'), '9000000002')
+    await user.type(screen.getByLabelText('पासवर्ड'), 'Secret123')
+    await user.click(screen.getByRole('button', { name: 'नवीन व्यक्ती जोडा' }))
+    expect(await screen.findByText('या नंबरचे खाते आधीच आहे.')).toBeInTheDocument()
   })
 
   it.each([

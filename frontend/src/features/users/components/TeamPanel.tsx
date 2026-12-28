@@ -41,7 +41,8 @@ export function TeamPanel() {
       ) : isError ? (
         <ErrorState onRetry={() => void refetch()} />
       ) : (
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
+        // As many columns as fit: a card needs room for a phone number beside its two buttons.
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(18rem,100%),1fr))] gap-2">
           {found.map((person) => (
             <PersonRow
               key={person.id}

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Phone, UserPlus } from 'lucide-react'
 import { useForm } from 'react-hook-form'
@@ -12,11 +12,11 @@ import { PageHeader } from '@/components/PageHeader'
 import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { accountApi } from '@/features/auth/api'
-import { ALL_ROLES, normalizeRoles } from '@/features/auth/roles'
+import { ChangePhoneForm } from '@/features/auth/components/ChangePhoneForm'
+import { ALL_ROLES } from '@/features/auth/roles'
 import { passwordSchema, phoneSchema } from '@/features/auth/schemas'
 import { useAuthStore } from '@/features/auth/store'
-import { toApiError } from '@/lib/api'
+import { translateApiErrorMessage } from '@/lib/i18nFormatters'
 import { RoleChips } from '../components/RoleChips'
 import { TeamPanel } from '../components/TeamPanel'
 import { useRegisterUser } from '../hooks'
@@ -43,7 +43,16 @@ export default function UsersPage() {
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_28rem]">
         <div className="min-w-0 space-y-4">
           <TeamPanel />
-          {isOwner && <OwnerPhonePanel />}
+          {isOwner && (
+            <Panel
+              title={t('staff.users.ownerPhoneTitle')}
+              icon={<Phone className="text-primary" aria-hidden />}
+            >
+              <div className="max-w-md">
+                <ChangePhoneForm />
+              </div>
+            </Panel>
+          )}
         </div>
         <div className="xl:sticky xl:top-18">
           <AddPersonPanel />
@@ -91,7 +100,7 @@ function AddPersonPanel() {
           toast.success(t('staff.users.addedToast', { name: fullName }))
           reset()
         },
-        onError: (err) => setServerError(toApiError(err).message),
+        onError: (err) => setServerError(translateApiErrorMessage(err, t)),
       },
     )
   }
@@ -160,87 +169,6 @@ function AddPersonPanel() {
           <UserPlus aria-hidden />
           {t('staff.users.registerTitle')}
         </Button>
-      </form>
-    </Panel>
-  )
-}
-
-/** The owner's own login number. Needs the current password. */
-function OwnerPhonePanel() {
-  const { t } = useTranslation()
-  const setUser = useAuthStore((s) => s.setUser)
-  const [newPhone, setNewPhone] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    const phone = newPhone.trim()
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      setError(t('auth.invalidIndianMobile'))
-      return
-    }
-    if (!password) {
-      setError(t('auth.currentPasswordRequired'))
-      return
-    }
-    setSaving(true)
-    try {
-      const res = await accountApi.updateOwnerPhone({ newPhone: phone, currentPassword: password })
-      setUser(
-        {
-          userId: res.user.id,
-          fullName: res.user.fullName,
-          phone: res.user.phone,
-          roles: normalizeRoles(res.user.roles),
-          expiresInMinutes: res.expiresInMinutes,
-        },
-        res.token,
-      )
-      toast.success(res.message)
-      setNewPhone('')
-      setPassword('')
-    } catch (err) {
-      setError(toApiError(err).message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <Panel
-      title={t('staff.users.ownerPhoneTitle')}
-      icon={<Phone className="text-primary" aria-hidden />}
-    >
-      <form onSubmit={handleSubmit} noValidate className="space-y-3">
-        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-          <Field id="owner-new-phone" label={t('account.newPhone')}>
-            <Input
-              id="owner-new-phone"
-              type="tel"
-              inputMode="numeric"
-              maxLength={10}
-              placeholder={t('auth.phonePlaceholder')}
-              value={newPhone}
-              onChange={(e) => setNewPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-            />
-          </Field>
-          <Field id="owner-phone-password" label={t('auth.currentPassword')}>
-            <Input
-              id="owner-phone-password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </Field>
-          <Button type="submit" loading={saving}>
-            {t('staff.users.updateOwnerPhone')}
-          </Button>
-        </div>
-        <FormMessage tone="error">{error}</FormMessage>
       </form>
     </Panel>
   )
