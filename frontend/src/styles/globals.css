@@ -81,53 +81,55 @@
   --chart-2: #c98a3e;
   --shadow-card: 0 1px 2px rgba(30, 36, 32, 0.04), 0 6px 18px -6px rgba(30, 36, 32, 0.07);
   --shadow-floating: 0 12px 32px -8px rgba(30, 36, 32, 0.16);
+  --gold: #a9792b;
 }
 
 .dark {
-  --background: #0f1a12;
-  --foreground: #f0fdf4;
-  --card: #1a2d1f;
-  --card-foreground: #f0fdf4;
-  --popover: #1a2d1f;
-  --popover-foreground: #f0fdf4;
-  --surface-subtle: #152419;
-  --primary: #4caf7a;
-  --primary-foreground: #0b1a10;
-  --deep-green: #1f4a30;
-  --sage: #1f3a28;
-  --cream: #152419;
-  --secondary: #1f3a28;
-  --secondary-foreground: #c8ecd6;
-  --muted: #213827;
-  --muted-foreground: #a3bcab;
-  --brand-muted: #8fa395;
-  --accent: #1f3a28;
-  --accent-foreground: #c8ecd6;
-  --destructive: #ef6b5e;
-  --destructive-foreground: #1a0a08;
-  --tomato: #ef6b5e;
-  --tomato-light: #3a1a17;
-  --turmeric: #f2c14e;
-  --turmeric-light: #3a2e0f;
-  --turmeric-foreground: #f8e2a6;
-  --brinjal: #b088c5;
-  --brinjal-light: #2d1f36;
+  --background: #131210;
+  --foreground: #f5efe3;
+  --card: #1f1d19;
+  --card-foreground: #f5efe3;
+  --popover: #24211c;
+  --popover-foreground: #f5efe3;
+  --surface-subtle: #181613;
+  --primary: #6cc08b;
+  --primary-foreground: #0b1a11;
+  --deep-green: #23573a;
+  --sage: #22342a;
+  --cream: #181613;
+  --secondary: #2b2822;
+  --secondary-foreground: #efe4cd;
+  --muted: #302c25;
+  --muted-foreground: #b8ad9b;
+  --brand-muted: #a89d8b;
+  --accent: #24362b;
+  --accent-foreground: #cdebd8;
+  --destructive: #f08a72;
+  --destructive-foreground: #1f0c07;
+  --tomato: #f08a72;
+  --tomato-light: #3a2019;
+  --turmeric: #f0bd4f;
+  --turmeric-light: #372b14;
+  --turmeric-foreground: #f6dfa4;
+  --brinjal: #b99ccc;
+  --brinjal-light: #30253a;
   --brinjal-foreground: #ebddf2;
-  --soil: #c28561;
-  --soil-light: #2c1e16;
+  --soil: #cf9a76;
+  --soil-light: #33271c;
   --soil-foreground: #f2dfd2;
-  --water: #74b9d2;
-  --water-light: #14313c;
+  --water: #7cbdd4;
+  --water-light: #1b313a;
   --water-foreground: #cde9f3;
-  --success: #4ade80;
-  --warning: #facc15;
-  --border: #2f4a37;
-  --input: #3a5944;
-  --ring: #4caf7a;
+  --success: #6fd39a;
+  --warning: #f0c35a;
+  --border: #3a352c;
+  --input: #4d4639;
+  --ring: #e0b04a;
   --chart-1: #4caf7a;
   --chart-2: #d0762f;
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-card: inset 0 1px 0 rgba(245, 239, 227, 0.05), 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --gold: #d9ae5c;
 }
 
 /* Scoped customer storefront, Owner/Admin & Delivery palette & typography (leaves Public UIs untouched) */
@@ -136,36 +138,36 @@
 .delivery-theme,
 /* Pop-ups (dialogs, sheets, menus) are drawn directly in <body>: give them the colours of the page behind. */
 body:has(.storefront-theme, .admin-theme, .delivery-theme) {
-  --background: #f5f0e6; /* one step darker than the white cards, so they stand out while scrolling */
-  --foreground: #22201e;
-  --card: #ffffff;
-  --card-foreground: #22201e;
-  --popover: #ffffff;
-  --popover-foreground: #22201e;
-  --surface-subtle: #efe8da;
-  --primary: #2e6f40;
+  --background: #f6f0e3; /* one step darker than the white cards, so they stand out while scrolling */
+  --foreground: #231f1a;
+  --card: #fffdf9;
+  --card-foreground: #231f1a;
+  --popover: #fffdf9;
+  --popover-foreground: #231f1a;
+  --surface-subtle: #f1e9d9;
+  --primary: #1f5f3a;
   --primary-foreground: #ffffff;
-  --deep-green: #235832;
-  --sage: #e9f2eb;
-  --cream: #f5f0e6;
-  --secondary: #efe7d8;
-  --secondary-foreground: #235832;
-  --muted: #ebe2d2;
-  --muted-foreground: #5f5850;
-  --brand-muted: #5f5850;
-  --accent: #e9f2eb;
-  --accent-foreground: #235832;
-  --destructive: #a9461d; /* also small text: 4.5:1 or more on every background */
+  --deep-green: #17492c;
+  --sage: #e6f0e6;
+  --cream: #f6f0e3;
+  --secondary: #efe6d3;
+  --secondary-foreground: #17492c;
+  --muted: #eae0cc;
+  --muted-foreground: #5c5346;
+  --brand-muted: #5c5346;
+  --accent: #e6f0e6;
+  --accent-foreground: #17492c;
+  --destructive: #a3421a; /* also small text: 4.5:1 or more on every background */
   --destructive-foreground: #ffffff;
-  --tomato: #a9461d;
+  --tomato: #a3421a;
   --tomato-light: #faede5;
-  --turmeric: #dda15e;
-  --turmeric-light: #f9efe0;
+  --turmeric: #d9983f;
+  --turmeric-light: #faeed6;
   --turmeric-foreground: #4a2c0a;
-  --border: #e0d6c5;
-  --input: #d8cfc0;
-  --ring: #2e6f40;
-  --shadow-card: 0 1px 2px rgba(34, 32, 30, 0.04), 0 6px 16px -6px rgba(34, 32, 30, 0.07);
+  --border: #e0d3ba;
+  --input: #d3c5a9;
+  --ring: #1f5f3a;
+  --shadow-card: 0 1px 2px rgba(60, 42, 14, 0.06), 0 8px 20px -8px rgba(60, 42, 14, 0.12);
   --shadow-floating: 0 12px 28px -8px rgba(34, 32, 30, 0.14);
   --font-sans:
     'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
@@ -173,6 +175,7 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
     'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-organic: 'Fraunces', 'Fraunces Stand-in', 'Noto Sans Devanagari', Georgia, serif;
   font-family: var(--font-sans);
+  --gold: #a9792b;
 }
 
 /* Dark mode inside the scoped storefront/admin/delivery themes (their light tokens would otherwise win). */
@@ -180,45 +183,49 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
 .dark .admin-theme,
 .dark .delivery-theme,
 .dark body:has(.storefront-theme, .admin-theme, .delivery-theme) {
-  --background: #0f1a12;
-  --foreground: #f0fdf4;
-  --card: #1a2d1f;
-  --card-foreground: #f0fdf4;
-  --popover: #1a2d1f;
-  --popover-foreground: #f0fdf4;
-  --surface-subtle: #152419;
-  --primary: #4caf7a;
-  --primary-foreground: #0b1a10;
-  --deep-green: #1f4a30;
-  --sage: #1f3a28;
-  --cream: #152419;
-  --secondary: #1f3a28;
-  --secondary-foreground: #c8ecd6;
-  --muted: #213827;
-  --muted-foreground: #a3bcab;
-  --brand-muted: #8fa395;
-  --accent: #1f3a28;
-  --accent-foreground: #c8ecd6;
-  --destructive: #ef6b5e;
-  --destructive-foreground: #1a0a08;
-  --tomato: #ef6b5e;
-  --tomato-light: #3a1a17;
-  --turmeric: #f2c14e;
-  --turmeric-light: #3a2e0f;
-  --turmeric-foreground: #f8e2a6;
-  --brinjal: #b088c5;
-  --brinjal-light: #2d1f36;
+  --background: #131210;
+  --foreground: #f5efe3;
+  --card: #1f1d19;
+  --card-foreground: #f5efe3;
+  --popover: #24211c;
+  --popover-foreground: #f5efe3;
+  --surface-subtle: #181613;
+  --primary: #6cc08b;
+  --primary-foreground: #0b1a11;
+  --deep-green: #23573a;
+  --sage: #22342a;
+  --cream: #181613;
+  --secondary: #2b2822;
+  --secondary-foreground: #efe4cd;
+  --muted: #302c25;
+  --muted-foreground: #b8ad9b;
+  --brand-muted: #a89d8b;
+  --accent: #24362b;
+  --accent-foreground: #cdebd8;
+  --destructive: #f08a72;
+  --destructive-foreground: #1f0c07;
+  --tomato: #f08a72;
+  --tomato-light: #3a2019;
+  --turmeric: #f0bd4f;
+  --turmeric-light: #372b14;
+  --turmeric-foreground: #f6dfa4;
+  --brinjal: #b99ccc;
+  --brinjal-light: #30253a;
   --brinjal-foreground: #ebddf2;
-  --soil: #c28561;
-  --soil-light: #2c1e16;
+  --soil: #cf9a76;
+  --soil-light: #33271c;
   --soil-foreground: #f2dfd2;
-  --success: #4ade80;
-  --warning: #facc15;
-  --border: #2f4a37;
-  --input: #3a5944;
-  --ring: #4caf7a;
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --success: #6fd39a;
+  --warning: #f0c35a;
+  --border: #3a352c;
+  --input: #4d4639;
+  --ring: #e0b04a;
+  --shadow-card: inset 0 1px 0 rgba(245, 239, 227, 0.05), 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --water: #7cbdd4;
+  --water-light: #1b313a;
+  --water-foreground: #cde9f3;
+  --gold: #d9ae5c;
 }
 
 /*
@@ -265,6 +272,7 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
   --color-tone: var(--tone);
   --color-tone-light: var(--tone-light);
   --color-tone-ink: var(--tone-ink);
+  --color-gold: var(--gold);
   --color-water: var(--water);
   --color-water-light: var(--water-light);
   --color-water-foreground: var(--water-foreground);
@@ -951,6 +959,26 @@ html [data-sonner-toaster][data-theme] {
 }
 
 /* Utility: a market price tag, pointed on the left with a hole for the string. */
+/* The frame of a real blackboard: four planks, a little darker away from the light. */
+@utility wood-frame {
+  border: 4px solid;
+  border-color: #8a6038 #6b4526 #573719 #7a5230;
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.45),
+    inset 0 3px 10px rgb(0 0 0 / 0.5),
+    var(--shadow-card);
+  @media (width >= 40rem) {
+    border-width: 7px;
+  }
+}
+
+/* A thin golden line that fades out, below titles. */
+@utility gold-rule {
+  height: 1px;
+  background: linear-gradient(to right, var(--gold), transparent);
+}
+
 @utility price-tag {
   clip-path: polygon(0 50%, 14% 0, 100% 0, 100% 100%, 14% 100%);
   border-radius: 0 0.4em 0.4em 0;

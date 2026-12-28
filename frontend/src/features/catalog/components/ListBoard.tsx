@@ -89,7 +89,7 @@ export function ListBoard({ choices, text, cursor, onWrite, className }: ListBoa
     <section
       aria-labelledby={titleId}
       data-testid="list-board"
-      className={cn('flex flex-col overflow-hidden rounded-xl bg-[#122017] text-white', className)}
+      className={cn('wood-frame flex flex-col overflow-hidden bg-[#122017] text-white', className)}
     >
       <div className="flex min-h-12 items-center justify-between gap-3 border-b border-white/12 px-3">
         <h3 id={titleId} className="font-display text-base font-extrabold text-amber-300">

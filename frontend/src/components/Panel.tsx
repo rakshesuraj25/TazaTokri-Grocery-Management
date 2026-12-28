@@ -29,7 +29,7 @@ export function Panel({
     <Card className={cn('flex min-w-0 flex-col gap-3 p-4', className)} data-testid={testId}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="flex min-w-0 items-center gap-2 text-base leading-tight font-bold [&_svg]:size-4.5 [&_svg]:shrink-0">
+          <h2 className="font-organic flex min-w-0 items-center gap-2 text-lg leading-tight font-semibold [&_svg]:size-4.5 [&_svg]:shrink-0">
             {icon}
             <span className="min-w-0 break-words">{title}</span>
           </h2>

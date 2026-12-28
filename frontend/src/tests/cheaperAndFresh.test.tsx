@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
@@ -7,6 +7,7 @@ import i18n from '@/i18n'
 import { useAuthStore } from '@/features/auth/store'
 import { CartContents } from '@/features/cart/components/CartContents'
 import { useCartStore } from '@/features/cart/store'
+import { FreeDeliverySign } from '@/features/catalog/components/FreeDeliverySign'
 import { VegetableCard } from '@/features/catalog/components/VegetableCard'
 import ShopPage from '@/features/catalog/pages/ShopPage'
 import type { PublicVegetable } from '@/features/catalog/types'
@@ -76,10 +77,33 @@ beforeEach(async () => {
 })
 afterEach(() => vi.useRealTimers())
 
+describe('the golden sign of the banner', () => {
+  const sign = async (over: object) => {
+    server.use(
+      http.get('*/api/public/store-settings', () => HttpResponse.json({ ...rules, ...over })),
+    )
+    show(<FreeDeliverySign />)
+    return screen.findByTestId('shop-delivery-strip')
+  }
+
+  it('takes its amounts from the settings of the shop', async () => {
+    const box = await sign({ freeDeliveryAbove: 450, minOrder: 200, deliveryFee: 25 })
+    await waitFor(() => expect(box).toHaveTextContent('₹450'))
+    expect(box).toHaveTextContent('₹200')
+    expect(box).toHaveTextContent('₹25')
+  })
+
+  it('names no amount and no fee when the delivery is always free', async () => {
+    const box = await sign({ deliveryFee: 0 })
+    await waitFor(() => expect(box).not.toHaveTextContent('₹300'))
+    expect(box).toHaveTextContent('₹150')
+  })
+})
+
 describe('cheaper than yesterday', () => {
   it('shows the old price of the chosen size, crossed out', () => {
     show(<VegetableCard vegetable={veg(1, 'Tomato', { priceBefore: '50.00' })} />)
-    expect(screen.getByText('Cheaper now')).toBeInTheDocument()
+    expect(screen.getByText('20% cheaper')).toBeInTheDocument()
     expect(screen.getByText('₹25').tagName).toBe('S')
     fireEvent.click(screen.getByRole('radio', { name: '1kg' }))
     expect(screen.getByText('₹50').tagName).toBe('S')
@@ -90,7 +114,7 @@ describe('cheaper than yesterday', () => {
     ['it is sold out', { priceBefore: '50.00', inStock: false }],
   ])('says nothing when %s', (_, extra) => {
     show(<VegetableCard vegetable={veg(1, 'Tomato', extra)} />)
-    expect(screen.queryByText('Cheaper now')).not.toBeInTheDocument()
+    expect(screen.queryByText(/cheaper/i)).not.toBeInTheDocument()
     expect(document.querySelector('s')).toBeNull()
   })
 

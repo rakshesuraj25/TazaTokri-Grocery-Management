@@ -36,7 +36,7 @@ const CardTitle = React.forwardRef<
 >(({ className, as: Heading = 'h2', ...props }, ref) => (
   <Heading
     ref={ref}
-    className={cn('font-display text-xl leading-tight font-bold', className)}
+    className={cn('font-organic text-xl leading-tight font-semibold', className)}
     {...props}
   />
 ))

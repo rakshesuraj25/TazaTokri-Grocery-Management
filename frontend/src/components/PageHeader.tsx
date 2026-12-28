@@ -107,7 +107,7 @@ export function PageHeader({
               className={cn(
                 'text-foreground leading-tight tracking-tight',
                 inStaff
-                  ? 'font-display text-xl font-semibold sm:text-2xl'
+                  ? 'font-organic text-2xl font-semibold sm:text-[1.75rem]'
                   : cn(
                       'text-2xl',
                       serif ? 'font-organic font-semibold' : 'font-display font-extrabold',
@@ -136,7 +136,7 @@ export function PageHeader({
           </div>
         )}
       </div>
-      {weave && <WeaveDivider />}
+      {weave ? <WeaveDivider /> : inStaff && <div aria-hidden className="gold-rule print:hidden" />}
     </header>
   )
 }
