@@ -27,8 +27,10 @@ rules. This file does not repeat them.
 - Never change prices, cash, refund or stock rules without the owner agreeing first.
 - No new libraries without a clear reason. No jQuery: React owns the DOM (see RULES §5).
 - AI (Google Gemini) may receive shop numbers and our own shop guide only, for the owner and staff, on the free
-  tier. Bill photos only when `BILL_PHOTOS_ENABLED` is on, cut to the item lines. Never customers' lists, customer
-  data, phone numbers, addresses, passwords or payment details. Owner decision, 24 Dec 2026; see RULES §3.
+  tier. Bill photos only when `BILL_PHOTOS_ENABLED` is on, cut to the item lines. For customers only TazaTokri Chef
+  uses AI: it sends a dish and choices from our own lists, never what a customer typed or who they are. Never
+  customers' lists, customer data, phone numbers, addresses, passwords or payment details. Owner decisions, 24 and
+  28 Dec 2026; see RULES §3.
 
 ## Where things are
 

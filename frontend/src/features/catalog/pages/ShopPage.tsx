@@ -21,8 +21,9 @@ import { ShopCombosSection } from '@/features/combos/components/ShopCombosSectio
 import { SaveCurrentBasketDialog } from '@/features/baskets/components/SaveCurrentBasketDialog'
 import { SavedBasketsSection } from '@/features/baskets/components/SavedBasketsSection'
 import { useSavedBaskets } from '@/features/baskets/hooks'
-import { DishPanel } from '@/features/dishes/components/DishPanel'
+import { ChefPanel } from '@/features/chef/components/ChefPanel'
 import { DishShelf } from '@/features/dishes/components/DishShelf'
+import { HealthyTokri } from '@/features/dishes/components/HealthyTokri'
 import {
   bySlug,
   dishById,
@@ -110,6 +111,12 @@ export default function ShopPage() {
   const { open: openPanel, cart: isCartOpen } = panel
   const openVegetable = useCallback((id: number) => openPanel('veg', id), [openPanel])
   const openDish = useCallback((id: string) => openPanel('dish', id), [openPanel])
+  /** From the Chef's menu or a recipe: back from the recipe of the same dish, or on to another dish. */
+  const openDishPage = (id: string) => {
+    if (id === panel.cook && panel.back) panel.back()
+    else if (id === panel.cook) panel.swap('dish', id)
+    else panel.goOn('dish', id)
+  }
 
   const changeView = (next: ShopView) => {
     setView(next)
@@ -281,6 +288,7 @@ export default function ShopPage() {
       dishes={dishes}
       vegetables={bySlugNow}
       onOpen={onOpen}
+      withStar
     />
   )
 
@@ -361,6 +369,12 @@ export default function ShopPage() {
                 {user && <SavedBasketsSection compact />}
 
                 {!combosBeside && comboPacks}
+
+                <HealthyTokri
+                  vegetables={bySlugNow}
+                  onOpenDish={openDish}
+                  onOpenVegetable={openVegetable}
+                />
 
                 <ShopFeaturedCategories
                   categories={categories}
@@ -488,7 +502,15 @@ export default function ShopPage() {
           onOpenDish={(id) => panel.swap('dish', id)}
           onClose={panel.close}
         />
-        <DishPanel dish={dishById(panel.dish)} vegetables={bySlugNow} onClose={panel.close} />
+        <ChefPanel
+          page={panel.chef ? 'menu' : panel.cook ? 'recipe' : panel.dish ? 'dish' : null}
+          dish={dishById(panel.cook ?? panel.dish)}
+          vegetables={bySlugNow}
+          onOpenDish={openDishPage}
+          onOpenRecipe={(id) => panel.goOn('cook', id)}
+          onBack={panel.back}
+          onClose={panel.close}
+        />
 
         <CartDrawer
           open={isCartOpen}

@@ -128,7 +128,7 @@ function Talk({ topics: now, onGone }: { topics: Topic[]; onGone: (closed: boole
       data-topic={topic.kind}
       onPointerEnter={() => setIsTouched(true)}
       onFocus={() => setIsTouched(true)}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-end pr-1 pl-3 sm:pr-4 print:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-[var(--dock,0px)] z-40 flex justify-end pr-1 pl-3 sm:pr-4 print:hidden"
     >
       <div
         key={at}
@@ -214,7 +214,7 @@ function Talk({ topics: now, onGone }: { topics: Topic[]; onGone: (closed: boole
   )
 }
 
-/** It hops into the "Ask AI" button, so everybody sees where to find it again. */
+/** It hops into the place of the tomato button, so everybody sees where to find the AI again. */
 async function flyToAiButton(friend: HTMLElement | null): Promise<void> {
   const button = [...document.querySelectorAll<HTMLElement>('[data-testid="assistant-open"]')].find(
     (one) => one.getClientRects().length > 0,

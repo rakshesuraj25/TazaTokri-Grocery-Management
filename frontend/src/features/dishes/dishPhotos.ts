@@ -25,10 +25,10 @@ export const DISH_PHOTOS: Readonly<Partial<Record<string, PhotoSource>>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Pav_bhaji_from_Mumbai.JPG',
   },
   'bharli-vangi': {
-    author: 'Nilekha',
+    author: 'Talupu',
     licence: 'CC BY-SA 4.0',
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
-    source: 'https://commons.wikimedia.org/wiki/File:Bharali_Vangi_(Stuffed_Brinjal_Curry).jpg',
+    source: 'https://commons.wikimedia.org/wiki/File:Stuffed_Brinjal.jpg',
   },
   bharit: {
     author: 'Dheerajk88',
@@ -37,11 +37,10 @@ export const DISH_PHOTOS: Readonly<Partial<Record<string, PhotoSource>>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Baigan_Bharta_from_Nagpur.JPG',
   },
   'palak-paneer': {
-    author: 'DreamyFlutura11',
+    author: 'Lopanayak',
     licence: 'CC BY-SA 4.0',
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
-    source:
-      'https://commons.wikimedia.org/wiki/File:Palak_Paneer_(Cottage_cheese_in_spinach_gravy).jpg',
+    source: 'https://commons.wikimedia.org/wiki/File:Palakpaneer_Rayagada_Odisha_0009.jpg',
   },
   'dal-palak': {
     author: 'Yummy O Yummy',
@@ -52,7 +51,7 @@ export const DISH_PHOTOS: Readonly<Partial<Record<string, PhotoSource>>> = {
   methi: {
     author: 'Miansari66',
     licence: 'CC0',
-    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0',
     source: 'https://commons.wikimedia.org/wiki/File:Aloo_Methi_(Aaloo_Methi).JPG',
   },
   bhendi: {
@@ -104,10 +103,10 @@ export const DISH_PHOTOS: Readonly<Partial<Record<string, PhotoSource>>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Gajjar_ka_halwa_(carrot_halwa).JPG',
   },
   'tomato-soup': {
-    author: 'E4024',
-    licence: 'CC BY-SA 4.0',
-    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
-    source: 'https://commons.wikimedia.org/wiki/File:Tomato_soup,_Turkish_style.jpg',
+    author: 'Miansari66',
+    licence: 'CC0',
+    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Cream_of_Tomato_Soup.JPG',
   },
   koshimbir: {
     author: 'Miansari66',
@@ -134,10 +133,10 @@ export const DISH_PHOTOS: Readonly<Partial<Record<string, PhotoSource>>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Lauki_ki_Sabzi.jpg',
   },
   karela: {
-    author: 'Rajendra prabhune',
+    author: 'Ravi Talwar',
     licence: 'CC BY-SA 4.0',
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
-    source: 'https://commons.wikimedia.org/wiki/File:Fried_Bitter_Gourd_in_Mango_Sauce.jpg',
+    source: 'https://commons.wikimedia.org/wiki/File:Stuffed_Karela.JPG',
   },
   gavar: {
     author: 'Miansari66',
@@ -157,6 +156,87 @@ export const DISH_PHOTOS: Readonly<Partial<Record<string, PhotoSource>>> = {
     licence: 'CC BY-SA 4.0',
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     source: 'https://commons.wikimedia.org/wiki/File:Veg_fried_rice_homemade.jpg',
+  },
+  'moong-salad': {
+    author: 'Ravi Talwar',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Sprouts_Salad.JPG',
+  },
+  'matki-usal': {
+    author: 'Vade parag10',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Misal-001.jpg',
+  },
+  'sprouts-bhel': {
+    author: 'VIRENDRA SINGH',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:SPROUTED_MOONG_DAL_MOTH.jpg',
+  },
+  'beet-salad': {
+    author: 'Anneli Salo',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Salad_of_grated_beet_and_apple_C_IMG_4352.JPG',
+  },
+  'carrot-salad': {
+    author: 'Jerry Pank',
+    licence: 'CC BY 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Carrot,_onion_and_mint_salad_recipe.jpg',
+  },
+  'green-salad': {
+    author: 'P.Periyannan',
+    licence: 'Public domain',
+    source: 'https://commons.wikimedia.org/wiki/File:Indian_Vegetable_Salad.jpg',
+  },
+  'corn-salad': {
+    author: 'Sivahari',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Masala_sweet_corn.jpg',
+  },
+  'palak-soup': {
+    author: 'Ewan Munro from London, UK',
+    licence: 'CC BY-SA 2.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Spinach_and_coconut_soup_at_Morgan_Arms,_Bow,_London.jpg',
+  },
+  'mix-soup': {
+    author: 'PattayaPatrol',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source:
+      'https://commons.wikimedia.org/wiki/File:DFC_3982_A_steaming_bowl_of_homemade_vegetable_soup_garnished_with_chopped_parsley_served_with_a_slice_of_rustic_brown_bread.jpg',
+  },
+  'beet-juice': {
+    author: 'Olga Ernst',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Carrot-_and_Beetroot_Juice.jpg',
+  },
+  'amla-juice': {
+    author: 'Gems Keerthiga',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Amla_juice.jpg',
+  },
+  'mint-cooler': {
+    author: 'k7hpn',
+    licence: 'CC BY 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Mint_Lemonade,_Honest_Burgers_Brewer_Street,_Soho_2026-08-15.jpg',
+  },
+  'steamed-veg': {
+    author: 'Acabashi',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Sunday_roast_vegetable_side_dish_Cock_Inn_Henham_Essex_England_focus_01.jpg',
   },
 }
 

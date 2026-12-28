@@ -1127,7 +1127,7 @@
         "mr": "राहिलेल्या भाज्या कॅटलॉगमध्ये जोडणे",
         "hi": "बाकी सब्ज़ियाँ कैटलॉग में जोड़ना"
       },
-      "text": "Open 'Catalog', tap the button with three dots and choose 'Add missing vegetables'. The app knows 76 vegetables of the Pune market and adds the ones you do not have, with names in three languages, a photo and selling sizes. Your own vegetables, prices and stock stay as they are. Customers see a new vegetable only after you set its price and stock.",
+      "text": "Open 'Catalog', tap the button with three dots and choose 'Add missing vegetables'. The app knows 80 vegetables and sprouts of the Pune market and adds the ones you do not have, with names in three languages, a photo and selling sizes. Your own vegetables, prices and stock stay as they are. Customers see a new vegetable only after you set its price and stock.",
       "words": "add missing new vegetables import market catalogue names photos नवीन भाज्या जोडा राहिलेल्या नई सब्ज़ियाँ जोड़ें बाकी",
       "buttons": [
         {
@@ -1141,6 +1141,74 @@
           "en": "Add missing vegetables",
           "mr": "राहिलेल्या भाज्या जोडा",
           "hi": "बाकी सब्ज़ियाँ जोड़ें"
+        }
+      ]
+    },
+    {
+      "id": "healthy-tokri",
+      "owner": false,
+      "title": {
+        "en": "Sell sprouts, and the Healthy Tokri",
+        "mr": "मोड आलेली कडधान्ये विकणे आणि पौष्टिक टोकरी",
+        "hi": "अंकुरित दालें बेचना और सेहत की टोकरी"
+      },
+      "text": "'Healthy Tokri' in the shop shows sprouts first, then the salads, soups, juices and steamed dishes that can be made from the vegetables in stock. To sell sprouts, open 'Catalog' and choose 'Add missing vegetables', then set a price and the stock for Sprouted Moong, Sprouted Matki, Sprouted Chana or Mixed Sprouts. They are sold in packs of 100 g, 250 g and 500 g. Without a price or stock customers do not see them, and a dish with sprouts tells how to sprout the pulses at home.",
+      "words": "sprouts sprouted healthy salad soup juice moong matki chana diet मोड आलेली कडधान्ये पौष्टिक सॅलड कोशिंबीर सूप रस अंकुरित सेहत सलाद जूस",
+      "buttons": [
+        {
+          "key": "healthy.title",
+          "en": "Healthy Tokri",
+          "mr": "पौष्टिक टोकरी",
+          "hi": "सेहत की टोकरी"
+        },
+        {
+          "key": "nav.catalog",
+          "en": "Catalog",
+          "mr": "कॅटलॉग",
+          "hi": "कैटलॉग"
+        },
+        {
+          "key": "staff.catalog.importBtn",
+          "en": "Add missing vegetables",
+          "mr": "राहिलेल्या भाज्या जोडा",
+          "hi": "बाकी सब्ज़ियाँ जोड़ें"
+        }
+      ]
+    },
+    {
+      "id": "chef",
+      "owner": false,
+      "title": {
+        "en": "Help a customer cook a dish with TazaTokri Chef",
+        "mr": "ताजा टोकरी शेफ: ग्राहकाला पदार्थ बनवायला मदत",
+        "hi": "ताज़ा टोकरी शेफ़: ग्राहक को पकवान बनाने में मदद"
+      },
+      "text": "In the shop the tomato with the cook's hat, at the bottom right, opens 'TazaTokri Chef'. The customer picks a dish, says for how many people and how much, and puts its vegetables in the cart with one button; 'More vegetables' adds any other. 'Cook it with TazaTokri Chef' shows the recipe, what is needed from the kitchen and what to serve with it. 'Start cooking' shows one step at a time, with a timer that rings. The recipes are from our own book. The AI only writes them again for this family; it gets the dish and the choices, and nothing about the customer. Without the AI the customer gets our own recipe.",
+      "words": "recipe cook cooking chef dish menu meal timer how to make रेसिपी पाककृती पदार्थ शेफ स्वयंपाक जेवण कसे बनवायचे पकवान शेफ़ खाना बनाना विधि",
+      "buttons": [
+        {
+          "key": "chef.name",
+          "en": "TazaTokri Chef",
+          "mr": "ताजा टोकरी शेफ",
+          "hi": "ताज़ा टोकरी शेफ़"
+        },
+        {
+          "key": "dishes.more",
+          "en": "More vegetables",
+          "mr": "आणखी भाज्या",
+          "hi": "और सब्ज़ियाँ"
+        },
+        {
+          "key": "chef.cookWith",
+          "en": "Cook it with TazaTokri Chef",
+          "mr": "ताजा टोकरी शेफसोबत बनवा",
+          "hi": "ताज़ा टोकरी शेफ़ के साथ बनाएँ"
+        },
+        {
+          "key": "chef.start",
+          "en": "Start cooking",
+          "mr": "बनवायला लागा",
+          "hi": "बनाना शुरू करें"
         }
       ]
     },

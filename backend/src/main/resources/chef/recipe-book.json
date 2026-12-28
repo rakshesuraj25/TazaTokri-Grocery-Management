@@ -1,0 +1,909 @@
+{
+  "about": "Our own recipe book: home cooking for four people. TazaTokri Chef (AI) may rewrite the steps for the cook, but it must stay with the dish, the vegetables and the kitchen items written here. Amounts and minutes are for four people.",
+  "pantry": {
+    "oil": {"en": "Oil", "mr": "तेल", "hi": "तेल"},
+    "frying-oil": {"en": "Oil for frying", "mr": "तळण्यासाठी तेल", "hi": "तलने के लिए तेल"},
+    "ghee": {"en": "Ghee", "mr": "तूप", "hi": "घी"},
+    "butter": {"en": "Butter", "mr": "बटर", "hi": "मक्खन"},
+    "mustard": {"en": "Mustard seeds", "mr": "मोहरी", "hi": "राई"},
+    "cumin": {"en": "Cumin seeds", "mr": "जिरे", "hi": "जीरा"},
+    "hing": {"en": "Asafoetida (hing)", "mr": "हिंग", "hi": "हींग"},
+    "turmeric": {"en": "Turmeric", "mr": "हळद", "hi": "हल्दी"},
+    "chilli-powder": {"en": "Red chilli powder", "mr": "लाल तिखट", "hi": "लाल मिर्च पाउडर"},
+    "goda-masala": {"en": "Goda masala", "mr": "गोडा मसाला", "hi": "गोडा मसाला"},
+    "garam-masala": {"en": "Garam masala", "mr": "गरम मसाला", "hi": "गरम मसाला"},
+    "coriander-powder": {"en": "Coriander powder", "mr": "धणे पूड", "hi": "धनिया पाउडर"},
+    "pav-bhaji-masala": {"en": "Pav bhaji masala", "mr": "पावभाजी मसाला", "hi": "पाव भाजी मसाला"},
+    "sambar-masala": {"en": "Sambar masala", "mr": "सांबार मसाला", "hi": "सांभर मसाला"},
+    "chaat-masala": {"en": "Chaat masala", "mr": "चाट मसाला", "hi": "चाट मसाला"},
+    "pepper": {"en": "Black pepper powder", "mr": "मिरपूड", "hi": "काली मिर्च पाउडर"},
+    "salt": {"en": "Salt", "mr": "मीठ", "hi": "नमक"},
+    "rock-salt": {"en": "Rock salt (sendha)", "mr": "सैंधव मीठ", "hi": "सेंधा नमक"},
+    "black-salt": {"en": "Black salt", "mr": "काळे मीठ", "hi": "काला नमक"},
+    "sugar": {"en": "Sugar", "mr": "साखर", "hi": "चीनी"},
+    "jaggery": {"en": "Grated jaggery", "mr": "किसलेला गूळ", "hi": "कसा हुआ गुड़"},
+    "tamarind": {"en": "Tamarind pulp", "mr": "चिंचेचा कोळ", "hi": "इमली का गूदा"},
+    "tamarind-chutney": {"en": "Sweet tamarind chutney", "mr": "चिंच-गुळाची चटणी", "hi": "इमली की मीठी चटनी"},
+    "coconut": {"en": "Grated coconut", "mr": "खोवलेला नारळ", "hi": "कसा हुआ नारियल"},
+    "peanuts": {"en": "Peanuts", "mr": "शेंगदाणे", "hi": "मूँगफली"},
+    "peanut-powder": {"en": "Roasted peanut powder", "mr": "शेंगदाण्याचे कूट", "hi": "भुनी मूँगफली का चूरा"},
+    "sesame": {"en": "Sesame seeds", "mr": "तीळ", "hi": "तिल"},
+    "nuts": {"en": "Cashews and almonds", "mr": "काजू-बदाम", "hi": "काजू-बादाम"},
+    "cardamom": {"en": "Cardamom powder", "mr": "वेलची पूड", "hi": "इलायची पाउडर"},
+    "toor-dal": {"en": "Toor dal", "mr": "तूरडाळ", "hi": "अरहर दाल"},
+    "moong-dal": {"en": "Moong dal", "mr": "मूगडाळ", "hi": "मूँग दाल"},
+    "chana-dal": {"en": "Chana dal", "mr": "हरभरा डाळ", "hi": "चना दाल"},
+    "besan": {"en": "Gram flour (besan)", "mr": "बेसन", "hi": "बेसन"},
+    "cornflour": {"en": "Cornflour", "mr": "कॉर्नफ्लोअर", "hi": "कॉर्नफ़्लोर"},
+    "rice": {"en": "Rice", "mr": "तांदूळ", "hi": "चावल"},
+    "cooked-rice": {"en": "Cooked rice, cold", "mr": "गार शिजवलेला भात", "hi": "पका हुआ ठंडा चावल"},
+    "pohe": {"en": "Flattened rice (pohe)", "mr": "जाड पोहे", "hi": "मोटा पोहा"},
+    "puffed-rice": {"en": "Puffed rice", "mr": "कुरमुरे", "hi": "मुरमुरे"},
+    "sev": {"en": "Sev", "mr": "शेव", "hi": "सेव"},
+    "pav": {"en": "Pav", "mr": "पाव", "hi": "पाव"},
+    "curd": {"en": "Curd", "mr": "दही", "hi": "दही"},
+    "milk": {"en": "Milk", "mr": "दूध", "hi": "दूध"},
+    "cream": {"en": "Fresh cream", "mr": "साय", "hi": "मलाई"},
+    "paneer": {"en": "Paneer", "mr": "पनीर", "hi": "पनीर"},
+    "soy": {"en": "Soy sauce", "mr": "सोया सॉस", "hi": "सोया सॉस"},
+    "vinegar": {"en": "Vinegar", "mr": "व्हिनेगर", "hi": "सिरका"},
+    "water": {"en": "Cold water", "mr": "थंड पाणी", "hi": "ठंडा पानी"},
+    "moong-sprouts": {"en": "Sprouted moong", "mr": "मोड आलेले मूग", "hi": "अंकुरित मूँग"},
+    "matki-sprouts": {"en": "Sprouted matki (moth beans)", "mr": "मोड आलेली मटकी", "hi": "अंकुरित मोठ"},
+    "mixed-sprouts": {"en": "Mixed sprouts", "mr": "मोड आलेली मिश्र कडधान्ये", "hi": "मिक्स अंकुरित दालें"}
+  },
+  "sides": {
+    "poli": {"en": "Poli (chapati)", "mr": "पोळी", "hi": "रोटी"},
+    "bhakri": {"en": "Bhakri", "mr": "भाकरी", "hi": "भाकरी"},
+    "puri": {"en": "Puri", "mr": "पुरी", "hi": "पूरी"},
+    "pav": {"en": "Pav", "mr": "पाव", "hi": "पाव"},
+    "bread": {"en": "Toast", "mr": "टोस्ट", "hi": "टोस्ट"},
+    "idli": {"en": "Idli or dosa", "mr": "इडली किंवा डोसा", "hi": "इडली या डोसा"},
+    "rice": {"en": "Hot rice", "mr": "गरम भात", "hi": "गरम चावल"},
+    "varan-bhat": {"en": "Varan bhat (dal and rice)", "mr": "वरण-भात", "hi": "दाल-चावल"},
+    "curd": {"en": "Curd", "mr": "दही", "hi": "दही"},
+    "buttermilk": {"en": "Buttermilk", "mr": "ताक", "hi": "छाछ"},
+    "papad": {"en": "Papad", "mr": "पापड", "hi": "पापड़"},
+    "pickle": {"en": "Pickle", "mr": "लोणचे", "hi": "अचार"},
+    "thecha": {"en": "Chilli thecha", "mr": "ठेचा", "hi": "ठेचा"},
+    "tea": {"en": "Tea", "mr": "चहा", "hi": "चाय"}
+  },
+  "recipes": {
+    "pohe": {
+      "name": "Kanda batata pohe",
+      "home": [
+        {"item": "pohe", "amount": 3, "unit": "cup"},
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "mustard", "amount": 1, "unit": "tsp"},
+        {"item": "peanuts", "amount": 3, "unit": "tbsp"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "sugar", "amount": 1, "unit": "tsp"},
+        {"item": "coconut", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 5, "en": "Rinse the pohe in a sieve and let it drain. Mix in the salt, sugar and turmeric.", "mr": "पोहे चाळणीत धुऊन निथळू द्या. मीठ, साखर आणि हळद लावून ठेवा.", "hi": "पोहा छलनी में धोकर पानी निथरने दें। नमक, चीनी और हल्दी मिलाकर रखें।"},
+        {"minutes": 4, "en": "Heat the oil, fry the peanuts crisp and take them out. Add mustard seeds, chillies and curry leaves.", "mr": "तेल गरम करून शेंगदाणे कुरकुरीत तळून काढा. त्याच तेलात मोहरी, मिरची आणि कढीपत्ता घाला.", "hi": "तेल गरम करके मूँगफली कुरकुरी तलकर निकाल लें। उसी तेल में राई, हरी मिर्च और करी पत्ता डालें।"},
+        {"minutes": 9, "en": "Add thin slices of potato, cover and cook them soft. Add the onion and fry it until glassy.", "mr": "बटाट्याचे पातळ काप घालून झाकण ठेवा आणि मऊ शिजवा. मग कांदा पारदर्शक होईपर्यंत परता.", "hi": "आलू के पतले टुकड़े डालकर ढकें और नरम पकाएँ। फिर प्याज़ पारदर्शी होने तक भूनें।"},
+        {"minutes": 4, "en": "Add the pohe and mix gently. Cover and steam on a low flame.", "mr": "पोहे घालून हलक्या हाताने एकत्र करा. झाकण ठेवून मंद आचेवर वाफ काढा.", "hi": "पोहा डालकर हल्के हाथ से मिलाएँ। ढककर धीमी आँच पर भाप दें।"},
+        {"minutes": 1, "en": "Top with peanuts, coconut, coriander and lemon juice. Serve hot.", "mr": "वरून शेंगदाणे, खोबरे, कोथिंबीर आणि लिंबाचा रस घालून गरम वाढा.", "hi": "ऊपर से मूँगफली, नारियल, हरा धनिया और नींबू का रस डालकर गरम परोसें।"}
+      ],
+      "tip": {"en": "Only rinse the pohe, never soak it: then every flake stays separate.", "mr": "पोहे फक्त धुवा, भिजवू नका; म्हणजे मोकळे राहतात.", "hi": "पोहे को सिर्फ़ धोएँ, भिगोएँ नहीं; तब वह खिला-खिला रहता है।"},
+      "with": ["tea", "curd"]
+    },
+    "batata-bhaji": {
+      "name": "Batata bhaji (potato)",
+      "home": [
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "mustard", "amount": 1, "unit": "tsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "sugar", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 14, "en": "Boil the potatoes soft, peel them and cut them into cubes.", "mr": "बटाटे मऊ उकडा, सोला आणि फोडी करा.", "hi": "आलू नरम उबालें, छीलें और टुकड़े कर लें।"},
+        {"minutes": 2, "en": "Heat the oil. When mustard and cumin crackle, add hing, chillies, ginger and curry leaves.", "mr": "तेल गरम करा. मोहरी-जिरे तडतडले की हिंग, मिरची, आले आणि कढीपत्ता घाला.", "hi": "तेल गरम करें। राई-जीरा चटकने पर हींग, हरी मिर्च, अदरक और करी पत्ता डालें।"},
+        {"minutes": 5, "en": "Fry the sliced onion until soft and add the turmeric.", "mr": "उभा चिरलेला कांदा मऊ परता आणि हळद घाला.", "hi": "लंबा कटा प्याज़ नरम भूनें और हल्दी डालें।"},
+        {"minutes": 4, "en": "Add the potatoes, salt and sugar. Toss gently, cover and steam.", "mr": "बटाटे, मीठ आणि साखर घाला. हलकेच परतून झाकण ठेवा आणि वाफ काढा.", "hi": "आलू, नमक और चीनी डालें। हल्के से मिलाएँ, ढकें और भाप दें।"},
+        {"minutes": 1, "en": "Sprinkle coriander on top and serve with hot puri or poli.", "mr": "वरून कोथिंबीर घाला. गरम पुरी किंवा पोळीबरोबर वाढा.", "hi": "ऊपर से हरा धनिया डालें। गरम पूरी या रोटी के साथ परोसें।"}
+      ],
+      "tip": {"en": "Mash a few cubes in the pan: the bhaji holds together better.", "mr": "थोड्या फोडी चमच्याने कुस्करा; भाजी छान मिळून येते.", "hi": "कुछ टुकड़े चम्मच से मसल दें; सब्ज़ी अच्छी तरह मिल जाती है।"},
+      "with": ["puri", "poli", "curd"]
+    },
+    "pav-bhaji": {
+      "name": "Pav bhaji",
+      "home": [
+        {"item": "pav", "amount": 8, "unit": "piece"},
+        {"item": "butter", "amount": 4, "unit": "tbsp"},
+        {"item": "oil", "amount": 1, "unit": "tbsp"},
+        {"item": "pav-bhaji-masala", "amount": 2, "unit": "tbsp"},
+        {"item": "chilli-powder", "amount": 1, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.25, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 15, "en": "Cook potato, cauliflower and peas in the cooker until very soft, and mash them.", "mr": "बटाटा, फ्लॉवर आणि मटार कुकरमध्ये मऊ शिजवा आणि कुस्करा.", "hi": "आलू, गोभी और मटर कुकर में बहुत नरम पकाएँ और मसल लें।"},
+        {"minutes": 8, "en": "Heat the oil with some butter. Fry onion and garlic golden, then the capsicum until soft.", "mr": "तेल आणि थोडे बटर गरम करा. कांदा-लसूण सोनेरी परता, मग ढोबळी मिरची मऊ परता.", "hi": "तेल और थोड़ा मक्खन गरम करें। प्याज़-लहसुन सुनहरा भूनें, फिर शिमला मिर्च नरम करें।"},
+        {"minutes": 8, "en": "Add tomato, masala, chilli powder, turmeric and salt. Cook until butter shows at the sides.", "mr": "टोमॅटो, मसाला, तिखट, हळद आणि मीठ घाला. कडेने बटर सुटेपर्यंत शिजवा.", "hi": "टमाटर, मसाला, लाल मिर्च, हल्दी और नमक डालें। किनारों से मक्खन छूटने तक पकाएँ।"},
+        {"minutes": 10, "en": "Add the mash and a little hot water. Press it well and let it simmer.", "mr": "कुस्करलेल्या भाज्या आणि थोडे गरम पाणी घाला. छान घोटा आणि उकळू द्या.", "hi": "मसली हुई सब्ज़ियाँ और थोड़ा गरम पानी डालें। अच्छी तरह घोटें और पकने दें।"},
+        {"minutes": 4, "en": "Toast the pav in butter. Serve with chopped onion, coriander and lemon.", "mr": "पाव बटरमध्ये भाजा. चिरलेला कांदा, कोथिंबीर आणि लिंबाबरोबर वाढा.", "hi": "पाव मक्खन में सेंकें। कटे प्याज़, हरे धनिये और नींबू के साथ परोसें।"}
+      ],
+      "tip": {"en": "The longer you mash and simmer it, the better the colour and the taste.", "mr": "भाजी जितकी घोटाल आणि उकळाल, तितका रंग आणि चव छान येते.", "hi": "भाजी को जितना घोटेंगे और पकाएँगे, रंग और स्वाद उतना ही अच्छा आएगा।"},
+      "with": ["buttermilk", "papad"]
+    },
+    "bharli-vangi": {
+      "name": "Bharli vangi (stuffed brinjal)",
+      "home": [
+        {"item": "peanut-powder", "amount": 0.5, "unit": "cup"},
+        {"item": "coconut", "amount": 0.25, "unit": "cup"},
+        {"item": "goda-masala", "amount": 1, "unit": "tbsp"},
+        {"item": "chilli-powder", "amount": 1, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "jaggery", "amount": 1, "unit": "tbsp"},
+        {"item": "tamarind", "amount": 1, "unit": "tsp"},
+        {"item": "oil", "amount": 3, "unit": "tbsp"},
+        {"item": "mustard", "amount": 1, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 8, "en": "Fry onion and coconut until brown. Grind them with the garlic.", "mr": "कांदा आणि खोबरे खमंग भाजा. लसूण घालून वाटा.", "hi": "प्याज़ और नारियल भूरा होने तक भूनें। लहसुन के साथ पीस लें।"},
+        {"minutes": 4, "en": "Mix the paste with peanut powder, goda masala, chilli powder, jaggery, tamarind and salt.", "mr": "वाटणात शेंगदाण्याचे कूट, गोडा मसाला, तिखट, गूळ, चिंच आणि मीठ मिसळा.", "hi": "पेस्ट में मूँगफली का चूरा, गोडा मसाला, लाल मिर्च, गुड़, इमली और नमक मिलाएँ।"},
+        {"minutes": 6, "en": "Slit the small brinjals crosswise, leave the stalk on, and fill them with the masala.", "mr": "छोट्या वांग्यांना देठ ठेवून चार चिरा द्या आणि मसाला भरा.", "hi": "छोटे बैंगन में डंठल रखते हुए चार चीरे लगाएँ और मसाला भरें।"},
+        {"minutes": 4, "en": "Heat the oil with mustard seeds and turmeric. Lay in the brinjals and turn them gently.", "mr": "तेलात मोहरी आणि हळदीची फोडणी करा. वांगी ठेवून हलकेच परता.", "hi": "तेल में राई और हल्दी का तड़का लगाएँ। बैंगन रखकर हल्के से पलटें।"},
+        {"minutes": 17, "en": "Add the rest of the masala and hot water. Cover and cook soft on a low flame.", "mr": "उरलेला मसाला आणि गरम पाणी घाला. झाकण ठेवून मंद आचेवर मऊ शिजवा.", "hi": "बचा मसाला और गरम पानी डालें। ढककर धीमी आँच पर नरम पकाएँ।"}
+      ],
+      "tip": {"en": "Keep the cut brinjals in salt water, so that they do not turn black.", "mr": "चिरलेली वांगी मिठाच्या पाण्यात ठेवा, म्हणजे काळी पडत नाहीत.", "hi": "कटे बैंगन नमक के पानी में रखें, वे काले नहीं पड़ेंगे।"},
+      "with": ["bhakri", "koshimbir", "varan-bhat"]
+    },
+    "bharit": {
+      "name": "Vangyache bharit (roasted brinjal)",
+      "home": [
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "mustard", "amount": 0.5, "unit": "tsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.25, "unit": "tsp"},
+        {"item": "peanut-powder", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 12, "en": "Rub the brinjal with oil and roast it on the flame. Turn it until the skin is black and the inside soft.", "mr": "वांग्याला तेल लावून गॅसवर फिरवत भाजा. साल काळी आणि आतून मऊ झाले पाहिजे.", "hi": "बैंगन पर तेल लगाकर आँच पर घुमाते हुए भूनें। छिलका काला और अंदर से नरम होना चाहिए।"},
+        {"minutes": 5, "en": "Cover it for a while. Peel off the skin and mash the inside.", "mr": "थोडा वेळ झाकून ठेवा. साल काढा आणि गर कुस्करा.", "hi": "थोड़ी देर ढककर रखें। छिलका उतारें और गूदा मसल लें।"},
+        {"minutes": 3, "en": "Heat the oil with mustard, cumin, garlic and chillies.", "mr": "तेलात मोहरी, जिरे, लसूण आणि मिरचीची फोडणी करा.", "hi": "तेल में राई, जीरा, लहसुन और हरी मिर्च का तड़का लगाएँ।"},
+        {"minutes": 8, "en": "Fry the onion soft. Add tomato and turmeric and cook until the tomato melts.", "mr": "कांदा मऊ परता. टोमॅटो आणि हळद घालून टोमॅटो विरघळेपर्यंत शिजवा.", "hi": "प्याज़ नरम भूनें। टमाटर और हल्दी डालकर टमाटर गलने तक पकाएँ।"},
+        {"minutes": 5, "en": "Add the brinjal, peanut powder and salt and fry it a little. Top with coriander.", "mr": "वांग्याचा गर, शेंगदाण्याचे कूट आणि मीठ घालून परता. वरून कोथिंबीर घाला.", "hi": "बैंगन, मूँगफली का चूरा और नमक डालकर थोड़ा भूनें। ऊपर से हरा धनिया डालें।"}
+      ],
+      "tip": {"en": "Make a few cuts before roasting and push a clove of garlic into each.", "mr": "भाजण्याआधी वांग्याला चिरा देऊन त्यात लसणाच्या पाकळ्या घाला.", "hi": "भूनने से पहले बैंगन में चीरे लगाकर लहसुन की कलियाँ डाल दें।"},
+      "with": ["bhakri", "thecha", "curd"]
+    },
+    "palak-paneer": {
+      "name": "Palak paneer",
+      "home": [
+        {"item": "paneer", "amount": 250, "unit": "g"},
+        {"item": "butter", "amount": 1, "unit": "tbsp"},
+        {"item": "oil", "amount": 1, "unit": "tbsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "garam-masala", "amount": 0.5, "unit": "tsp"},
+        {"item": "cream", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 5, "en": "Put the spinach in boiling water for a moment, then in cold water. Grind it with the chillies.", "mr": "पालक क्षणभर उकळत्या पाण्यात घालून लगेच थंड पाण्यात टाका. मिरचीसोबत वाटा.", "hi": "पालक को थोड़ी देर उबलते पानी में डालें, फिर ठंडे पानी में। हरी मिर्च के साथ पीस लें।"},
+        {"minutes": 4, "en": "Fry the paneer cubes lightly in the butter and take them out.", "mr": "पनीरचे तुकडे बटरमध्ये हलके परतून काढा.", "hi": "पनीर के टुकड़े मक्खन में हल्के तलकर निकाल लें।"},
+        {"minutes": 9, "en": "Heat the oil with cumin. Fry onion, ginger and garlic golden, then cook the tomato soft.", "mr": "तेलात जिरे घाला. कांदा, आले-लसूण सोनेरी परता, मग टोमॅटो मऊ शिजवा.", "hi": "तेल में जीरा डालें। प्याज़, अदरक-लहसुन सुनहरा भूनें, फिर टमाटर नरम पकाएँ।"},
+        {"minutes": 6, "en": "Add the spinach, salt and garam masala. Let it simmer without a lid.", "mr": "पालक, मीठ आणि गरम मसाला घाला. झाकण न ठेवता उकळू द्या.", "hi": "पालक, नमक और गरम मसाला डालें। बिना ढके पकने दें।"},
+        {"minutes": 3, "en": "Add the paneer and the cream, warm it through and serve.", "mr": "पनीर आणि साय घालून एक वाफ काढा आणि वाढा.", "hi": "पनीर और मलाई डालकर गरम करें और परोसें।"}
+      ],
+      "tip": {"en": "Cold water and an open pan keep the spinach bright green.", "mr": "थंड पाणी आणि उघडी कढई यामुळे पालक हिरवागार राहतो.", "hi": "ठंडे पानी और खुली कड़ाही से पालक का रंग हरा रहता है।"},
+      "with": ["poli", "rice", "koshimbir"]
+    },
+    "dal-palak": {
+      "name": "Dal palak",
+      "home": [
+        {"item": "toor-dal", "amount": 0.75, "unit": "cup"},
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "mustard", "amount": 0.5, "unit": "tsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 16, "en": "Wash the dal and cook it with turmeric in the cooker until soft. Whisk it smooth.", "mr": "डाळ धुऊन हळद घालून कुकरमध्ये मऊ शिजवा. छान घोटा.", "hi": "दाल धोकर हल्दी के साथ कुकर में नरम पकाएँ। अच्छी तरह घोट लें।"},
+        {"minutes": 2, "en": "Heat the oil with mustard, cumin and hing. Add garlic, chillies and curry leaves.", "mr": "तेलात मोहरी, जिरे, हिंगाची फोडणी करा. लसूण, मिरची आणि कढीपत्ता घाला.", "hi": "तेल में राई, जीरा और हींग का तड़का लगाएँ। लहसुन, हरी मिर्च और करी पत्ता डालें।"},
+        {"minutes": 4, "en": "Add the tomato and cook it soft.", "mr": "टोमॅटो घालून मऊ होईपर्यंत परता.", "hi": "टमाटर डालकर नरम होने तक पकाएँ।"},
+        {"minutes": 3, "en": "Add the chopped spinach and stir until it has settled.", "mr": "चिरलेला पालक घालून तो बसेपर्यंत परता.", "hi": "कटा पालक डालकर उसके बैठने तक चलाएँ।"},
+        {"minutes": 5, "en": "Pour in the dal with salt and a little water. Let it boil once.", "mr": "डाळ, मीठ आणि थोडे पाणी घाला. एक उकळी काढा.", "hi": "दाल, नमक और थोड़ा पानी डालें। एक उबाल आने दें।"}
+      ],
+      "tip": {"en": "Fry some garlic in ghee and pour it on top just before eating.", "mr": "वाढताना वरून तुपात तळलेल्या लसणाची फोडणी द्या.", "hi": "परोसते समय ऊपर से घी में लहसुन का तड़का लगाएँ।"},
+      "with": ["rice", "papad", "pickle"]
+    },
+    "methi": {
+      "name": "Methi bhaji (fenugreek leaves)",
+      "home": [
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "moong-dal", "amount": 2, "unit": "tbsp"},
+        {"item": "peanut-powder", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 7, "en": "Pick the leaves, wash them well and chop them roughly. Soak the moong dal.", "mr": "मेथी निवडून स्वच्छ धुवा आणि जाडसर चिरा. मूगडाळ भिजत घाला.", "hi": "मेथी के पत्ते चुनकर अच्छी तरह धोएँ और मोटा काट लें। मूँग दाल भिगो दें।"},
+        {"minutes": 2, "en": "Heat the oil with cumin, hing, garlic and chillies.", "mr": "तेलात जिरे, हिंग, लसूण आणि मिरचीची फोडणी करा.", "hi": "तेल में जीरा, हींग, लहसुन और हरी मिर्च का तड़का लगाएँ।"},
+        {"minutes": 5, "en": "Fry the onion light brown and add the drained dal.", "mr": "कांदा हलका तांबूस परता आणि निथळलेली डाळ घाला.", "hi": "प्याज़ हल्का भूरा भूनें और पानी निकाली हुई दाल डालें।"},
+        {"minutes": 8, "en": "Add the leaves and salt. Cook without a lid until the water is gone.", "mr": "मेथी आणि मीठ घाला. झाकण न ठेवता पाणी आटेपर्यंत परता.", "hi": "मेथी और नमक डालें। बिना ढके पानी सूखने तक पकाएँ।"},
+        {"minutes": 2, "en": "Stir in the peanut powder and serve hot.", "mr": "शेंगदाण्याचे कूट घालून परता आणि गरम वाढा.", "hi": "मूँगफली का चूरा मिलाएँ और गरम परोसें।"}
+      ],
+      "tip": {"en": "Do not cover the pan: the leaves stay green and taste less bitter.", "mr": "झाकण ठेवू नका; भाजी हिरवी राहते आणि कडूपणा कमी होतो.", "hi": "कड़ाही को ढकें नहीं; सब्ज़ी हरी रहती है और कड़वाहट कम होती है।"},
+      "with": ["bhakri", "curd", "thecha"]
+    },
+    "bhendi": {
+      "name": "Bhendi bhaji (okra)",
+      "home": [
+        {"item": "oil", "amount": 3, "unit": "tbsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.25, "unit": "tsp"},
+        {"item": "chilli-powder", "amount": 0.5, "unit": "tsp"},
+        {"item": "peanut-powder", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 7, "en": "Wash the okra, dry it well with a cloth and cut it into rings.", "mr": "भेंडी धुवा, कापडाने पूर्ण कोरडी करा आणि गोल चिरा.", "hi": "भिंडी धोएँ, कपड़े से पूरी तरह सुखाएँ और गोल काट लें।"},
+        {"minutes": 2, "en": "Heat the oil with cumin, garlic and chillies.", "mr": "तेलात जिरे, लसूण आणि मिरचीची फोडणी करा.", "hi": "तेल में जीरा, लहसुन और हरी मिर्च का तड़का लगाएँ।"},
+        {"minutes": 4, "en": "Fry the sliced onion soft.", "mr": "उभा चिरलेला कांदा मऊ परता.", "hi": "लंबा कटा प्याज़ नरम भूनें।"},
+        {"minutes": 10, "en": "Add the okra. Fry it on a medium flame without a lid until it is no longer sticky.", "mr": "भेंडी घाला. मध्यम आचेवर झाकण न ठेवता चिकटपणा जाईपर्यंत परता.", "hi": "भिंडी डालें। मध्यम आँच पर बिना ढके चिपचिपाहट जाने तक भूनें।"},
+        {"minutes": 2, "en": "Add turmeric, chilli powder, peanut powder and salt at the end.", "mr": "शेवटी हळद, तिखट, शेंगदाण्याचे कूट आणि मीठ घाला.", "hi": "आख़िर में हल्दी, लाल मिर्च, मूँगफली का चूरा और नमक डालें।"}
+      ],
+      "tip": {"en": "Salt goes in last; before that it makes the okra sticky.", "mr": "मीठ शेवटीच घाला; आधी घातले तर भेंडी चिकट होते.", "hi": "नमक आख़िर में ही डालें; पहले डालने से भिंडी चिपचिपी हो जाती है।"},
+      "with": ["poli", "varan-bhat", "curd"]
+    },
+    "sambar": {
+      "name": "Sambar",
+      "home": [
+        {"item": "toor-dal", "amount": 0.75, "unit": "cup"},
+        {"item": "tamarind", "amount": 1, "unit": "tbsp"},
+        {"item": "sambar-masala", "amount": 2, "unit": "tbsp"},
+        {"item": "jaggery", "amount": 1, "unit": "tsp"},
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "mustard", "amount": 1, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 16, "en": "Cook the dal with turmeric in the cooker until soft, and whisk it.", "mr": "डाळ हळद घालून कुकरमध्ये मऊ शिजवा आणि घोटा.", "hi": "दाल को हल्दी के साथ कुकर में नरम पकाएँ और घोट लें।"},
+        {"minutes": 11, "en": "Boil the cut vegetables with a little salt until they are just soft.", "mr": "चिरलेल्या भाज्या थोडे मीठ घालून बेताच्या मऊ शिजवा.", "hi": "कटी सब्ज़ियाँ थोड़े नमक के साथ बस नरम होने तक उबालें।"},
+        {"minutes": 8, "en": "Add tamarind water, sambar masala, jaggery and the dal. Let it simmer.", "mr": "चिंचेचे पाणी, सांबार मसाला, गूळ आणि डाळ घालून उकळू द्या.", "hi": "इमली का पानी, सांभर मसाला, गुड़ और दाल डालकर पकने दें।"},
+        {"minutes": 3, "en": "Heat the oil with mustard, hing, chillies and curry leaves. Pour it over the sambar.", "mr": "तेलात मोहरी, हिंग, मिरची आणि कढीपत्त्याची फोडणी करा. ती सांबारावर ओता.", "hi": "तेल में राई, हींग, हरी मिर्च और करी पत्ते का तड़का बनाएँ। इसे सांभर पर डालें।"},
+        {"minutes": 1, "en": "Top with coriander and serve with idli, dosa or rice.", "mr": "वरून कोथिंबीर घाला. इडली, डोसा किंवा भाताबरोबर वाढा.", "hi": "ऊपर से हरा धनिया डालें। इडली, डोसा या चावल के साथ परोसें।"}
+      ],
+      "tip": {"en": "Let it rest a little with the lid on; then it tastes best.", "mr": "झाकण ठेवून थोडा वेळ मुरू द्या; मग चव सगळ्यात छान लागते.", "hi": "ढककर थोड़ी देर रखें; तब स्वाद सबसे अच्छा आता है।"},
+      "with": ["idli", "rice", "green-chutney"]
+    },
+    "masale-bhat": {
+      "name": "Masale bhat (spiced rice)",
+      "home": [
+        {"item": "rice", "amount": 1.5, "unit": "cup"},
+        {"item": "goda-masala", "amount": 1, "unit": "tbsp"},
+        {"item": "oil", "amount": 3, "unit": "tbsp"},
+        {"item": "mustard", "amount": 1, "unit": "tsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "ghee", "amount": 2, "unit": "tbsp"},
+        {"item": "coconut", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 8, "en": "Wash the rice and let it drain. Cut the vegetables into big pieces.", "mr": "तांदूळ धुऊन निथळू द्या. भाज्या मोठ्या चिरा.", "hi": "चावल धोकर पानी निथरने दें। सब्ज़ियाँ बड़ी काट लें।"},
+        {"minutes": 2, "en": "Heat the oil with mustard, cumin, hing, ginger, chillies and curry leaves.", "mr": "तेलात मोहरी, जिरे, हिंग, आले, मिरची आणि कढीपत्त्याची फोडणी करा.", "hi": "तेल में राई, जीरा, हींग, अदरक, हरी मिर्च और करी पत्ते का तड़का लगाएँ।"},
+        {"minutes": 6, "en": "Fry the onion, then add all the vegetables and fry them for a while.", "mr": "कांदा परता, मग सगळ्या भाज्या घालून थोडा वेळ परता.", "hi": "प्याज़ भूनें, फिर सारी सब्ज़ियाँ डालकर थोड़ी देर भूनें।"},
+        {"minutes": 4, "en": "Add rice, turmeric, goda masala and salt. Fry until the rice is hot.", "mr": "तांदूळ, हळद, गोडा मसाला आणि मीठ घाला. तांदूळ गरम होईपर्यंत परता.", "hi": "चावल, हल्दी, गोडा मसाला और नमक डालें। चावल गरम होने तक भूनें।"},
+        {"minutes": 18, "en": "Pour in twice as much hot water as rice. Cover and cook on a low flame until fluffy.", "mr": "तांदळाच्या दुप्पट गरम पाणी घाला. झाकण ठेवून मंद आचेवर मोकळा शिजवा.", "hi": "चावल से दुगना गरम पानी डालें। ढककर धीमी आँच पर खिलने तक पकाएँ।"},
+        {"minutes": 1, "en": "Serve with ghee, coconut and coriander on top.", "mr": "वरून तूप, खोबरे आणि कोथिंबीर घालून वाढा.", "hi": "ऊपर से घी, नारियल और हरा धनिया डालकर परोसें।"}
+      ],
+      "tip": {"en": "Always add hot water, never cold: the grains stay whole.", "mr": "पाणी गरमच घाला; शिते मोकळी आणि अखंड राहतात.", "hi": "पानी गरम ही डालें; दाने खिले और साबुत रहते हैं।"},
+      "with": ["koshimbir", "papad", "buttermilk"]
+    },
+    "mix-veg": {
+      "name": "Mix veg",
+      "home": [
+        {"item": "oil", "amount": 3, "unit": "tbsp"},
+        {"item": "cumin", "amount": 1, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "chilli-powder", "amount": 1, "unit": "tsp"},
+        {"item": "coriander-powder", "amount": 2, "unit": "tsp"},
+        {"item": "garam-masala", "amount": 0.5, "unit": "tsp"},
+        {"item": "cream", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 9, "en": "Cut all the vegetables to about the same size.", "mr": "सगळ्या भाज्या साधारण एकाच आकारात चिरा.", "hi": "सारी सब्ज़ियाँ लगभग एक ही आकार में काटें।"},
+        {"minutes": 2, "en": "Heat the oil with cumin, ginger and garlic.", "mr": "तेलात जिरे, आले आणि लसणाची फोडणी करा.", "hi": "तेल में जीरा, अदरक और लहसुन का तड़का लगाएँ।"},
+        {"minutes": 2, "en": "Add turmeric, chilli and coriander powder with a little water, so that they do not burn.", "mr": "हळद, तिखट आणि धणे पूड थोड्या पाण्यासोबत घाला, म्हणजे मसाले करपत नाहीत.", "hi": "हल्दी, लाल मिर्च और धनिया पाउडर थोड़े पानी के साथ डालें, ताकि मसाले जलें नहीं।"},
+        {"minutes": 17, "en": "First add the hard vegetables: potato, carrot, beans, cauliflower. Then peas and capsicum. Cover and cook.", "mr": "आधी कडक भाज्या घाला: बटाटा, गाजर, फरसबी, फ्लॉवर. मग मटार आणि ढोबळी मिरची. झाकून शिजवा.", "hi": "पहले सख़्त सब्ज़ियाँ डालें: आलू, गाजर, बीन्स, गोभी। फिर मटर और शिमला मिर्च। ढककर पकाएँ।"},
+        {"minutes": 3, "en": "Stir in salt, garam masala and cream, and top with coriander.", "mr": "मीठ, गरम मसाला आणि साय मिसळा. वरून कोथिंबीर घाला.", "hi": "नमक, गरम मसाला और मलाई मिलाएँ। ऊपर से हरा धनिया डालें।"}
+      ],
+      "tip": {"en": "Use very little water; the vegetables cook in their own steam.", "mr": "पाणी अगदी कमी घाला; भाज्या स्वतःच्या वाफेवर शिजतात.", "hi": "पानी बहुत कम डालें; सब्ज़ियाँ अपनी भाप में पक जाती हैं।"},
+      "with": ["poli", "varan-bhat", "curd"]
+    },
+    "kobi": {
+      "name": "Kobi bhaji (cabbage)",
+      "home": [
+        {"item": "chana-dal", "amount": 2, "unit": "tbsp"},
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "mustard", "amount": 1, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "sugar", "amount": 0.5, "unit": "tsp"},
+        {"item": "coconut", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 7, "en": "Shred the cabbage finely. Soak the chana dal some hours before.", "mr": "कोबी बारीक चिरा. हरभरा डाळ काही तास आधी भिजवा.", "hi": "पत्ता गोभी बारीक काटें। चना दाल कुछ घंटे पहले भिगो दें।"},
+        {"minutes": 2, "en": "Heat the oil with mustard, hing, chillies and curry leaves. Add the turmeric.", "mr": "तेलात मोहरी, हिंग, मिरची आणि कढीपत्त्याची फोडणी करा. हळद घाला.", "hi": "तेल में राई, हींग, हरी मिर्च और करी पत्ते का तड़का लगाएँ। हल्दी डालें।"},
+        {"minutes": 5, "en": "Add the drained dal and the peas, and cook them covered for a while.", "mr": "निथळलेली डाळ आणि मटार घालून थोडा वेळ झाकून शिजवा.", "hi": "पानी निकाली दाल और मटर डालकर थोड़ी देर ढककर पकाएँ।"},
+        {"minutes": 10, "en": "Add cabbage, salt and sugar. Cover and cook; it should keep a little bite.", "mr": "कोबी, मीठ आणि साखर घाला. झाकून शिजवा; भाजी थोडी कुरकुरीत राहू द्या.", "hi": "पत्ता गोभी, नमक और चीनी डालें। ढककर पकाएँ; सब्ज़ी थोड़ी कुरकुरी रहने दें।"},
+        {"minutes": 1, "en": "Top with coconut and coriander.", "mr": "वरून खोबरे आणि कोथिंबीर घाला.", "hi": "ऊपर से नारियल और हरा धनिया डालें।"}
+      ],
+      "tip": {"en": "Add no water: cabbage gives enough of its own.", "mr": "पाणी घालू नका; कोबीला स्वतःचे पाणी सुटते.", "hi": "पानी न डालें; पत्ता गोभी ख़ुद पानी छोड़ती है।"},
+      "with": ["poli", "varan-bhat", "pickle"]
+    },
+    "aloo-gobi": {
+      "name": "Aloo gobi (cauliflower and potato)",
+      "home": [
+        {"item": "oil", "amount": 3, "unit": "tbsp"},
+        {"item": "cumin", "amount": 1, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "chilli-powder", "amount": 1, "unit": "tsp"},
+        {"item": "coriander-powder", "amount": 2, "unit": "tsp"},
+        {"item": "garam-masala", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 8, "en": "Break the cauliflower into florets and keep them in warm salt water for a while. Cut the potatoes.", "mr": "फ्लॉवरचे तुरे काढून थोडा वेळ कोमट मिठाच्या पाण्यात ठेवा. बटाट्याच्या फोडी करा.", "hi": "गोभी के फूल अलग करके थोड़ी देर गुनगुने नमक के पानी में रखें। आलू काट लें।"},
+        {"minutes": 2, "en": "Heat the oil with cumin, ginger and chillies.", "mr": "तेलात जिरे, आले आणि मिरचीची फोडणी करा.", "hi": "तेल में जीरा, अदरक और हरी मिर्च का तड़का लगाएँ।"},
+        {"minutes": 7, "en": "Fry the potatoes until their edges are golden.", "mr": "बटाटे कडेने सोनेरी होईपर्यंत परता.", "hi": "आलू को किनारे सुनहरे होने तक भूनें।"},
+        {"minutes": 4, "en": "Add tomato, turmeric, chilli and coriander powder and salt. Cook the tomato soft.", "mr": "टोमॅटो, हळद, तिखट, धणे पूड आणि मीठ घाला. टोमॅटो मऊ शिजवा.", "hi": "टमाटर, हल्दी, लाल मिर्च, धनिया पाउडर और नमक डालें। टमाटर नरम पकाएँ।"},
+        {"minutes": 11, "en": "Add the cauliflower. Cover and cook soft on a low flame. Finish with garam masala and coriander.", "mr": "फ्लॉवर घाला. झाकण ठेवून मंद आचेवर मऊ शिजवा. शेवटी गरम मसाला आणि कोथिंबीर घाला.", "hi": "गोभी डालें। ढककर धीमी आँच पर नरम पकाएँ। आख़िर में गरम मसाला और हरा धनिया डालें।"}
+      ],
+      "tip": {"en": "Stir only now and then, so that the florets stay whole.", "mr": "सारखे हलवू नका, म्हणजे तुरे मोडत नाहीत.", "hi": "बार-बार न चलाएँ, ताकि फूल टूटें नहीं।"},
+      "with": ["poli", "curd", "varan-bhat"]
+    },
+    "matar-usal": {
+      "name": "Matar usal (green peas curry)",
+      "home": [
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "mustard", "amount": 0.5, "unit": "tsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "chilli-powder", "amount": 1, "unit": "tsp"},
+        {"item": "goda-masala", "amount": 2, "unit": "tsp"},
+        {"item": "coconut", "amount": 0.25, "unit": "cup"},
+        {"item": "jaggery", "amount": 1, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 7, "en": "Shell the peas. Cut the potato small and chop the onion and tomato.", "mr": "मटार सोला. बटाटा बारीक चिरा; कांदा आणि टोमॅटोही चिरा.", "hi": "मटर छील लें। आलू छोटा काटें; प्याज़ और टमाटर भी काट लें।"},
+        {"minutes": 4, "en": "Grind coconut, ginger, garlic and coriander to a paste.", "mr": "खोबरे, आले, लसूण आणि कोथिंबिरीचे वाटण करा.", "hi": "नारियल, अदरक, लहसुन और हरे धनिये की पेस्ट बनाएँ।"},
+        {"minutes": 7, "en": "Heat the oil with mustard, cumin and hing. Fry the onion golden, then cook the tomato soft.", "mr": "तेलात मोहरी, जिरे, हिंगाची फोडणी करा. कांदा सोनेरी परता, मग टोमॅटो मऊ शिजवा.", "hi": "तेल में राई, जीरा और हींग का तड़का लगाएँ। प्याज़ सुनहरा भूनें, फिर टमाटर नरम पकाएँ।"},
+        {"minutes": 3, "en": "Add the paste, turmeric, chilli powder and goda masala. Fry until it smells good.", "mr": "वाटण, हळद, तिखट आणि गोडा मसाला घाला. खमंग वास येईपर्यंत परता.", "hi": "पेस्ट, हल्दी, लाल मिर्च और गोडा मसाला डालें। ख़ुशबू आने तक भूनें।"},
+        {"minutes": 14, "en": "Add peas, potato, salt, jaggery and hot water. Cover and cook until the peas are soft.", "mr": "मटार, बटाटा, मीठ, गूळ आणि गरम पाणी घाला. झाकण ठेवून मटार मऊ होईपर्यंत शिजवा.", "hi": "मटर, आलू, नमक, गुड़ और गरम पानी डालें। ढककर मटर नरम होने तक पकाएँ।"}
+      ],
+      "tip": {"en": "Mash a few peas into the gravy to make it thicker.", "mr": "थोडे मटार चमच्याने कुस्करा; रस्सा दाट होतो.", "hi": "थोड़े मटर चम्मच से मसल दें; रस्सा गाढ़ा हो जाता है।"},
+      "with": ["pav", "poli", "koshimbir"]
+    },
+    "gajar-halwa": {
+      "name": "Gajar halwa (carrot sweet)",
+      "home": [
+        {"item": "milk", "amount": 4, "unit": "cup"},
+        {"item": "sugar", "amount": 0.75, "unit": "cup"},
+        {"item": "ghee", "amount": 3, "unit": "tbsp"},
+        {"item": "nuts", "amount": 3, "unit": "tbsp"},
+        {"item": "cardamom", "amount": 0.5, "unit": "tsp"}
+      ],
+      "steps": [
+        {"minutes": 12, "en": "Wash, peel and grate the carrots.", "mr": "गाजरे धुवा, सोला आणि किसा.", "hi": "गाजर धोएँ, छीलें और कस लें।"},
+        {"minutes": 8, "en": "Fry the carrot in half of the ghee until the raw smell is gone.", "mr": "निम्म्या तुपात गाजराचा कीस कच्चा वास जाईपर्यंत परता.", "hi": "आधे घी में कसी गाजर कच्ची महक जाने तक भूनें।"},
+        {"minutes": 30, "en": "Add the milk. Cook on a medium flame, stirring often, until it has dried up.", "mr": "दूध घाला. मध्यम आचेवर अधूनमधून हलवत आटेपर्यंत शिजवा.", "hi": "दूध डालें। मध्यम आँच पर बीच-बीच में चलाते हुए सूखने तक पकाएँ।"},
+        {"minutes": 8, "en": "Add the sugar and the rest of the ghee. Stir until it leaves the sides of the pan.", "mr": "साखर आणि उरलेले तूप घाला. कढईच्या कडा सुटेपर्यंत हलवा.", "hi": "चीनी और बचा घी डालें। कड़ाही के किनारे छोड़ने तक चलाएँ।"},
+        {"minutes": 2, "en": "Mix in the cardamom and the nuts. It is good both hot and cold.", "mr": "वेलची पूड आणि काजू-बदाम मिसळा. गरम आणि गार, दोन्ही छान लागतो.", "hi": "इलायची और मेवे मिलाएँ। गरम और ठंडा, दोनों अच्छा लगता है।"}
+      ],
+      "tip": {"en": "Add the sugar only when the milk is gone; the carrots turn soft first.", "mr": "दूध आटल्यावरच साखर घाला; म्हणजे गाजर आधी मऊ शिजते.", "hi": "दूध सूखने के बाद ही चीनी डालें; गाजर पहले नरम हो जाती है।"},
+      "with": ["puri", "batata-bhaji"]
+    },
+    "tomato-soup": {
+      "name": "Tomato soup",
+      "home": [
+        {"item": "butter", "amount": 1, "unit": "tbsp"},
+        {"item": "sugar", "amount": 1, "unit": "tsp"},
+        {"item": "pepper", "amount": 0.5, "unit": "tsp"},
+        {"item": "cream", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 13, "en": "Cook tomato, carrot, onion, beetroot, garlic and ginger with a little water in the cooker.", "mr": "टोमॅटो, गाजर, कांदा, बीट, लसूण आणि आले थोड्या पाण्यात कुकरमध्ये शिजवा.", "hi": "टमाटर, गाजर, प्याज़, चुकंदर, लहसुन और अदरक थोड़े पानी के साथ कुकर में पकाएँ।"},
+        {"minutes": 6, "en": "Let it cool, grind it smooth and strain it.", "mr": "गार झाल्यावर बारीक वाटा आणि गाळा.", "hi": "ठंडा होने पर बारीक पीसें और छान लें।"},
+        {"minutes": 2, "en": "Melt the butter in a pan and pour in the soup.", "mr": "पातेल्यात बटर वितळवा आणि सूप ओता.", "hi": "बर्तन में मक्खन पिघलाएँ और सूप डालें।"},
+        {"minutes": 7, "en": "Add water until it is as thin as you like. Add salt, sugar and pepper and let it simmer.", "mr": "हवे तितके पाणी घालून पातळ करा. मीठ, साखर, मिरपूड घालून उकळा.", "hi": "मनचाहा पतला होने तक पानी डालें। नमक, चीनी और काली मिर्च डालकर पकने दें।"},
+        {"minutes": 1, "en": "Pour into bowls with a little cream on top.", "mr": "वाट्यांमध्ये ओता आणि वरून थोडी साय घाला.", "hi": "कटोरियों में डालें और ऊपर से थोड़ी मलाई डालें।"}
+      ],
+      "tip": {"en": "Beetroot is only for the colour; a small piece is enough.", "mr": "बीट फक्त रंगासाठी; छोटा तुकडा पुरतो.", "hi": "चुकंदर सिर्फ़ रंग के लिए है; छोटा टुकड़ा काफ़ी है।"},
+      "with": ["bread", "fried-rice", "green-salad"]
+    },
+    "koshimbir": {
+      "name": "Koshimbir (fresh salad with curd)",
+      "home": [
+        {"item": "curd", "amount": 0.5, "unit": "cup"},
+        {"item": "peanut-powder", "amount": 2, "unit": "tbsp"},
+        {"item": "sugar", "amount": 0.5, "unit": "tsp"},
+        {"item": "oil", "amount": 1, "unit": "tsp"},
+        {"item": "mustard", "amount": 0.25, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 6, "en": "Chop cucumber, tomato, onion and chilli finely. Grate the carrot.", "mr": "काकडी, टोमॅटो, कांदा आणि मिरची बारीक चिरा. गाजर किसा.", "hi": "खीरा, टमाटर, प्याज़ और हरी मिर्च बारीक काटें। गाजर कस लें।"},
+        {"minutes": 1, "en": "Mix in the peanut powder, sugar, lemon juice and coriander.", "mr": "शेंगदाण्याचे कूट, साखर, लिंबाचा रस आणि कोथिंबीर मिसळा.", "hi": "मूँगफली का चूरा, चीनी, नींबू का रस और हरा धनिया मिलाएँ।"},
+        {"minutes": 2, "en": "Heat the oil with mustard seeds and pour it over the salad.", "mr": "तेलात मोहरीची फोडणी करून कोशिंबिरीवर घाला.", "hi": "तेल में राई का तड़का बनाकर सलाद पर डालें।"},
+        {"minutes": 1, "en": "Add the salt and the curd just before eating.", "mr": "मीठ आणि दही अगदी वाढण्याआधी घाला.", "hi": "नमक और दही परोसने से ठीक पहले डालें।"}
+      ],
+      "tip": {"en": "Salt draws the water out of cucumber, so add it last.", "mr": "मिठामुळे काकडीला पाणी सुटते, म्हणून ते शेवटी घाला.", "hi": "नमक से खीरा पानी छोड़ता है, इसलिए आख़िर में डालें।"},
+      "with": ["masale-bhat", "poli", "varan-bhat"]
+    },
+    "upvas": {
+      "name": "Upvas batata ratale (for the fast)",
+      "home": [
+        {"item": "ghee", "amount": 2, "unit": "tbsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "peanut-powder", "amount": 0.25, "unit": "cup"},
+        {"item": "sugar", "amount": 1, "unit": "tsp"},
+        {"item": "rock-salt"}
+      ],
+      "steps": [
+        {"minutes": 14, "en": "Boil the potatoes and sweet potatoes until just soft. Peel them and cut them.", "mr": "बटाटे आणि रताळी बेताची मऊ उकडा. सोलून फोडी करा.", "hi": "आलू और शकरकंद बस नरम होने तक उबालें। छीलकर टुकड़े कर लें।"},
+        {"minutes": 2, "en": "Heat the ghee with cumin and chillies.", "mr": "तुपात जिरे आणि मिरचीची फोडणी करा.", "hi": "घी में जीरा और हरी मिर्च का तड़का लगाएँ।"},
+        {"minutes": 6, "en": "Add the pieces and fry them until they turn light golden.", "mr": "फोडी घालून हलका सोनेरी रंग येईपर्यंत परता.", "hi": "टुकड़े डालकर हल्का सुनहरा होने तक भूनें।"},
+        {"minutes": 2, "en": "Mix in peanut powder, rock salt and sugar gently.", "mr": "शेंगदाण्याचे कूट, सैंधव मीठ आणि साखर हलक्या हाताने मिसळा.", "hi": "मूँगफली का चूरा, सेंधा नमक और चीनी हल्के हाथ से मिलाएँ।"},
+        {"minutes": 1, "en": "Squeeze lemon on top and serve with curd.", "mr": "वरून लिंबू पिळा आणि दह्याबरोबर वाढा.", "hi": "ऊपर से नींबू निचोड़ें और दही के साथ परोसें।"}
+      ],
+      "tip": {"en": "Do not boil them too soft, or they break in the pan.", "mr": "फार मऊ उकडू नका, नाहीतर परतताना मोडतात.", "hi": "ज़्यादा नरम न उबालें, वरना भूनते समय टूट जाते हैं।"},
+      "with": ["curd", "buttermilk"]
+    },
+    "kanda-bhaji": {
+      "name": "Kanda bhaji (onion pakoda)",
+      "home": [
+        {"item": "besan", "amount": 1, "unit": "cup"},
+        {"item": "chilli-powder", "amount": 1, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.25, "unit": "tsp"},
+        {"item": "salt"},
+        {"item": "frying-oil"}
+      ],
+      "steps": [
+        {"minutes": 8, "en": "Slice the onions thinly, rub in the salt and wait until they give water.", "mr": "कांदा उभा पातळ चिरा. मीठ चोळून पाणी सुटेपर्यंत ठेवा.", "hi": "प्याज़ लंबा पतला काटें। नमक मलकर पानी छूटने तक रखें।"},
+        {"minutes": 2, "en": "Add chillies, coriander, curry leaves, chilli powder and turmeric.", "mr": "मिरची, कोथिंबीर, कढीपत्ता, तिखट आणि हळद घाला.", "hi": "हरी मिर्च, हरा धनिया, करी पत्ता, लाल मिर्च पाउडर और हल्दी डालें।"},
+        {"minutes": 2, "en": "Mix in the gram flour little by little. Add no water, or only a few drops.", "mr": "बेसन थोडे थोडे घालून मिसळा. पाणी घालू नका; लागलेच तर काही थेंब.", "hi": "बेसन थोड़ा-थोड़ा मिलाएँ। पानी न डालें; ज़रूरत हो तो कुछ बूँदें।"},
+        {"minutes": 10, "en": "Heat the oil. Drop in small loose portions and fry them crisp on a medium flame.", "mr": "तेल गरम करा. छोटी मोकळी भजी सोडून मध्यम आचेवर कुरकुरीत तळा.", "hi": "तेल गरम करें। छोटे ढीले पकौड़े डालकर मध्यम आँच पर कुरकुरे तलें।"},
+        {"minutes": 1, "en": "Let them drain on paper and eat them hot.", "mr": "कागदावर निथळून गरमागरम खा.", "hi": "काग़ज़ पर निथारकर गरमागरम खाएँ।"}
+      ],
+      "tip": {"en": "A spoon of hot oil in the dough makes them extra crisp.", "mr": "पिठात चमचाभर गरम तेल घाला; भजी जास्त कुरकुरीत होतात.", "hi": "घोल में चम्मच भर गरम तेल डालें; पकौड़े और कुरकुरे बनते हैं।"},
+      "with": ["tea", "green-chutney", "pav"]
+    },
+    "batata-vada": {
+      "name": "Batata vada",
+      "home": [
+        {"item": "besan", "amount": 1.5, "unit": "cup"},
+        {"item": "oil", "amount": 1, "unit": "tbsp"},
+        {"item": "mustard", "amount": 1, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"},
+        {"item": "frying-oil"}
+      ],
+      "steps": [
+        {"minutes": 16, "en": "Boil the potatoes, peel them and mash them roughly.", "mr": "बटाटे उकडा, सोला आणि जाडसर कुस्करा.", "hi": "आलू उबालें, छीलें और मोटा मसल लें।"},
+        {"minutes": 3, "en": "Grind chillies, garlic and ginger coarsely.", "mr": "मिरची, लसूण आणि आले जाडसर वाटा.", "hi": "हरी मिर्च, लहसुन और अदरक दरदरा पीस लें।"},
+        {"minutes": 4, "en": "Heat the oil with mustard, hing, curry leaves, turmeric and the paste. Mix in potatoes, salt and coriander.", "mr": "तेलात मोहरी, हिंग, कढीपत्ता, हळद आणि वाटण परता. बटाटे, मीठ आणि कोथिंबीर मिसळा.", "hi": "तेल में राई, हींग, करी पत्ता, हल्दी और पेस्ट भूनें। आलू, नमक और हरा धनिया मिलाएँ।"},
+        {"minutes": 8, "en": "Let it cool and shape round balls. Stir gram flour, salt and water to a thick batter.", "mr": "गार झाल्यावर गोळे करा. बेसन, मीठ आणि पाणी घालून दाटसर पीठ भिजवा.", "hi": "ठंडा होने पर गोले बनाएँ। बेसन, नमक और पानी से गाढ़ा घोल तैयार करें।"},
+        {"minutes": 12, "en": "Dip the balls in the batter and fry them golden in hot oil.", "mr": "गोळे पिठात बुडवून गरम तेलात सोनेरी तळा.", "hi": "गोले घोल में डुबोकर गरम तेल में सुनहरे तलें।"}
+      ],
+      "tip": {"en": "The batter must cling to a spoon; then the cover stays whole.", "mr": "पीठ चमच्याला चिकटून राहील इतके दाट हवे; मग आवरण सुटत नाही.", "hi": "घोल इतना गाढ़ा हो कि चम्मच पर टिके; तब परत नहीं उतरती।"},
+      "with": ["pav", "green-chutney", "tea"]
+    },
+    "bhogi": {
+      "name": "Bhogi bhaji (for Sankranti)",
+      "home": [
+        {"item": "sesame", "amount": 2, "unit": "tbsp"},
+        {"item": "peanut-powder", "amount": 3, "unit": "tbsp"},
+        {"item": "coconut", "amount": 2, "unit": "tbsp"},
+        {"item": "goda-masala", "amount": 1, "unit": "tbsp"},
+        {"item": "jaggery", "amount": 1, "unit": "tbsp"},
+        {"item": "tamarind", "amount": 1, "unit": "tsp"},
+        {"item": "oil", "amount": 3, "unit": "tbsp"},
+        {"item": "mustard", "amount": 1, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 10, "en": "Cut all the vegetables. Clean the beans and shell the green chickpeas.", "mr": "सगळ्या भाज्या चिरा. घेवडा निवडा आणि हरभरे सोला.", "hi": "सारी सब्ज़ियाँ काटें। सेम साफ़ करें और हरे चने छील लें।"},
+        {"minutes": 4, "en": "Roast the sesame seeds and crush them coarsely.", "mr": "तीळ भाजून जाडसर कुटा.", "hi": "तिल भूनकर दरदरा कूट लें।"},
+        {"minutes": 2, "en": "Heat the oil with mustard, chillies and turmeric.", "mr": "तेलात मोहरी, मिरची आणि हळदीची फोडणी करा.", "hi": "तेल में राई, हरी मिर्च और हल्दी का तड़का लगाएँ।"},
+        {"minutes": 22, "en": "Add the hard vegetables first, then the others. Pour in hot water, cover and cook soft.", "mr": "आधी कडक भाज्या, मग बाकीच्या घाला. गरम पाणी घालून झाकण ठेवा आणि मऊ शिजवा.", "hi": "पहले सख़्त सब्ज़ियाँ, फिर बाक़ी डालें। गरम पानी डालकर ढकें और नरम पकाएँ।"},
+        {"minutes": 6, "en": "Add sesame, peanut powder, goda masala, tamarind, jaggery and salt. Let it simmer.", "mr": "तीळ, शेंगदाण्याचे कूट, गोडा मसाला, चिंच, गूळ आणि मीठ घालून उकळा.", "hi": "तिल, मूँगफली का चूरा, गोडा मसाला, इमली, गुड़ और नमक डालकर पकने दें।"},
+        {"minutes": 1, "en": "Top with coconut and coriander and eat it with bajra bhakri.", "mr": "वरून खोबरे-कोथिंबीर घाला. बाजरीच्या भाकरीबरोबर खा.", "hi": "ऊपर से नारियल और हरा धनिया डालें। बाजरे की भाकरी के साथ खाएँ।"}
+      ],
+      "tip": {"en": "Plenty of sesame gives this dish its taste of Sankranti.", "mr": "भरपूर तीळ घाला; हीच संक्रांतीच्या भाजीची खरी चव.", "hi": "तिल खुलकर डालें; यही संक्रांति की सब्ज़ी का असली स्वाद है।"},
+      "with": ["bhakri", "rice", "curd"]
+    },
+    "dudhi": {
+      "name": "Dudhi bhaji (bottle gourd)",
+      "home": [
+        {"item": "chana-dal", "amount": 0.25, "unit": "cup"},
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "mustard", "amount": 0.5, "unit": "tsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "goda-masala", "amount": 1, "unit": "tsp"},
+        {"item": "jaggery", "amount": 1, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 8, "en": "Peel the gourd and cut it into cubes. Soak the chana dal some hours before.", "mr": "दुधी सोलून फोडी करा. हरभरा डाळ काही तास आधी भिजवा.", "hi": "लौकी छीलकर टुकड़े करें। चना दाल कुछ घंटे पहले भिगो दें।"},
+        {"minutes": 2, "en": "Heat the oil with mustard, cumin, ginger and chillies.", "mr": "तेलात मोहरी, जिरे, आले आणि मिरचीची फोडणी करा.", "hi": "तेल में राई, जीरा, अदरक और हरी मिर्च का तड़का लगाएँ।"},
+        {"minutes": 4, "en": "Add tomato and turmeric and cook the tomato soft.", "mr": "टोमॅटो आणि हळद घालून टोमॅटो मऊ शिजवा.", "hi": "टमाटर और हल्दी डालकर टमाटर नरम पकाएँ।"},
+        {"minutes": 13, "en": "Add the gourd, the drained dal and salt. Cover and cook; it gives its own water.", "mr": "दुधी, निथळलेली डाळ आणि मीठ घाला. झाकून शिजवा; दुधीला स्वतःचे पाणी सुटते.", "hi": "लौकी, पानी निकाली दाल और नमक डालें। ढककर पकाएँ; लौकी ख़ुद पानी छोड़ती है।"},
+        {"minutes": 2, "en": "Stir in goda masala and jaggery and top with coriander.", "mr": "गोडा मसाला आणि गूळ मिसळा. वरून कोथिंबीर घाला.", "hi": "गोडा मसाला और गुड़ मिलाएँ। ऊपर से हरा धनिया डालें।"}
+      ],
+      "tip": {"en": "Taste a tiny raw piece first. If the gourd is bitter, do not use it.", "mr": "आधी कच्चा छोटा तुकडा चाखा. दुधी कडू असेल तर वापरू नका.", "hi": "पहले कच्चा छोटा टुकड़ा चखें। लौकी कड़वी हो तो इस्तेमाल न करें।"},
+      "with": ["poli", "varan-bhat", "curd"]
+    },
+    "karela": {
+      "name": "Karela bhaji (bitter gourd)",
+      "home": [
+        {"item": "oil", "amount": 4, "unit": "tbsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "chilli-powder", "amount": 1, "unit": "tsp"},
+        {"item": "coriander-powder", "amount": 2, "unit": "tsp"},
+        {"item": "jaggery", "amount": 1, "unit": "tbsp"},
+        {"item": "tamarind", "amount": 1, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 15, "en": "Slice the bitter gourd thinly, rub in salt and let it rest. Squeeze out the bitter water.", "mr": "कारली पातळ चिरा, मीठ चोळून ठेवा. कडू पाणी पिळून काढा.", "hi": "करेला पतला काटें, नमक मलकर रखें। कड़वा पानी निचोड़ दें।"},
+        {"minutes": 10, "en": "Fry the slices crisp in the oil and take them out.", "mr": "काप तेलात कुरकुरीत परतून काढा.", "hi": "टुकड़ों को तेल में कुरकुरा भूनकर निकाल लें।"},
+        {"minutes": 6, "en": "Fry cumin, garlic, chillies and onion golden in the same oil.", "mr": "त्याच तेलात जिरे, लसूण, मिरची आणि कांदा सोनेरी परता.", "hi": "उसी तेल में जीरा, लहसुन, हरी मिर्च और प्याज़ सुनहरा भूनें।"},
+        {"minutes": 2, "en": "Add turmeric, chilli and coriander powder, tamarind and jaggery.", "mr": "हळद, तिखट, धणे पूड, चिंच आणि गूळ घाला.", "hi": "हल्दी, लाल मिर्च, धनिया पाउडर, इमली और गुड़ डालें।"},
+        {"minutes": 3, "en": "Put the crisp slices back, mix and serve.", "mr": "कुरकुरीत कारली परत घालून मिसळा आणि वाढा.", "hi": "कुरकुरा करेला वापस डालकर मिलाएँ और परोसें।"}
+      ],
+      "tip": {"en": "Scrape the rough skin lightly: it tastes less bitter.", "mr": "कारल्याची खडबडीत साल हलकी खरवडा; कडूपणा कमी होतो.", "hi": "करेले का खुरदुरा छिलका हल्का खुरच दें; कड़वाहट कम होती है।"},
+      "with": ["poli", "varan-bhat", "curd"]
+    },
+    "gavar": {
+      "name": "Gavar bhaji (cluster beans)",
+      "home": [
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "mustard", "amount": 0.5, "unit": "tsp"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "goda-masala", "amount": 2, "unit": "tsp"},
+        {"item": "jaggery", "amount": 1, "unit": "tsp"},
+        {"item": "peanut-powder", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 9, "en": "Take off the ends and strings and break the beans into pieces. Cut the potato small.", "mr": "गवारीची टोके आणि शिरा काढून तुकडे करा. बटाटा बारीक चिरा.", "hi": "फली के सिरे और रेशे निकालकर टुकड़े करें। आलू छोटा काटें।"},
+        {"minutes": 2, "en": "Heat the oil with mustard, garlic, chillies and turmeric.", "mr": "तेलात मोहरी, लसूण, मिरची आणि हळदीची फोडणी करा.", "hi": "तेल में राई, लहसुन, हरी मिर्च और हल्दी का तड़का लगाएँ।"},
+        {"minutes": 4, "en": "Fry the beans and the potato for a while.", "mr": "गवार आणि बटाटा थोडा वेळ परता.", "hi": "फली और आलू थोड़ी देर भूनें।"},
+        {"minutes": 14, "en": "Add salt and a little hot water. Cover and cook soft.", "mr": "मीठ आणि थोडे गरम पाणी घाला. झाकण ठेवून मऊ शिजवा.", "hi": "नमक और थोड़ा गरम पानी डालें। ढककर नरम पकाएँ।"},
+        {"minutes": 3, "en": "Stir in goda masala, jaggery and peanut powder and let the water dry up.", "mr": "गोडा मसाला, गूळ आणि शेंगदाण्याचे कूट घाला. पाणी आटू द्या.", "hi": "गोडा मसाला, गुड़ और मूँगफली का चूरा मिलाएँ। पानी सूखने दें।"}
+      ],
+      "tip": {"en": "Choose thin, tender pods; thick ones stay stringy.", "mr": "कोवळ्या, बारीक शेंगा घ्या; जून शेंगांना शिरा राहतात.", "hi": "पतली, नरम फलियाँ लें; मोटी फलियाँ रेशेदार रहती हैं।"},
+      "with": ["bhakri", "varan-bhat", "curd"]
+    },
+    "green-chutney": {
+      "name": "Green chutney",
+      "home": [
+        {"item": "peanuts", "amount": 2, "unit": "tbsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "sugar", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 5, "en": "Pick the mint and coriander leaves and wash them well.", "mr": "पुदिना आणि कोथिंबीर निवडून स्वच्छ धुवा.", "hi": "पुदीना और हरा धनिया चुनकर अच्छी तरह धोएँ।"},
+        {"minutes": 1, "en": "Put the leaves, chillies, ginger, peanuts and cumin in the mixer.", "mr": "पाने, मिरची, आले, शेंगदाणे आणि जिरे मिक्सरमध्ये घाला.", "hi": "पत्ते, हरी मिर्च, अदरक, मूँगफली और जीरा मिक्सर में डालें।"},
+        {"minutes": 3, "en": "Add salt, sugar, lemon juice and a little cold water. Grind it smooth.", "mr": "मीठ, साखर, लिंबाचा रस आणि थोडे थंड पाणी घाला. बारीक वाटा.", "hi": "नमक, चीनी, नींबू का रस और थोड़ा ठंडा पानी डालें। बारीक पीस लें।"},
+        {"minutes": 1, "en": "Fill it into a clean jar and keep it in the fridge.", "mr": "स्वच्छ बरणीत भरून फ्रीजमध्ये ठेवा.", "hi": "साफ़ डिब्बे में भरकर फ़्रिज में रखें।"}
+      ],
+      "tip": {"en": "Cold water and lemon keep the chutney green.", "mr": "थंड पाणी आणि लिंबामुळे चटणी हिरवी राहते.", "hi": "ठंडे पानी और नींबू से चटनी हरी रहती है।"},
+      "with": ["batata-vada", "kanda-bhaji", "bread"]
+    },
+    "shepu": {
+      "name": "Shepu bhaji (dill)",
+      "home": [
+        {"item": "moong-dal", "amount": 0.25, "unit": "cup"},
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "turmeric", "amount": 0.25, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 8, "en": "Pick the tender dill, wash it and chop it finely. Soak the moong dal.", "mr": "कोवळा शेपू निवडा, धुवा आणि बारीक चिरा. मूगडाळ भिजत घाला.", "hi": "नरम सोया चुनें, धोएँ और बारीक काटें। मूँग दाल भिगो दें।"},
+        {"minutes": 2, "en": "Heat the oil with cumin, hing, garlic and chillies.", "mr": "तेलात जिरे, हिंग, लसूण आणि मिरचीची फोडणी करा.", "hi": "तेल में जीरा, हींग, लहसुन और हरी मिर्च का तड़का लगाएँ।"},
+        {"minutes": 6, "en": "Add the drained dal and turmeric and cook it covered for a while.", "mr": "निथळलेली डाळ आणि हळद घालून थोडा वेळ झाकून शिजवा.", "hi": "पानी निकाली दाल और हल्दी डालकर थोड़ी देर ढककर पकाएँ।"},
+        {"minutes": 8, "en": "Add dill and salt. Cook without a lid until the water is gone.", "mr": "शेपू आणि मीठ घाला. झाकण न ठेवता पाणी आटेपर्यंत परता.", "hi": "सोया और नमक डालें। बिना ढके पानी सूखने तक पकाएँ।"}
+      ],
+      "tip": {"en": "Be generous with the garlic: it goes well with dill.", "mr": "लसूण सढळ हाताने घाला; शेपूला तो छान लागतो.", "hi": "लहसुन खुलकर डालें; सोया के साथ अच्छा लगता है।"},
+      "with": ["bhakri", "thecha", "curd"]
+    },
+    "math": {
+      "name": "Math bhaji (amaranth)",
+      "home": [
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "coconut", "amount": 2, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 6, "en": "Wash the leaves in plenty of water. Chop the leaves and the thin stalks.", "mr": "भाजी भरपूर पाण्यात धुवा. पाने आणि कोवळे देठ चिरा.", "hi": "साग को ख़ूब पानी में धोएँ। पत्ते और नरम डंठल काट लें।"},
+        {"minutes": 2, "en": "Heat the oil with cumin, garlic and chillies.", "mr": "तेलात जिरे, लसूण आणि मिरचीची फोडणी करा.", "hi": "तेल में जीरा, लहसुन और हरी मिर्च का तड़का लगाएँ।"},
+        {"minutes": 4, "en": "Fry the onion soft.", "mr": "कांदा मऊ परता.", "hi": "प्याज़ नरम भूनें।"},
+        {"minutes": 7, "en": "Add the leaves and salt. Cook without a lid until soft.", "mr": "भाजी आणि मीठ घाला. झाकण न ठेवता मऊ शिजवा.", "hi": "साग और नमक डालें। बिना ढके नरम पकाएँ।"},
+        {"minutes": 1, "en": "Top with coconut and serve.", "mr": "वरून खोबरे घालून वाढा.", "hi": "ऊपर से नारियल डालकर परोसें।"}
+      ],
+      "tip": {"en": "The thin stalks taste good too; do not throw them away.", "mr": "कोवळे देठही चवदार असतात; टाकू नका.", "hi": "नरम डंठल भी स्वादिष्ट होते हैं; फेंकें नहीं।"},
+      "with": ["bhakri", "varan-bhat", "thecha"]
+    },
+    "fried-rice": {
+      "name": "Veg fried rice",
+      "home": [
+        {"item": "cooked-rice", "amount": 4, "unit": "cup"},
+        {"item": "oil", "amount": 3, "unit": "tbsp"},
+        {"item": "soy", "amount": 1.5, "unit": "tbsp"},
+        {"item": "vinegar", "amount": 1, "unit": "tsp"},
+        {"item": "pepper", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 10, "en": "Cut all the vegetables into thin, even strips.", "mr": "सगळ्या भाज्या पातळ, एकसारख्या चिरा.", "hi": "सारी सब्ज़ियाँ पतली और एक जैसी काटें।"},
+        {"minutes": 1, "en": "Heat the oil well. Fry garlic, ginger and chillies for a moment.", "mr": "तेल चांगले गरम करा. लसूण, आले आणि मिरची क्षणभर परता.", "hi": "तेल अच्छी तरह गरम करें। लहसुन, अदरक और हरी मिर्च थोड़ी देर भूनें।"},
+        {"minutes": 5, "en": "Add the vegetables and toss them on a high flame. They must stay crisp.", "mr": "भाज्या घालून मोठ्या आचेवर परता. त्या कुरकुरीत राहिल्या पाहिजेत.", "hi": "सब्ज़ियाँ डालकर तेज़ आँच पर भूनें। वे कुरकुरी रहनी चाहिए।"},
+        {"minutes": 5, "en": "Add the cold rice, soy sauce, vinegar, pepper and salt and toss well.", "mr": "गार भात, सोया सॉस, व्हिनेगर, मिरपूड आणि मीठ घालून छान परता.", "hi": "ठंडा चावल, सोया सॉस, सिरका, काली मिर्च और नमक डालकर अच्छी तरह मिलाएँ।"},
+        {"minutes": 1, "en": "Sprinkle spring onion on top.", "mr": "वरून कांद्याची पात घाला.", "hi": "ऊपर से हरा प्याज़ डालें।"}
+      ],
+      "tip": {"en": "Rice from the morning works best: cold grains do not stick.", "mr": "सकाळचा गार भात वापरा; शिते चिकटत नाहीत.", "hi": "सुबह का ठंडा चावल लें; दाने चिपकते नहीं।"},
+      "with": ["tomato-soup", "mix-soup"]
+    },
+    "moong-salad": {
+      "name": "Sprouted moong salad",
+      "home": [
+        {"item": "moong-sprouts", "amount": 2, "unit": "cup"},
+        {"item": "chaat-masala", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 5, "en": "Wash the sprouts and steam them for some minutes. They should keep a little bite.", "mr": "मोड आलेले मूग धुऊन काही मिनिटे वाफवा. थोडे कुरकुरीत राहिले पाहिजेत.", "hi": "अंकुरित मूँग धोकर कुछ मिनट भाप दें। थोड़े कुरकुरे रहने चाहिए।"},
+        {"minutes": 5, "en": "Chop onion, tomato, cucumber and chilli finely.", "mr": "कांदा, टोमॅटो, काकडी आणि मिरची बारीक चिरा.", "hi": "प्याज़, टमाटर, खीरा और हरी मिर्च बारीक काटें।"},
+        {"minutes": 2, "en": "Mix everything with chaat masala, salt and lemon juice.", "mr": "चाट मसाला, मीठ आणि लिंबाचा रस घालून सगळे मिसळा.", "hi": "चाट मसाला, नमक और नींबू का रस डालकर सब मिलाएँ।"},
+        {"minutes": 1, "en": "Top with coriander and eat it fresh.", "mr": "वरून कोथिंबीर घालून ताजेच खा.", "hi": "ऊपर से हरा धनिया डालकर ताज़ा ही खाएँ।"}
+      ],
+      "tip": {"en": "Always steam sprouts well before you eat them; never eat them raw.", "mr": "कडधान्ये नेहमी नीट वाफवूनच खा; कच्ची खाऊ नका.", "hi": "अंकुरित दालें हमेशा अच्छी तरह भाप देकर ही खाएँ; कच्ची न खाएँ।"},
+      "with": ["poli", "buttermilk", "varan-bhat"]
+    },
+    "matki-usal": {
+      "name": "Matki usal (sprouted moth beans)",
+      "home": [
+        {"item": "matki-sprouts", "amount": 2, "unit": "cup"},
+        {"item": "oil", "amount": 2, "unit": "tbsp"},
+        {"item": "mustard", "amount": 0.5, "unit": "tsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "turmeric", "amount": 0.5, "unit": "tsp"},
+        {"item": "chilli-powder", "amount": 1, "unit": "tsp"},
+        {"item": "goda-masala", "amount": 2, "unit": "tsp"},
+        {"item": "coconut", "amount": 0.25, "unit": "cup"},
+        {"item": "jaggery", "amount": 1, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 5, "en": "Wash the sprouts gently. Chop the onion and the tomato.", "mr": "मटकी हलक्या हाताने धुवा. कांदा आणि टोमॅटो चिरा.", "hi": "अंकुरित मोठ को हल्के हाथ से धोएँ। प्याज़ और टमाटर काट लें।"},
+        {"minutes": 4, "en": "Grind coconut, ginger, garlic and coriander to a paste.", "mr": "खोबरे, आले, लसूण आणि कोथिंबिरीचे वाटण करा.", "hi": "नारियल, अदरक, लहसुन और हरे धनिये की पेस्ट बनाएँ।"},
+        {"minutes": 7, "en": "Heat the oil with mustard, cumin, hing and curry leaves. Fry the onion golden, then the tomato soft.", "mr": "तेलात मोहरी, जिरे, हिंग आणि कढीपत्त्याची फोडणी करा. कांदा सोनेरी, मग टोमॅटो मऊ परता.", "hi": "तेल में राई, जीरा, हींग और करी पत्ते का तड़का लगाएँ। प्याज़ सुनहरा, फिर टमाटर नरम भूनें।"},
+        {"minutes": 3, "en": "Add the paste, turmeric, chilli powder and goda masala and fry it a little.", "mr": "वाटण, हळद, तिखट आणि गोडा मसाला घालून थोडे परता.", "hi": "पेस्ट, हल्दी, लाल मिर्च और गोडा मसाला डालकर थोड़ा भूनें।"},
+        {"minutes": 13, "en": "Add the sprouts, salt, jaggery and hot water. Cover and cook them soft but whole.", "mr": "मटकी, मीठ, गूळ आणि गरम पाणी घाला. झाकून शिजवा; दाणे मऊ पण अखंड राहू द्या.", "hi": "मोठ, नमक, गुड़ और गरम पानी डालें। ढककर पकाएँ; दाने नरम पर साबुत रहें।"}
+      ],
+      "tip": {"en": "For misal put farsan, raw onion and lemon on top.", "mr": "वरून फरसाण, कच्चा कांदा आणि लिंबू घाला, की झाली मिसळ.", "hi": "ऊपर से नमकीन, कच्चा प्याज़ और नींबू डालें, मिसल तैयार।"},
+      "with": ["pav", "poli", "curd"]
+    },
+    "sprouts-bhel": {
+      "name": "Sprouts bhel",
+      "home": [
+        {"item": "mixed-sprouts", "amount": 1, "unit": "cup"},
+        {"item": "puffed-rice", "amount": 3, "unit": "cup"},
+        {"item": "sev", "amount": 0.5, "unit": "cup"},
+        {"item": "tamarind-chutney", "amount": 3, "unit": "tbsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 6, "en": "Steam the washed sprouts for some minutes and let them cool.", "mr": "धुतलेली कडधान्ये काही मिनिटे वाफवा आणि गार होऊ द्या.", "hi": "धुली अंकुरित दालें कुछ मिनट भाप दें और ठंडी होने दें।"},
+        {"minutes": 5, "en": "Chop onion, tomato and chilli finely.", "mr": "कांदा, टोमॅटो आणि मिरची बारीक चिरा.", "hi": "प्याज़, टमाटर और हरी मिर्च बारीक काटें।"},
+        {"minutes": 2, "en": "Mix sprouts, vegetables, tamarind chutney, salt and lemon juice in a big bowl.", "mr": "मोठ्या भांड्यात कडधान्ये, भाज्या, चिंचेची चटणी, मीठ आणि लिंबाचा रस मिसळा.", "hi": "बड़े बर्तन में दालें, सब्ज़ियाँ, इमली की चटनी, नमक और नींबू का रस मिलाएँ।"},
+        {"minutes": 1, "en": "Add puffed rice, sev and coriander last. Mix and eat at once.", "mr": "शेवटी कुरमुरे, शेव आणि कोथिंबीर घाला. मिसळून लगेच खा.", "hi": "आख़िर में मुरमुरे, सेव और हरा धनिया डालें। मिलाकर तुरंत खाएँ।"}
+      ],
+      "tip": {"en": "Add the puffed rice only when everybody sits at the table: it stays crisp.", "mr": "सगळे जेवायला बसल्यावरच कुरमुरे घाला; म्हणजे कुरकुरीत राहतात.", "hi": "सबके बैठने पर ही मुरमुरे डालें; वे कुरकुरे रहते हैं।"},
+      "with": ["tea", "green-chutney", "mint-cooler"]
+    },
+    "beet-salad": {
+      "name": "Beetroot koshimbir (with curd)",
+      "home": [
+        {"item": "curd", "amount": 0.75, "unit": "cup"},
+        {"item": "sugar", "amount": 0.5, "unit": "tsp"},
+        {"item": "oil", "amount": 1, "unit": "tsp"},
+        {"item": "mustard", "amount": 0.25, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 14, "en": "Boil or steam the beetroot soft. Peel it and grate it.", "mr": "बीट मऊ उकडा किंवा वाफवा. सोलून किसा.", "hi": "चुकंदर नरम उबालें या भाप में पकाएँ। छीलकर कस लें।"},
+        {"minutes": 2, "en": "Whisk the curd with salt and sugar.", "mr": "दही, मीठ आणि साखर घालून फेटा.", "hi": "दही में नमक और चीनी डालकर फेंट लें।"},
+        {"minutes": 1, "en": "Mix in the beetroot, chilli and coriander.", "mr": "बीट, मिरची आणि कोथिंबीर मिसळा.", "hi": "चुकंदर, हरी मिर्च और हरा धनिया मिलाएँ।"},
+        {"minutes": 2, "en": "Heat the oil with mustard seeds and pour it on top.", "mr": "तेलात मोहरीची फोडणी करून वरून घाला.", "hi": "तेल में राई का तड़का बनाकर ऊपर से डालें।"}
+      ],
+      "tip": {"en": "Let the beetroot cool before the curd goes in, or it turns watery.", "mr": "बीट गार झाल्यावरच दही घाला, नाहीतर पाणी सुटते.", "hi": "चुकंदर ठंडा होने पर ही दही डालें, वरना पानी छूटता है।"},
+      "with": ["masale-bhat", "poli", "varan-bhat"]
+    },
+    "carrot-salad": {
+      "name": "Carrot koshimbir",
+      "home": [
+        {"item": "peanut-powder", "amount": 3, "unit": "tbsp"},
+        {"item": "sugar", "amount": 0.5, "unit": "tsp"},
+        {"item": "oil", "amount": 1, "unit": "tsp"},
+        {"item": "mustard", "amount": 0.25, "unit": "tsp"},
+        {"item": "hing", "amount": 1, "unit": "pinch"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 6, "en": "Wash, peel and grate the carrots.", "mr": "गाजरे धुवा, सोला आणि किसा.", "hi": "गाजर धोएँ, छीलें और कस लें।"},
+        {"minutes": 1, "en": "Mix in peanut powder, sugar, lemon juice and salt.", "mr": "शेंगदाण्याचे कूट, साखर, लिंबाचा रस आणि मीठ मिसळा.", "hi": "मूँगफली का चूरा, चीनी, नींबू का रस और नमक मिलाएँ।"},
+        {"minutes": 2, "en": "Heat the oil with mustard, hing and chillies and pour it on top.", "mr": "तेलात मोहरी, हिंग आणि मिरचीची फोडणी करून वरून घाला.", "hi": "तेल में राई, हींग और हरी मिर्च का तड़का बनाकर ऊपर से डालें।"},
+        {"minutes": 1, "en": "Top with coriander and eat it fresh.", "mr": "वरून कोथिंबीर घालून ताजीच खा.", "hi": "ऊपर से हरा धनिया डालकर ताज़ा ही खाएँ।"}
+      ],
+      "tip": {"en": "Red winter carrots are the sweetest for this.", "mr": "हिवाळ्यातली लाल गाजरे यासाठी सगळ्यात गोड असतात.", "hi": "सर्दियों की लाल गाजर इसके लिए सबसे मीठी होती है।"},
+      "with": ["poli", "varan-bhat", "masale-bhat"]
+    },
+    "corn-salad": {
+      "name": "Sweet corn chaat",
+      "home": [
+        {"item": "butter", "amount": 1, "unit": "tbsp"},
+        {"item": "chaat-masala", "amount": 0.5, "unit": "tsp"},
+        {"item": "pepper", "amount": 0.25, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 12, "en": "Boil the corn until tender and take the kernels off the cob.", "mr": "मका मऊ उकडा आणि दाणे काढा.", "hi": "भुट्टे नरम उबालें और दाने निकाल लें।"},
+        {"minutes": 5, "en": "Chop onion, tomato, capsicum and chilli finely.", "mr": "कांदा, टोमॅटो, ढोबळी मिरची आणि मिरची बारीक चिरा.", "hi": "प्याज़, टमाटर, शिमला मिर्च और हरी मिर्च बारीक काटें।"},
+        {"minutes": 1, "en": "Stir the butter into the hot corn.", "mr": "गरम मक्यात बटर मिसळा.", "hi": "गरम भुट्टे के दानों में मक्खन मिलाएँ।"},
+        {"minutes": 2, "en": "Mix in the vegetables, chaat masala, pepper, salt and lemon juice. Top with coriander.", "mr": "भाज्या, चाट मसाला, मिरपूड, मीठ आणि लिंबाचा रस मिसळा. वरून कोथिंबीर घाला.", "hi": "सब्ज़ियाँ, चाट मसाला, काली मिर्च, नमक और नींबू का रस मिलाएँ। ऊपर से हरा धनिया डालें।"}
+      ],
+      "tip": {"en": "Salt the corn after boiling: in salted water it turns hard.", "mr": "मीठ उकडल्यावर घाला; मिठाच्या पाण्यात मका कडक होतो.", "hi": "नमक उबालने के बाद डालें; नमक के पानी में भुट्टा सख़्त हो जाता है।"},
+      "with": ["tea", "mint-cooler"]
+    },
+    "green-salad": {
+      "name": "Fresh green salad",
+      "home": [
+        {"item": "chaat-masala", "amount": 0.5, "unit": "tsp"},
+        {"item": "pepper", "amount": 0.25, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 3, "en": "Wash the vegetables well and keep them in cold water for a while.", "mr": "भाज्या स्वच्छ धुऊन थोडा वेळ थंड पाण्यात ठेवा.", "hi": "सब्ज़ियाँ अच्छी तरह धोकर थोड़ी देर ठंडे पानी में रखें।"},
+        {"minutes": 6, "en": "Cut cucumber, carrot, tomato and onion into thin rounds.", "mr": "काकडी, गाजर, टोमॅटो आणि कांद्याच्या पातळ चकत्या करा.", "hi": "खीरा, गाजर, टमाटर और प्याज़ के पतले गोल टुकड़े काटें।"},
+        {"minutes": 1, "en": "Lay them on a plate and sprinkle salt, pepper and chaat masala.", "mr": "ताटात मांडून मीठ, मिरपूड आणि चाट मसाला भुरभुरा.", "hi": "थाली में सजाकर नमक, काली मिर्च और चाट मसाला छिड़कें।"},
+        {"minutes": 1, "en": "Squeeze lemon over it just before eating.", "mr": "खाण्याआधी वरून लिंबू पिळा.", "hi": "खाने से ठीक पहले ऊपर से नींबू निचोड़ें।"}
+      ],
+      "tip": {"en": "Cold water makes cucumber and carrot crisp again.", "mr": "थंड पाण्यामुळे काकडी आणि गाजर पुन्हा कुरकुरीत होतात.", "hi": "ठंडे पानी से खीरा और गाजर फिर कुरकुरे हो जाते हैं।"},
+      "with": ["varan-bhat", "pav-bhaji", "masale-bhat"]
+    },
+    "palak-soup": {
+      "name": "Palak soup",
+      "home": [
+        {"item": "butter", "amount": 1, "unit": "tbsp"},
+        {"item": "milk", "amount": 0.5, "unit": "cup"},
+        {"item": "pepper", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 5, "en": "Melt the butter and fry garlic, ginger and onion soft.", "mr": "बटरमध्ये लसूण, आले आणि कांदा मऊ परता.", "hi": "मक्खन में लहसुन, अदरक और प्याज़ नरम भूनें।"},
+        {"minutes": 4, "en": "Add the washed spinach and stir until it has settled.", "mr": "धुतलेला पालक घालून तो बसेपर्यंत परता.", "hi": "धुला पालक डालकर उसके बैठने तक चलाएँ।"},
+        {"minutes": 5, "en": "Let it cool and grind it smooth with a little water.", "mr": "गार झाल्यावर थोडे पाणी घालून बारीक वाटा.", "hi": "ठंडा होने पर थोड़े पानी के साथ बारीक पीसें।"},
+        {"minutes": 6, "en": "Heat it again with milk, salt and pepper. Do not let it boil hard.", "mr": "दूध, मीठ आणि मिरपूड घालून पुन्हा गरम करा. जोरात उकळू नका.", "hi": "दूध, नमक और काली मिर्च डालकर फिर गरम करें। तेज़ उबाल न आने दें।"}
+      ],
+      "tip": {"en": "Cook spinach only briefly; the soup stays green.", "mr": "पालक फार वेळ शिजवू नका; सूप हिरवे राहते.", "hi": "पालक को ज़्यादा देर न पकाएँ; सूप हरा रहता है।"},
+      "with": ["bread", "corn-salad"]
+    },
+    "mix-soup": {
+      "name": "Vegetable soup",
+      "home": [
+        {"item": "butter", "amount": 1, "unit": "tbsp"},
+        {"item": "cornflour", "amount": 1, "unit": "tbsp"},
+        {"item": "pepper", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 8, "en": "Cut all the vegetables very small.", "mr": "सगळ्या भाज्या अगदी बारीक चिरा.", "hi": "सारी सब्ज़ियाँ बहुत बारीक काटें।"},
+        {"minutes": 4, "en": "Melt the butter and fry garlic, ginger and the vegetables for a while.", "mr": "बटरमध्ये लसूण, आले आणि भाज्या थोडा वेळ परता.", "hi": "मक्खन में लहसुन, अदरक और सब्ज़ियाँ थोड़ी देर भूनें।"},
+        {"minutes": 9, "en": "Pour in hot water and salt and cook until the vegetables are just soft.", "mr": "गरम पाणी आणि मीठ घाला. भाज्या बेताच्या मऊ होईपर्यंत शिजवा.", "hi": "गरम पानी और नमक डालें। सब्ज़ियाँ बस नरम होने तक पकाएँ।"},
+        {"minutes": 3, "en": "Stir the cornflour into cold water, add it and let the soup thicken.", "mr": "कॉर्नफ्लोअर थंड पाण्यात कालवून घाला आणि सूप दाट होऊ द्या.", "hi": "कॉर्नफ़्लोर ठंडे पानी में घोलकर डालें और सूप गाढ़ा होने दें।"},
+        {"minutes": 1, "en": "Season with pepper and serve hot.", "mr": "मिरपूड घालून गरम वाढा.", "hi": "काली मिर्च डालकर गरम परोसें।"}
+      ],
+      "tip": {"en": "Keep the water in which you boiled vegetables: it makes the best soup.", "mr": "भाज्या उकडलेले पाणी टाकू नका; त्याचे सूप सगळ्यात चवदार होते.", "hi": "सब्ज़ियाँ उबालने का पानी न फेंकें; उसी से सबसे स्वादिष्ट सूप बनता है।"},
+      "with": ["bread", "fried-rice"]
+    },
+    "beet-juice": {
+      "name": "Beetroot carrot juice",
+      "home": [
+        {"item": "water", "amount": 1, "unit": "cup"},
+        {"item": "black-salt", "amount": 0.25, "unit": "tsp"}
+      ],
+      "steps": [
+        {"minutes": 6, "en": "Wash and peel the beetroot and the carrots and cut them small.", "mr": "बीट आणि गाजर धुवा, सोला आणि बारीक चिरा.", "hi": "चुकंदर और गाजर धोएँ, छीलें और छोटा काट लें।"},
+        {"minutes": 3, "en": "Grind them smooth with ginger and cold water.", "mr": "आले आणि थंड पाणी घालून बारीक वाटा.", "hi": "अदरक और ठंडा पानी डालकर बारीक पीसें।"},
+        {"minutes": 2, "en": "Strain the juice and press out the rest with a spoon.", "mr": "रस गाळा आणि चमच्याने चोथा दाबा.", "hi": "रस छान लें और गूदे को चम्मच से दबाएँ।"},
+        {"minutes": 1, "en": "Stir in black salt and lemon juice and drink it at once.", "mr": "काळे मीठ आणि लिंबाचा रस घालून लगेच प्या.", "hi": "काला नमक और नींबू का रस मिलाकर तुरंत पिएँ।"}
+      ],
+      "tip": {"en": "Knead what is left in the sieve into the dough for red chapatis.", "mr": "गाळलेला चोथा कणकेत मळा; लाल पोळ्या होतात.", "hi": "छलनी में बचा गूदा आटे में गूँध लें; लाल रोटियाँ बनती हैं।"},
+      "with": ["pohe", "corn-salad"]
+    },
+    "amla-juice": {
+      "name": "Amla juice",
+      "home": [
+        {"item": "water", "amount": 3, "unit": "cup"},
+        {"item": "jaggery", "amount": 3, "unit": "tbsp"},
+        {"item": "black-salt", "amount": 0.25, "unit": "tsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"}
+      ],
+      "steps": [
+        {"minutes": 5, "en": "Wash the amla, cut it off the stone and chop it.", "mr": "आवळे धुवा, बी काढा आणि फोडी करा.", "hi": "आँवले धोएँ, गुठली निकालें और टुकड़े करें।"},
+        {"minutes": 3, "en": "Grind it with ginger, mint and a little water.", "mr": "आले, पुदिना आणि थोडे पाणी घालून वाटा.", "hi": "अदरक, पुदीना और थोड़ा पानी डालकर पीसें।"},
+        {"minutes": 2, "en": "Strain it and add the rest of the cold water.", "mr": "गाळून उरलेले थंड पाणी घाला.", "hi": "छानकर बाक़ी ठंडा पानी डालें।"},
+        {"minutes": 1, "en": "Stir in jaggery, black salt and roasted cumin until the jaggery has melted.", "mr": "गूळ, काळे मीठ आणि भाजलेले जिरे घालून गूळ विरघळेपर्यंत हलवा.", "hi": "गुड़, काला नमक और भुना जीरा डालकर गुड़ घुलने तक चलाएँ।"}
+      ],
+      "tip": {"en": "Amla is very sour: taste the juice and add more jaggery if you like.", "mr": "आवळा खूप आंबट असतो; चाखून हवा तर थोडा अजून गूळ घाला.", "hi": "आँवला बहुत खट्टा होता है; चखकर चाहें तो थोड़ा और गुड़ डालें।"},
+      "with": ["pohe"]
+    },
+    "mint-cooler": {
+      "name": "Cucumber mint cooler",
+      "home": [
+        {"item": "water", "amount": 3, "unit": "cup"},
+        {"item": "sugar", "amount": 2, "unit": "tbsp"},
+        {"item": "black-salt", "amount": 0.5, "unit": "tsp"},
+        {"item": "cumin", "amount": 0.5, "unit": "tsp"}
+      ],
+      "steps": [
+        {"minutes": 4, "en": "Peel the cucumber and cut it into pieces. Pick the mint leaves.", "mr": "काकडी सोलून तुकडे करा. पुदिन्याची पाने निवडा.", "hi": "खीरा छीलकर टुकड़े करें। पुदीने के पत्ते चुन लें।"},
+        {"minutes": 3, "en": "Grind cucumber, mint, sugar and a little water.", "mr": "काकडी, पुदिना, साखर आणि थोडे पाणी वाटा.", "hi": "खीरा, पुदीना, चीनी और थोड़ा पानी पीस लें।"},
+        {"minutes": 2, "en": "Strain it. Add cold water, lemon juice, black salt and roasted cumin.", "mr": "गाळा. थंड पाणी, लिंबाचा रस, काळे मीठ आणि भाजलेले जिरे घाला.", "hi": "छान लें। ठंडा पानी, नींबू का रस, काला नमक और भुना जीरा डालें।"},
+        {"minutes": 1, "en": "Pour it into glasses with a mint leaf on top.", "mr": "ग्लासमध्ये ओता आणि वर पुदिन्याचे पान ठेवा.", "hi": "गिलास में डालें और ऊपर पुदीने का पत्ता रखें।"}
+      ],
+      "tip": {"en": "Taste the cucumber first; a bitter one spoils the drink.", "mr": "आधी काकडी चाखा; कडू काकडीने सरबत बिघडते.", "hi": "पहले खीरा चखें; कड़वा खीरा शरबत बिगाड़ देता है।"},
+      "with": ["sprouts-bhel", "corn-salad"]
+    },
+    "steamed-veg": {
+      "name": "Steamed vegetables",
+      "home": [
+        {"item": "butter", "amount": 1, "unit": "tbsp"},
+        {"item": "pepper", "amount": 0.5, "unit": "tsp"},
+        {"item": "salt"}
+      ],
+      "steps": [
+        {"minutes": 6, "en": "Cut the vegetables into pieces of the same size.", "mr": "भाज्या एकसारख्या आकारात चिरा.", "hi": "सब्ज़ियाँ एक जैसे आकार में काटें।"},
+        {"minutes": 8, "en": "Steam the carrots and beans first, then add the cauliflower.", "mr": "आधी गाजर आणि फरसबी वाफवा, मग फ्लॉवर घाला.", "hi": "पहले गाजर और बीन्स को भाप दें, फिर गोभी डालें।"},
+        {"minutes": 2, "en": "Melt the butter with garlic, pepper and salt.", "mr": "लसूण, मिरपूड आणि मीठ घालून बटर वितळवा.", "hi": "लहसुन, काली मिर्च और नमक के साथ मक्खन पिघलाएँ।"},
+        {"minutes": 1, "en": "Toss the vegetables in it and squeeze lemon over them.", "mr": "त्यात भाज्या परता आणि वरून लिंबू पिळा.", "hi": "उसमें सब्ज़ियाँ मिलाएँ और ऊपर से नींबू निचोड़ें।"}
+      ],
+      "tip": {"en": "Stop when a fork just goes in: they keep cooking in their own heat.", "mr": "काटा जेमतेम आत गेला की थांबा; भाज्या आतल्या उष्णतेवर शिजत राहतात.", "hi": "काँटा बस अंदर जाए तो रोक दें; सब्ज़ियाँ अपनी गर्मी से पकती रहती हैं।"},
+      "with": ["rice", "bread", "tomato-soup"]
+    }
+  }
+}

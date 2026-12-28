@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { create } from 'zustand'
 import { useAuthStore } from '@/features/auth/store'
 import { todayIST } from '@/lib/dates'
 import { assistantApi } from './api'
@@ -55,6 +56,22 @@ export function useWriteProductHealth(month: string, lang: string) {
     onSuccess: (note) => qc.setQueryData(assistantKeys.health(month, lang), note),
   })
 }
+
+/** Where people bill, count or type, nobody talks to them, and the tomato makes itself small. */
+const QUIET_PAGES = [
+  '/staff/sale',
+  '/staff/quick-entry',
+  '/staff/purchases/new',
+  '/staff/stock-count',
+  '/staff/cash-closing',
+  '/staff/price-suggestions',
+  '/staff/catalog/',
+]
+export const isQuietPage = (pathname: string) =>
+  QUIET_PAGES.some((page) => pathname.startsWith(page))
+
+/** A vegetable stands in the corner and speaks. The tomato button lives there too and waits for its turn. */
+export const useTalking = create(() => ({ isTalking: false }))
 
 /** Opens the assistant panel from any button (the panel is mounted once per layout), and may ask something at once. */
 export function openAssistant(question?: string) {

@@ -66,7 +66,8 @@
       "night": "{{time}} PM"
     },
     "themeToDark": "Switch to dark colours",
-    "themeToLight": "Switch to light colours"
+    "themeToLight": "Switch to light colours",
+    "moreBelow": "More below"
   },
   "auth": {
     "login": "Log in",
@@ -2243,9 +2244,9 @@
     }
   },
   "assistant": {
-    "open": "Ask the assistant",
+    "open": "Ask TazaTokri AI",
     "short": "Ask AI",
-    "title": "Ask TazaTokri",
+    "title": "TazaTokri AI",
     "subtitle": "Answers from the shop's own data and guide. It cannot change prices, stock, cash or orders, and it never saves anything.",
     "tryAsking": "Try asking:",
     "placeholder": "Type your question…",
@@ -2293,7 +2294,8 @@
     "checkPrices_one": "Check {{count}} new price and save",
     "checkPrices_other": "Check {{count}} new prices and save",
     "listening": "Listening… ask your question",
-    "speak": "Speak your question"
+    "speak": "Speak your question",
+    "hint": "Ask anything about the shop"
   },
   "productHealth": {
     "title": "How each vegetable did (AI note)",
@@ -2440,7 +2442,7 @@
     "contactOrderProblem": "Problem with an order? Open it in the app and report it within 24 hours of delivery.",
     "photo-credits": "Photo credits",
     "photoTitle": "Photo credits",
-    "photoText": "Some photos of vegetables and dishes were taken by these people, who let everybody use them. Thank you! We cropped the photos, and some got a new background.",
+    "photoText": "Some photos of vegetables and dishes were taken by these people, who let everybody use them. Thank you! We cropped the photos and made some brighter, and some got a new background.",
     "photoOriginal": "Original"
   },
   "stockCount": {
@@ -2645,12 +2647,27 @@
     "vegetables_other": "{{count}} vegetables",
     "forPeople": "for {{people}}",
     "people": "For how many people?",
-    "usualAmounts": "The usual amounts at home. Untick what you already have.",
+    "usualAmounts": "Usual amounts for {{people}}. Change them with − and +, or tap a vegetable you already have.",
     "alsoNeeded": "Do you need these too?",
     "add": "Add {{count}} to cart · {{total}}",
     "added": "{{dish}}: {{count}} vegetables are in your cart",
     "added_one": "{{dish}}: {{count}} vegetable is in your cart",
-    "added_other": "{{dish}}: {{count}} vegetables are in your cart"
+    "added_other": "{{dish}}: {{count}} vegetables are in your cart",
+    "sign": {
+      "STAR": "Dish of the day",
+      "FESTIVAL": "Festival special",
+      "CHEAPER": "Cheaper today",
+      "SEASON": "In season"
+    },
+    "howMuch": "How much?",
+    "portion": {
+      "LIGHT": "Less",
+      "NORMAL": "Normal",
+      "HEARTY": "Plenty"
+    },
+    "plain": "No onion or garlic",
+    "more": "More vegetables",
+    "addOne": "Add {{name}}, {{amount}}, {{price}}"
   },
   "quickEntry": {
     "title": "Prices & stock",
@@ -2764,5 +2781,111 @@
     "askPrice": "What price should I set for {{name}}, and why?",
     "askBuy": "How much {{name}} should I buy for tomorrow?",
     "askStock": "Which vegetables are nearly sold out?"
+  },
+  "chef": {
+    "name": "TazaTokri Chef",
+    "cookWith": "Cook it with TazaTokri Chef",
+    "cookHint": "Recipe and full menu for {{people}}, with AI",
+    "hello": "What shall we cook today?",
+    "menuHint": "Pick a dish: what to buy, how to cook it, and what to serve with it",
+    "search": "Search a dish",
+    "surprise": "Surprise me",
+    "noDish": "I can't cook this today. Try another dish.",
+    "group": {
+      "CART": "From my cart",
+      "BHAJI": "Bhaji & usal",
+      "RICE": "Rice & dal",
+      "SNACK": "Snacks & sweets"
+    },
+    "thought": {
+      "look": "Looking at your vegetables…",
+      "taste": "Tasting the masala…",
+      "measure": "Measuring for {{people}} people…",
+      "write": "Writing it down for you…"
+    },
+    "dontWait": "Show the usual recipe now",
+    "ready": "Your own recipe is ready. Tap to see it",
+    "byAi": "AI wrote this for you from our own recipe. Read it once before you start.",
+    "byUs": "From our own recipe book",
+    "minutes": "{{count}} min",
+    "howSpicy": "How spicy?",
+    "spice": {
+      "MILD": "Mild",
+      "MEDIUM": "Medium",
+      "HOT": "Spicy"
+    },
+    "quick": "I'm in a hurry",
+    "need": "What you need",
+    "fromHome": "From your kitchen",
+    "toTaste": "to taste",
+    "steps": "How to cook it",
+    "start": "Start cooking",
+    "getVegetables": "Get vegetables",
+    "tip": "The Chef's secret",
+    "menu": "Make it a full meal",
+    "help": "Something went wrong?",
+    "mishap": {
+      "salty": {
+        "name": "Too salty",
+        "cure": "Add a little hot water and more vegetables, for example boiled potato, and let it simmer. In a dry bhaji mix in grated coconut or peanut powder."
+      },
+      "spicy": {
+        "name": "Too spicy",
+        "cure": "Stir in curd, cream, a spoon of ghee or a little jaggery. Curd or rice beside it helps too."
+      },
+      "sour": {
+        "name": "Too sour",
+        "cure": "Add a little jaggery or sugar, let it melt, and taste again."
+      },
+      "thin": {
+        "name": "Too thin",
+        "cure": "Let it simmer without a lid, or mash a few pieces of the vegetable into it."
+      },
+      "burnt": {
+        "name": "Burnt at the bottom",
+        "cure": "Do not stir or scrape. Move the upper part to another pan at once and leave the burnt layer behind."
+      }
+    },
+    "step": "Step {{step}} of {{count}}",
+    "next": "Next",
+    "previous": "Back",
+    "finish": "Done!",
+    "timer": {
+      "start": "Timer: {{count}} min",
+      "stop": "Stop the timer",
+      "done": "{{dish}}: step {{step}} is done"
+    },
+    "readAloud": "Read aloud",
+    "stopReading": "Stop reading",
+    "noVoice": "This phone has no voice for this language.",
+    "enjoy": "Enjoy your meal!",
+    "enjoyHint": "You cooked it yourself. Well done!",
+    "openRecipe": "How to cook it",
+    "unit": {
+      "tsp_one": "tsp",
+      "tsp_other": "tsp",
+      "tbsp_one": "tbsp",
+      "tbsp_other": "tbsp",
+      "cup_one": "cup",
+      "cup_other": "cups",
+      "pinch_one": "pinch",
+      "pinch_other": "pinches",
+      "g_one": "g",
+      "g_other": "g"
+    },
+    "hint": "Recipe and menu for any dish"
+  },
+  "healthy": {
+    "title": "Healthy Tokri",
+    "hint": "Sprouts, salads, soups and fresh juices, ready in minutes",
+    "alsoNeed": "You also need {{name}}.",
+    "howToSprout": "At home: soak the pulses overnight, drain them, and keep them in a wet cloth for a day until they sprout.",
+    "kind": {
+      "SPROUTS": "Sprouts",
+      "SALAD": "Salads",
+      "SOUP": "Soups",
+      "JUICE": "Juices",
+      "STEAMED": "Steamed"
+    }
   }
 }
