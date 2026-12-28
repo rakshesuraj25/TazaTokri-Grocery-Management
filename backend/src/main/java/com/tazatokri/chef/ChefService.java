@@ -83,6 +83,9 @@ public class ChefService {
 	/** The shop and its recipes are vegetarian. And no links. */
 	private static final Pattern NOT_OURS = Pattern.compile("(?iu)\\b(chicken|mutton|beef|pork|meat|fish|prawns?|eggs?|wine|beer|rum)\\b"
 			+ "|चिकन|मटण|मटन|मांस|मासे|मासळी|मछली|अंडे|अंडी|अंडा|दारू|शराब|https?:|www\\.");
+	/** A vowel sign can only follow a consonant (or the dot below one). */
+	private static final Pattern BROKEN_WORD = Pattern
+			.compile("(?<![\\u0915-\\u0939\\u0958-\\u095F\\u0978-\\u097F\\u093C])[\\u093E-\\u094C]");
 	private static final Pattern ONION_OR_GARLIC = Pattern.compile("(?iu)onion|garlic|कांद|लसूण|लसण|प्याज|लहसुन");
 
 	private final RecipeBook book;
@@ -218,7 +221,7 @@ public class ChefService {
 	private Recipe recipe(Wish wish, Kept k) {
 		List<MenuLine> menu = k.menu().stream()
 				.filter(c -> book.sides().containsKey(c.id()) || book.recipes().containsKey(c.id()))
-				.map(c -> menuLine(c.id(), wish.lang(), c.why())).toList();
+				.map(c -> menuLine(c.id(), wish.lang(), isBroken(c.why()) ? null : c.why())).toList();
 		return new Recipe(wish.dish(), true, k.steps(), k.tip(), menu);
 	}
 
@@ -341,10 +344,15 @@ public class ChefService {
 		return new Kept(List.copyOf(steps), tip, List.copyOf(menu.values()));
 	}
 
+	/** The AI sometimes breaks a word, such as two vowel signs in a row, which nobody can read. */
+	static boolean isBroken(String text) {
+		return text != null && BROKEN_WORD.matcher(text).find();
+	}
+
 	/** Not empty or endless, in the language of the cook, and without amounts, meat, links or what the cook leaves out. */
 	private static boolean isGood(String text, int longest, Wish wish) {
 		if (text.length() < 4 || text.length() > longest) return false;
-		if (AMOUNT.matcher(text).find() || NOT_OURS.matcher(text).find()) return false;
+		if (AMOUNT.matcher(text).find() || NOT_OURS.matcher(text).find() || isBroken(text)) return false;
 		if (wish.plain() && ONION_OR_GARLIC.matcher(text).find()) return false;
 		long letters = text.codePoints().filter(Character::isLetter).count();
 		long devanagari = text.codePoints().filter(c -> Character.isLetter(c) && c >= 0x0900 && c <= 0x097F).count();
