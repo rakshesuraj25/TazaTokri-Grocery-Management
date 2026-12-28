@@ -67,7 +67,7 @@ const PAGE: ChefPageDto = {
   chefIsIn: true,
 }
 
-const open = (page: 'menu' | 'recipe') => {
+const open = (page: 'menu' | 'recipe', isLoading = false) => {
   const calls = { onOpenDish: vi.fn(), onOpenRecipe: vi.fn(), onClose: vi.fn() }
   render(
     <QueryClientProvider
@@ -76,7 +76,8 @@ const open = (page: 'menu' | 'recipe') => {
       <ChefPanel
         page={page}
         dish={page === 'recipe' ? dishById('batata-bhaji') : undefined}
-        vegetables={SHOP}
+        vegetables={isLoading ? new Map() : SHOP}
+        isLoading={isLoading}
         {...calls}
       />
     </QueryClientProvider>,
@@ -274,6 +275,12 @@ describe('the menu of the Chef', () => {
     expect(panel.getByTestId('menu-batata-bhaji')).toBeInTheDocument()
     fireEvent.change(search, { target: { value: 'bhendi' } })
     expect(panel.getByText(/can't cook this today/)).toBeInTheDocument()
+  })
+
+  it('waits for the vegetables before it says what cannot be cooked', () => {
+    const { panel } = open('menu', true)
+    expect(panel.getByRole('status', { name: 'Loading...' })).toBeInTheDocument()
+    expect(panel.queryByText(/can't cook this today/)).toBeNull()
   })
 
   it('surprises with a dish that can be cooked today', () => {

@@ -506,6 +506,7 @@ export default function ShopPage() {
           page={panel.chef ? 'menu' : panel.cook ? 'recipe' : panel.dish ? 'dish' : null}
           dish={dishById(panel.cook ?? panel.dish)}
           vegetables={bySlugNow}
+          isLoading={catalog.isPending}
           onOpenDish={openDishPage}
           onOpenRecipe={(id) => panel.goOn('cook', id)}
           onBack={panel.back}
