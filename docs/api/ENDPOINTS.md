@@ -105,6 +105,13 @@ customer still gets only their own things; the code behind the address checks th
 | GET | `/api/categories` | OWNER, STAFF |
 | POST | `/api/categories` | OWNER |
 
+## chef
+
+| Method | Address | Who |
+| --- | --- | --- |
+| GET | `/api/public/chef/{dish}` | everyone |
+| GET | `/api/public/chef/{dish}/for-you` | everyone |
+
 ## client error
 
 | Method | Address | Who |

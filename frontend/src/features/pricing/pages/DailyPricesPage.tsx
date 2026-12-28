@@ -27,6 +27,7 @@ import { assistantErrorText } from '@/features/assistant/errorText'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { fmtDate, fmtTime } from '@/lib/dates'
+import { dockBottom } from '@/lib/dock'
 import { translateUnit } from '@/lib/i18nFormatters'
 import { dec, formatPrice, isValidDecimal, toApiMoney } from '@/lib/money'
 import {
@@ -305,7 +306,10 @@ function Suggestions({ data }: { data: DailyPrices }) {
       </Panel>
 
       {chosen.length > 0 && (
-        <div className="bg-card sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-xl border p-3 shadow-lg">
+        <div
+          ref={dockBottom}
+          className="bg-card sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-xl border p-3 shadow-lg"
+        >
           <span className="text-sm font-medium">
             {t('dailyPrices.chosen', { count: chosen.length })}
           </span>

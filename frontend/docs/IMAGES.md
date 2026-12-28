@@ -2,7 +2,7 @@
 
 Every vegetable image must be self-hosted at `public/vegetables/<slug>.jpg` (**square `600x600` JPEG**, target size **<= 80 KB / < 100 KB**) with clean warm-cream `#FAF8F2` studio product presentation and accurate metadata before shipping.
 
-- **Current photo coverage:** `75 / 76`. The first 36 are studio pictures. The 39 market vegetables added on 26 Dec 2026 are free photos from Wikimedia Commons, cropped to a square; the ones with a white background got the shop's cream background. Without a photo, `<VegetableImage />` shows the line drawing.
+- **Current photo coverage:** `78 / 80`. The first 36 are studio pictures. The 39 market vegetables added on 26 Dec 2026 are free photos from Wikimedia Commons, cropped to a square; the ones with a white background got the shop's cream background. Without a photo, `<VegetableImage />` shows the line drawing.
 - **Credit:** many of these licences ask for the photographer's name. The app shows it at `/photo-credits`; the list is `src/features/legal/photoCredits.ts`. A cropped photo under CC BY-SA stays under CC BY-SA.
 - **Better photos:** a photo taken in our own shop is always the best one (see `PHOTO_GUIDE.md`). Replace the file, run `npm run images:small`, and change its row here and in `photoCredits.ts`.
 - **Presentation:** `<VegetableImage />` enforces a uniform `1:1` square `aspect-square` container (`object-cover object-center`), localized alt text, and category-washed SVG fallback illustrations (`src/components/VegetablePlaceholder.tsx`).
@@ -10,7 +10,7 @@ Every vegetable image must be self-hosted at `public/vegetables/<slug>.jpg` (**s
 
 ---
 
-## Inventory (76 Vegetables)
+## Inventory (80 Vegetables)
 
 | # | Slug | Display Name | Status | Source | Author | Source URL | Licence | Date Added | Reviewed by Owner |
 |---:|---|---|---|---|---|---|---|---|---|
@@ -90,6 +90,10 @@ Every vegetable image must be self-hosted at `public/vegetables/<slug>.jpg` (**s
 | 74 | `colocasia-root` | Colocasia Root (Arvi) | photo | Wikimedia Commons (cropped) | စာကလေး | https://commons.wikimedia.org/wiki/File:%E1%80%95%E1%80%AD%E1%80%94%E1%80%BA%E1%80%B8%E1%80%A5.jpg | CC0 | 2026-12-26 | no |
 | 75 | `turnip` | Turnip (Shalgam) | photo | Wikimedia Commons (cropped) | thebittenword.com | https://commons.wikimedia.org/wiki/File:Turnip_2622027.jpg | CC BY 2.0 | 2026-12-26 | no |
 | 76 | `fresh-turmeric` | Fresh Turmeric | photo | Wikimedia Commons (cropped) | Simon A. Eugster | https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg | CC BY-SA 3.0 | 2026-12-26 | no |
+| 77 | `sprouted-moong` | Sprouted Moong | photo | Wikimedia Commons (cropped) | Lucianne | https://commons.wikimedia.org/wiki/File:Sprouted_mung_beans.jpg | CC BY-SA 3.0 | 2026-12-28 | no |
+| 78 | `sprouted-matki` | Sprouted Matki | illustration | - | - | - | - | - | - |
+| 79 | `sprouted-chana` | Sprouted Chana | photo | Wikimedia Commons (cropped) | Bhaskaranaidu | https://commons.wikimedia.org/wiki/File:Sanagalu_27.11.13._(67).JPG | CC BY-SA 3.0 | 2026-12-28 | no |
+| 80 | `mixed-sprouts` | Mixed Sprouts | photo | Wikimedia Commons (cropped) | Atelier Joly | https://commons.wikimedia.org/wiki/File:Organic_mixed_beans_shoots.jpg | CC BY-SA 3.0 | 2026-12-28 | no |
 
 ---
 
@@ -107,13 +111,14 @@ replacing a photo run `npm run images:small`; `npm run check:images` reports a m
 
 ## Photos of cooked dishes (`public/dishes/<id>.webp`)
 
-The shelf "What are you cooking today?" shows a photo of the dish, with its vegetables passing by on the lower edge.
-Without a photo, or when it does not load, the card shows the basket with the vegetables instead. So a dish may be
-added without a photo.
+The photo fills the whole card on the shelf "What are you cooking today?", a round bowl in "Healthy Tokri", and the top of
+the dish's window and recipe. Without a photo, or when it does not load, our own basket with the vegetables stands there
+instead. So a dish may be added without a photo.
 
 To add or replace one (a photo taken at home is always the best one):
 
-1. Crop it to 4:3 and save it as WebP, `800x600`, with the id from `src/features/dishes/dishes.ts` as its name.
+1. Crop it to 4:3 and save it as WebP, `800x600`, with the id from `src/features/dishes/dishes.ts` as its name. Close,
+   bright and warm works best. Keep the dish in the middle: the bowl shows a circle, and the card an upright cut.
 2. Name who made it, the licence and the original in `src/features/dishes/dishPhotos.ts`. The app shows it at
    `/photo-credits`. Only free licences: CC0, CC BY, CC BY-SA or public domain.
 3. Run `npm run images:small` for the phone-size copy.

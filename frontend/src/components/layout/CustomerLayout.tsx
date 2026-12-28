@@ -6,11 +6,8 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Logo } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
-import {
-  AssistantButton,
-  AssistantHost,
-  AssistantNavItem,
-} from '@/features/assistant/components/AssistantButton'
+import { AssistantHost } from '@/features/assistant/components/AssistantHost'
+import { ShopTomato } from '@/features/assistant/components/TomatoButton'
 import { ProfilePicture } from '@/features/auth/components/ProfilePicture'
 import { WorkHomeLink } from '@/features/auth/components/WorkHomeLink'
 import { useAuthStore } from '@/features/auth/store'
@@ -19,6 +16,7 @@ import { LegalFooter } from '@/features/legal/components/LegalFooter'
 import { FlyToCart } from '@/features/cart/components/FlyToCart'
 import { useCartStore } from '@/features/cart/store'
 import { cartLink } from '@/features/catalog/useShopPanel'
+import { dockBottom } from '@/lib/dock'
 import { cn } from '@/lib/utils'
 
 interface NavEntry {
@@ -128,7 +126,6 @@ export function CustomerLayout() {
               <RoleSwitcher />
             </div>
             <WorkHomeLink className="hidden md:inline-flex" />
-            <AssistantButton labelFrom="always" className="hidden lg:inline-flex" />
             <ThemeSwitcher />
             <LanguageSwitcher />
             <Link
@@ -158,9 +155,11 @@ export function CustomerLayout() {
       <LegalFooter className="pb-20 group-has-data-cart-bar/page:pb-36 lg:pb-3 lg:max-xl:group-has-data-cart-bar/page:pb-24 xl:group-has-data-cart-bar/page:pb-3" />
       <AssistantHost />
       <FlyToCart />
+      <ShopTomato />
 
       {/* Phone and tablet menu at the bottom of the screen */}
       <nav
+        ref={dockBottom}
         data-testid="customer-mobile-nav"
         aria-label={t('nav.shop')}
         className="bg-card border-border fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
@@ -194,7 +193,6 @@ export function CustomerLayout() {
               </span>
             }
           />
-          <AssistantNavItem />
           <BottomLink {...account} icon={account.icon ?? <User className="size-5" aria-hidden />} />
         </div>
       </nav>

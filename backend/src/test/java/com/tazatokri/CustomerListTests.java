@@ -13,6 +13,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.tazatokri.ai.AiAssistantService;
@@ -133,6 +134,24 @@ class CustomerListTests {
 				assertEquals(v.getNameEn(), nameOf(inShop("2 " + name).vegetableId()), name);
 			}
 		}
+	}
+
+	@ParameterizedTest(name = "{0} is {1}")
+	@CsvSource(delimiter = '|', textBlock = """
+			moong 250 g         | Sprouted Moong
+			पाव किलो मटकी        | Sprouted Matki
+			100 ग्राम काला चना    | Sprouted Chana
+			sprouts 500g        | Mixed Sprouts
+			""")
+	void sproutsAreFoundByEverydayWords(String text, String name) {
+		assertEquals(name, nameOf(inShop(text).vegetableId()));
+	}
+
+	/** The shop sells sprouts, not dry pulses. */
+	@ParameterizedTest
+	@ValueSource(strings = { "moong dal 1 kg", "1 kg chana dal", "मूग डाळ 1 किलो", "चना दाल 500 ग्राम", "1 kg mung daal" })
+	void dalIsNeverTakenForSprouts(String text) {
+		assertNull(inShop(text).vegetableId());
 	}
 
 	/** The rate board beside the list writes these lines: the amount with the app's own unit words, then the name. */

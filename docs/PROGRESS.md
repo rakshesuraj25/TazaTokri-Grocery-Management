@@ -33,6 +33,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 17 | What are you cooking?: dishes that fill the cart, details of every vegetable, price per kilo, a cart that helps | ✅ Done, live |
 | 18 | Open points: new phone number with the shop's code, photos that stay, APMC Pune first, dishes in the empty cart | ✅ Done, live |
 | 19 | Easier every day: cancelled purchases, dish photos, rates inside the list, faster prices and stock, a livelier AI helper | ✅ Done, live |
+| 20 | TazaTokri Chef: recipes and menus with AI, tempting dish cards, the Healthy Tokri with sprouts, a tomato for the AI | ✅ Done, not live yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -467,6 +468,34 @@ Second part (prices and stock made easy, an AI you can see, order journey checke
 After the release, in `main` and not live yet: the *Users* page says in the owner's language why a number cannot be used (it
 now shares the form of the account page, which also keeps the profile picture), and a phone number no longer runs into the
 call button on a PC.
+
+## Phase 20 — TazaTokri Chef ✅ not live yet
+
+The owner's wishes of 28 December 2026. New table `chef_recipes` (`V33`); no price, cash, refund or stock rule changed.
+
+- **TazaTokri Chef** helps a customer cook. Somebody picks one of 42 dishes, says for how many people and how much, and gets
+  the vegetables, what else is needed from the kitchen, the steps, a tip and what to serve with it. *Start cooking* shows one
+  step at a time in big letters, reads it aloud, and its timers ring even when the customer goes on shopping.
+- **Our own recipe book** (`backend/src/main/resources/chef/recipe-book.json`, three languages) is the base. Google's AI writes
+  a recipe again for this family: people, spicy or mild, without onion and garlic, in a hurry. It gets only the dish and
+  these choices, nothing a customer typed and nothing about them (see RULES §3). The server checks the answer and keeps it in
+  `chef_recipes`, so the same wish costs nothing next time. Without the AI, or after 25 seconds, our own recipe is shown.
+- **Dish cards that look tempting:** the photo fills the card, steam rises, and the vegetables hop into the dish. 38 of 42
+  dishes have a photo (free licences, named at `/photo-credits`).
+- **A better dish window:** the vegetables stand in front of the dish and jump in. Every vegetable has − and +, *Do you need
+  these too?* shows photos to tap, and *More vegetables* adds any other one from the shop.
+- **Healthy Tokri:** a corner of its own for sprouts, salads, soups, juices and steamed dishes. Four sprouts are new in the
+  catalog (moong, matki, chana, mixed). Customers see them after the owner adds them and sets price and stock.
+- **The tomato at the bottom right** opens *TazaTokri AI* for the owner and staff, and *TazaTokri Chef* for customers. It
+  stands on top of every bar, gets small while somebody reads, shows the kitchen clock while it runs, and leaves while a bill
+  is open at the counter.
+- **Other scroll signs:** a carrot as the scroll bar of the shop, a tomato or lemon that rolls along under every shelf, big
+  arrows on a PC, and a carrot that points down when a window has more below.
+- **Put right at the counter:** on a PC the button that removes one vegetable from the bill was cut off, and on a small
+  laptop the weight keypad too.
+
+Still without a photo, because no free one fits: `upvas`, `bhogi`, `shepu`, `math`, and raw matki sprouts. Our own basket or
+drawing stands there.
 
 ## Small helps for customers ✅
 

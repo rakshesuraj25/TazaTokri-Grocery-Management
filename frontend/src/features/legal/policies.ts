@@ -9,7 +9,7 @@ interface Section {
 }
 type Policies = Record<PolicyId, Section[]>
 
-export const POLICY_DATE = '27-12-2026'
+export const POLICY_DATE = '28-12-2026'
 
 const en: Policies = {
   privacy: [
@@ -39,13 +39,14 @@ const en: Policies = {
         'Razorpay, when you pay online. We never see or store your card number, UPI PIN or bank password.',
         'The companies that run our website, database and backups for us. Backups are encrypted.',
         'If you turn on order alerts, Google, Apple or your browser’s company passes them to your phone. The text is locked, so they cannot read it.',
-        'Our AI helper is only for the shop. Your name, number, address and orders are not sent to it.',
+        'We never send your name, number, address, cart or orders to an AI.',
+        'When TazaTokri Chef writes a recipe for you, Google’s AI gets only the dish, the size of your family, how you like it (spicy, without onion and garlic, quick) and the language.',
       ],
     },
     {
       title: 'On your phone',
       points: [
-        'The app keeps your login, language, colours and cart on your own phone. Logging out removes the login.',
+        'The app keeps your login, language, colours, cart and how you like to cook on your own phone. Logging out removes the login.',
         'Fonts are loaded from Google, which can see your internet address, as with most websites.',
       ],
     },
@@ -148,13 +149,14 @@ const mr: Policies = {
         'ऑनलाइन पैसे भरताना Razorpay. तुमचा कार्ड नंबर, UPI पिन किंवा बँकेचा पासवर्ड आम्हाला कधीच दिसत नाही.',
         'आमची वेबसाइट, डेटाबेस आणि बॅकअप चालवणाऱ्या कंपन्या. बॅकअप कुलूपबंद (एन्क्रिप्ट) असतात.',
         'ऑर्डरच्या सूचना चालू केल्या तर Google, Apple किंवा तुमच्या ब्राउझरची कंपनी त्या फोनवर पोहोचवते. मजकूर कुलूपबंद असतो, त्यामुळे त्या तो वाचू शकत नाहीत.',
-        'आमचा AI मदतनीस फक्त दुकानासाठी आहे. तुमचे नाव, नंबर, पत्ता आणि ऑर्डर त्याला पाठवत नाही.',
+        'तुमचे नाव, नंबर, पत्ता, कार्ट किंवा ऑर्डर आम्ही कधीही AI ला पाठवत नाही.',
+        'ताजा टोकरी शेफ तुमच्यासाठी रेसिपी लिहितो तेव्हा Google च्या AI ला फक्त पदार्थ, किती जणांसाठी, तुमची आवड (तिखट, कांदा-लसूण नको, घाई) आणि भाषा कळते.',
       ],
     },
     {
       title: 'तुमच्या फोनवर',
       points: [
-        'लॉगिन, भाषा, रंग आणि कार्ट तुमच्याच फोनवर राहतात. लॉग आउट केल्यावर लॉगिन काढले जाते.',
+        'लॉगिन, भाषा, रंग, कार्ट आणि स्वयंपाकाची आवड तुमच्याच फोनवर राहते. लॉग आउट केल्यावर लॉगिन काढले जाते.',
         'अक्षरांचे फॉन्ट Google कडून येतात. बहुतेक वेबसाइटप्रमाणे Google ला तुमचा इंटरनेट पत्ता दिसू शकतो.',
       ],
     },
@@ -257,13 +259,14 @@ const hi: Policies = {
         'ऑनलाइन पैसे देते समय Razorpay। आपका कार्ड नंबर, UPI पिन या बैंक पासवर्ड हमें कभी नहीं दिखता।',
         'हमारी वेबसाइट, डेटाबेस और बैकअप चलाने वाली कंपनियाँ। बैकअप ताले में बंद (एन्क्रिप्ट) रहते हैं।',
         'ऑर्डर की सूचनाएँ चालू करने पर Google, Apple या आपके ब्राउज़र की कंपनी उन्हें फ़ोन तक पहुँचाती है। लिखा हुआ ताले में बंद रहता है, इसलिए वे उसे पढ़ नहीं सकतीं।',
-        'हमारा AI मददगार सिर्फ़ दुकान के लिए है। आपका नाम, नंबर, पता और ऑर्डर उसे नहीं भेजते।',
+        'आपका नाम, नंबर, पता, कार्ट या ऑर्डर हम कभी AI को नहीं भेजते।',
+        'ताज़ा टोकरी शेफ़ आपके लिए रेसिपी लिखता है, तब Google के AI को सिर्फ़ पकवान, कितने लोगों के लिए, आपकी पसंद (तीखा, बिना प्याज़-लहसुन, जल्दी) और भाषा मिलती है।',
       ],
     },
     {
       title: 'आपके फ़ोन पर',
       points: [
-        'लॉगिन, भाषा, रंग और कार्ट आपके ही फ़ोन पर रहते हैं। लॉग आउट करने पर लॉगिन हट जाता है।',
+        'लॉगिन, भाषा, रंग, कार्ट और खाना बनाने की पसंद आपके ही फ़ोन पर रहती है। लॉग आउट करने पर लॉगिन हट जाता है।',
         'अक्षरों के फ़ॉन्ट Google से आते हैं। ज़्यादातर वेबसाइट की तरह Google आपका इंटरनेट पता देख सकता है।',
       ],
     },

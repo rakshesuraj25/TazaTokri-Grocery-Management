@@ -128,6 +128,11 @@ class MandiPriceTests {
 		// Not vegetables we sell: seeds and fruit must stay unmatched.
 		assertNull(MandiPriceService.match("Corriander seed", shop));
 		assertNull(MandiPriceService.match("Banana", shop));
+		// Dry pulses are not our sprouts: their price says nothing about them.
+		List<Vegetable> sprouts = List.of(veg(1, "Sprouted Moong", UnitType.KG), veg(2, "Sprouted Matki", UnitType.KG),
+				veg(3, "Sprouted Chana", UnitType.KG));
+		for (String dry : List.of("Green Gram(Moong)(Whole)", "Moath Dal", "Matki", "Bengal Gram(Gram)(Whole)", "Kala Chana"))
+			assertNull(MandiPriceService.match(dry, sprouts), dry);
 	}
 
 	@Test

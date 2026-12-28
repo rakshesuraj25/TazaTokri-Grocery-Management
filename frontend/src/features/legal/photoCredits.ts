@@ -294,4 +294,25 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
     source: 'https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg',
   },
+  {
+    nameEn: 'Sprouted Moong',
+    author: 'Lucianne',
+    licence: 'CC BY-SA 3.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Sprouted_mung_beans.jpg',
+  },
+  {
+    nameEn: 'Sprouted Chana',
+    author: 'Bhaskaranaidu',
+    licence: 'CC BY-SA 3.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Sanagalu_27.11.13._(67).JPG',
+  },
+  {
+    nameEn: 'Mixed Sprouts',
+    author: 'Atelier Joly',
+    licence: 'CC BY-SA 3.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Organic_mixed_beans_shoots.jpg',
+  },
 ]

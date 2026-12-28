@@ -2196,6 +2196,23 @@
         },
         "type" : "object"
       },
+      "HomeLine" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "item" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "unit" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ImportRequest" : {
         "properties" : {
           "csv" : {
@@ -2675,6 +2692,20 @@
           }
         },
         "required" : [ "markdownPricePerUnit" ],
+        "type" : "object"
+      },
+      "MenuLine" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "why" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "MoneyReceived" : {
@@ -3242,6 +3273,23 @@
           }
         },
         "required" : [ "items" ],
+        "type" : "object"
+      },
+      "Page" : {
+        "properties" : {
+          "chefIsIn" : {
+            "type" : "boolean"
+          },
+          "home" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HomeLine"
+            },
+            "type" : "array"
+          },
+          "recipe" : {
+            "$ref" : "#/components/schemas/Recipe"
+          }
+        },
         "type" : "object"
       },
       "Pair" : {
@@ -4516,6 +4564,32 @@
         },
         "type" : "object"
       },
+      "Recipe" : {
+        "properties" : {
+          "ai" : {
+            "type" : "boolean"
+          },
+          "dish" : {
+            "type" : "string"
+          },
+          "menu" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MenuLine"
+            },
+            "type" : "array"
+          },
+          "steps" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StepLine"
+            },
+            "type" : "array"
+          },
+          "tip" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "RecordSupplierPaymentRequest" : {
         "properties" : {
           "amount" : {
@@ -5490,6 +5564,18 @@
           }
         },
         "required" : [ "active" ],
+        "type" : "object"
+      },
+      "StepLine" : {
+        "properties" : {
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "StockMovementLine" : {
@@ -11622,6 +11708,110 @@
         },
         "tags" : [ "retention-promo-controller" ],
         "x-roles" : "signed in"
+      }
+    },
+    "/api/public/chef/{dish}" : {
+      "get" : {
+        "operationId" : "page",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "dish",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "lang",
+          "required" : false,
+          "schema" : {
+            "default" : "en",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Page"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "chef-controller" ],
+        "x-roles" : "everyone"
+      }
+    },
+    "/api/public/chef/{dish}/for-you" : {
+      "get" : {
+        "operationId" : "forYou",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "dish",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "lang",
+          "required" : false,
+          "schema" : {
+            "default" : "en",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "people",
+          "required" : false,
+          "schema" : {
+            "default" : 4,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "spice",
+          "required" : false,
+          "schema" : {
+            "default" : "MEDIUM",
+            "enum" : [ "MILD", "MEDIUM", "HOT" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "plain",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "quick",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Recipe"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "chef-controller" ],
+        "x-roles" : "everyone"
       }
     },
     "/api/public/combos" : {

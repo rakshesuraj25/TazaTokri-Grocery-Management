@@ -684,6 +684,43 @@ export const VEGETABLE_ILLUSTRATIONS: Readonly<Record<string, VegetableIllustrat
       { d: 'M36 52L38 68M48 49L52 68M74 38L80 56M64 76L74 72M66 86L78 84', opacity: 0.65, strokeWidth: 2.5 },
     ],
   },
+  'sprouted-moong': {
+    slug: 'sprouted-moong',
+    paths: [
+      { d: 'M28 56C18 46 24 28 40 28C54 28 60 44 52 54C44 64 36 64 28 56Z' },
+      { d: 'M70 82C60 72 66 54 82 54C96 54 102 70 94 80C86 90 78 90 70 82Z' },
+      { d: 'M53 50C66 48 72 36 68 24C66 16 56 16 54 24M69 80C56 82 46 92 52 104C56 110 66 108 66 100' },
+      { d: 'M34 40C38 35 44 35 48 40M76 66C80 61 86 61 90 66', opacity: 0.65, strokeWidth: 2.5 },
+    ],
+  },
+  'sprouted-matki': {
+    slug: 'sprouted-matki',
+    paths: [
+      { d: 'M20 40C20 30 44 26 52 34C58 42 50 52 38 52C28 52 20 48 20 40Z' },
+      { d: 'M64 62C64 52 88 48 96 56C102 64 94 74 82 74C72 74 64 70 64 62Z' },
+      { d: 'M26 88C26 78 50 74 58 82C64 90 56 100 44 100C34 100 26 96 26 88Z' },
+      { d: 'M54 38C68 40 76 30 72 20M98 60C108 66 108 78 100 84M60 88C74 92 82 104 76 110' },
+      { d: 'M30 40H42M74 62H86M36 88H48', opacity: 0.65, strokeWidth: 2.5 },
+    ],
+  },
+  'sprouted-chana': {
+    slug: 'sprouted-chana',
+    paths: [
+      { d: 'M46 30C54 22 62 26 62 34C76 40 78 62 64 70C48 78 28 68 28 52C28 40 36 32 46 30Z' },
+      { d: 'M84 70C90 64 98 68 98 74C106 80 106 94 96 100C84 106 70 98 70 86C70 78 76 72 84 70Z' },
+      { d: 'M62 32C74 30 84 20 80 12M72 94C58 92 44 98 46 108' },
+      { d: 'M40 44C46 50 48 58 46 66M80 82C84 86 86 92 84 96', opacity: 0.65, strokeWidth: 2.5 },
+    ],
+  },
+  'mixed-sprouts': {
+    slug: 'mixed-sprouts',
+    paths: [
+      { d: 'M14 62H106C104 88 86 104 60 104C34 104 16 88 14 62Z' },
+      { d: 'M26 62C24 50 36 44 44 50C50 54 50 60 48 62M50 62C48 46 64 40 72 48C78 54 76 60 74 62M76 62C78 52 90 50 94 62' },
+      { d: 'M36 46C32 36 38 26 48 28M62 42C60 30 68 20 78 24M86 52C88 42 96 36 104 40' },
+      { d: 'M30 76C44 82 76 82 90 76', opacity: 0.65, strokeWidth: 2.5 },
+    ],
+  },
 }
 
 export function getVegetableIllustration(slug?: string | null): VegetableIllustrationSpec {

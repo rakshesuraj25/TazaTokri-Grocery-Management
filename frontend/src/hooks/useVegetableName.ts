@@ -85,6 +85,10 @@ const SLUG_TRANSLATIONS: Record<string, { mr: string; hi: string }> = {
   'colocasia-root': { mr: 'अळकुडी', hi: 'अरबी' },
   turnip: { mr: 'सलगम', hi: 'शलजम' },
   'fresh-turmeric': { mr: 'ओली हळद', hi: 'कच्ची हल्दी' },
+  'sprouted-moong': { mr: 'मोड आलेले मूग', hi: 'अंकुरित मूंग' },
+  'sprouted-matki': { mr: 'मोड आलेली मटकी', hi: 'अंकुरित मोठ' },
+  'sprouted-chana': { mr: 'मोड आलेले हरभरे', hi: 'अंकुरित चना' },
+  'mixed-sprouts': { mr: 'मिक्स कडधान्ये', hi: 'मिक्स स्प्राउट्स' },
 }
 
 /** Pure helper: pick the name for a language, falling back to catalog translations then English. */

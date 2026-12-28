@@ -68,6 +68,7 @@ const EXPECTED_SLUGS = [
   'lettuce',
   'long-beans',
   'mint',
+  'mixed-sprouts',
   'mustard-leaves',
   'okra',
   'onion',
@@ -91,6 +92,9 @@ const EXPECTED_SLUGS = [
   'spiny-gourd',
   'sponge-gourd',
   'spring-onion',
+  'sprouted-chana',
+  'sprouted-matki',
+  'sprouted-moong',
   'sweet-corn',
   'sweet-potato',
   'tomato',
@@ -100,9 +104,9 @@ const EXPECTED_SLUGS = [
   'zucchini',
 ]
 
-describe('default 76-vegetable catalog & self-hosted slug image system', () => {
-  it('vegetableSlug returns the exact 76 expected slugs for all 76 display names', () => {
-    expect(EXPECTED_VEGETABLE_DISPLAY_NAMES).toHaveLength(76)
+describe('default 80-vegetable catalog & self-hosted slug image system', () => {
+  it('vegetableSlug returns the exact 80 expected slugs for all 80 display names', () => {
+    expect(EXPECTED_VEGETABLE_DISPLAY_NAMES).toHaveLength(80)
     const computedSlugs = EXPECTED_VEGETABLE_DISPLAY_NAMES.map((name) => vegetableSlug(name))
     expect(computedSlugs).toEqual(EXPECTED_SLUGS)
 
@@ -127,13 +131,13 @@ describe('default 76-vegetable catalog & self-hosted slug image system', () => {
     ).toBe('https://cdn.tazatokri.in/photos/tomato.jpg')
   })
 
-  it('defines all 76 vegetables across the 3 categories with trilingual names, valid conversion values, single default unit, and zero bundled prices', () => {
+  it('defines all 80 vegetables across the 3 categories with trilingual names, valid conversion values, single default unit, and zero bundled prices', () => {
     expect(DEFAULT_CATALOG_CATEGORIES).toEqual([
       'Leafy Greens',
       'Everyday Vegetables',
       'Roots & Tubers',
     ])
-    expect(DEFAULT_CATALOG_VEGETABLES).toHaveLength(76)
+    expect(DEFAULT_CATALOG_VEGETABLES).toHaveLength(80)
 
     const leafy = DEFAULT_CATALOG_VEGETABLES.filter((v) => v.categoryName === 'Leafy Greens')
     const everyday = DEFAULT_CATALOG_VEGETABLES.filter(
@@ -142,7 +146,7 @@ describe('default 76-vegetable catalog & self-hosted slug image system', () => {
     const roots = DEFAULT_CATALOG_VEGETABLES.filter((v) => v.categoryName === 'Roots & Tubers')
 
     expect(leafy).toHaveLength(16)
-    expect(everyday).toHaveLength(46)
+    expect(everyday).toHaveLength(50)
     expect(roots).toHaveLength(14)
 
     const namesSeen = new Set<string>()
@@ -184,7 +188,7 @@ describe('default 76-vegetable catalog & self-hosted slug image system', () => {
       slugUrlsSeen.add(resolvedUrl)
     }
 
-    expect(slugUrlsSeen.size).toBe(76)
+    expect(slugUrlsSeen.size).toBe(80)
 
     const byName = new Map(DEFAULT_CATALOG_VEGETABLES.map((v) => [v.nameEn, v]))
     // Names already used on the live shop, so the import finds them instead of adding them twice
@@ -214,13 +218,13 @@ describe('default 76-vegetable catalog & self-hosted slug image system', () => {
           vegetablesReused: 6,
           vegetablesUpdated: 0,
           pricesCreated: 0,
-          totalVegetables: 76,
+          totalVegetables: 80,
         })
       }),
     )
 
     const summary = await seedDefaultCatalog()
-    expect(summary.totalVegetables).toBe(76)
+    expect(summary.totalVegetables).toBe(80)
     expect(summary.vegetablesAdded).toBe(30)
     expect(summary.vegetablesReused).toBe(6)
     expect(summary.pricesCreated).toBe(0)

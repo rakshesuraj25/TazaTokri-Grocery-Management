@@ -51,6 +51,10 @@ class VegetableSearchTests {
 			बंद गोभी          | Cabbage
 			श्रावण घेवडा       | French Beans
 			green chillies  | Green Chilli (Mirchi)
+			moong           | Sprouted Moong
+			मटकी             | Sprouted Matki
+			sprouts         | Mixed Sprouts; Sprouted Chana; Sprouted Matki; Sprouted Moong
+			math            | Amaranth (Math)
 			""")
 	void findsWhatWasMeant(String written, String names) {
 		assertEquals(new TreeSet<>(List.of(names.split("; "))), found(written, SHOP));
