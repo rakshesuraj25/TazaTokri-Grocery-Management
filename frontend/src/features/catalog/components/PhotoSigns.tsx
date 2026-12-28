@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Leaf, TrendingDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { isCheaperNow } from '../shopHelpers'
+import { cheaperPercent, isCheaperNow } from '../shopHelpers'
 import type { PublicVegetable } from '../types'
 
 const SIGN = 'flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-xs'
@@ -10,6 +10,7 @@ const SIGN = 'flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semi
 export function PhotoSigns({ vegetable }: { vegetable: PublicVegetable }) {
   const { t } = useTranslation()
   const cheaper = isCheaperNow(vegetable)
+  const percent = cheaperPercent(vegetable)
   if (!cheaper && !vegetable.arrivedToday) return null
   return (
     <span className="absolute right-2 bottom-2 flex flex-col items-end gap-1">
@@ -17,7 +18,7 @@ export function PhotoSigns({ vegetable }: { vegetable: PublicVegetable }) {
         // Strong yellow like a price tag; dark letters in both themes.
         <span className={cn(SIGN, 'bg-turmeric text-turmeric-foreground dark:text-turmeric-light')}>
           <TrendingDown className="size-3" aria-hidden />
-          {t('shop.cheaperNow')}
+          {percent > 0 ? t('shop.cheaperBy', { percent }) : t('shop.cheaperNow')}
         </span>
       )}
       {vegetable.arrivedToday && (

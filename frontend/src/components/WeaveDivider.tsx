@@ -27,7 +27,7 @@ export function WeaveDivider({ variant = 'subtle', className }: WeaveDividerProp
         viewBox="0 0 64 12"
         className={cn(
           'h-3 w-16 shrink-0',
-          isChalk ? 'text-amber-300/65' : 'text-soil/45',
+          isChalk ? 'text-amber-300/65' : 'text-gold',
         )}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { catalogKeys } from '@/features/catalog/hooks'
 import type { BaseUnit } from '@/features/catalog/types'
 import { inventoryKeys } from '@/features/inventory/hooks'
 import { api } from '@/lib/api'
@@ -68,6 +69,7 @@ export function useCountStock() {
   return useMutation({
     mutationFn: stockCountApi.count,
     onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: catalogKeys.all })
       void qc.invalidateQueries({ queryKey: keys.all })
       void qc.invalidateQueries({ queryKey: inventoryKeys.all })
     },
@@ -79,6 +81,7 @@ export function useDecideCount() {
   return useMutation({
     mutationFn: stockCountApi.decide,
     onSettled: () => {
+      void qc.invalidateQueries({ queryKey: catalogKeys.all })
       void qc.invalidateQueries({ queryKey: keys.all })
       void qc.invalidateQueries({ queryKey: inventoryKeys.all })
     },

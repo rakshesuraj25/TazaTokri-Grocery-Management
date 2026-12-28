@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
-import { Save } from 'lucide-react'
+import { Package, Save } from 'lucide-react'
 import { toast } from 'sonner'
 import { AiMark } from '@/components/AiMark'
 import { FormMessage } from '@/components/FormMessage'
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import type { AssistantPriceLine } from '@/features/assistant/types'
 import { assistantErrorText } from '@/features/assistant/errorText'
 import type { StaffCatalogItem } from '@/features/catalog/types'
+import { useRecordAdjustment } from '@/features/inventory/hooks'
 import {
   dailyPricesApi,
   useApplyDailyPrices,
@@ -16,10 +17,11 @@ import {
   useDailyPricesAction,
   type DailyPrices,
 } from '@/features/pricing/dailyPrices'
+import { useCountStock } from '@/features/stock-count/api'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { formatQtyWithUnit, translateUnit } from '@/lib/i18nFormatters'
-import { dec, formatPrice, toApiMoney } from '@/lib/money'
+import { dec, formatPrice, toApiMoney, toApiQty } from '@/lib/money'
 import type { Reading } from '../reader'
 import { useDraft, without, type Draft } from '../useDraft'
 import { useEntryText } from '../useEntryText'
@@ -30,7 +32,10 @@ import { EntryLayout, OtherWays, SavedNote } from './EntryLayout'
 import { NumberPad, type PadChip } from './NumberPad'
 
 interface NewPrice {
+  /** Empty: the price stays, only the stock is set right. */
   price: string
+  /** What is in the shop now, when that is not what the app says. */
+  stock?: string
   /** The words as they were said, when they should be looked at once more. */
   check?: string
   /** Taken from the suggestions as it was. The price history says so. */
@@ -45,13 +50,27 @@ export interface PriceEntryState {
   prices?: AssistantPriceLine[]
 }
 
+/** New prices on top of what is filled in. A stock that was set right stays. */
+function withPrices(now: Draft<NewPrice>, prices: Draft<NewPrice>): Draft<NewPrice> {
+  const next = { ...now }
+  for (const [id, one] of Object.entries(prices))
+    next[Number(id)] = { stock: now[Number(id)]?.stock, ...one }
+  return next
+}
+
 function fromAssistant(lines: AssistantPriceLine[]): Draft<NewPrice> {
   return Object.fromEntries(
     lines.map((line) => [line.vegetableId, { price: dec(line.price).toString() }]),
   )
 }
 
-/** Owner: new selling prices for many vegetables at once. */
+function fromReading({ entries }: Reading): Draft<NewPrice> {
+  return Object.fromEntries(
+    entries.flatMap(({ id, price, check }) => (price ? [[id, { price, check }]] : [])),
+  )
+}
+
+/** Owner: new selling prices for many vegetables at once, and on the same tap what is really in the shop. */
 export function PriceEntry({
   vegetables,
   only,
@@ -66,9 +85,19 @@ export function PriceEntry({
   const { name } = useVegetableName()
   const [draft, change] = useDraft<NewPrice>('prices')
   const [picked, setPicked] = useState<{ id: number; order: number[] } | null>(null)
-  const [saved, setSaved] = useState<{ count: number; before: Record<number, string> } | null>(null)
+  const [saved, setSaved] = useState<{
+    /** Vegetables with a new price. */
+    prices: number
+    before: Record<number, string>
+    /** How much was added or taken off, by vegetable. */
+    stock: Record<number, string>
+  } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
+  const [isUndoing, setIsUndoing] = useState(false)
   const apply = useApplyDailyPrices()
-  const undo = useApplyDailyPrices()
+  const count = useCountStock()
+  const adjust = useRecordAdjustment()
   const daily = useDailyPrices()
   const askAi = useDailyPricesAction(dailyPricesApi.askAi)
 
@@ -83,27 +112,21 @@ export function PriceEntry({
   const [taken, setTaken] = useState<AssistantPriceLine[] | undefined>(undefined)
   if (handed && handed !== taken) {
     setTaken(handed)
-    change((now) => ({ ...now, ...fromAssistant(handed) }))
+    change((now) => withPrices(now, fromAssistant(handed)))
   }
 
-  const fill = (reading: Reading) =>
-    change((now) => {
-      const next = { ...now }
-      for (const { id, price, check } of reading.entries) if (price) next[id] = { price, check }
-      return next
-    })
+  const fill = (reading: Reading) => change((now) => withPrices(now, fromReading(reading)))
   const entry = useEntryText('prices', vegetables, fill, (answer) => {
     if (!answer.prices?.length) return false
-    change((now) => ({ ...now, ...fromAssistant(answer.prices!) }))
+    change((now) => withPrices(now, fromAssistant(answer.prices!)))
     return true
   })
 
   /** Saved with the rest, also when somebody forgets to press "Fill in". */
-  const values: Draft<NewPrice> = useMemo(() => {
-    const all = { ...draft }
-    for (const { id, price, check } of entry.reading.entries) if (price) all[id] = { price, check }
-    return all
-  }, [draft, entry.reading])
+  const values: Draft<NewPrice> = useMemo(
+    () => withPrices(draft, fromReading(entry.reading)),
+    [draft, entry.reading],
+  )
 
   const now = (id: number) => {
     const price = byId.get(id)?.pricePerUnit
@@ -115,23 +138,31 @@ export function PriceEntry({
     if (!price || !byId.has(id) || !dec(price).gt(0)) return false
     return !now(id)?.eq(dec(price))
   }
+  const hasNewStock = (id: number) => {
+    const stock = values[id]?.stock
+    const vegetable = byId.get(id)
+    return Boolean(stock && vegetable && !dec(stock).eq(vegetable.stock))
+  }
+  const amount = (vegetable: StaffCatalogItem, stock: string | number = vegetable.stock) =>
+    formatQtyWithUnit(stock, vegetable.baseUnit, t, 1)
 
   const rows: CheckRow[] = vegetables
-    .filter((vegetable) => isNew(Number(vegetable.id)))
+    .filter(({ id }) => isNew(Number(id)) || hasNewStock(Number(id)))
     .map((vegetable) => {
       const id = Number(vegetable.id)
-      const { price, check } = values[id]
+      const { price, check, stock } = values[id]
+      const hasNewPrice = isNew(id)
       const before = now(id)
       const hint = hints.get(id)
       const warnings: string[] = []
-      if (check) warnings.push(t('quickEntry.youSaid', { words: check }))
-      if (hint && dec(price).lt(hint.cost))
+      if (hasNewPrice && check) warnings.push(t('quickEntry.youSaid', { words: check }))
+      if (hasNewPrice && hint && dec(price).lt(hint.cost))
         warnings.push(
           t(hint.basis === 'PURCHASE' ? 'quickEntry.belowPaid' : 'quickEntry.belowMarket', {
             price: formatPrice(hint.cost),
           }),
         )
-      if (before) {
+      if (hasNewPrice && before) {
         const percent = dec(price).minus(before).div(before).times(100).round().toNumber()
         if (Math.abs(percent) >= BIG_CHANGE_PERCENT)
           warnings.push(
@@ -145,54 +176,93 @@ export function PriceEntry({
         warnings,
         value: (
           <>
-            {before && <s className="text-muted-foreground mr-1.5">{formatPrice(before)}</s>}
-            <b className="text-primary">{formatPrice(price)}</b>
+            {hasNewPrice && (
+              <span className="block text-right">
+                {before && <s className="text-muted-foreground mr-1.5">{formatPrice(before)}</s>}
+                <b className="text-primary">{formatPrice(price)}</b>
+              </span>
+            )}
+            {hasNewStock(id) && (
+              <span className="block text-right">
+                <s className="text-muted-foreground mr-1.5">{amount(vegetable)}</s>
+                <b className="text-primary">{amount(vegetable, stock)}</b>
+              </span>
+            )}
           </>
         ),
       }
     })
 
-  const save = () => {
-    const prices = rows.map(({ vegetable }) => {
-      const id = Number(vegetable.id)
-      return {
-        vegetableId: id,
-        price: toApiMoney(values[id].price),
-        byHand: !values[id].suggested,
+  const newPrices = rows.filter(({ vegetable }) => isNew(Number(vegetable.id))).length
+  const newStocks = rows.filter(({ vegetable }) => hasNewStock(Number(vegetable.id))).length
+
+  /**
+   * The prices go together, then every stock as a count of its own. What is saved leaves the list at once, so after a
+   * lost connection a second press only saves the rest.
+   */
+  const save = async () => {
+    const ids = rows.map(({ vegetable }) => Number(vegetable.id))
+    const prices = ids.filter(isNew).map((id) => ({
+      vegetableId: id,
+      price: toApiMoney(values[id].price),
+      byHand: !values[id].suggested,
+    }))
+    const stocks = ids.filter(hasNewStock).map((id) => ({ id, stock: values[id].stock! }))
+    const before: Record<number, string> = {}
+    for (const { vegetableId } of prices) {
+      const price = now(vegetableId)
+      if (price) before[vegetableId] = toApiMoney(price)
+    }
+    const done = { prices: 0, before, stock: {} as Record<number, string> }
+    setError(null)
+    setIsSaving(true)
+    try {
+      if (prices.length > 0) await apply.mutateAsync(prices)
+      done.prices = prices.length
+      entry.change('')
+      change(() => Object.fromEntries(stocks.map(({ id, stock }) => [id, { price: '', stock }])))
+      for (const { id, stock } of stocks) {
+        const counted = await count.mutateAsync({ vegetableId: id, counted: toApiQty(stock) })
+        done.stock[id] = toApiQty(counted.difference)
+        change((current) => without(current, [id]))
       }
-    })
-    const before = Object.fromEntries(
-      prices.flatMap(({ vegetableId }) => {
-        const price = now(vegetableId)
-        return price ? [[vegetableId, toApiMoney(price)]] : []
-      }),
-    )
-    apply.mutate(prices, {
-      onSuccess: () => {
-        setSaved({ count: prices.length, before })
-        change(() => ({}))
-        entry.change('')
-        window.scrollTo({ top: 0 })
-      },
-    })
+    } catch (failure) {
+      setError(toApiError(failure).message)
+    }
+    setIsSaving(false)
+    if (done.prices > 0 || Object.keys(done.stock).length > 0) {
+      setSaved(done)
+      window.scrollTo({ top: 0 })
+    }
   }
 
-  const takeBack = () => {
+  const takeBack = async () => {
     if (!saved) return
-    undo.mutate(
-      Object.entries(saved.before).map(([id, price]) => ({
-        vegetableId: Number(id),
-        price,
-        byHand: true,
-      })),
-      {
-        onSuccess: () => {
-          toast.success(t('quickEntry.prices.undone'))
-          setSaved(null)
-        },
-        onError: (error) => toast.error(toApiError(error).message),
-      },
-    )
+    setIsUndoing(true)
+    try {
+      const prices = Object.entries(saved.before)
+      if (prices.length > 0)
+        await apply.mutateAsync(
+          prices.map(([id, price]) => ({ vegetableId: Number(id), price, byHand: true })),
+        )
+      let left = { ...saved, prices: 0, before: {} }
+      // The difference goes back, not the earlier number: what was sold in between stays sold.
+      for (const [id, difference] of Object.entries(saved.stock)) {
+        if (!dec(difference).isZero())
+          await adjust.mutateAsync({
+            vegetableId: id,
+            quantity: toApiQty(dec(difference).negated()),
+            note: 'Undo of a stock correction',
+          })
+        left = { ...left, stock: without(left.stock, [Number(id)]) }
+        setSaved(left)
+      }
+      toast.success(t('quickEntry.prices.undone'))
+      setSaved(null)
+    } catch (failure) {
+      toast.error(toApiError(failure).message)
+    }
+    setIsUndoing(false)
   }
 
   const suggest = (data: DailyPrices | undefined) =>
@@ -200,7 +270,11 @@ export function PriceEntry({
       const next = { ...current }
       for (const line of data?.lines ?? []) {
         if (only && !only.has(line.vegetableId)) continue
-        next[line.vegetableId] = { price: dec(line.suggested).toString(), suggested: true }
+        next[line.vegetableId] = {
+          stock: current[line.vegetableId]?.stock,
+          price: dec(line.suggested).toString(),
+          suggested: true,
+        }
       }
       return next
     })
@@ -218,6 +292,12 @@ export function PriceEntry({
   const canSuggest = (daily.data?.lines ?? []).some(
     (line) => byId.has(line.vegetableId) && !now(line.vegetableId)?.eq(line.suggested),
   )
+
+  const put = (id: number, value: Partial<NewPrice>) =>
+    change((current) => {
+      const next = { ...(current[id] ?? { price: '' }), ...value }
+      return next.price || next.stock ? { ...current, [id]: next } : without(current, [id])
+    })
 
   const shown = entry.found ?? (only ? vegetables.filter((v) => only.has(Number(v.id))) : null)
   const veg = picked ? (byId.get(picked.id) ?? null) : null
@@ -249,9 +329,19 @@ export function PriceEntry({
       saved={
         saved && (
           <SavedNote
-            title={t('quickEntry.prices.saved', { count: saved.count })}
-            onUndo={Object.keys(saved.before).length > 0 ? takeBack : undefined}
-            isUndoing={undo.isPending}
+            title={[
+              saved.prices > 0 && t('quickEntry.prices.saved', { count: saved.prices }),
+              Object.keys(saved.stock).length > 0 &&
+                t('quickEntry.prices.stockSaved', { count: Object.keys(saved.stock).length }),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            onUndo={
+              Object.keys(saved.before).length + Object.keys(saved.stock).length > 0
+                ? () => void takeBack()
+                : undefined
+            }
+            isUndoing={isUndoing}
             next={[
               { to: '/staff/price-poster', label: t('nav.pricePoster') },
               { to: '/display/prices', label: t('staff.sidebar.priceBoard') },
@@ -306,18 +396,29 @@ export function PriceEntry({
             const id = Number(vegetable.id)
             const before = now(id)
             const isFilled = isNew(id)
+            const stock = amount(vegetable, hasNewStock(id) ? values[id].stock : undefined)
             const price = isFilled ? formatPrice(values[id].price) : before && formatPrice(before)
             return {
               tag: price ?? '?',
-              isNew: isFilled,
-              line: isFilled
-                ? before
-                  ? t('quickEntry.prices.was', { price: formatPrice(before) })
-                  : t('quickEntry.isNew')
-                : `/${translateUnit(vegetable.baseUnit, t)}`,
-              label: isFilled
-                ? t('quickEntry.prices.newPrice', { price })
-                : (price ?? t('quickEntry.prices.none')),
+              isNew: isFilled || hasNewStock(id),
+              line: (
+                <>
+                  {isFilled
+                    ? before
+                      ? t('quickEntry.prices.was', { price: formatPrice(before) })
+                      : t('quickEntry.isNew')
+                    : `/${translateUnit(vegetable.baseUnit, t)}`}
+                  <span className="flex items-start gap-1">
+                    <Package className="mt-px size-3 shrink-0" aria-hidden />
+                    {stock}
+                  </span>
+                </>
+              ),
+              label: `${
+                isFilled
+                  ? t('quickEntry.prices.newPrice', { price })
+                  : (price ?? t('quickEntry.prices.none'))
+              }, ${t(hasNewStock(id) ? 'quickEntry.prices.newStock' : 'quickEntry.inStock', { amount: stock })}`,
             }
           }}
         />
@@ -328,7 +429,18 @@ export function PriceEntry({
             title={t('quickEntry.prices.check')}
             rows={rows}
             empty={t('quickEntry.prices.empty')}
-            summary={t('quickEntry.prices.count', { count: rows.length })}
+            summary={
+              <>
+                {newPrices > 0 && (
+                  <span className="block">{t('quickEntry.prices.count', { count: newPrices })}</span>
+                )}
+                {newStocks > 0 && (
+                  <span className="block">
+                    {t('quickEntry.prices.stockCount', { count: newStocks })}
+                  </span>
+                )}
+              </>
+            }
             onOpen={(id) => setPicked({ id, order: rows.map((row) => Number(row.vegetable.id)) })}
             onRemove={(id) => {
               change((current) => without(current, [id]))
@@ -340,19 +452,19 @@ export function PriceEntry({
             }}
             footer={
               <div className="space-y-2">
-                {apply.isError && (
-                  <FormMessage tone="error">{toApiError(apply.error).message}</FormMessage>
-                )}
+                {error && <FormMessage tone="error">{error}</FormMessage>}
                 <Button
                   type="button"
                   size="lg"
                   className="w-full"
-                  loading={apply.isPending}
-                  onClick={save}
+                  loading={isSaving}
+                  onClick={() => void save()}
                   data-testid="entry-save"
                 >
-                  {!apply.isPending && <Save aria-hidden />}
-                  {t('quickEntry.prices.save', { count: rows.length })}
+                  {!isSaving && <Save aria-hidden />}
+                  {t(newStocks > 0 ? 'quickEntry.prices.saveAll' : 'quickEntry.prices.save', {
+                    count: newPrices + newStocks,
+                  })}
                 </Button>
                 <p className="text-muted-foreground text-center text-xs">
                   {t('quickEntry.prices.saveHint')}
@@ -370,13 +482,11 @@ export function PriceEntry({
                     : t('quickEntry.prices.none')}
                   {hint &&
                     ` · ${t(hint.basis === 'PURCHASE' ? 'quickEntry.prices.paid' : 'quickEntry.prices.market', { price: formatPrice(hint.cost) })}`}
-                  {dec(veg.stock).gt(0) &&
-                    ` · ${t('quickEntry.inStock', { amount: formatQtyWithUnit(veg.stock, veg.baseUnit, t, 1) })}`}
                 </>
               )
             }
             fields={
-              picked
+              picked && veg
                 ? [
                     {
                       key: 'price',
@@ -388,13 +498,28 @@ export function PriceEntry({
                       places: 2,
                       chips,
                     },
+                    {
+                      key: 'stock',
+                      label: t('quickEntry.prices.stockField'),
+                      value: values[picked.id]?.stock ?? '',
+                      now: dec(veg.stock).toString(),
+                      after: ` ${unit}`,
+                      places: veg.baseUnit === 'KG' ? 3 : 0,
+                      chips: [
+                        { value: '0', label: t('quickEntry.prices.soldOut') },
+                        ...[-1, 1, 5, 10].map((by) => ({ by, label: by > 0 ? `+${by}` : '−1' })),
+                      ],
+                    },
                   ]
                 : []
             }
-            onChange={(_key, price) =>
+            onChange={(key, value) =>
               picked &&
-              change((current) =>
-                price ? { ...current, [picked.id]: { price } } : without(current, [picked.id]),
+              put(
+                picked.id,
+                key === 'stock'
+                  ? { stock: value || undefined }
+                  : { price: value, check: undefined, suggested: undefined },
               )
             }
             onRemove={

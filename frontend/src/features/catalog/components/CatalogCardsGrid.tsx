@@ -41,7 +41,7 @@ export function CatalogCardsGrid({
   const { name, subtitle } = useVegetableName()
 
   return (
-    <CardGrid min="18.5rem">
+    <CardGrid min="15.5rem" className="sm:gap-4">
       {items.map((veg) => {
         const staffItem = staffByVegId.get(String(veg.id))
         const pricePerUnit = staffItem?.pricePerUnit ?? null
@@ -58,13 +58,14 @@ export function CatalogCardsGrid({
         })
 
         return (
-          // The five rows of a card share their height with the cards beside it, so prices, stock bars and
-          // switches stand on one line across the page however long a name is.
+          // Phone: the photo beside the words. Wider: like a page of a printed catalog, with the photo on top. There the
+          // five rows of a card share their height with the cards beside it, so prices, stock bars and switches stand
+          // on one line across the page however long a name is.
           <Card
             key={veg.id}
-            className="row-span-5 grid grid-rows-subgrid gap-y-2.5 p-3.5 transition-colors"
+            className="hover:border-gold/70 group grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 overflow-hidden p-3 transition-colors sm:row-span-5 sm:grid-cols-1 sm:grid-rows-subgrid sm:p-0 sm:pb-3.5"
           >
-            <div className="flex items-start gap-3">
+            <div className="relative self-start max-sm:row-span-2 sm:self-auto">
               <VegetableImage
                 nameEn={veg.nameEn}
                 nameMr={veg.nameMr}
@@ -72,47 +73,50 @@ export function CatalogCardsGrid({
                 imageUrl={veg.imageUrl ?? staffItem?.imageUrl}
                 category={veg.categoryName}
                 alt={name(veg)}
-                size="lg"
-                className="!size-20 rounded-xl"
+                size="card"
+                className="sm:!aspect-[4/3] sm:!rounded-none sm:!border-0"
               />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-1">
-                  <h2 className="font-display line-clamp-2 min-w-0 text-base leading-snug font-bold break-words">
-                    {name(veg)}
-                  </h2>
-                  <Button
-                    asChild
-                    variant="ghost"
-                    size="icon"
-                    className="text-muted-foreground -mt-2 -mr-2 size-9 shrink-0 pointer-coarse:size-11"
-                  >
-                    <Link
-                      to={`/staff/catalog/${veg.id}`}
-                      aria-label={`${t('common.edit')} ${veg.nameEn}`}
-                    >
-                      <Pencil aria-hidden />
-                    </Link>
-                  </Button>
-                </div>
+              <span
+                aria-hidden
+                className="ring-gold/45 pointer-events-none absolute inset-1.5 rounded-lg ring-1 ring-inset max-sm:hidden"
+              />
+              <p className="bg-card/95 text-foreground absolute bottom-3 left-0 flex items-center gap-1.5 rounded-r-full py-1 pr-3 pl-2.5 text-xs font-semibold shadow-sm max-sm:hidden">
+                <CategoryDot category={veg.categoryName} />
+                {translateCategory(veg.categoryName, t)}
+              </p>
+            </div>
+
+            <div className="flex min-w-0 items-start justify-between gap-1 sm:px-3">
+              <div className="min-w-0">
+                <h2 className="font-organic line-clamp-2 text-lg leading-tight font-semibold break-words">
+                  {name(veg)}
+                </h2>
                 {subtitle(veg) && (
                   <p className="text-muted-foreground line-clamp-1 text-xs break-words">
                     {subtitle(veg)}
                   </p>
                 )}
-                <p className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'size-2 shrink-0 rounded-full',
-                      getCategoryTheme(veg.categoryName).barClass,
-                    )}
-                  />
+                <p className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs sm:hidden">
+                  <CategoryDot category={veg.categoryName} />
                   {translateCategory(veg.categoryName, t)}
                 </p>
               </div>
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground -mt-1.5 -mr-2 size-9 shrink-0 pointer-coarse:size-11"
+              >
+                <Link
+                  to={`/staff/catalog/${veg.id}`}
+                  aria-label={`${t('common.edit')} ${veg.nameEn}`}
+                >
+                  <Pencil aria-hidden />
+                </Link>
+              </Button>
             </div>
 
-            <div className="bg-surface-subtle flex flex-wrap items-center justify-between gap-x-3 rounded-lg px-2.5 py-1.5">
+            <div className="border-gold/40 flex flex-wrap items-center justify-between gap-x-3 border-y border-dashed py-1.5 max-sm:self-end sm:mx-3">
               <PriceLine
                 name={name(veg)}
                 price={pricePerUnit}
@@ -143,16 +147,17 @@ export function CatalogCardsGrid({
               </p>
             </div>
 
-            <StockMeter
-              quantity={stock}
-              unitLabel={unitLabel}
-              lowThreshold={getLowStockThreshold(veg.baseUnit)}
-            />
+            <div className="space-y-2.5 max-sm:col-span-2 sm:px-3">
+              <StockMeter
+                quantity={stock}
+                unitLabel={unitLabel}
+                lowThreshold={getLowStockThreshold(veg.baseUnit)}
+              />
+              <VisibilityStatusBlock visibility={visibility} />
+            </div>
 
-            <VisibilityStatusBlock visibility={visibility} />
-
-            <div className="border-border/70 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3 text-xs">
-              <label className="flex items-center gap-2 font-medium pointer-coarse:min-h-11">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 text-xs max-sm:col-span-2 sm:px-3">
+              <label className="flex items-center gap-1.5 font-medium pointer-coarse:min-h-11">
                 <Switch
                   checked={veg.available}
                   onCheckedChange={(v) => onToggleAvail(veg.id, v)}
@@ -161,7 +166,7 @@ export function CatalogCardsGrid({
                 {t('staff.catalog.availableToggle')}
               </label>
               {isOwner && (
-                <label className="flex items-center gap-2 font-medium pointer-coarse:min-h-11">
+                <label className="flex items-center gap-1.5 font-medium pointer-coarse:min-h-11">
                   <Switch
                     checked={veg.active}
                     onCheckedChange={(v) => onToggleActive(veg.id, v)}
@@ -175,5 +180,14 @@ export function CatalogCardsGrid({
         )
       })}
     </CardGrid>
+  )
+}
+
+function CategoryDot({ category }: { category: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn('size-2 shrink-0 rounded-full', getCategoryTheme(category).barClass)}
+    />
   )
 }
