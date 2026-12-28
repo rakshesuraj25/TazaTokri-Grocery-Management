@@ -4,8 +4,8 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 28 December 2026
-**Live:** `qa-tidb` at `37b894f` (release PR #88, 28 December 2026). Everything up to phase 19 is live.
-**Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V32` live (`V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
+**Live:** `qa-tidb` at `023a834` (release PR #91, 28 December 2026, 18:05). Everything up to phase 20 is live.
+**Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V33` live (`V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -33,7 +33,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 17 | What are you cooking?: dishes that fill the cart, details of every vegetable, price per kilo, a cart that helps | ✅ Done, live |
 | 18 | Open points: new phone number with the shop's code, photos that stay, APMC Pune first, dishes in the empty cart | ✅ Done, live |
 | 19 | Easier every day: cancelled purchases, dish photos, rates inside the list, faster prices and stock, a livelier AI helper | ✅ Done, live |
-| 20 | TazaTokri Chef: recipes and menus with AI, tempting dish cards, the Healthy Tokri with sprouts, a tomato for the AI | ✅ Done, not live yet |
+| 20 | TazaTokri Chef: recipes and menus with AI, tempting dish cards, the Healthy Tokri with sprouts, a tomato for the AI | ✅ Live |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -465,11 +465,11 @@ Second part (prices and stock made easy, an AI you can see, order journey checke
   delivery (*Turn on alerts* in their profile); cancelled counter bills are not counted as bills; "slow movers" leaves out what
   arrived today.
 
-After the release, in `main` and not live yet: the *Users* page says in the owner's language why a number cannot be used (it
+Went live with phase 20: the *Users* page says in the owner's language why a number cannot be used (it
 now shares the form of the account page, which also keeps the profile picture), and a phone number no longer runs into the
 call button on a PC.
 
-## Phase 20 — TazaTokri Chef ✅ not live yet
+## Phase 20 — TazaTokri Chef ✅ live
 
 The owner's wishes of 28 December 2026. New table `chef_recipes` (`V33`); no price, cash, refund or stock rule changed.
 
@@ -494,6 +494,12 @@ The owner's wishes of 28 December 2026. New table `chef_recipes` (`V33`); no pri
 - **Put right at the counter:** on a PC the button that removes one vegetable from the bill was cut off, and on a small
   laptop the weight keypad too.
 
+Seen on the live app after the release: Google wrote good recipes in all three languages within 5 to 9 seconds. When its free
+service was too busy, customers got our own recipe after 25 seconds, as planned.
+
+In `main` and not live yet: the Chef's window waits for the vegetables before it says what cannot be cooked today, and a word
+that Google broke (two vowel signs in a row, "पोिी") is never shown, also not from a recipe that was kept before.
+
 Still without a photo, because no free one fits: `upvas`, `bhogi`, `shepu`, `math`, and raw matki sprouts. Our own basket or
 drawing stands there.
 
@@ -514,6 +520,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #91 | `023a834` | Phase 20: TazaTokri Chef, tempting dish cards and dish window, Healthy Tokri with sprouts, a tomato for the AI, other scroll signs (#90); Users page in the owner's language (#89); `V33` |
 | #88 | `37b894f` | Phase 19: prices and stock by voice, typing, tapping or AI, the talking vegetable, order pages that follow by themselves, rider alerts (#87); cancelled purchases left out of prices and reports, dish photos, today's rates in the shopping list (#86); no database change |
 | #84 | `362c750` | Phase 18: new phone number without SMS, photos kept in the database, APMC Pune first, dishes in the empty cart (#83), unused website code removed (#76); `V32` |
 | #82 | `8b01a87` | Phase 17: dishes that fill the cart, vegetable details, price per kilo, a cart that helps, links with a picture (#81); no database change |
