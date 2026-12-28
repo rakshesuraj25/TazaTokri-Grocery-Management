@@ -443,6 +443,27 @@ No price, cash, refund or stock rule changed; no database change. First part (fo
 - **Today's rates inside the shopping list:** tap a vegetable and it is written into the list; tap again for more, minus
   takes one away. Writing by hand works as before, and only matching vegetables are shown while typing.
 
+Second part (prices and stock made easy, an AI you can see, order journey checked):
+
+- **New page "Prices & stock"** (menu "Today"), four ways for each job: say it, type or paste it, tap it on the board, or
+  let the AI fill it in. Everything lands on one list with the old and the new number and a warning when a price is below
+  the cost or very different. Only *Save* changes something, and prices have *Undo*. New stock is saved as one purchase, with
+  the usual supplier and the last rate filled in. Staff see only *Add stock*. The older pages are still there.
+- **Our own rules read the words**, not the AI: names in three languages, spoken numbers ("साडे बारा"), units and rates, and
+  sacks ("कांद्याची 3 पोती, प्रत्येकी 50 किलो" is 150 kg; without "each" the page asks instead of guessing). The
+  AI is asked only on a press, when the rules did not understand. A request such as "all of them ₹5 dearer" or "tomato 5 %
+  less" is never taken for a price of ₹5.
+- **The assistant fills in lists:** "make all leafy vegetables ₹2 dearer" or "50 kg onions came at ₹18" gives a ready list to
+  check and save. New tool `prepare_prices`; `prepare_purchase` takes a list too. The window greets by name, listens, and
+  writes its answers out.
+- **A talking vegetable:** shortly after opening the staff app one vegetable stands up, waves, and says what is wrong with
+  its own price or stock, with one tap to put it right or to ask the AI. It comes once, never where people bill, count or
+  type, and stays away for the day after the cross. Then it hops into the *Ask AI* button, which shines until it was used.
+- **The order journey was walked through** with the real server and all four roles, 145 checks. Put right: open order pages
+  follow every delivery step by themselves; a running order shows at the top of the shop; riders get an alert for a new
+  delivery (*Turn on alerts* in their profile); cancelled counter bills are not counted as bills; "slow movers" leaves out what
+  arrived today.
+
 ## Small helps for customers ✅
 
 Two wishes after phase 13. No price, cash, refund or stock rule changed; no database change.

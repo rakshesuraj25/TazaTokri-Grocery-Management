@@ -135,6 +135,7 @@ import com.tazatokri.sales.SaleRepository;
 import com.tazatokri.sales.SaleRequest;
 import com.tazatokri.sales.SaleResponse;
 import com.tazatokri.sales.SaleService;
+import com.tazatokri.sales.SaleStatus;
 import com.tazatokri.user.Address;
 import com.tazatokri.user.AddressRepository;
 import com.tazatokri.user.Role;
@@ -1357,9 +1358,15 @@ class TazatokriBackendApplicationTests {
         saleLine.setLineTotal(new BigDecimal("120.00"));
         counterSale.getItems().add(saleLine);
 
+        Sale cancelledSale = new Sale();
+        setId(cancelledSale, 302L);
+        cancelledSale.setStatus(SaleStatus.CANCELLED);
+        cancelledSale.setPaymentMethod(SalePaymentMethod.UPI);
+        cancelledSale.setTotalAmount(new BigDecimal("500.00"));
+
         SaleRepository saleRepo = stub(SaleRepository.class, (p, m, a) -> {
             if ("findByCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByIdDesc".equals(m.getName())) {
-                return List.of(counterSale);
+                return List.of(cancelledSale, counterSale);
             }
             if ("summarizeByPayment".equals(m.getName())) {
                 SaleRepository.PaymentSummary ps = new SaleRepository.PaymentSummary() {
@@ -1436,6 +1443,10 @@ class TazatokriBackendApplicationTests {
         // 30 kg Onion * Rs 24.00 landed cost = Rs 720.00
         assertEquals(new BigDecimal("720.00"), bi.inventoryValuation().totalEstimatedValue());
         assertNull(bi.inventoryValuation().items().get(1).unitLandedCost(), "Uncosted vegetable must report null landed cost");
+
+        // A cancelled bill is not a bill: it must not make the average bill smaller
+        assertEquals(1, bi.salesPerformance().counterSalesCount());
+        assertEquals(new BigDecimal("120.00"), bi.salesPerformance().averageTransactionValue());
 
         var onionMov = bi.stockMovements().get(0);
         assertEquals(new BigDecimal("10.000"), onionMov.openingStock());

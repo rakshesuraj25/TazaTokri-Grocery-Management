@@ -104,7 +104,7 @@ export default function NewPurchasePage() {
     defaultValues: {
       supplierId: prefill?.supplierId ?? 0,
       purchaseDate: todayIST(),
-      transportCost: '0',
+      transportCost: prefill?.transportCost || '0',
       invoiceNumber: '',
       note: '',
       items: prefill?.items.length

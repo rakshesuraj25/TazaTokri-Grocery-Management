@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -88,10 +89,13 @@ class DaySummaryTests {
 				stock(6, "Drumstick", "2", "90")); // in stock, sold zero (not missing from the map)
 		Map<Long, BigDecimal> sold = Map.of(1L, d("12"), 6L, d("0"));
 
-		List<Item> slow = DaySummaryService.slowMovers(stock, sold);
+		List<Item> slow = DaySummaryService.slowMovers(stock, sold, Set.of());
 
 		assertEquals(List.of("Drumstick", "Methi", "Yam"), slow.stream().map(Item::nameEn).toList());
 		assertEquals(0, d("2").compareTo(slow.get(0).qty()));
+		// bought this morning: it had no chance to sell yet
+		assertEquals(List.of("Drumstick", "Yam"),
+				DaySummaryService.slowMovers(stock, sold, Set.of(2L)).stream().map(Item::nameEn).toList());
 	}
 
 	@Test

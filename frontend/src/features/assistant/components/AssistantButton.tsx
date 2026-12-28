@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { AiMark, AiSpark } from '@/components/AiMark'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { cn } from '@/lib/utils'
-import { openAssistant, useAssistantStatus } from '../hooks'
+import {
+  askedWith,
+  OPEN_ASSISTANT,
+  openAssistant,
+  useAssistantStatus,
+  wasAssistantUsedToday,
+} from '../hooks'
 
 const AssistantPanel = lazy(() =>
   import('./AssistantPanel').then((file) => ({ default: file.AssistantPanel })),
@@ -19,24 +25,39 @@ interface AssistantButtonProps {
 export function AssistantButton({ className, labelFrom = 'lg' }: AssistantButtonProps) {
   const { t } = useTranslation()
   const status = useAssistantStatus()
+  const [isFresh, setIsFresh] = useState(() => !wasAssistantUsedToday())
+
+  useEffect(() => {
+    const onOpen = () => setIsFresh(false)
+    window.addEventListener(OPEN_ASSISTANT, onOpen)
+    return () => window.removeEventListener(OPEN_ASSISTANT, onOpen)
+  }, [])
+
   if (!status.data?.enabled) return null
   return (
-    <button
-      type="button"
-      onClick={openAssistant}
-      title={t('assistant.open')}
-      data-testid="assistant-open"
-      className={cn(
-        'touch-target border-primary/30 bg-sage text-primary hover:border-primary/60 hover:bg-secondary inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition-colors',
-        labelFrom === 'always' ? 'px-2.5' : 'lg:px-2.5',
-        className,
+    <span className={cn('relative isolate inline-flex shrink-0 rounded-xl p-0.5', className)}>
+      {isFresh && (
+        <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+          {/* A light that runs around the button until the assistant was used today. */}
+          <span className="animate-ai-turn absolute -inset-x-1/4 top-1/2 -mt-[75%] aspect-square bg-[conic-gradient(transparent_55%,var(--color-primary),var(--color-turmeric),transparent_98%)]" />
+        </span>
       )}
-    >
-      <AiMark size="sm" />
-      <span className={cn(labelFrom === 'lg' && 'sr-only lg:not-sr-only')}>
-        {t('assistant.short')}
-      </span>
-    </button>
+      <button
+        type="button"
+        onClick={() => openAssistant()}
+        title={t('assistant.open')}
+        data-testid="assistant-open"
+        className={cn(
+          'touch-target border-primary/30 bg-sage text-primary hover:border-primary/60 hover:bg-secondary inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition-colors',
+          labelFrom === 'always' ? 'px-2.5' : 'lg:px-2.5',
+        )}
+      >
+        <AiMark size="sm" isAlive={isFresh} />
+        <span className={cn(labelFrom === 'lg' && 'sr-only lg:not-sr-only')}>
+          {t('assistant.short')}
+        </span>
+      </button>
+    </span>
   )
 }
 
@@ -48,7 +69,7 @@ export function AssistantNavItem() {
   return (
     <button
       type="button"
-      onClick={openAssistant}
+      onClick={() => openAssistant()}
       data-testid="assistant-nav"
       className="text-muted-foreground hover:text-primary flex min-h-14 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium transition-colors duration-150"
     >
@@ -60,19 +81,20 @@ export function AssistantNavItem() {
 
 /** Put once in every layout. The chat's code is only fetched when somebody opens it for the first time. */
 export function AssistantHost() {
-  const [used, setUsed] = useState(false)
+  /** What was asked when it was opened for the first time. */
+  const [first, setFirst] = useState<{ question?: string } | null>(null)
 
   useEffect(() => {
-    const onOpen = () => setUsed(true)
-    window.addEventListener('tazatokri:open-assistant', onOpen)
-    return () => window.removeEventListener('tazatokri:open-assistant', onOpen)
+    const onOpen = (event: Event) => setFirst((now) => now ?? { question: askedWith(event) })
+    window.addEventListener(OPEN_ASSISTANT, onOpen)
+    return () => window.removeEventListener(OPEN_ASSISTANT, onOpen)
   }, [])
 
-  if (!used) return null
+  if (!first) return null
   return (
     <ErrorBoundary fallback={null}>
       <Suspense fallback={null}>
-        <AssistantPanel startOpen />
+        <AssistantPanel startOpen startWith={first.question} />
       </Suspense>
     </ErrorBoundary>
   )

@@ -6,6 +6,7 @@ const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 /**
  * Subscribes to Server-Sent Events for live order/payment/delivery updates and invalidates
  * authoritative React Query caches so the database remains the single source of truth.
+ * What happened while the line was down or the phone was asleep is fetched as soon as it is back.
  */
 export function useOrderLiveUpdates(scope: 'ops' | 'customer', enabled = true) {
   const queryClient = useQueryClient()
@@ -21,6 +22,7 @@ export function useOrderLiveUpdates(scope: 'ops' | 'customer', enabled = true) {
 
     let cancelled = false
     let retryDelayMs = 2000
+    let lineWasLost = false
     let timerId: number | null = null
     let controller: AbortController | null = null
 
@@ -50,6 +52,8 @@ export function useOrderLiveUpdates(scope: 'ops' | 'customer', enabled = true) {
           throw new Error(`SSE HTTP ${res.status}`)
         }
         retryDelayMs = 2000
+        if (lineWasLost) invalidateAuthoritativeState()
+        lineWasLost = false
         const reader = res.body.getReader()
         const decoder = new TextDecoder()
         let buffer = ''
@@ -71,6 +75,7 @@ export function useOrderLiveUpdates(scope: 'ops' | 'customer', enabled = true) {
       }
 
       if (!cancelled) {
+        lineWasLost = true
         timerId = window.setTimeout(() => {
           retryDelayMs = Math.min(retryDelayMs * 2, 30_000)
           void connect()
@@ -80,8 +85,14 @@ export function useOrderLiveUpdates(scope: 'ops' | 'customer', enabled = true) {
 
     void connect()
 
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') invalidateAuthoritativeState()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+
     return () => {
       cancelled = true
+      document.removeEventListener('visibilitychange', onVisible)
       controller?.abort()
       if (timerId !== null) {
         window.clearTimeout(timerId)

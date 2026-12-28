@@ -40,6 +40,8 @@ import {
 } from '../hooks'
 import { customerDeliveryLabel, customerPaymentLabel } from '../customerStatusLabels'
 import { mapOrderItemsToCart } from '../orderAgain'
+import { isRunning } from '../runningOrder'
+import { useOrderLiveUpdates } from '../useOrderLiveUpdates'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import {
   CustomerOrderReceiptDialog,
@@ -121,6 +123,7 @@ export default function CustomerOrderDetailPage() {
   const [receiptOpen, setReceiptOpen] = useState(false)
 
   const orderQuery = useCustomerOrder(id, polling ? PAYMENT_POLL_INTERVAL_MS : false)
+  useOrderLiveUpdates('customer', isRunning(orderQuery.data))
   const { settings } = usePublicStoreSettings()
   const catalog = usePublicVegetables()
   const cancelOrder = useCancelCustomerOrder()
@@ -335,7 +338,7 @@ export default function CustomerOrderDetailPage() {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
         <div className="min-w-0 space-y-4">
-          {justPlaced && order.status !== 'CANCELLED' && order.status !== 'DELIVERED' && (
+          {justPlaced && ['PENDING_PAYMENT', 'PLACED'].includes(order.status) && (
             <OrderPlacedNote paid={order.status !== 'PENDING_PAYMENT'} />
           )}
           <Card className="p-4">

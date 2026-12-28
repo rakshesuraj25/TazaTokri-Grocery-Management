@@ -1,7 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { IndianRupee, LayoutGrid, Plus, ShoppingBag, Table2, Truck, Wallet } from 'lucide-react'
+import {
+  IndianRupee,
+  LayoutGrid,
+  PackagePlus,
+  Plus,
+  ShoppingBag,
+  Table2,
+  Truck,
+  Wallet,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -82,6 +91,12 @@ export default function PurchasesPage() {
               </Link>
             </Button>
             <Button asChild size="sm">
+              <Link to="/staff/quick-entry?for=stock">
+                <PackagePlus aria-hidden />
+                {t('quickEntry.titleStaff')}
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
               <Link to="/staff/purchases/new">
                 <Plus aria-hidden />
                 {t('staff.purchase.newPurchase')}

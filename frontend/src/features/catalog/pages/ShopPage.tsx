@@ -30,6 +30,7 @@ import {
   dishesWith,
   findDishes,
 } from '@/features/dishes/dishPlan'
+import { RunningOrder } from '@/features/orders/components/RunningOrder'
 import { useCustomerOrders } from '@/features/orders/hooks'
 import { buildUsualVegetables } from '@/features/orders/orderAgain'
 import { useShowMore } from '@/hooks/useShowMore'
@@ -307,6 +308,8 @@ export default function ShopPage() {
             {t('shop.storePausedBanner')}
           </p>
         )}
+
+        {!onlyResults && <RunningOrder orders={pastOrders.data ?? []} />}
 
         {!onlyResults && (
           <ShopHero

@@ -42,7 +42,8 @@ import com.tazatokri.retention.QuietRegularsService;
 import com.tazatokri.user.Role;
 
 /**
- * Phase 5.7–5.11: the only things the assistant can do. Every tool only reads, checks the caller's role,
+ * Phase 5.7–5.11: the only things the assistant can do. Every tool only reads (or fills in a list that a person has to
+ * check and save, see {@link AssistantForms}), checks the caller's role,
  * and returns plain data without phone numbers, addresses or other customers' details. The AI never sees
  * the database; it asks for a tool by name and gets this data back.
  */
@@ -78,6 +79,7 @@ public class AssistantTools {
 	private final GuideService guide;
 	private final Clock clock;
 	private PriceEffectService priceEffect;
+	private AssistantForms forms;
 
 	public AssistantTools(DaySummaryService daySummary, MissedSalesService missedSales, ReportService reports,
 			BuyListService buyList, TrendingService trending, BoughtTogetherService together,
@@ -109,6 +111,11 @@ public class AssistantTools {
 		this.priceEffect = priceEffect;
 	}
 
+	@Autowired(required = false)
+	void setForms(AssistantForms forms) {
+		this.forms = forms;
+	}
+
 	private static Map<String, Object> noParams() {
 		return Map.of("type", "object", "properties", Map.of());
 	}
@@ -117,15 +124,38 @@ public class AssistantTools {
 		return Map.of("type", "object", "properties", Map.of(name, Map.of("type", type, "description", description)));
 	}
 
+	private static Map<String, Object> field(String type, String description) {
+		return Map.of("type", type, "description", description);
+	}
+
+	/** A list of objects with these fields. */
+	private static Map<String, Object> list(String description, Map<String, Object> fields, String required) {
+		return Map.of("type", "array", "description", description,
+				"items", Map.of("type", "object", "properties", fields, "required", List.of(required)));
+	}
+
 	/** Every tool, with the roles that may use it. */
 	public static final List<Tool> ALL = List.of(
 			new Tool("prices_today", "Today's selling price and whether each vegetable is in stock. Prices are per base unit (kg, bunch or piece).", noParams(), EVERYONE),
 			new Tool("shop_rules", "Delivery rules: minimum order, delivery fee, free delivery above, order cut-off time, whether the shop is taking orders, number of delivery pincodes.", noParams(), EVERYONE),
 			new Tool("app_help", "Short instructions for the screens this person uses in the TazaTokri app.", noParams(), EnumSet.of(Role.CUSTOMER, Role.DELIVERY)),
 			new Tool("search_guide", "Searches the shop's own guide: how to do something in the app and the shop's ways of working (bills, orders, packing, refunds, wastage, purchases, prices, cash, deliveries). Use it for every 'how do I' or 'what if' question.", params("question", "string", "The question in full, in the person's own language."), SHOP),
-			new Tool("prepare_purchase", "Fills in purchase forms from tomorrow's buy list, one per supplier. The app shows a button that opens each filled form; nothing is saved until the person checks it and presses Save. Use it when asked to make, prepare or fill a purchase or buying list.", Map.of("type", "object", "properties", Map.of(
-					"days", Map.of("type", "integer", "description", "Buy enough for 1, 2 or 3 days. Default 1."),
-					"supplier", Map.of("type", "string", "description", "Only this supplier. Leave empty for all."))), OWNER),
+			new Tool("prepare_prices", "Fills in new selling prices for the owner to check. The app shows a button that opens the filled list; nothing changes until the owner presses Save there. Use it when asked to set, change, raise or lower prices, or to use the suggested prices.", Map.of("type", "object", "properties", Map.of(
+					"items", list("One entry for each vegetable or group.", Map.of(
+							"who", field("string", "A vegetable, in the words used, or a group: ALL (everything that has a price), NO_PRICE (in the shop without a price), or a category such as 'leafy', 'everyday' or 'roots'."),
+							"price", field("number", "The new price in rupees for one kg, bunch or piece."),
+							"change", field("number", "Instead of price: rupees up (5) or down (-2)."),
+							"percent", field("number", "Instead of price: percent up (10) or down (-10)."),
+							"suggested", field("boolean", "Instead of price: true to use the app's suggested price.")), "who")),
+					"required", List.of("items")), OWNER),
+			new Tool("prepare_purchase", "Fills in a purchase form. With items: the stock the person says has come. Without items (owner only): from tomorrow's buy list, one form per supplier. The app shows a button that opens each filled form; nothing is saved until the person checks it and presses Save. Use it when asked to add stock, or to make, prepare or fill a purchase or buying list.", Map.of("type", "object", "properties", Map.of(
+					"items", list("What came. Leave empty to use the buy list.", Map.of(
+							"name", field("string", "The vegetable, in the words used."),
+							"quantity", field("number", "How much, in kg, bunches or pieces, as the vegetable is sold. Work it out when sacks or crates are named with their weight; ask when the weight is not known."),
+							"rate", field("number", "What one kg, bunch or piece cost, in rupees. Leave out when it was not said."),
+							"total", field("number", "Instead of rate: what all of it cost, in rupees.")), "name"),
+					"days", field("integer", "For the buy list: enough for 1, 2 or 3 days. Default 1."),
+					"supplier", field("string", "The supplier, if one was named. Leave empty for all."))), SHOP),
 			new Tool("today_summary", "Today's sales so far vs yesterday, counter bills, online orders, top seller, most wasted, wastage cost, profit after wastage, and warnings (cash difference, cancelled bills, sold below cost, slow movers, negative stock).", noParams(), OWNER),
 			new Tool("missed_sales", "Sales missed in a month: packed short, not packed, cancelled by shop or customer, payment ran out of time, days a vegetable was switched off, complaints. Per vegetable in rupees.", params("month", "string", "Month as YYYY-MM. Leave empty for this month."), OWNER),
 			new Tool("vegetable_profit", "Per vegetable for the last N days: quantity sold, revenue, estimated cost, gross profit, margin, wastage and net profit; loss-making items marked.", params("days", "integer", "7 or 30. Default 7."), OWNER),
@@ -155,7 +185,8 @@ public class AssistantTools {
 			case "shop_rules" -> shopRules();
 			case "app_help" -> Map.of("help", help(caller.role()));
 			case "search_guide" -> guide.search(AssistantService.mask(text(args, "question")), caller.role());
-			case "prepare_purchase" -> preparePurchase(number(args, "days", 1), text(args, "supplier"));
+			case "prepare_prices" -> forms == null ? Map.of("error", "not available") : forms.prices(items(args));
+			case "prepare_purchase" -> preparePurchase(args, caller);
 			case "today_summary" -> daySummary.today();
 			case "missed_sales" -> missedSalesFor(text(args, "month"));
 			case "vegetable_profit" -> vegetableProfit(number(args, "days", 7));
@@ -246,8 +277,25 @@ public class AssistantTools {
 
 	public record PurchaseForms(int days, List<PurchaseForm> forms, String note) {}
 
-	/** Only reads the buy list. Saving stays with a person, on the purchase form. */
-	private PurchaseForms preparePurchase(int days, String supplier) {
+	/** What the person says has come, or the owner's buy list. Saving stays with a person, on the purchase form. */
+	private Object preparePurchase(Map<String, Object> args, Caller caller) {
+		String supplier = text(args, "supplier");
+		List<Map<String, Object>> items = items(args);
+		if (!items.isEmpty()) return forms == null ? Map.of("error", "not available") : forms.stock(items, supplier);
+		if (caller.role() != Role.OWNER) {
+			return Map.of("error", "ask which vegetables came and how much; the buy list is for the owner only");
+		}
+		return fromBuyList(number(args, "days", 1), supplier);
+	}
+
+	/** The objects in {@code items}; anything else the AI put there is left out. */
+	@SuppressWarnings("unchecked")
+	private static List<Map<String, Object>> items(Map<String, Object> args) {
+		return args == null || !(args.get("items") instanceof List<?> list) ? List.of()
+				: list.stream().filter(Map.class::isInstance).map(i -> (Map<String, Object>) i).toList();
+	}
+
+	private PurchaseForms fromBuyList(int days, String supplier) {
 		int cover = Math.max(1, Math.min(3, days));
 		String wanted = supplier == null ? "" : supplier.toLowerCase(java.util.Locale.ROOT);
 		List<PurchaseForm> forms = buyList.tomorrow(cover).groups().stream()

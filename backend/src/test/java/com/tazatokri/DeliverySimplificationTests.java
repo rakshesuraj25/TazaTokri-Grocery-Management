@@ -4,6 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
@@ -30,12 +35,14 @@ import com.tazatokri.delivery.DeliveryService;
 import com.tazatokri.delivery.DeliveryStatus;
 import com.tazatokri.order.CustomerOrder;
 import com.tazatokri.order.CustomerOrderRepository;
+import com.tazatokri.order.OrderEventsService;
 import com.tazatokri.order.OrderPaymentMethod;
 import com.tazatokri.order.OrderStatus;
 import com.tazatokri.payment.CollectionRequest;
 import com.tazatokri.payment.PaymentMethod;
 import com.tazatokri.payment.PaymentRepository;
 import com.tazatokri.payment.PaymentService;
+import com.tazatokri.push.PushService;
 import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
@@ -154,15 +161,23 @@ class DeliverySimplificationTests {
                 proxy(PaymentRepository.class, (p, m, a) -> List.of()),
                 otpRepo, null, auditRepo, null, new BCryptPasswordEncoder(), null,
                 30, 5, false);
+        OrderEventsService screens = mock(OrderEventsService.class);
+        PushService push = mock(PushService.class);
+        service.setScreens(screens);
+        service.setPush(push);
 
         // 1. Assign to rider1 -> start -> unassign -> order returns to PACKED
         service.assign(500L, 2L, staff.getPhone());
+        verify(push).riderDelivery(2L, 500L, true);
         service.start(500L, rider1.getPhone());
         assertEquals(OrderStatus.OUT_FOR_DELIVERY, order.getStatus());
 
         var unassigned = service.unassign(500L, "Rider vehicle issue", staff.getPhone());
         assertEquals(DeliveryStatus.UNASSIGNED, unassigned.status());
         assertEquals(OrderStatus.PACKED, order.getStatus());
+        // The shop, the rider and the customer see every step without reloading, and the rider's phone rings
+        verify(screens, times(3)).publishAfterCommit(order, "DELIVERY_UPDATED");
+        verify(push).riderDelivery(2L, 500L, false);
 
         // 2. Assign to rider2 -> start -> fail -> order returns to PACKED, no COD collected
         service.assign(500L, 3L, staff.getPhone());
@@ -172,8 +187,17 @@ class DeliverySimplificationTests {
         assertEquals(OrderStatus.PACKED, order.getStatus());
         assertTrue(collectedAmounts.isEmpty());
 
-        // 3. Reassign after failed attempt -> start
+        verify(screens, times(6)).publishAfterCommit(order, "DELIVERY_UPDATED");
+
+        // 3. Given to rider2 and moved to rider1: rider2 hears that it is gone. The same rider twice rings only once.
+        clearInvocations(push);
+        service.assign(500L, 3L, staff.getPhone());
         service.assign(500L, 2L, staff.getPhone());
+        service.assign(500L, 2L, staff.getPhone());
+        verify(push).riderDelivery(3L, 500L, true);
+        verify(push).riderDelivery(3L, 500L, false);
+        verify(push).riderDelivery(2L, 500L, true);
+        verifyNoMoreInteractions(push);
         service.start(500L, rider1.getPhone());
 
         // Without OTP AND without recipientName, deliver still rejects
@@ -200,5 +224,6 @@ class DeliverySimplificationTests {
         assertEquals(1, collectedAmounts.size());
         assertEquals(new BigDecimal("180.00"), collectedAmounts.get(0));
         assertFalse(audits.isEmpty());
+        verify(screens, times(11)).publishAfterCommit(order, "DELIVERY_UPDATED");
     }
 }

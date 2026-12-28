@@ -24,11 +24,13 @@ import com.tazatokri.notification.WhatsAppCloudApiProvider;
 import com.tazatokri.order.CustomerOrder;
 import com.tazatokri.order.CustomerOrderRepository;
 import com.tazatokri.order.OrderDeliveryStatus;
+import com.tazatokri.order.OrderEventsService;
 import com.tazatokri.order.OrderLifecycleAuditService;
 import com.tazatokri.order.OrderStatus;
 import com.tazatokri.payment.CollectionRequest;
 import com.tazatokri.payment.PaymentRepository;
 import com.tazatokri.payment.PaymentService;
+import com.tazatokri.push.PushService;
 import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
@@ -64,6 +66,22 @@ public class DeliveryService {
 
 	public void setLoyaltyService(LoyaltyService loyaltyService) {
 		this.loyaltyService = loyaltyService;
+	}
+
+	/** Open screens: the shop's, the rider's and the customer's. Optional, so tests without it keep working. */
+	private OrderEventsService screens;
+
+	@Autowired(required = false)
+	public void setScreens(OrderEventsService screens) {
+		this.screens = screens;
+	}
+
+	/** Alerts on the rider's phone, also when the app is closed. */
+	private PushService push;
+
+	@Autowired(required = false)
+	public void setPush(PushService push) {
+		this.push = push;
 	}
 
 	public DeliveryService(
@@ -144,11 +162,13 @@ public class DeliveryService {
 		LocalDateTime now = LocalDateTime.now();
 		boolean wasReassigned = false;
 
+		Long riderBefore = null;
 		var previousActive = attempts.findFirstByOrderIdAndStatusIn(orderId, DeliveryAccess.ACTIVE);
 		if (previousActive.isPresent()) {
 			DeliveryAttempt old = previousActive.get();
 			old.setStatus(DeliveryStatus.UNASSIGNED);
 			old.setFinishedAt(now);
+			riderBefore = old.getDeliveryUserId();
 			wasReassigned = true;
 		}
 		if (o.getStatus() == OrderStatus.OUT_FOR_DELIVERY) {
@@ -179,6 +199,11 @@ public class DeliveryService {
 				actor,
 				(wasReassigned ? "Reassigned to " : "Assigned to ") + targetDeliveryUser.getFullName());
 
+		tellScreens(o);
+		if (!targetDeliveryUser.getId().equals(riderBefore)) {
+			tellRider(riderBefore, orderId, false);
+			tellRider(targetDeliveryUser.getId(), orderId, true);
+		}
 		return AttemptResponse.from(saved);
 	}
 
@@ -220,6 +245,8 @@ public class DeliveryService {
 				actor,
 				(note != null && !note.isBlank()) ? note.trim() : "Delivery unassigned by staff");
 
+		tellScreens(o);
+		tellRider(active.getDeliveryUserId(), orderId, false);
 		return AttemptResponse.from(saved);
 	}
 
@@ -254,6 +281,7 @@ public class DeliveryService {
 				actor,
 				cleanNote);
 
+		tellScreens(o);
 		return AttemptResponse.from(saved);
 	}
 
@@ -310,6 +338,7 @@ public class DeliveryService {
 				actor,
 				"Delivery started by " + actor.getFullName());
 
+		tellScreens(o);
 		return AttemptResponse.from(a);
 	}
 
@@ -420,6 +449,7 @@ public class DeliveryService {
 						+ (req != null && req.recipientName() != null && !req.recipientName().isBlank()
 								? ", received by: " + req.recipientName().trim() : "") + ")");
 
+		tellScreens(o);
 		return AttemptResponse.from(a);
 	}
 
@@ -460,10 +490,20 @@ public class DeliveryService {
 				actor,
 				"Delivery failed: " + reason.trim());
 
+		tellScreens(o);
 		return AttemptResponse.from(a);
 	}
 
 	// ---------- helpers ----------
+
+	/** Everybody who looks at this order right now sees the step without reloading. */
+	private void tellScreens(CustomerOrder o) {
+		if (screens != null) screens.publishAfterCommit(o, "DELIVERY_UPDATED");
+	}
+
+	private void tellRider(Long riderId, Long orderId, boolean given) {
+		if (push != null && riderId != null) push.riderDelivery(riderId, orderId, given);
+	}
 
 	private void requireStatus(CustomerOrder o, OrderStatus expected) {
 		if (o.getStatus() != expected) {
