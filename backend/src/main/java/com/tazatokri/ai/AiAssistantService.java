@@ -640,7 +640,7 @@ public class AiAssistantService {
 		String[] rawLines = normalizedDigits.split("[\\r\\n,;]+");
 		List<RawQuickSaleLine> result = new ArrayList<>();
 
-		String unitRegex = "(kg|kilo|किलो|कि\\.?ग्रॅ\\.?|g|gm|gms|gram|grams|ग्रॅम|ग्राम|bunch|bunches|जुडी|गड्डी|pc|pcs|piece|pieces|नग)";
+		String unitRegex = "(kg|kilo|किलो|कि\\.?ग्रॅ\\.?|कि\\.?ग्रा\\.?|g|gm|gms|gram|grams|ग्रॅम|ग्राम|bunch|bunches|जुडी|गड्डी|pc|pcs|piece|pieces|नग|पीस)";
 		Pattern qtyFirst = Pattern.compile(
 				"^\\s*(?:[-*•]|\\d+\\.(?=\\s))?\\s*(\\d+(?:\\.\\d+)?)\\s*" + unitRegex + "?\\s+(.+?)\\s*$",
 				Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
@@ -687,7 +687,7 @@ public class AiAssistantService {
 		if (u.startsWith("bunch") || u.equals("जुडी") || u.equals("गड्डी")) {
 			return "BUNCH";
 		}
-		if (u.startsWith("pc") || u.startsWith("piece") || u.equals("नग")) {
+		if (u.startsWith("pc") || u.startsWith("piece") || u.equals("नग") || u.equals("पीस")) {
 			return "PIECE";
 		}
 		return "KG";

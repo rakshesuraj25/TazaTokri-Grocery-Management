@@ -102,3 +102,20 @@ Every vegetable image must be self-hosted at `public/vegetables/<slug>.jpg` (**s
 
 `public/vegetables/small/` holds a 400 px copy of every photo, so phones download less. After adding or
 replacing a photo run `npm run images:small`; `npm run check:images` reports a missing copy.
+
+---
+
+## Photos of cooked dishes (`public/dishes/<id>.webp`)
+
+The shelf "What are you cooking today?" shows a photo of the dish, with its vegetables passing by on the lower edge.
+Without a photo, or when it does not load, the card shows the basket with the vegetables instead. So a dish may be
+added without a photo.
+
+To add or replace one (a photo taken at home is always the best one):
+
+1. Crop it to 4:3 and save it as WebP, `800x600`, with the id from `src/features/dishes/dishes.ts` as its name.
+2. Name who made it, the licence and the original in `src/features/dishes/dishPhotos.ts`. The app shows it at
+   `/photo-credits`. Only free licences: CC0, CC BY, CC BY-SA or public domain.
+3. Run `npm run images:small` for the phone-size copy.
+
+Still without a photo, because no free one was found: `upvas`, `bhogi`, `shepu`, `math`.

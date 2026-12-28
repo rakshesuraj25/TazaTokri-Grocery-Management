@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useAlerts } from '../useAlerts'
 
-/** On the orders page: a new order rings on this phone, also when the app is closed. */
+/** On the orders page and the owner's help page: what the shop must know rings on this phone, also when the app is closed. */
 export function ShopAlertsButton() {
   const { t } = useTranslation()
   const { state, busy, toggle } = useAlerts(true)

@@ -3,7 +3,7 @@
 What is done, what is live and what is next. Update this file when a task is finished
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
-**Last updated:** 27 December 2026
+**Last updated:** 28 December 2026
 **Live:** `qa-tidb` at `362c750` (release PR #84, 27 December 2026). Everything up to phase 18 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V32` live (`V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
@@ -32,6 +32,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 16 | Living pictures: vegetables that greet, a rate board to scroll, your own profile photo | ✅ Done, live |
 | 17 | What are you cooking?: dishes that fill the cart, details of every vegetable, price per kilo, a cart that helps | ✅ Done, live |
 | 18 | Open points: new phone number with the shop's code, photos that stay, APMC Pune first, dishes in the empty cart | ✅ Done, live |
+| 19 | Easier every day: cancelled purchases, dish photos, rates inside the list, faster prices and stock, a livelier AI helper | 🟡 In `main`, not live |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -424,6 +425,23 @@ the new number and the table `stored_photos`).
 - **An empty cart shows the dishes of the day,** for guests too.
 - **Tidy:** about 1,500 unused lines of website code and texts are gone (#76). The health card says in words where photos
   are kept.
+
+## Phase 19 — Easier every day 🟡 in `main`, not live
+
+No price, cash, refund or stock rule changed; no database change. First part (four fixes, dish photos, list board):
+
+- **Cancelled purchases no longer count.** They were still in the suggested price, in the average costs of the reports, in
+  the list of batches and in the real wastage. Now only purchases that really arrived count.
+- **"Not allowed" helps on:** the page names the login you are using and has *Log in with another account*, which brings you
+  to the page you wanted.
+- **No dead ends:** the form for checking an e-mail address is gone from *My profile*. The app sends no e-mails, so its code
+  could never come.
+- **An alert when a customer needs a code:** phones with *Turn on alerts* ring when somebody asks for a password code or a
+  new number. The button is on the *Customer help* page too.
+- **Real photos of the dishes:** 25 of 29 dishes show a real photo (free licences, named under *Photo credits*), and their
+  vegetables slide past below it. Upvas, bhogi, shepu and math keep the drawing of the basket until we have a photo.
+- **Today's rates inside the shopping list:** tap a vegetable and it is written into the list; tap again for more, minus
+  takes one away. Writing by hand works as before, and only matching vegetables are shown while typing.
 
 ## Small helps for customers ✅
 

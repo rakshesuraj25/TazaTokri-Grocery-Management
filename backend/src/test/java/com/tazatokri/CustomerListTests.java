@@ -135,6 +135,32 @@ class CustomerListTests {
 		}
 	}
 
+	/** The rate board beside the list writes these lines: the amount with the app's own unit words, then the name. */
+	@Test
+	void everyLineOfTheRateBoardIsReadExactly() {
+		for (Vegetable v : SHOP) {
+			String[] names = { v.getNameEn(), v.getNameMr(), v.getNameHi() };
+			String[][] units = switch (v.getBaseUnit()) {
+				case KG -> new String[][] { { "kg", "किग्रॅ", "किग्रा" }, { "g", "ग्रॅम", "ग्राम" } };
+				case BUNCH -> new String[][] { { "bunch", "जुडी", "गड्डी" } };
+				default -> new String[][] { { "pc", "नग", "पीस" } };
+			};
+			for (int language = 0; language < names.length; language++) {
+				boolean byWeight = v.getBaseUnit() == UnitType.KG;
+				assertBoardLine((byWeight ? "1.5 " : "3 ") + units[0][language], byWeight ? "1.5" : "3", names[language], v);
+				if (byWeight) {
+					assertBoardLine("500 " + units[1][language], "0.5", names[language], v);
+				}
+			}
+		}
+	}
+
+	private static void assertBoardLine(String amount, String quantity, String name, Vegetable expected) {
+		Line line = inShop(amount + " " + name);
+		assertLine(line, expected.getId(), quantity, true);
+		assertEquals("HIGH", line.confidence(), "sure about: " + line.text());
+	}
+
 	@ParameterizedTest
 	@CsvSource({ "1 kg alo, Potato (Batata)", "3 kg bengan, Brinjal (Vangi)", "tamater 500 gm, Tomato", "लसुण 250 ग्राम, Garlic (Lasun)",
 			"1 kg brinjel, Brinjal (Vangi)" })

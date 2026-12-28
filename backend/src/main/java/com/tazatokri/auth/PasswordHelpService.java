@@ -22,6 +22,7 @@ import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.common.InvalidCredentialsException;
 import com.tazatokri.common.ResourceNotFoundException;
+import com.tazatokri.push.PushService;
 import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
@@ -45,14 +46,16 @@ public class PasswordHelpService {
 	private final PasswordHelpRequestRepository requests;
 	private final UserRepository users;
 	private final JwtService jwt;
+	private final PushService push;
 	private final Clock clock;
 	private final SecureRandom random = new SecureRandom();
 
 	public PasswordHelpService(PasswordHelpRequestRepository requests, UserRepository users, JwtService jwt,
-			Clock clock) {
+			PushService push, Clock clock) {
 		this.requests = requests;
 		this.users = users;
 		this.jwt = jwt;
+		this.push = push;
 		this.clock = clock;
 	}
 
@@ -80,6 +83,7 @@ public class PasswordHelpService {
 		putOnList(user, null, openPassword(user));
 	}
 
+	/** The owner gets one alert for a new request; asking again for the same thing does not ring again. */
 	private void putOnList(User user, String newPhone, Optional<PasswordHelpRequest> earlier) {
 		LocalDateTime now = LocalDateTime.now(clock);
 		if (earlier.isPresent()) {
@@ -94,6 +98,7 @@ public class PasswordHelpService {
 		r.setNewPhone(newPhone);
 		r.setRequestedAt(now);
 		requests.save(r);
+		push.codeNeeded(newPhone != null);
 	}
 
 	private Optional<PasswordHelpRequest> openPassword(User user) {
