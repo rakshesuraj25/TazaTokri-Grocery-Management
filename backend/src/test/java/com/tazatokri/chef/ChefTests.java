@@ -95,7 +95,7 @@ class ChefTests {
 
 	@Test
 	void everyRecipeOfOursIsCompleteInThreeLanguages() {
-		assertEquals(42, book.recipes().size());
+		assertEquals(88, book.recipes().size());
 		book.recipes().forEach((id, r) -> {
 			for (String lang : List.of("en", "mr", "hi")) {
 				ChefService.Page page = chef().page(id, lang);
@@ -162,6 +162,33 @@ class ChefTests {
 		verify(kept, never()).save(any());
 		// Both models had their chance.
 		verify(model).generate(eq("backup"), anyMap());
+	}
+
+	/** Google wrote "पोिी" for "पोळी" on the live app on 28 December 2026. */
+	@Test
+	void aBrokenWordIsNeverShown() {
+		assertTrue(ChefService.isBroken("गरमागरम पोिी बहुत अच्छी लगती है।"));
+		book.recipes().values().forEach(r -> {
+			for (String lang : List.of("mr", "hi")) {
+				assertFalse(ChefService.isBroken(r.tip().in(lang)), r.tip().in(lang));
+				r.steps().forEach(s -> assertFalse(ChefService.isBroken(s.in(lang)), s.in(lang)));
+			}
+		});
+		Wish hindi = new Wish("matar-usal", "hi", 4, Spice.MEDIUM, false, false);
+		String good = """
+				{"steps":[{"text":"तेल में जीरा तड़काएँ।"},{"text":"मटर डालकर नरम पकाएँ।"},{"text":"गरम परोसें।"}],
+				"tip":"थोड़े मटर मसल लें।","menu":[{"id":"poli","why":"गरम पोळी साथ में"},{"id":"koshimbir","why":"ठंडी और ताज़ी"}]}""";
+		says(good.replace("मटर डालकर", "मटर डािलकर"));
+		assertFalse(chef().forYou(hindi).join().ai());
+
+		// One that was kept before this check is shown without the broken sentence.
+		says(good);
+		assertEquals("गरम पोळी साथ में", chef().forYou(hindi).join().menu().getFirst().why());
+		table.replaceAll((wish, r) -> new ChefRecipe(wish, r.getBody().replace("पोळी", "पोिी"), r.getMadeAt()));
+		Recipe kept = chef().forYou(hindi).join();
+		assertTrue(kept.ai());
+		assertNull(kept.menu().getFirst().why());
+		assertEquals("ठंडी और ताज़ी", kept.menu().get(1).why());
 	}
 
 	@Test

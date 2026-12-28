@@ -11,9 +11,11 @@ import {
   type DailyPriceLine,
   type DailyPrices,
 } from '@/features/pricing/dailyPrices'
+import { inventoryApi } from '@/features/inventory/api'
 import { purchaseApi } from '@/features/purchase/api'
 import type { PurchaseResponse, VegetableRates } from '@/features/purchase/types'
 import QuickEntryPage from '@/features/quick-entry/pages/QuickEntryPage'
+import { stockCountApi, type StockCount } from '@/features/stock-count/api'
 import i18n from '@/i18n'
 import { api } from '@/lib/api'
 import { todayIST } from '@/lib/dates'
@@ -208,8 +210,11 @@ describe('Many prices at once', () => {
     fireEvent.click(within(pad).getByRole('button', { name: '+2' }))
     expect(screen.getByTestId('pad-price')).toHaveTextContent('₹44 /kg')
 
+    // First its stock, then the next vegetable.
     fireEvent.click(screen.getByTestId('pad-next'))
-    expect(await screen.findByText('Now ₹38 /kg · In stock: 12 kg')).toBeInTheDocument()
+    expect(screen.getByTestId('pad-stock')).toHaveTextContent('12 kg')
+    fireEvent.click(screen.getByTestId('pad-next'))
+    expect(await screen.findByText('Now ₹38 /kg')).toBeInTheDocument()
     // On a PC the keys of the keyboard do the same.
     fireEvent.keyDown(window, { key: '3' })
     fireEvent.keyDown(window, { key: '9' })
@@ -217,6 +222,76 @@ describe('Many prices at once', () => {
     fireEvent.click(within(screen.getByTestId('number-pad')).getByRole('button', { name: 'Done' }))
     expect(await screen.findByTestId('check-1')).toHaveTextContent('₹44')
     expect(screen.getByTestId('check-2')).toHaveTextContent('₹39')
+  })
+
+  describe('and the stock on the same tap', () => {
+    const counted = (difference: string): StockCount => ({
+      id: 1,
+      appQuantity: '12.000',
+      countedQuantity: '20.000',
+      difference,
+      status: 'ACCEPTED',
+      countedAt: '2026-12-28T05:00:00Z',
+    })
+    const setStock = async (id: number, ...keys: string[]) => {
+      fireEvent.click(await screen.findByTestId(`entry-tile-${id}`))
+      const pad = within(await screen.findByTestId('number-pad'))
+      fireEvent.click(screen.getByTestId('pad-stock'))
+      for (const name of keys) fireEvent.click(pad.getByRole('button', { name }))
+      fireEvent.click(pad.getByRole('button', { name: 'Done' }))
+    }
+
+    it('saves it as a count, not as a price, and takes only the difference back', async () => {
+      const apply = vi.spyOn(dailyPricesApi, 'apply')
+      const count = vi.spyOn(stockCountApi, 'count').mockResolvedValue(counted('8.000'))
+      const adjust = vi.spyOn(inventoryApi, 'recordAdjustment').mockResolvedValue({})
+      open()
+      await setStock(1, '2', '0')
+      expect(await screen.findByTestId('check-1')).toHaveTextContent('12 kg20 kg')
+      expect(count).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByTestId('entry-save'))
+      await screen.findByTestId('entry-saved')
+      expect(count.mock.calls[0]?.[0]).toEqual({ vegetableId: 1, counted: '20' })
+      expect(apply).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+      await waitFor(() => expect(screen.queryByTestId('entry-saved')).not.toBeInTheDocument())
+      expect(adjust.mock.calls[0]?.[0]).toMatchObject({ vegetableId: '1', quantity: '-8' })
+      expect(apply).not.toHaveBeenCalled()
+    })
+
+    it('sets a vegetable to sold out with one press', async () => {
+      const count = vi.spyOn(stockCountApi, 'count').mockResolvedValue(counted('-12.000'))
+      open()
+      await setStock(1, 'Sold out')
+      fireEvent.click(await screen.findByTestId('entry-save'))
+      await waitFor(() =>
+        expect(count.mock.calls[0]?.[0]).toEqual({ vegetableId: 1, counted: '0' }),
+      )
+    })
+
+    it('keeps what was not saved when the connection breaks, and saves only that next time', async () => {
+      const apply = vi.spyOn(dailyPricesApi, 'apply').mockResolvedValue({ count: 1 })
+      const count = vi
+        .spyOn(stockCountApi, 'count')
+        .mockResolvedValueOnce(counted('8.000'))
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockResolvedValueOnce(counted('8.000'))
+      open()
+      await setStock(1, '2', '0')
+      await setStock(2, '2', '0')
+      await type('tomato 35')
+      fireEvent.click(screen.getByTestId('entry-save'))
+      expect(await screen.findByRole('alert')).toBeInTheDocument()
+      expect(screen.queryByTestId('check-1')).not.toBeInTheDocument()
+      expect(screen.getByTestId('check-2')).toHaveTextContent('20 kg')
+
+      fireEvent.click(screen.getByTestId('entry-save'))
+      await waitFor(() => expect(count).toHaveBeenCalledTimes(3))
+      expect(count.mock.calls[2]?.[0]).toEqual({ vegetableId: 2, counted: '20' })
+      expect(apply).toHaveBeenCalledTimes(1)
+    })
   })
 
   it('fills in the suggested prices and says in the history where they came from', async () => {

@@ -152,7 +152,7 @@ export function CustomerLayout() {
         <Outlet />
       </main>
       {/* The space below keeps the links above the menu, and the cart bar, at the bottom of a phone. */}
-      <LegalFooter className="pb-20 group-has-data-cart-bar/page:pb-36 lg:pb-3 lg:max-xl:group-has-data-cart-bar/page:pb-24 xl:group-has-data-cart-bar/page:pb-3" />
+      <LegalFooter className="pb-20 max-lg:px-20 group-has-data-cart-bar/page:pb-36 lg:pb-3 lg:max-xl:group-has-data-cart-bar/page:pb-24 xl:group-has-data-cart-bar/page:pb-3" />
       <AssistantHost />
       <FlyToCart />
       <ShopTomato />

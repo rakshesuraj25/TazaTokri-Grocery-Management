@@ -80,7 +80,7 @@ export function EntryBoard({
     <section
       aria-label={title}
       data-testid="entry-board"
-      className="overflow-hidden rounded-xl bg-[#122017] text-white"
+      className="wood-frame overflow-hidden bg-[#122017] text-white"
     >
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 border-b border-white/12 px-3 py-1.5">
         <h2 className="font-display text-base font-extrabold text-amber-300">{title}</h2>

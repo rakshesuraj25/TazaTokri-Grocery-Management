@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SidePanel } from '@/components/SidePanel'
+import { SidePanel, SidePanelBody } from '@/components/SidePanel'
+import { Skeleton } from '@/components/ui/skeleton'
 import { DishPage } from '@/features/dishes/components/DishPage'
 import type { VegetablesBySlug } from '@/features/dishes/dishPlan'
 import type { Dish } from '@/features/dishes/dishes'
@@ -15,6 +16,8 @@ interface ChefPanelProps {
   page: 'menu' | 'dish' | 'recipe' | null
   dish: Dish | undefined
   vegetables: VegetablesBySlug
+  /** The vegetables are on their way: nobody can say yet what can be cooked. */
+  isLoading?: boolean
   onOpenDish: (id: string) => void
   onOpenRecipe: (id: string) => void
   /** To the page before this one in the panel, if there was one. */
@@ -23,7 +26,14 @@ interface ChefPanelProps {
 }
 
 /** TazaTokri Chef: choose a dish, take its vegetables, and cook it step by step. */
-export function ChefPanel({ page, dish, onClose, onBack, ...pages }: ChefPanelProps) {
+export function ChefPanel({
+  page,
+  dish,
+  isLoading = false,
+  onClose,
+  onBack,
+  ...pages
+}: ChefPanelProps) {
   const { t } = useTranslation()
   const { name, subtitle } = useVegetableName()
   const isOpen = page === 'menu' || (page !== null && dish !== undefined)
@@ -51,7 +61,9 @@ export function ChefPanel({ page, dish, onClose, onBack, ...pages }: ChefPanelPr
       }
       data-testid={shown?.page === 'menu' ? 'chef-panel' : 'dish-panel'}
     >
-      {shown?.dish ? (
+      {shown && isLoading ? (
+        <Loading />
+      ) : shown?.dish ? (
         <OneDish
           key={shown.dish.id}
           dish={shown.dish}
@@ -65,6 +77,23 @@ export function ChefPanel({ page, dish, onClose, onBack, ...pages }: ChefPanelPr
         <ChefMenu vegetables={vegetables} onOpenDish={onOpenDish} />
       ) : null}
     </SidePanel>
+  )
+}
+
+function Loading() {
+  const { t } = useTranslation()
+  return (
+    <SidePanelBody>
+      <div role="status" aria-label={t('common.loading')} className="space-y-4">
+        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-11" />
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-36 rounded-2xl" />
+          ))}
+        </div>
+      </div>
+    </SidePanelBody>
   )
 }
 

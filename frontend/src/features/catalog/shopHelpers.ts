@@ -19,6 +19,13 @@ export function isCheaperNow(veg: PublicVegetable): boolean {
   return veg.inStock && veg.priceBefore != null
 }
 
+/** By how much it went down, in whole percent, rounded down: never more than it is. */
+export function cheaperPercent(veg: PublicVegetable): number {
+  if (!isCheaperNow(veg) || veg.pricePerUnit == null || !dec(veg.priceBefore!).gt(0)) return 0
+  const before = dec(veg.priceBefore!)
+  return before.minus(veg.pricePerUnit).div(before).times(100).floor().toNumber()
+}
+
 export type ShopSortOption = 'name' | 'priceAsc' | 'priceDesc'
 
 /**

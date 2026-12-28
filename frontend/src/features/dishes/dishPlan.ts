@@ -6,7 +6,7 @@ import { vegetableSlug } from '@/features/catalog/vegetableImages'
 import { todayIST } from '@/lib/dates'
 import { dec, sumMoney } from '@/lib/money'
 import { matchesVegetableSearch } from '@/utils/vegetable-search'
-import { DISHES, HEALTHY_KINDS, type Dish, type DishKind, type DishPart } from './dishes'
+import { DISHES, HEALTHY_KINDS, MAHARASHTRIAN, type Dish, type DishKind, type DishPart } from './dishes'
 
 /** The amounts in the list are for a family of this size. */
 const FAMILY = 4
@@ -190,6 +190,15 @@ export const dishesOfKinds = (
 ): Dish[] =>
   DISHES.filter(
     (dish) => kinds.includes(dish.kind) && isInSeason(dish, today) && canCook(dish, vegetables),
+  )
+
+/** The famous dishes of Maharashtra that can be cooked today, the most famous first. */
+export const maharashtrianDishes = (
+  vegetables: VegetablesBySlug,
+  today = todayIST(),
+): Dish[] =>
+  MAHARASHTRIAN.flatMap((id) => dishById(id) ?? []).filter(
+    (dish) => isInSeason(dish, today) && canCook(dish, vegetables),
   )
 
 /** What can be cooked with these vegetables, for example those in the cart: where they make up most of the dish first. */

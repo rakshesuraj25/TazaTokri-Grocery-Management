@@ -6,6 +6,7 @@ import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { flyToCart } from '@/features/cart/flights'
 import { translatePackLabel } from '@/lib/i18nFormatters'
+import { formatPrice } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { OpenVegetable } from '../openVegetable'
 import { isCheaperNow } from '../shopHelpers'
@@ -112,7 +113,7 @@ export const VegetableCard = memo(function VegetableCard({
   return (
     <Card
       ref={card}
-      className="group card-press rise-on-scroll @container relative flex h-full flex-col overflow-hidden"
+      className="group card-press hover:border-gold/70 rise-on-scroll @container relative flex h-full flex-col overflow-hidden"
     >
       <div className="relative overflow-hidden">
         <VegetableImage
@@ -123,13 +124,17 @@ export const VegetableCard = memo(function VegetableCard({
             !vegetable.inStock && 'opacity-60',
           )}
         />
+        <span
+          aria-hidden
+          className="ring-gold/50 pointer-events-none absolute inset-1.5 rounded-lg ring-1 ring-inset"
+        />
         <PhotoSigns vegetable={vegetable} />
       </div>
       <FavouriteButton vegetable={vegetable} />
 
       <div className="flex flex-1 flex-col gap-2 p-2.5 @min-[13rem]:p-3">
-        <div>
-          <h3 className="text-foreground line-clamp-2 text-sm leading-snug font-semibold break-words">
+        <div className="mb-auto">
+          <h3 className="font-organic text-foreground line-clamp-2 text-base leading-tight font-semibold break-words @min-[13rem]:text-lg">
             {title}
           </h3>
           {subtitle(vegetable) && (
@@ -138,9 +143,27 @@ export const VegetableCard = memo(function VegetableCard({
             </p>
           )}
         </div>
-        <SizeChoice buy={buy} className="relative z-10 mt-auto" />
-        <PriceTag {...price} className="[&>span:first-child]:text-lg" />
-        <BuyButton buy={buy} onAdded={onAdded} className="relative z-10" />
+        <SizeChoice buy={buy} className="relative z-10" />
+        {/* The price always takes two lines, so the sizes and buttons of a row stand on one line. */}
+        <div className="grid gap-2 @min-[14rem]:grid-cols-[minmax(0,1fr)_auto] @min-[14rem]:items-center">
+          <div className="min-w-0">
+            <PriceTag
+              price={price.price}
+              before={price.before}
+              className="flex-nowrap gap-1.5 whitespace-nowrap [&>span:first-child]:text-xl [&>span:first-child]:leading-tight"
+            />
+            <p className="text-muted-foreground money-num truncate text-xs">
+              {price.price != null && `/ ${price.unitLabel}`}
+              {price.kiloPrice != null &&
+                ` · ${t('shop.perKilo', { price: formatPrice(price.kiloPrice) })}`}
+            </p>
+          </div>
+          <BuyButton
+            buy={buy}
+            onAdded={onAdded}
+            className="relative z-10 @min-[14rem]:min-w-26"
+          />
+        </div>
       </div>
     </Card>
   )
