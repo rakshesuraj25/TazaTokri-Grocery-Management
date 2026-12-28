@@ -53,7 +53,10 @@ public class PushService {
 	private static final Logger log = LoggerFactory.getLogger(PushService.class);
 	private static final int DEVICES_PER_PERSON = 5;
 	private static final Set<Role> SHOP = Set.of(Role.OWNER, Role.STAFF);
+	private static final Set<Role> OWNER_ONLY = Set.of(Role.OWNER);
 	private static final Duration SHOP_KEEP = Duration.ofHours(1);
+	/** Somebody cannot log in until the owner acts, so this one may arrive later too. */
+	private static final Duration CODE_KEEP = Duration.ofHours(12);
 	private static final Duration CUSTOMER_KEEP = Duration.ofHours(4);
 
 	record Alert(String title, String body, String url, String tag) {}
@@ -189,6 +192,17 @@ public class PushService {
 				s -> new Alert(PushText.refundTitle(s.getLanguage(), orderId), PushText.refundBody(s.getLanguage(), rupees),
 						"/staff/complaints", "problem-" + orderId),
 				SHOP_KEEP));
+	}
+
+	/**
+	 * Somebody waits for a one-time code. Only the owner can make one, so only the owner is told. An alert can be read on
+	 * a locked phone, so it says neither who it is nor the number.
+	 */
+	public void codeNeeded(boolean newNumber) {
+		afterCommit(() -> inBackground(() -> subscriptions.findForShop(OWNER_ONLY),
+				s -> new Alert(PushText.codeTitle(s.getLanguage()), PushText.codeBody(s.getLanguage(), newNumber),
+						"/staff/customer-help", "code-needed"),
+				CODE_KEEP));
 	}
 
 	// ---------- sending ----------

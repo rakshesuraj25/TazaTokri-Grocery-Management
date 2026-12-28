@@ -6,6 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import java.lang.reflect.Proxy;
 import java.time.Clock;
@@ -32,6 +37,7 @@ import com.tazatokri.auth.PhoneCheckService.ConfirmPhoneRequest;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.common.ResourceNotFoundException;
+import com.tazatokri.push.PushService;
 import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
@@ -58,6 +64,7 @@ class PasswordHelpTests {
 		@Override public Instant instant() { return now; }
 	};
 
+	private final PushService push = mock(PushService.class);
 	private PasswordHelpService help;
 	private AccountSecurityService accounts;
 	private PhoneCheckService phones;
@@ -68,7 +75,7 @@ class PasswordHelpTests {
 		person(2, STAFF, Role.STAFF);
 		person(3, CUSTOMER, Role.CUSTOMER);
 		person(4, OTHER, Role.CUSTOMER);
-		help = new PasswordHelpService(requestRepo(), userRepo(), jwt, clock);
+		help = new PasswordHelpService(requestRepo(), userRepo(), jwt, push, clock);
 		accounts = new AccountSecurityService(userRepo(), encoder, jwt, false);
 		accounts.setPasswordHelp(help);
 		phones = new PhoneCheckService(userRepo(), jwt, clock);
@@ -111,6 +118,22 @@ class PasswordHelpTests {
 	void askingAgainDoesNotFillTheList() {
 		for (int i = 0; i < 5; i++) accounts.forgotPassword(new ForgotPasswordRequest(CUSTOMER));
 		assertEquals(1, help.open().size());
+	}
+
+	@Test
+	void theOwnersPhoneRingsOnceForEveryRequest() {
+		accounts.forgotPassword(new ForgotPasswordRequest(STRANGER));
+		accounts.forgotPassword(new ForgotPasswordRequest(OWNER));
+		verify(push, never()).codeNeeded(anyBoolean());
+
+		for (int i = 0; i < 3; i++) accounts.forgotPassword(new ForgotPasswordRequest(CUSTOMER));
+		verify(push).codeNeeded(false);
+
+		askForNumber(CUSTOMER, NEW_NUMBER);
+		askForNumber(CUSTOMER, NEW_NUMBER);
+		verify(push).codeNeeded(true);
+		askForNumber(CUSTOMER, "9000000051");
+		verify(push, times(2)).codeNeeded(true);
 	}
 
 	@Test

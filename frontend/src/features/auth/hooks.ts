@@ -165,8 +165,11 @@ export function useOwnPhoto(picture: string, teamMemberId?: number) {
   })
 }
 
-/** Logs out. Counter bills that still wait on this phone stay here and are not lost. */
-export function useLogout() {
+/**
+ * Logs out. Counter bills that still wait on this phone stay here and are not lost.
+ * `next` is the page to open after the next login.
+ */
+export function useLogout(next?: string) {
   const logout = useAuthStore((s) => s.logout)
   const navigate = useNavigate()
   const qc = useQueryClient()
@@ -175,7 +178,7 @@ export function useLogout() {
   return () => {
     logout()
     qc.clear()
-    navigate('/login', { replace: true })
+    navigate(next ? `/login?next=${encodeURIComponent(next)}` : '/login', { replace: true })
     const waiting = getOfflineBills().length
     if (waiting > 0) toast.warning(t('staff.offline.stillHere', { count: waiting }))
     else toast.info(t('auth.loggedOut'))

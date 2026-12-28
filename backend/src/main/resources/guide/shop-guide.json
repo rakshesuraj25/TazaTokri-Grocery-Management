@@ -267,7 +267,7 @@
         "mr": "नवीन ऑर्डरची फोनवर सूचना",
         "hi": "नए ऑर्डर की फ़ोन पर सूचना"
       },
-      "text": "Open 'Orders' on the phone that should ring and tap 'Turn on alerts'. The browser asks for permission: tap Allow. A test alert comes at once. After that the phone shows an alert for every new order and every reported problem, also when the app is closed. Do this once on each phone. On an iPhone first add the app to the home screen and open it from there. Tap 'Alerts on' to switch it off. Logging out also switches it off.",
+      "text": "Open 'Orders' on the phone that should ring and tap 'Turn on alerts'. The browser asks for permission: tap Allow. A test alert comes at once. After that the phone shows an alert for every new order and every reported problem, also when the app is closed. The owner's phone also rings when somebody asks for a code, for a forgotten password or a new phone number. Do this once on each phone. On an iPhone first add the app to the home screen and open it from there. Tap 'Alerts on' to switch it off. Logging out also switches it off.",
       "words": "alert notification ring sound new order phone push bell सूचना नोटिफिकेशन घंटी नवीन ऑर्डर कळवा सूचनाएँ नोटिफ़िकेशन बजे नया",
       "buttons": [
         {
@@ -1246,7 +1246,7 @@
         "mr": "माझी प्रोफाइल: चित्र, नाव आणि पासवर्ड",
         "hi": "मेरी प्रोफ़ाइल: चित्र, नाम और पासवर्ड"
       },
-      "text": "Tap your own picture or name in the menu to open 'My profile'. There you choose your own photo or one of our vegetables as your picture and use 'Change password', and you can change your mobile number and email. The owner changes their own name there. The names of staff and riders are changed by the owner, on 'Users'.",
+      "text": "Tap your own picture or name in the menu to open 'My profile'. There you choose your own photo or one of our vegetables as your picture and use 'Change password', and you can change your mobile number. The owner changes their own name there. The names of staff and riders are changed by the owner, on 'Users'.",
       "words": "my profile account picture photo avatar name password mobile number email change edit प्रोफाइल खाते चित्र फोटो नाव पासवर्ड नंबर बदला प्रोफ़ाइल खाता चित्र फ़ोटो नाम पासवर्ड नंबर बदलें",
       "buttons": [
         {
@@ -1327,7 +1327,7 @@
         "mr": "ग्राहक पासवर्ड विसरला",
         "hi": "ग्राहक पासवर्ड भूल गया"
       },
-      "text": "The customer first asks for a code in the app, on 'Forgot password'. Then: 1. Open 'Customer help'. The request is under 'Codes to send'. 2. Tap 'Make code'. 3. Tap the WhatsApp button. It opens a ready message to the number on the account; press send there. Send the code only to that number and never read it out on a call. The code works once, for 30 minutes. If you do not know who asked, tap 'Remove'.",
+      "text": "The customer first asks for a code in the app, on 'Forgot password'. If your alerts are on, your phone rings. Then: 1. Open 'Customer help'. The request is under 'Codes to send'. 2. Tap 'Make code'. 3. Tap the WhatsApp button. It opens a ready message to the number on the account; press send there. Send the code only to that number and never read it out on a call. The code works once, for 30 minutes. If you do not know who asked, tap 'Remove'.",
       "words": "forgot password reset code login otp cannot log in पासवर्ड विसरला कोड लॉगिन पासवर्ड भूल कोड लॉगिन",
       "buttons": [
         {
@@ -1358,7 +1358,7 @@
         "mr": "ग्राहकाचा किंवा कामगाराचा फोन नंबर बदलला",
         "hi": "ग्राहक या कर्मचारी का फ़ोन नंबर बदल गया"
       },
-      "text": "The person logs in with the old number, opens the account page, taps 'Change Mobile Number', and types the new number and the password. Then: 1. Open 'Customer help'. The request is under 'Codes to send', with the old and the new number. 2. If you are not sure that it is really this person, call the old number first. 3. Tap 'Make code' and then the WhatsApp button. It opens a ready message to the new number; press send there. The person types the code on the account page and logs in with the new number from then on. Old orders stay on the account. The code works once, for 30 minutes. You change your own number on the 'Users' page, without a code.",
+      "text": "The person logs in with the old number, opens the account page, taps 'Change Mobile Number', and types the new number and the password. If your alerts are on, your phone rings. Then: 1. Open 'Customer help'. The request is under 'Codes to send', with the old and the new number. 2. If you are not sure that it is really this person, call the old number first. 3. Tap 'Make code' and then the WhatsApp button. It opens a ready message to the new number; press send there. The person types the code on the account page and logs in with the new number from then on. Old orders stay on the account. The code works once, for 30 minutes. You change your own number on the 'Users' page, without a code.",
       "words": "change phone number new number mobile sim customer worker rider login नंबर बदलला नवीन नंबर मोबाईल नंबर बदलायचा नंबर बदल गया नया नंबर मोबाइल नंबर बदलना",
       "buttons": [
         {

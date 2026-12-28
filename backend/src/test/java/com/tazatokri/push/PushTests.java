@@ -189,6 +189,18 @@ class PushTests {
 	}
 
 	@Test
+	void onlyTheOwnerHearsThatSomebodyNeedsACode() throws Exception {
+		PushSubscription owner = device("mr", true);
+		when(subscriptions.findForShop(Set.of(Role.OWNER))).thenReturn(List.of(owner));
+		service.codeNeeded(false);
+		ArgumentCaptor<String> text = ArgumentCaptor.forClass(String.class);
+		verify(sender, timeout(3000)).send(any(), text.capture(), any(), any());
+		assertEquals("{\"title\":\"कोणाला तरी कोड हवा आहे\",\"body\":\"पासवर्ड विसरला. ‘ग्राहक मदत’ उघडा, कोड बनवा आणि पाठवा.\","
+				+ "\"url\":\"/staff/customer-help\",\"tag\":\"code-needed\"}", text.getValue());
+		verify(subscriptions, never()).findForShop(Set.of(Role.OWNER, Role.STAFF));
+	}
+
+	@Test
 	void theCustomerHearsOfTheirOwnOrderInTheirLanguage() throws Exception {
 		when(subscriptions.findForCustomer(3L)).thenReturn(List.of(device("mr", false)));
 		service.orderMoved(order(), "PACKED", "OUT_FOR_DELIVERY");
@@ -227,6 +239,10 @@ class PushTests {
 				OrderStatus.DELIVERED, OrderStatus.CANCELLED)) {
 			assertEquals(3, Set.of(PushText.customerBody("en", s), PushText.customerBody("mr", s),
 					PushText.customerBody("hi", s)).size());
+		}
+		for (boolean newNumber : new boolean[] { true, false }) {
+			assertEquals(3, Set.of(PushText.codeBody("en", newNumber), PushText.codeBody("mr", newNumber),
+					PushText.codeBody("hi", newNumber)).size());
 		}
 	}
 }

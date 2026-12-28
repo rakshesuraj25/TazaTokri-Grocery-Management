@@ -1,16 +1,21 @@
-/**
- * Photos of vegetables that other people took and let everybody use. Most of these licences ask us to name
- * the photographer, so change this list together with the photo (docs/IMAGES.md).
- */
-export interface PhotoCredit {
-  /** English name in the catalogue. */
-  nameEn: string
+/** Who took a photo, and what they allow. */
+export interface PhotoSource {
   author: string
   licence: string
   licenceUrl?: string
   source: string
 }
 
+export interface PhotoCredit extends PhotoSource {
+  /** English name in the catalogue. */
+  nameEn: string
+}
+
+/**
+ * Photos of vegetables that other people took and let everybody use. Most of these licences ask us to name
+ * the photographer, so change this list together with the photo (docs/IMAGES.md). The dishes have their own list:
+ * features/dishes/dishPhotos.ts.
+ */
 export const PHOTO_CREDITS: readonly PhotoCredit[] = [
   {
     nameEn: 'Colocasia Leaves (Aluchi Pane)',

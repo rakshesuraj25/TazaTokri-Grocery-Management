@@ -4,9 +4,9 @@ import { useVegetableName } from '@/hooks/useVegetableName'
 import { planDish, totalOf, type VegetablesBySlug } from '../dishPlan'
 import type { Dish } from '../dishes'
 import { usePeople } from '../people'
-import { DishBasket } from './DishBasket'
+import { DishPicture } from './DishPicture'
 
-/** One dish: its basket, how many vegetables it takes and what they cost today. */
+/** One dish: how it looks on the table, the vegetables it takes and what they cost today. */
 export function DishCard({
   dish,
   vegetables,
@@ -27,9 +27,9 @@ export function DishCard({
       aria-haspopup="dialog"
       onClick={() => onOpen(dish.id)}
       data-testid={`dish-${dish.id}`}
-      className="card-press bg-card border-border/80 flex size-full flex-col overflow-hidden rounded-xl border text-left shadow-[var(--shadow-card)]"
+      className="card-press group/dish bg-card border-border/80 flex size-full flex-col overflow-hidden rounded-xl border text-left shadow-[var(--shadow-card)]"
     >
-      <DishBasket slugs={lines.map((line) => line.slug)} className="bg-sage w-full" />
+      <DishPicture dish={dish} slugs={lines.map((line) => line.slug)} />
       <span className="flex flex-1 flex-col gap-0.5 p-2.5">
         <span className="text-foreground line-clamp-2 text-sm leading-snug font-semibold break-words">
           {name(dish)}

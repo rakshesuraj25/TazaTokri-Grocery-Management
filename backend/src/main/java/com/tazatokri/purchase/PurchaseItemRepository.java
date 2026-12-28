@@ -21,11 +21,16 @@ public interface PurchaseItemRepository extends JpaRepository<PurchaseItem, Long
         BigDecimal getTotalQty();
     }
 
+    // A cancelled purchase keeps its lines, so every sum over them must leave it out.
+
+    /** What we paid for one vegetable since a date, transport included. */
     @Query("""
            select sum(i.lineCost + i.transportShare) as totalCost,
                   sum(i.quantity) as totalQty
            from PurchaseItem i
-           where i.vegetable.id = :vegId and i.purchase.purchaseDate >= :since
+           where i.vegetable.id = :vegId
+             and i.purchase.status = com.tazatokri.purchase.PurchaseStatus.COMPLETED
+             and i.purchase.purchaseDate >= :since
            """)
     CostSummary summarize(@Param("vegId") Long vegId, @Param("since") LocalDate since);
 
@@ -35,6 +40,7 @@ public interface PurchaseItemRepository extends JpaRepository<PurchaseItem, Long
                   sum(i.quantity) as totalQty
            from PurchaseItem i
            where i.vegetable.id in :vegIds
+             and i.purchase.status = com.tazatokri.purchase.PurchaseStatus.COMPLETED
            group by i.vegetable.id
            """)
     java.util.List<VegetableCostSummary> summarizeForVegetables(@Param("vegIds") java.util.Collection<Long> vegIds);
@@ -43,6 +49,7 @@ public interface PurchaseItemRepository extends JpaRepository<PurchaseItem, Long
     @Query("""
            select i from PurchaseItem i
            where i.vegetable.active = true
+             and i.purchase.status = com.tazatokri.purchase.PurchaseStatus.COMPLETED
            order by i.purchase.purchaseDate desc, i.id desc
            """)
     java.util.List<PurchaseItem> findAllActiveBatchesDesc();

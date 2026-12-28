@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { AlertTriangle, HelpCircle, Plus, X } from 'lucide-react'
+import { AlertTriangle, HelpCircle, X } from 'lucide-react'
 import { SELECT_CLASS, TEXTAREA_CLASS } from '@/components/formStyles'
 import { Stepper } from '@/components/Stepper'
 import { VegetableImage } from '@/components/VegetableImage'
@@ -18,6 +18,8 @@ import { useCartStore } from '@/features/cart/store'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { dec, formatPrice, sumMoney } from '@/lib/money'
 import { translatePackLabel } from '@/lib/i18nFormatters'
+import { cn } from '@/lib/utils'
+import { withLines } from '../listBoard'
 import {
   LIST_MAX_CHARS,
   LIST_MAX_COUNT,
@@ -28,6 +30,7 @@ import {
   type PlannedLine,
 } from '../listToBasket'
 import type { PublicVegetable } from '../types'
+import { ListBoard } from './ListBoard'
 
 interface Props {
   open: boolean
@@ -47,8 +50,6 @@ interface Changes {
 }
 const NO_CHANGES: Changes = { vegetable: {}, count: {}, removed: [] }
 
-const EXAMPLES = ['onion', 'chilli', 'coriander'] as const
-
 /** The most packs of this size that are in stock. */
 function mostPacks(line: ReadyLine): number {
   const stock = line.veg.availableStock
@@ -58,8 +59,9 @@ function mostPacks(line: ReadyLine): number {
 }
 
 /**
- * Phase 4.4: the customer types or pastes their list and sees it as vegetables with photos and prices. A word we
- * could not read gets suggestions to tap. Nothing goes in the cart before they press the button. Rules only — no AI.
+ * Phase 4.4: the customer writes or pastes their list, or taps it together on the board with today's rates, and sees
+ * it as vegetables with photos and prices. A word we could not read gets suggestions to tap. Nothing goes in the cart
+ * before they press the button. Rules only — no AI.
  */
 export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }: Props) {
   const { t } = useTranslation()
@@ -67,6 +69,8 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
   const addItem = useCartStore((s) => s.addItem)
   const read = useReadShoppingList()
   const [text, setText] = useState('')
+  const [cursor, setCursor] = useState(0)
+  const textBox = useRef<HTMLTextAreaElement>(null)
   const [readLines, setReadLines] = useState<ListLineDto[] | null>(null)
   const [editingAssistantList, setEditingAssistantList] = useState(false)
   const [changes, setChanges] = useState<Changes>(NO_CHANGES)
@@ -120,6 +124,15 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
     onOpenChange(next)
   }
 
+  /** Puts a new text in the box, with the cursor at its end. */
+  const write = (next: string) => {
+    setText(next)
+    setCursor(next.length)
+    requestAnimationFrame(() => {
+      if (textBox.current) textBox.current.scrollTop = textBox.current.scrollHeight
+    })
+  }
+
   const handleRead = () => {
     read.mutate(text, {
       onSuccess: (res) => {
@@ -154,7 +167,7 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
       })
     }
     toast.success(t('shopList.added', { count: ready.length }))
-    setText('')
+    write('')
     close(false)
     window.dispatchEvent(new Event('tazatokri:open-cart'))
   }
@@ -171,7 +184,20 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="sm:max-w-xl" data-testid="list-dialog">
+      <DialogContent
+        className={
+          planned
+            ? 'sm:max-w-xl'
+            : 'flex h-[90dvh] flex-col sm:max-w-xl md:h-[min(90dvh,44rem)] md:max-w-4xl'
+        }
+        data-testid="list-dialog"
+        onOpenAutoFocus={(e) => {
+          // On a phone the keyboard would jump up and cover the board.
+          if (!window.matchMedia?.('(pointer: coarse)').matches) return
+          e.preventDefault()
+          if (e.currentTarget instanceof HTMLElement) e.currentTarget.focus()
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{t('shopList.title')}</DialogTitle>
           <DialogDescription>
@@ -180,45 +206,40 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
         </DialogHeader>
 
         {!planned ? (
-          <div className="space-y-3">
+          <div className="flex flex-1 flex-col gap-3 md:grid md:min-h-0 md:grid-cols-[2fr_3fr] md:grid-rows-[minmax(0,1fr)_auto] md:gap-x-4">
             <label htmlFor="shop-list-text" className="sr-only">
               {t('shopList.title')}
             </label>
             <textarea
               id="shop-list-text"
+              ref={textBox}
               data-testid="list-text"
-              className={TEXTAREA_CLASS}
-              rows={7}
+              className={cn(TEXTAREA_CLASS, 'shrink-0 resize-none')}
+              rows={4}
               maxLength={LIST_MAX_CHARS}
               placeholder={t('shopList.placeholder')}
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value)
+                setCursor(e.target.selectionStart)
+              }}
+              onSelect={(e) => setCursor(e.currentTarget.selectionStart)}
             />
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-muted-foreground text-sm">{t('shopList.tryIt')}</span>
-              {EXAMPLES.map((key) => {
-                const example = t(`shopList.examples.${key}`)
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    className="border-border bg-card hover:border-primary/40 inline-flex min-h-11 items-center gap-1 rounded-full border px-3 text-sm font-medium"
-                    onClick={() =>
-                      setText((now) => (now.trim() ? `${now.trimEnd()}\n${example}` : example))
-                    }
-                  >
-                    <Plus className="text-primary size-3.5" aria-hidden />
-                    {example}
-                  </button>
-                )
-              })}
+            <ListBoard
+              choices={choices}
+              text={text}
+              cursor={cursor}
+              onWrite={write}
+              className="min-h-56 flex-1 basis-56 md:row-span-2 md:min-h-0"
+            />
+            <div className="space-y-1">
+              {read.isError && (
+                <p role="alert" className="text-tomato text-sm font-medium">
+                  {t('shopList.readFailed')}
+                </p>
+              )}
+              <p className="text-muted-foreground text-xs">{t('shopList.privacy')}</p>
             </div>
-            {read.isError && (
-              <p role="alert" className="text-tomato text-sm font-medium">
-                {t('shopList.readFailed')}
-              </p>
-            )}
-            <p className="text-muted-foreground text-xs">{t('shopList.privacy')}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -389,10 +410,11 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
                 variant="outline"
                 className="min-h-11"
                 onClick={() => {
-                  if (!readLines && fromAssistant) {
-                    setText(fromAssistant.map((l) => l.text).join('\n'))
-                    setEditingAssistantList(true)
-                  }
+                  const isAssistants = !readLines && fromAssistant
+                  if (isAssistants) setEditingAssistantList(true)
+                  write(
+                    withLines(isAssistants ? fromAssistant.map((l) => l.text).join('\n') : text),
+                  )
                   setReadLines(null)
                   setChanges(NO_CHANGES)
                 }}

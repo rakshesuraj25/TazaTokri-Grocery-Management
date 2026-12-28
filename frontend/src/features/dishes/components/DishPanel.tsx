@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 import { planDish, totalOf, type DishLine, type VegetablesBySlug } from '../dishPlan'
 import type { Dish } from '../dishes'
 import { MOST_PEOPLE, usePeople } from '../people'
-import { DishBasket } from './DishBasket'
+import { DishPicture } from './DishPicture'
 
 interface DishPanelProps {
   /** The dish to show; nothing closes the panel. */
@@ -141,8 +141,8 @@ function DishContents({
   return (
     <>
       <SidePanelBody>
-        <div className="bg-sage relative overflow-hidden rounded-xl">
-          <DishBasket slugs={chosen.map((line) => line.slug)} className="mx-auto max-w-72" />
+        <div className="relative">
+          <DishPicture big dish={dish} slugs={chosen.map((line) => line.slug)} />
           <ShareButton title={name(dish)} search={`?dish=${dish.id}`} />
         </div>
 
