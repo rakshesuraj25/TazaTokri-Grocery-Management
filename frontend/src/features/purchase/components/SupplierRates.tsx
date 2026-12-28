@@ -15,24 +15,7 @@ import { api } from '@/lib/api'
 import { fmtDate } from '@/lib/dates'
 import { translateUnit } from '@/lib/i18nFormatters'
 import { cn } from '@/lib/utils'
-
-interface SupplierRate {
-  supplierId: number
-  supplierName: string
-  lastRate: string | number
-  lastDate: string
-  lowestRate: string | number
-  averageRate: string | number
-  purchases: number
-  cheapestLastRate: boolean
-}
-
-interface VegetableRates {
-  vegetableId: number
-  vegetable: string
-  unit: string | null
-  suppliers: SupplierRate[]
-}
+import type { VegetableRates } from '../types'
 
 type Days = '30' | '90' | '180'
 

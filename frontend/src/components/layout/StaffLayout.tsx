@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { AssistantButton, AssistantHost } from '@/features/assistant/components/AssistantButton'
+import { TalkingVegetableHost } from '@/features/assistant/components/TalkingVegetableHost'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Logo, LogoMark } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
@@ -309,6 +310,7 @@ export function StaffLayout() {
           <StaffChromeContext.Provider value={{ icon: SectionIcon }}>
             <Outlet />
             <AssistantHost />
+            <TalkingVegetableHost />
           </StaffChromeContext.Provider>
         </main>
       </div>

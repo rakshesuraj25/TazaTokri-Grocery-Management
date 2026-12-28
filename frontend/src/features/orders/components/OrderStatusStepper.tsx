@@ -1,16 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Check, Clock, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { HAPPY_STEPS } from '../runningOrder'
 import type { OrderStatus } from '../types'
 import { DeliveryRide } from './DeliveryRide'
-
-const HAPPY_STEPS: OrderStatus[] = [
-  'PLACED',
-  'CONFIRMED',
-  'PACKED',
-  'OUT_FOR_DELIVERY',
-  'DELIVERED',
-]
 
 /** How far the order has come: five dots on a line, the ones behind us filled. */
 export function OrderStatusStepper({ status }: { status: OrderStatus }) {

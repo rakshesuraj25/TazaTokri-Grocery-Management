@@ -656,6 +656,43 @@
       ]
     },
     {
+      "id": "quick-stock",
+      "owner": false,
+      "title": {
+        "en": "Add new stock the easy way",
+        "mr": "नवा माल सोप्या पद्धतीने भरणे",
+        "hi": "नया माल आसानी से भरना"
+      },
+      "text": "The owner opens 'Prices & stock' and chooses 'New stock'; staff open 'Add stock'. Say, type or tap what came: the name, how much, and the rate, such as 'onion 50 kg 18 rupees'. Sacks and crates are worked out when their weight is said: '3 sacks of onion, 50 kg each, 18 rupees'. When no rate is given, the owner's page uses the last one and says so. Check the list, choose the supplier, add the transport cost if there was one, and save. It is saved as one purchase, and the stock goes up at once. Afterwards the owner can set the selling prices of the same vegetables. For another date, a note or a bill photo use 'Full form or bill photo'.",
+      "words": "stock came arrived add enter easy quick fast speak voice microphone sack bag crate transport माल आला स्टॉक भरा वाढवा सोपे पटकन बोलून माल आया स्टॉक भरें बढ़ाएँ आसान जल्दी बोलकर",
+      "buttons": [
+        {
+          "key": "quickEntry.title",
+          "en": "Prices & stock",
+          "mr": "भाव आणि माल भरा",
+          "hi": "भाव और माल भरें"
+        },
+        {
+          "key": "quickEntry.titleStaff",
+          "en": "Add stock",
+          "mr": "माल भरा",
+          "hi": "माल भरें"
+        },
+        {
+          "key": "quickEntry.stock.tab",
+          "en": "New stock",
+          "mr": "आलेला माल",
+          "hi": "आया हुआ माल"
+        },
+        {
+          "key": "quickEntry.stock.fullForm",
+          "en": "Full form or bill photo",
+          "mr": "पूर्ण फॉर्म किंवा बिलाचा फोटो",
+          "hi": "पूरा फ़ॉर्म या बिल की फ़ोटो"
+        }
+      ]
+    },
+    {
       "id": "bill-photo",
       "owner": false,
       "title": {
@@ -733,6 +770,43 @@
           "en": "Pricing",
           "mr": "किंमत",
           "hi": "दाम"
+        }
+      ]
+    },
+    {
+      "id": "quick-prices",
+      "owner": true,
+      "title": {
+        "en": "Set many prices at once",
+        "mr": "खूप भाव एकदम भरणे",
+        "hi": "बहुत से भाव एक साथ भरना"
+      },
+      "text": "Open 'Prices & stock' from the menu. Four ways, mix them as you like: tap 'Speak' and say names and prices, such as 'onion 30, tomato 40'; type or paste the same words; tap a vegetable on the board and type its price; or tap 'Fill in the suggested prices'. The new prices are listed beside the old ones, with a warning when a price is below what it cost or very different from now. Correct what is wrong, then save. Nothing changes before you save, and 'Undo' brings the earlier prices back. You can also tell the assistant, such as 'make all leafy vegetables 2 rupees dearer': it fills in the list, and you check and save it.",
+      "words": "many all fast easy quick speak voice microphone say undo board list together एकदम सगळे पटकन बोलून आवाज माइक भरायचे सोपे एक साथ सभी जल्दी बोलकर आवाज़ माइक भरना आसान",
+      "buttons": [
+        {
+          "key": "quickEntry.title",
+          "en": "Prices & stock",
+          "mr": "भाव आणि माल भरा",
+          "hi": "भाव और माल भरें"
+        },
+        {
+          "key": "quickEntry.speak",
+          "en": "Speak",
+          "mr": "बोला",
+          "hi": "बोलें"
+        },
+        {
+          "key": "quickEntry.prices.suggestAll",
+          "en": "Fill in the suggested prices",
+          "mr": "सुचवलेले भाव भरा",
+          "hi": "सुझाए गए भाव भरें"
+        },
+        {
+          "key": "quickEntry.undo",
+          "en": "Undo",
+          "mr": "पूर्वीसारखे करा",
+          "hi": "पहले जैसा करें"
         }
       ]
     },
@@ -1420,7 +1494,7 @@
         "mr": "अ‍ॅपच्या सहाय्यकाची चाचणी",
         "hi": "ऐप के सहायक की जाँच"
       },
-      "text": "Open 'Store Settings' and find 'Test the assistant'. Tap 'Start test'. The app asks the same 20 questions in three languages and marks each answer right or wrong. It takes about 4 minutes because Google's free plan allows only a few questions a minute, and it uses 20 of your questions for the day. Run it after a change of AI model or when answers look wrong.",
+      "text": "Open 'Store Settings' and find 'Test the assistant'. Tap 'Start test'. The app asks the same 22 questions in three languages and marks each answer right or wrong. It takes about 5 minutes because Google's free plan allows only a few questions a minute, and it uses 22 of your questions for the day. Run it after a change of AI model or when answers look wrong.",
       "words": "assistant ai test check questions answers wrong सहाय्यक चाचणी प्रश्न सहायक जाँच सवाल",
       "buttons": [
         {

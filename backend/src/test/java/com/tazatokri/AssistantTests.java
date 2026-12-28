@@ -235,8 +235,24 @@ class AssistantTests {
 		assertEquals(new BigDecimal("9"), forms.forms().getFirst().items().getFirst().quantity());
 		org.mockito.Mockito.verify(buyList).tomorrow(3);
 		org.mockito.Mockito.verifyNoMoreInteractions(buyList);
+		// Staff may fill in what came, but the buy list with its rates is for the owner only.
+		Object staff = tools.run("prepare_purchase", Map.of(), new Caller(2L, "9000000002", Role.STAFF));
+		assertTrue(((Map<?, ?>) staff).get("error").toString().contains("for the owner only"));
 		assertEquals(Map.of("error", "not allowed for this user"),
-				tools.run("prepare_purchase", Map.of(), new Caller(2L, "9000000002", Role.STAFF)));
+				tools.run("prepare_prices", Map.of(), new Caller(2L, "9000000002", Role.STAFF)));
+		assertEquals(Map.of("error", "not allowed for this user"), tools.run("prepare_purchase", Map.of(), CUSTOMER));
+	}
+
+	@Test
+	void newPricesTheAiFillsInReachTheAppAsAListToCheck() {
+		Setup s = setup(true, 0, call("prepare_prices", "{\"items\":[{\"who\":\"onion\",\"change\":5}]}"), text("Please check."));
+		var line = new com.tazatokri.assistant.AssistantForms.PriceLine(1L, "Onion", "KG", new BigDecimal("30.00"),
+				new BigDecimal("35.00"));
+		when(s.tools().run(eq("prepare_prices"), anyMap(), eq(OWNER)))
+				.thenReturn(new com.tazatokri.assistant.AssistantForms.PriceForm(List.of(line), List.of(), "not saved"));
+		AssistantService.Answer answer = s.service().ask(OWNER, "onion 5 more", List.of(), "en");
+		assertEquals(List.of(line), answer.prices());
+		assertNull(answer.forms());
 	}
 
 	@Test

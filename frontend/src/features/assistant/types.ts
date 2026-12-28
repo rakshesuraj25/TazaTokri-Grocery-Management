@@ -13,6 +13,16 @@ export interface AssistantTurn {
   text: string
 }
 
+/** A new price the assistant filled in. It is not saved: the owner checks it on the quick entry page. */
+export interface AssistantPriceLine {
+  vegetableId: number
+  name: string
+  unit: string
+  /** The price now; null when there is none yet. */
+  now: string | number | null
+  price: string | number
+}
+
 export interface AssistantAnswer {
   text: string
   tools: string[]
@@ -20,6 +30,8 @@ export interface AssistantAnswer {
   basket: ListLineDto[] | null
   /** purchase forms filled in for the owner to open, check and save */
   forms?: AssistantPurchaseForm[] | null
+  /** new prices filled in for the owner to check and save */
+  prices?: AssistantPriceLine[] | null
   /** titles of the guide parts the answer came from */
   sources?: string[]
   remainingToday: number
