@@ -6,7 +6,8 @@ import { Logo } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { Button } from '@/components/ui/button'
-import { AssistantButton, AssistantHost } from '@/features/assistant/components/AssistantButton'
+import { AssistantHost } from '@/features/assistant/components/AssistantHost'
+import { StaffTomato } from '@/features/assistant/components/TomatoButton'
 import { ProfilePicture } from '@/features/auth/components/ProfilePicture'
 import { useLogout } from '@/features/auth/hooks'
 import { useAuthStore } from '@/features/auth/store'
@@ -30,7 +31,6 @@ export function DeliveryLayout() {
             <div className="hidden lg:inline-flex">
               <RoleSwitcher />
             </div>
-            <AssistantButton />
             <ThemeSwitcher />
             <LanguageSwitcher />
             {/* On phones there is room for one of the two; the profile page has the log out button too. */}
@@ -72,6 +72,7 @@ export function DeliveryLayout() {
         <Outlet />
       </main>
       <AssistantHost />
+      <StaffTomato />
     </div>
   )
 }

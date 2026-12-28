@@ -154,6 +154,10 @@ public class CatalogSeedService {
             market("Groundnut Pods", "भुईमुगाच्या शेंगा", "कच्ची मूंगफली", CAT_EVERYDAY, UnitType.KG, UNITS_KG_250_500_1KG),
             market("Coconut (Naral)", "नारळ", "नारियल", CAT_EVERYDAY, UnitType.PIECE, UNITS_PIECE_1),
             market("Banana Flower (Kelphul)", "केळफूल", "केले का फूल", CAT_EVERYDAY, UnitType.PIECE, UNITS_PIECE_1),
+            market("Sprouted Moong", "मोड आलेले मूग", "अंकुरित मूंग", CAT_EVERYDAY, UnitType.KG, UNITS_KG_100_250_500),
+            market("Sprouted Matki", "मोड आलेली मटकी", "अंकुरित मोठ", CAT_EVERYDAY, UnitType.KG, UNITS_KG_100_250_500),
+            market("Sprouted Chana", "मोड आलेले हरभरे", "अंकुरित चना", CAT_EVERYDAY, UnitType.KG, UNITS_KG_100_250_500),
+            market("Mixed Sprouts", "मिक्स कडधान्ये", "मिक्स स्प्राउट्स", CAT_EVERYDAY, UnitType.KG, UNITS_KG_100_250_500),
             market("Colocasia Root (Arvi)", "अळकुडी", "अरबी", CAT_ROOTS, UnitType.KG, UNITS_KG_250_500_1KG),
             market("Turnip (Shalgam)", "सलगम", "शलजम", CAT_ROOTS, UnitType.KG, UNITS_KG_250_500_1KG),
             market("Fresh Turmeric", "ओली हळद", "कच्ची हल्दी", CAT_ROOTS, UnitType.KG, UNITS_KG_100_250_500)

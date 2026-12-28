@@ -3,6 +3,7 @@ import { ShoppingBag } from 'lucide-react'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { estimateDeliveryFee } from '@/lib/businessRules'
+import { dockBottom } from '@/lib/dock'
 import { addMoney, mulMoney, sumMoney } from '@/lib/money'
 import { nextGoal } from '../nextGoal'
 import { useCartStore } from '../store'
@@ -36,6 +37,7 @@ export function CartBar({
 
   return (
     <div
+      ref={dockBottom}
       data-cart-bar
       className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-3 pb-2 lg:right-5 lg:bottom-5 lg:left-auto lg:w-96 lg:p-0 2xl:right-6"
     >

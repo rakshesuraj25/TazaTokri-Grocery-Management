@@ -2,22 +2,12 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { todayIST } from '@/lib/dates'
-import { useAssistantStatus } from '../hooks'
+import { isQuietPage, useAssistantStatus, useTalking } from '../hooks'
 
 const TalkingVegetable = lazy(() =>
   import('./TalkingVegetable').then((file) => ({ default: file.TalkingVegetable })),
 )
 
-/** Where people bill, count or type, nobody talks to them. */
-const QUIET_PAGES = [
-  '/staff/sale',
-  '/staff/quick-entry',
-  '/staff/purchases/new',
-  '/staff/stock-count',
-  '/staff/cash-closing',
-  '/staff/price-suggestions',
-  '/staff/catalog/',
-]
 const APPEARS_AFTER_MS = 2500
 /** Somebody is busy with a window or a form: it looks again a little later. */
 const TRIES_AGAIN_MS = 5000
@@ -42,7 +32,12 @@ export function TalkingVegetableHost() {
   const { pathname } = useLocation()
   const isOn = useAssistantStatus().data?.enabled ?? false
   const [isThere, setIsThere] = useState(false)
-  const isQuiet = QUIET_PAGES.some((page) => pathname.startsWith(page))
+  const isQuiet = isQuietPage(pathname)
+  const isTalking = isThere && !isQuiet
+  useEffect(() => {
+    useTalking.setState({ isTalking })
+    return () => useTalking.setState({ isTalking: false })
+  }, [isTalking])
 
   useEffect(() => {
     if (!isOn || isQuiet || isThere || !mayAppear()) return
@@ -57,7 +52,7 @@ export function TalkingVegetableHost() {
     return () => window.clearTimeout(timer)
   }, [isOn, isQuiet, isThere, pathname])
 
-  if (!isThere || isQuiet) return null
+  if (!isTalking) return null
   return (
     <ErrorBoundary fallback={null}>
       <Suspense fallback={null}>

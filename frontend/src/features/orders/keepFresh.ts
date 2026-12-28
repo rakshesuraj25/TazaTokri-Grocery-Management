@@ -7,7 +7,10 @@ const WAYS = [
   ['TOPS', /carrot|radish|beet|turnip|kohlrabi/i],
   ['DRY_AND_DARK', /onion|potato|garlic|colocasia|coconut/i],
   ['OUTSIDE', /tomato|raw banana|raw mango/i],
-  ['SOON', /peas|pea pods|corn|mushroom|chickpeas|double beans|groundnut|broccoli|banana flower/i],
+  [
+    'SOON',
+    /peas|pea pods|corn|mushroom|chickpeas|double beans|groundnut|broccoli|banana flower|sprout/i,
+  ],
   ['CUT_PIECE', /pumpkin|yam|ash gourd|jackfruit|papaya/i],
   ['CLOSED_BOX', /lemon|ginger|turmeric|amla|chilli/i],
 ] as const

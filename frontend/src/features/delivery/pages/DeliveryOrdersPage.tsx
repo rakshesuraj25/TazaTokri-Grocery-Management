@@ -21,6 +21,7 @@ import { ListSkeleton } from '@/components/Skeletons'
 import { Stat, StatGrid } from '@/components/Stat'
 import { GreetingLine } from '@/features/auth/components/Greeting'
 import { fmtTime } from '@/lib/dates'
+import { dockBottom } from '@/lib/dock'
 import { cn } from '@/lib/utils'
 import { toApiError } from '@/lib/api'
 import { dec, formatMoney, sumMoney } from '@/lib/money'
@@ -255,6 +256,7 @@ export default function DeliveryOrdersPage() {
 
       {activeOrder && (
         <div
+          ref={dockBottom}
           data-testid="delivery-active-thumb-bar"
           className="bg-card border-border fixed inset-x-0 bottom-0 z-30 border-t px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:hidden"
         >

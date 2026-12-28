@@ -72,6 +72,8 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `ASSISTANT_EMBEDDING_MODEL` | Finds the right part of the shop guide by meaning | `gemini-embedding-2` |
 | `ASSISTANT_ROLES` | Who may use the assistant. Keep `OWNER,STAFF` on Gemini's free tier | `OWNER,STAFF` |
 | `ASSISTANT_LIMIT_OWNER` / `_STAFF` / `_DELIVERY` / `_CUSTOMER` | Questions per person per day | `200` / `100` / `50` / `20` |
+| `CHEF_ENABLED` | Let TazaTokri Chef ask the AI to write a recipe for the customer's family (also needs `GEMINI_ENABLED` and `GEMINI_API_KEY`). Off: customers get our own recipes | `true` |
+| `CHEF_NEW_PER_DAY` | How many new recipes the AI may write in a day, for all customers together. A recipe that was written once is kept and costs nothing | `150` |
 | `MANDI_NEAREST_MARKET` | The shop's nearest mandi, as named in the price file. The Mandi prices page and the assistant compare with it unless another is chosen; on a day it has no prices they use the average of all markets. Empty: always the average | `APMC Pune` |
 | `DELIVERY_OTP_TTL_MINUTES` | Delivery OTP expiration window | `30` |
 | `DELIVERY_OTP_MAX_ATTEMPTS` | Max OTP verification attempts | `5` |

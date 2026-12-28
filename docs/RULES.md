@@ -41,7 +41,7 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
   `api.ts`, `hooks.ts`, `types.ts`, `components/` and `pages/`.
 - **No new libraries or services** without a reason the owner agrees with. Fewer parts are easier to run
   for one shop.
-- **AI only within these limits** (owner decisions, 23 and 24 Dec 2026). The assistant uses Google Gemini's
+- **AI only within these limits** (owner decisions, 23, 24 and 28 Dec 2026). The assistant uses Google Gemini's
   **free tier**, where Google may use what is sent to improve its products. So it is for the **owner and staff
   only** (`ASSISTANT_ROLES=OWNER,STAFF`) and may send only shop numbers: sales, profit, wastage, stock, prices,
   mandi rates, supplier names and order numbers. **Never customer data** (names, orders, phone numbers,
@@ -51,6 +51,11 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
   logged with numbers and e-mails hidden. It may fill in a purchase form or a list of new prices, but only a
   person can save them.
   Our own shop guide may be sent too, so it can answer "how do I" questions.
+  **TazaTokri Chef is the one AI for customers** (28 Dec 2026). Google gets only the dish, the size of the family
+  (2, 4, 8 or 12), how spicy, with or without onion and garlic, in a hurry or not, and the language: all chosen
+  from our own lists, never something a customer typed, and nothing about who asks. It rewrites a recipe from our own
+  book (`chef/recipe-book.json`). The server checks the answer and keeps it for the next family; when anything is
+  wrong or slow, the customer gets our own recipe. `CHEF_ENABLED=false` switches the AI part off.
   **Customers' lists are read by our own word matcher only and never sent out**; a test checks this.
   **Bill photos have their own switch** (`BILL_PHOTOS_ENABLED`, off): the app cuts the photo to the item lines,
   and names, phone numbers and bank details must stay outside the box. Pasted bill lines stay in the app.

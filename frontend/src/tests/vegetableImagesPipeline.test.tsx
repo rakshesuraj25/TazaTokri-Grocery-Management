@@ -49,7 +49,7 @@ describe('Vegetable image & per-slug illustration pipeline', () => {
   })
 
   it('has a distinct 120x120 SVG line illustration for every one of the expected vegetables', () => {
-    expect(EXPECTED_VEGETABLE_IMAGES).toHaveLength(76)
+    expect(EXPECTED_VEGETABLE_IMAGES).toHaveLength(80)
 
     const seenSignatures = new Set<string>()
     for (const item of EXPECTED_VEGETABLE_IMAGES) {
@@ -165,13 +165,13 @@ describe('Vegetable image & per-slug illustration pipeline', () => {
       fs.mkdirSync(vegDir, { recursive: true })
       fs.writeFileSync(docsPath, baseDocs, 'utf8')
 
-      // 1) All missing (0/76 present) exits 0
+      // 1) All missing (0/80 present) exits 0
       const cleanOut = execFileSync(
         process.execPath,
         [scriptPath, `--veg-dir=${vegDir}`, `--docs=${docsPath}`],
         { encoding: 'utf8' },
       )
-      expect(cleanOut).toContain('(0/76 present)')
+      expect(cleanOut).toContain('(0/80 present)')
 
       // 2) Present 600x600 square JPEG without Source/Licence in IMAGES.md must exit 1
       fs.writeFileSync(path.join(vegDir, 'tomato.jpg'), makeMinimalJpeg(600, 600))
@@ -201,7 +201,7 @@ describe('Vegetable image & per-slug illustration pipeline', () => {
         [scriptPath, `--veg-dir=${vegDir}`, `--docs=${docsPath}`],
         { encoding: 'utf8' },
       )
-      expect(validOut).toContain('(1/76 present)')
+      expect(validOut).toContain('(1/80 present)')
 
       // 4) Non-square 600x400 JPEG must exit 1 even when Source & Licence exist
       fs.writeFileSync(path.join(vegDir, 'tomato.jpg'), makeMinimalJpeg(600, 400))
@@ -260,7 +260,9 @@ describe('photos made by others', () => {
       expect(known, id).toContain(id)
       expect(photo!.author.trim(), id).not.toBe('')
       expect(photo!.licence, id).toMatch(/^(CC0|CC BY(-SA)? \d\.\d|Public domain)$/)
-      expect(photo!.licenceUrl, id).toMatch(/^https:\/\/creativecommons\.org\//)
+      // What is in the public domain has no licence to read.
+      if (photo!.licence !== 'Public domain')
+        expect(photo!.licenceUrl, id).toMatch(/^https:\/\/creativecommons\.org\//)
       expect(photo!.source, id).toMatch(/^https:\/\/(commons\.wikimedia\.org|www\.flickr\.com)\//)
     }
   })

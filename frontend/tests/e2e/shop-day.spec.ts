@@ -276,6 +276,75 @@ test('a guest fills the cart from a dish, and "back" on the phone closes what is
   await expect(page).toHaveURL(/\/shop$/)
 })
 
+test('a guest cooks with TazaTokri Chef and shops on while the pot is on the stove', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const [size] = TOMATO.options
+  await page.route(/\/api\//, (route) => json(route, []))
+  await page.route('**/api/public/store-settings', (route) => json(route, SETTINGS))
+  await page.route('**/api/public/vegetables', (route) =>
+    json(route, [
+      TOMATO,
+      { ...TOMATO, id: 2, nameEn: 'Onion', options: [{ ...size, unitId: 20 }] },
+      { ...TOMATO, id: 3, nameEn: 'Potato', options: [{ ...size, unitId: 30 }] },
+      { ...TOMATO, id: 4, nameEn: 'Spinach (Palak)', options: [{ ...size, unitId: 40 }] },
+    ]),
+  )
+  const recipe = (ai: boolean, text: string) => ({
+    dish: 'pohe',
+    ai,
+    steps: [
+      { text, minutes: 5 },
+      { text: 'Serve hot.', minutes: 1 },
+    ],
+    tip: 'Only rinse the pohe.',
+    menu: [{ id: 'tea', name: 'Tea', why: null }],
+  })
+  await page.route('**/api/public/chef/pohe?*', (route) =>
+    json(route, { recipe: recipe(false, 'Our own words.'), home: [], chefIsIn: true }),
+  )
+  const asked: string[] = []
+  await page.route('**/api/public/chef/pohe/for-you?*', (route) => {
+    asked.push(new URL(route.request().url()).search)
+    return json(route, recipe(true, 'Words for six people.'))
+  })
+  const panel = page.getByRole('dialog')
+  const tomato = page.getByTestId('chef-open')
+
+  await page.goto('/contact')
+  await page.goto('/shop')
+  await expect(page.getByTestId('healthy-tokri')).toBeVisible()
+  await tomato.click()
+  await expect(page).toHaveURL(/\/shop\?chef=1$/)
+  await panel.getByRole('searchbox').fill('पोहे')
+  await panel.getByTestId('menu-pohe').click()
+  await expect(page).toHaveURL(/\/shop\?dish=pohe$/)
+  await panel.getByRole('button', { name: 'Increase', exact: true }).click()
+  await panel.getByRole('button', { name: 'Increase', exact: true }).click()
+  await panel.getByTestId('chef-cook').click()
+  await expect(panel.getByText('Words for six people.')).toBeVisible()
+  // The dish and choices from our own lists, and nothing else.
+  expect(asked).toEqual(['?lang=en&people=8&spice=MEDIUM&plain=false&quick=false'])
+
+  await panel.getByRole('button', { name: 'Start cooking' }).click()
+  await expect(panel.getByTestId('cook-step')).toContainText('Step 1 of 2')
+  await panel.getByRole('button', { name: /^Timer: 5 min/ }).click()
+
+  // "Back" leads page by page to the shop, and the tomato keeps the time.
+  await page.goBack()
+  await expect(page).toHaveURL(/\/shop\?dish=pohe$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/shop\?chef=1$/)
+  await page.goBack()
+  await expect(panel).toBeHidden()
+  await expect(page).toHaveURL(/\/shop$/)
+  await expect(tomato).toHaveText(/^4:5\d$/)
+  await tomato.click()
+  await expect(page).toHaveURL(/\/shop\?cook=pohe$/)
+  await expect(panel.getByText('Words for six people.')).toBeVisible()
+})
+
 test('customer pages fit a small phone in all three languages', async ({ page }) => {
   test.slow() // 18 pages, one after another
   await page.setViewportSize({ width: 360, height: 740 })

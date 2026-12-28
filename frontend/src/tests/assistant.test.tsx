@@ -5,9 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import { useAuthStore } from '@/features/auth/store'
 import { assistantApi } from '@/features/assistant/api'
-import { AssistantButton, AssistantHost } from '@/features/assistant/components/AssistantButton'
+import { AssistantHost } from '@/features/assistant/components/AssistantHost'
 import { AssistantPanel } from '@/features/assistant/components/AssistantPanel'
 import { ProductHealthCard } from '@/features/assistant/components/ProductHealthCard'
+import { StaffTomato } from '@/features/assistant/components/TomatoButton'
 import { openAssistant } from '@/features/assistant/hooks'
 import { catalogApi } from '@/features/catalog/api'
 import { ApiRequestError } from '@/lib/api'
@@ -55,7 +56,7 @@ describe('Assistant (5.7–5.11)', () => {
     const status = vi.spyOn(assistantApi, 'status').mockResolvedValue({ enabled: false, role: 'CUSTOMER', remainingToday: 0 })
     renderWithClient(
       <>
-        <AssistantButton />
+        <StaffTomato />
         <AssistantPanel />
       </>,
     )
@@ -72,7 +73,7 @@ describe('Assistant (5.7–5.11)', () => {
     await i18n.changeLanguage('mr')
     renderWithClient(
       <>
-        <AssistantButton />
+        <StaffTomato />
         <AssistantPanel />
       </>,
     )
@@ -96,7 +97,7 @@ describe('Assistant (5.7–5.11)', () => {
     })
     renderWithClient(
       <>
-        <AssistantButton />
+        <StaffTomato />
         <AssistantPanel />
       </>,
     )
@@ -114,7 +115,7 @@ describe('Assistant (5.7–5.11)', () => {
     vi.spyOn(assistantApi, 'ask').mockRejectedValue(new Error("Today's question limit is used up."))
     renderWithClient(
       <>
-        <AssistantButton />
+        <StaffTomato />
         <AssistantPanel />
       </>,
     )
@@ -133,7 +134,7 @@ describe('Assistant (5.7–5.11)', () => {
     await i18n.changeLanguage('mr')
     renderWithClient(
       <>
-        <AssistantButton />
+        <StaffTomato />
         <AssistantPanel />
       </>,
     )
