@@ -213,11 +213,13 @@ export default function AccountPage() {
         )}
 
         <div className={cn('min-w-0 space-y-4', isCustomer && 'lg:max-xl:col-span-2')}>
-          {isCustomer && (
+          {isCustomer ? (
             <>
               <AlertsCard />
               <NotificationPreferencesCard />
             </>
+          ) : (
+            user?.roles.includes('DELIVERY') && <AlertsCard rider />
           )}
           <Panel
             title={t('account.securityTitle')}

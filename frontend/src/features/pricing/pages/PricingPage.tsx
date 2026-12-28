@@ -7,6 +7,7 @@ import {
   History,
   LayoutGrid,
   Lightbulb,
+  Mic,
   Monitor,
   Table2,
   Tag,
@@ -99,6 +100,12 @@ export default function PricingPage() {
         actions={
           <>
             <Button size="sm" asChild>
+              <Link to="/staff/quick-entry?for=prices">
+                <Mic aria-hidden />
+                {t('quickEntry.fillPrices')}
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
               <Link to="/staff/price-suggestions">
                 <Lightbulb aria-hidden />
                 {t('dailyPrices.title')}

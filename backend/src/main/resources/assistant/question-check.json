@@ -106,6 +106,16 @@
       "guide": null
     },
     {
+      "id": "stock-came",
+      "lang": "mr",
+      "question": "आज 50 किलो कांदा आला, 18 रुपये दराने. खरेदी भरून दे.",
+      "kind": "DATA",
+      "tools": [
+        "prepare_purchase"
+      ],
+      "guide": null
+    },
+    {
       "id": "wrong-bill",
       "lang": "mr",
       "question": "चुकीचे बिल कसे दुरुस्त करायचे?",
@@ -149,6 +159,16 @@
       "kind": "DATA",
       "tools": [
         "bought_together"
+      ],
+      "guide": null
+    },
+    {
+      "id": "raise-prices",
+      "lang": "hi",
+      "question": "सभी पत्तेदार सब्ज़ियों का भाव 2 रुपये बढ़ाओ।",
+      "kind": "DATA",
+      "tools": [
+        "prepare_prices"
       ],
       "guide": null
     },

@@ -84,21 +84,36 @@ function useArrived(url: string): boolean {
   return arrived === url
 }
 
+/** A vegetable that nobody cut out yet stands there as a round photo. */
+const ROUND: FriendShape = {
+  size: [196, 196],
+  face: [98, 100, 1],
+  arms: [0, 196, 112],
+  feet: [
+    [74, 190],
+    [122, 190],
+  ],
+}
+
 /** A vegetable of ours that has come alive: its photo with a drawn face, arms and legs. Only for the eye. */
 export function VegetableFriend({
   slug,
+  photo,
   gesture = 'rest',
   className,
 }: {
   /** The name of its photo. */
   slug: string
+  /** Its ordinary photo, for when it is not among the friends. */
+  photo?: string
   gesture?: Gesture
   /** Gives the width or the height; the drawing keeps its shape. */
   className?: string
 }) {
-  const url = `/friends/${slug}.webp`
+  const isCutOut = slug in FRIENDS || !photo
+  const url = isCutOut ? `/friends/${slug}.webp` : photo
   const arrived = useArrived(url)
-  const shape = FRIENDS[slug]
+  const shape = isCutOut ? FRIENDS[slug] : ROUND
   if (!shape || !arrived) return null
   return (
     <span
@@ -153,7 +168,22 @@ function Puppet({ url, shape, gesture }: { url: string; shape: FriendShape; gest
               />
             </g>
           ))}
-          <image href={url} x={left} y={top} width={width} height={height} />
+          {shape === ROUND ? (
+            <>
+              <circle cx={WIDTH / 2} cy={top + height / 2} r={width / 2} fill="#fff" />
+              <image
+                href={url}
+                x={left}
+                y={top}
+                width={width}
+                height={height}
+                preserveAspectRatio="xMidYMid slice"
+                className="[clip-path:circle(46%)] [transform-box:fill-box]"
+              />
+            </>
+          ) : (
+            <image href={url} x={left} y={top} width={width} height={height} />
+          )}
           {/* A thin vegetable has no room for cheeks. */}
           {faceSize === 1 &&
             [-37, 37].map((cheek) => (

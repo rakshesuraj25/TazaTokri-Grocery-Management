@@ -22,6 +22,7 @@ public interface PushSubscriptionRepository extends JpaRepository<PushSubscripti
 			+ "(select u.id from User u join u.roles r where u.active = true and r in :roles)")
 	List<PushSubscription> findForShop(@Param("roles") Collection<Role> roles);
 
+	/** The own alerts of one person: a customer's orders, a rider's deliveries. */
 	@Query("select s from PushSubscription s where s.forShop = false and s.userId = :userId")
 	List<PushSubscription> findForCustomer(@Param("userId") Long userId);
 

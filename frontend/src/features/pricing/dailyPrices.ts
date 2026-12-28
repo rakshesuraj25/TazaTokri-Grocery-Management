@@ -40,6 +40,10 @@ export interface DailyPriceLine extends Named {
   changePercent: number | null
   bigChange: boolean
   reason: PriceReason
+  /** Everything that is true about this price today; `reason` is the most important one. */
+  facts?: PriceReason[]
+  stock?: string | number | null
+  soldWeek?: string | number | null
   byAi: boolean
   /** The wastage in this price, and what the shop really wasted (null: too few purchases to know). */
   wastagePercent?: string | number | null
@@ -62,6 +66,8 @@ export interface DailyPrices {
 export interface PriceToApply {
   vegetableId: number
   price: string
+  /** Somebody chose this price: it is not the suggested one. */
+  byHand?: boolean
 }
 
 /** Owner only. Only `apply` changes prices. */

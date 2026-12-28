@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import { useAuthStore } from '@/features/auth/store'
 import { assistantApi } from '@/features/assistant/api'
-import { AssistantButton } from '@/features/assistant/components/AssistantButton'
+import { AssistantButton, AssistantHost } from '@/features/assistant/components/AssistantButton'
 import { AssistantPanel } from '@/features/assistant/components/AssistantPanel'
 import { ProductHealthCard } from '@/features/assistant/components/ProductHealthCard'
+import { openAssistant } from '@/features/assistant/hooks'
 import { catalogApi } from '@/features/catalog/api'
 import { ApiRequestError } from '@/lib/api'
 import type { PublicVegetable } from '@/features/catalog/types'
@@ -169,5 +170,91 @@ describe('Assistant (5.7–5.11)', () => {
     renderWithClient(<ProductHealthCard month="2026-11" />)
     await waitFor(() => expect(get).toHaveBeenCalled())
     expect(screen.queryByTestId('product-health')).not.toBeInTheDocument()
+  })
+})
+
+describe('Asking from another place, and answers that fill something in', () => {
+  const prices = [
+    { vegetableId: 3, name: 'Fresh Coriander', unit: 'BUNCH', now: 15, price: 17 },
+    { vegetableId: 5, name: 'Spinach', unit: 'BUNCH', now: 12, price: 14 },
+  ]
+  const Where = () => {
+    const { pathname, search, state } = useLocation()
+    return <p data-testid="where">{pathname + search + JSON.stringify(state)}</p>
+  }
+
+  beforeEach(async () => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    await i18n.changeLanguage('en')
+    signIn('OWNER')
+    vi.spyOn(catalogApi, 'listPublicVegetables').mockResolvedValue([tomato])
+    vi.spyOn(assistantApi, 'status').mockResolvedValue({ enabled: true, role: 'OWNER', remainingToday: 200 })
+  })
+
+  it('opens with a question that is asked at once, also the first time', async () => {
+    // New browsers give a promise back here; that once broke the whole window.
+    const scroll = vi.fn(() => Promise.resolve())
+    Element.prototype.scrollIntoView = scroll
+    const ask = vi
+      .spyOn(assistantApi, 'ask')
+      .mockResolvedValue({ text: 'Set ₹48: it costs you ₹40.', tools: [], basket: null, remainingToday: 199 })
+    renderWithClient(<AssistantHost />)
+    act(() => openAssistant('What price should I set for Onion, and why?'))
+    expect(await screen.findByText('Set ₹48: it costs you ₹40.')).toBeInTheDocument()
+    expect(scroll).toHaveBeenCalled()
+
+    act(() => openAssistant('And for Tomato?'))
+    await waitFor(() => expect(ask).toHaveBeenCalledTimes(2))
+    expect(ask.mock.calls.map(([body]) => body.question)).toEqual([
+      'What price should I set for Onion, and why?',
+      'And for Tomato?',
+    ])
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
+  it('hands new prices over to the page where they are checked and saved', async () => {
+    vi.spyOn(assistantApi, 'ask').mockResolvedValue({
+      text: 'Two new prices are ready. They are not saved yet.',
+      tools: ['prepare_prices'],
+      basket: null,
+      prices,
+      remainingToday: 199,
+    })
+    renderWithClient(
+      <>
+        <AssistantPanel startOpen startWith="Make all leafy vegetables ₹2 dearer" />
+        <Where />
+      </>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Check 2 new prices and save' }))
+    expect(screen.getByTestId('where')).toHaveTextContent(
+      `/staff/quick-entry?for=prices${JSON.stringify({ prices })}`,
+    )
+  })
+
+  it('writes a spoken question into the box, to be read before it is sent', async () => {
+    let service: { onresult?: (event: unknown) => void; onend?: () => void } = {}
+    vi.stubGlobal(
+      'SpeechRecognition',
+      class {
+        constructor() {
+          service = this as typeof service
+        }
+        start() {}
+        stop() {}
+        abort() {}
+      },
+    )
+    const ask = vi.spyOn(assistantApi, 'ask')
+    renderWithClient(<AssistantPanel startOpen />)
+    fireEvent.click(await screen.findByTestId('assistant-speak'))
+    act(() => {
+      service.onresult?.({ results: [Object.assign([{ transcript: 'How are sales' }], { isFinal: true })] })
+      service.onend?.()
+    })
+    expect(screen.getByRole('textbox')).toHaveValue('How are sales')
+    expect(ask).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
 })

@@ -224,12 +224,18 @@ class PriceSuggestionTests {
 
 	@Test
 	void applySetsExactlyThePricesTheOwnerTicked() {
-		assertThat(service(false).apply(List.of(new PriceSuggestionService.PriceToApply(1L, d("27.00"))), "owner")).isEqualTo(1);
+		assertThat(service(false).apply(List.of(new PriceSuggestionService.PriceToApply(1L, d("27.00"), null)), "owner")).isEqualTo(1);
 		verify(pricing).setPrice(eq(1L), eq(d("27.00")), anyString(), eq(PriceSource.SUGGESTED), eq("owner"));
 		for (var bad : List.of(List.<PriceSuggestionService.PriceToApply>of(),
-				List.of(new PriceSuggestionService.PriceToApply(1L, d("0"))),
-				List.of(new PriceSuggestionService.PriceToApply(1L, d("5")), new PriceSuggestionService.PriceToApply(1L, d("6")))))
+				List.of(new PriceSuggestionService.PriceToApply(1L, d("0"), null)),
+				List.of(new PriceSuggestionService.PriceToApply(1L, d("5"), null), new PriceSuggestionService.PriceToApply(1L, d("6"), null))))
 			assertThatThrownBy(() -> service(false).apply(bad, "owner")).isInstanceOf(BadRequestException.class);
+	}
+
+	@Test
+	void aPriceChosenByHandIsNotCalledASuggestion() {
+		service(false).apply(List.of(new PriceSuggestionService.PriceToApply(1L, d("31.00"), true)), "owner");
+		verify(pricing).setPrice(1L, d("31.00"), "Easy entry", PriceSource.MANUAL, "owner");
 	}
 
 	@Test

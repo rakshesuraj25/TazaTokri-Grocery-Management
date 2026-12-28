@@ -144,6 +144,13 @@ describe('phone alerts', () => {
     expect(localStorage.getItem('tazatokri-alerts-for')).toBeNull()
   })
 
+  it('speaks to a rider about deliveries', async () => {
+    fakePhone('default')
+    show(<AlertsCard onlyWhenOff rider />)
+    expect(await screen.findByText(/when you get a new delivery/)).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Delivery alerts on this phone' })).toBeVisible()
+  })
+
   it('says what to do when alerts are blocked, and offers nothing where it cannot work', async () => {
     fakePhone('denied')
     const { unmount } = show(<AlertsCard />)

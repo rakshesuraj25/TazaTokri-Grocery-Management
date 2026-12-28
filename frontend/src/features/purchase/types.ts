@@ -128,3 +128,22 @@ export interface PurchaseResponse {
   createdAt?: string | null
   items: PurchaseItemResponse[]
 }
+
+/** What one supplier took for a vegetable in the last days. */
+export interface SupplierRate {
+  supplierId: number
+  supplierName: string
+  lastRate: string | number
+  lastDate: string
+  lowestRate: string | number
+  averageRate: string | number
+  purchases: number
+  cheapestLastRate: boolean
+}
+
+export interface VegetableRates {
+  vegetableId: number
+  vegetable: string
+  unit: string | null
+  suppliers: SupplierRate[]
+}

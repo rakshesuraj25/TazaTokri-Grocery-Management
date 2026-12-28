@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
   Boxes,
@@ -8,6 +9,7 @@ import {
   LayoutGrid,
   MessageCircle,
   MoreHorizontal,
+  PackagePlus,
   PackageX,
   Printer,
   Settings2,
@@ -220,6 +222,12 @@ export default function StockPage() {
         tabs={<ProductsTabs />}
         actions={
           <>
+            <Button size="sm" asChild>
+              <Link to="/staff/quick-entry?for=stock">
+                <PackagePlus aria-hidden />
+                {t('quickEntry.titleStaff')}
+              </Link>
+            </Button>
             <Button
               type="button"
               variant={showWastageReport ? 'default' : 'outline'}

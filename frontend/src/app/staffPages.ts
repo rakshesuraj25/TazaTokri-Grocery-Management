@@ -5,6 +5,7 @@
 export const staffPages = {
   '/staff/dashboard': () => import('@/features/report/pages/DashboardPage'),
   '/staff/sale': () => import('@/features/sales/pages/QuickSalePage'),
+  '/staff/quick-entry': () => import('@/features/quick-entry/pages/QuickEntryPage'),
   '/staff/stock': () => import('@/features/inventory/pages/StockPage'),
   '/staff/price-poster': () => import('@/features/price-poster/pages/PricePosterPage'),
   '/staff/stock-count': () => import('@/features/stock-count/pages/StockCountPage'),
