@@ -4,7 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 28 December 2026
-**Live:** `qa-tidb` at `362c750` (release PR #84, 27 December 2026). Everything up to phase 18 is live.
+**Live:** `qa-tidb` at `37b894f` (release PR #88, 28 December 2026). Everything up to phase 19 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V32` live (`V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -32,7 +32,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 16 | Living pictures: vegetables that greet, a rate board to scroll, your own profile photo | ✅ Done, live |
 | 17 | What are you cooking?: dishes that fill the cart, details of every vegetable, price per kilo, a cart that helps | ✅ Done, live |
 | 18 | Open points: new phone number with the shop's code, photos that stay, APMC Pune first, dishes in the empty cart | ✅ Done, live |
-| 19 | Easier every day: cancelled purchases, dish photos, rates inside the list, faster prices and stock, a livelier AI helper | 🟡 In `main`, not live |
+| 19 | Easier every day: cancelled purchases, dish photos, rates inside the list, faster prices and stock, a livelier AI helper | ✅ Done, live |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -426,7 +426,7 @@ the new number and the table `stored_photos`).
 - **Tidy:** about 1,500 unused lines of website code and texts are gone (#76). The health card says in words where photos
   are kept.
 
-## Phase 19 — Easier every day 🟡 in `main`, not live
+## Phase 19 — Easier every day ✅ live
 
 No price, cash, refund or stock rule changed; no database change. First part (four fixes, dish photos, list board):
 
@@ -459,10 +459,14 @@ Second part (prices and stock made easy, an AI you can see, order journey checke
 - **A talking vegetable:** shortly after opening the staff app one vegetable stands up, waves, and says what is wrong with
   its own price or stock, with one tap to put it right or to ask the AI. It comes once, never where people bill, count or
   type, and stays away for the day after the cross. Then it hops into the *Ask AI* button, which shines until it was used.
-- **The order journey was walked through** with the real server and all four roles, 145 checks. Put right: open order pages
+- **The order journey was walked through** with the real server and all four roles, 158 checks. Put right: open order pages
   follow every delivery step by themselves; a running order shows at the top of the shop; riders get an alert for a new
   delivery (*Turn on alerts* in their profile); cancelled counter bills are not counted as bills; "slow movers" leaves out what
   arrived today.
+
+After the release, in `main` and not live yet: the *Users* page says in the owner's language why a number cannot be used (it
+now shares the form of the account page, which also keeps the profile picture), and a phone number no longer runs into the
+call button on a PC.
 
 ## Small helps for customers ✅
 
@@ -481,6 +485,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #88 | `37b894f` | Phase 19: prices and stock by voice, typing, tapping or AI, the talking vegetable, order pages that follow by themselves, rider alerts (#87); cancelled purchases left out of prices and reports, dish photos, today's rates in the shopping list (#86); no database change |
 | #84 | `362c750` | Phase 18: new phone number without SMS, photos kept in the database, APMC Pune first, dishes in the empty cart (#83), unused website code removed (#76); `V32` |
 | #82 | `8b01a87` | Phase 17: dishes that fill the cart, vegetable details, price per kilo, a cart that helps, links with a picture (#81); no database change |
 | #80 | `536c8b3` | Phase 16: vegetables that greet, rate board to scroll, own profile photo, lighter photos (#79); `V31` |
