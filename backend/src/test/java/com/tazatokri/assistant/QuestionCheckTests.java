@@ -35,7 +35,7 @@ class QuestionCheckTests {
 	private final QuestionCheckService checks = new QuestionCheckService(assistant, guide, JSON);
 
 	private Problem judge(String id, String text, List<String> tools, List<String> sources) {
-		when(assistant.ask(eq(OWNER), any(), any(), any())).thenReturn(new Answer(text, tools, null, null, sources, 100));
+		when(assistant.ask(eq(OWNER), any(), any(), any())).thenReturn(new Answer(text, tools, null, null, null, sources, 100));
 		return checks.run(id, OWNER).problem();
 	}
 
@@ -43,7 +43,7 @@ class QuestionCheckTests {
 	void everyQuestionCanBeAnswered() {
 		List<String> tools = AssistantTools.forRole(Role.OWNER).stream().map(AssistantTools.Tool::name).toList();
 		List<String> missed = new ArrayList<>();
-		assertEquals(20, checks.questions().size());
+		assertEquals(22, checks.questions().size());
 		for (Question q : checks.questions()) {
 			assertTrue(List.of("en", "mr", "hi").contains(q.lang()), q.id());
 			if (q.kind() == Kind.DATA) assertTrue(!q.tools().isEmpty() && tools.containsAll(q.tools()), q.id());

@@ -48,13 +48,16 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
   addresses), passwords or payment details. The customer and rider assistants stay off unless the owner moves
   to the paid tier and agrees again. The AI only reads through fixed tools that check the user's role; it
   cannot change prices, stock, cash or orders. It has daily limits and an off switch, and every question is
-  logged with numbers and e-mails hidden. It may fill in a purchase form, but only a person can save it.
+  logged with numbers and e-mails hidden. It may fill in a purchase form or a list of new prices, but only a
+  person can save them.
   Our own shop guide may be sent too, so it can answer "how do I" questions.
   **Customers' lists are read by our own word matcher only and never sent out**; a test checks this.
   **Bill photos have their own switch** (`BILL_PHOTOS_ENABLED`, off): the app cuts the photo to the item lines,
   and names, phone numbers and bank details must stay outside the box. Pasted bill lines stay in the app.
   Price suggestions: the app works out the price; the AI may move it by up to 15%, never below cost, and only
   the owner can apply it.
+  **Speaking instead of typing** (owner and staff) uses the speech service of the phone or browser, after a press
+  on the microphone. The app gets only the words, and reads prices and amounts from them with our own rules.
   Numbers the AI puts in the morning message must exist in our own data, or the sentence is not shown. The smart features (buy list, day summary, list-to-cart) still use
   fixed rules on our own data.
 

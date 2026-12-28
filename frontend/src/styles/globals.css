@@ -352,6 +352,9 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
   --animate-friend-speak: friend-speak 2.2s 0.2s ease-in-out;
   --animate-friend-enter: friend-enter 0.65s 0.25s ease-out backwards;
   --animate-friend-leave: friend-leave 0.35s ease-in forwards;
+  --animate-twinkle: twinkle 1.7s ease-in-out infinite;
+  --animate-ai-turn: ai-turn 2.8s linear 6;
+  --animate-dot: dot 1.1s ease-in-out infinite;
 
   /* Like something soft that was hit: a big swing, a smaller one, and rest. */
   @keyframes bump {
@@ -610,6 +613,28 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
     }
     96.5% {
       transform: scaleY(0.08);
+    }
+  }
+  /* The AI: its small star twinkles, a light runs around its button, and three dots hop while it thinks. */
+  @keyframes twinkle {
+    50% {
+      transform: scale(0.35) rotate(45deg);
+      opacity: 0.5;
+    }
+  }
+  @keyframes ai-turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes dot {
+    0%,
+    60%,
+    100% {
+      transform: none;
+    }
+    30% {
+      transform: translateY(-0.3rem);
     }
   }
   /* Dialogs, menus and side panels come in from where they belong, and leave the same way. */

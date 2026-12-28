@@ -11,11 +11,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.tazatokri.catalog.UnitType;
+import com.tazatokri.purchase.PurchaseItemRepository;
 import com.tazatokri.sales.SaleRepository;
 import com.tazatokri.sales.SaleStatus;
 
@@ -49,13 +51,15 @@ public class DaySummaryService {
 	private final ReportService reports;
 	private final SaleRepository sales;
 	private final CashClosingRepository closings;
+	private final PurchaseItemRepository purchases;
 	private final Clock clock;
 
 	public DaySummaryService(ReportService reports, SaleRepository sales, CashClosingRepository closings,
-			Clock clock) {
+			PurchaseItemRepository purchases, Clock clock) {
 		this.reports = reports;
 		this.sales = sales;
 		this.closings = closings;
+		this.purchases = purchases;
 		this.clock = clock;
 	}
 
@@ -81,7 +85,8 @@ public class DaySummaryService {
 		for (VegetableProfit.Line l : reports.intelligence(slowSince, today).vegetableProfit()) {
 			soldRecently.put(l.vegetableId(), l.qtySold());
 		}
-		List<Item> slowMovers = slowMovers(day.inventoryValuation().items(), soldRecently);
+		List<Item> slowMovers = slowMovers(day.inventoryValuation().items(), soldRecently,
+				purchases.findVegetableIdsBoughtOn(today));
 
 		// today's closing if done, otherwise yesterday's
 		Optional<CashClosing> closing = closings.findByClosingDate(today).or(() -> closings.findByClosingDate(yesterday));
@@ -93,11 +98,15 @@ public class DaySummaryService {
 				closing.map(CashClosing::getDifference).orElse(null), slowMovers, slowSince);
 	}
 
-	/** Items with stock above zero and nothing sold; biggest stock value first (unknown cost last). */
+	/**
+	 * Items with stock above zero and nothing sold; biggest stock value first (unknown cost last). What arrived only
+	 * today had no chance to sell yet, so it is not slow.
+	 */
 	public static List<Item> slowMovers(List<BusinessIntelligenceReport.ValuationLine> stock,
-			Map<Long, BigDecimal> soldRecently) {
+			Map<Long, BigDecimal> soldRecently, Set<Long> arrivedToday) {
 		return stock.stream()
 				.filter(v -> v.currentStock() != null && v.currentStock().signum() > 0)
+				.filter(v -> !arrivedToday.contains(v.vegetableId()))
 				.filter(v -> nz(soldRecently.get(v.vegetableId())).signum() == 0)
 				.sorted(Comparator.comparing(BusinessIntelligenceReport.ValuationLine::estimatedValue,
 						Comparator.nullsLast(Comparator.reverseOrder())))

@@ -66,6 +66,7 @@ const VegetableFormPage = lazy(staffPages['/staff/catalog/new'])
 const CategoriesPage = lazy(staffPages['/staff/categories'])
 const SuppliersPage = lazy(staffPages['/staff/suppliers'])
 const SupplierDetailPage = lazy(() => import('@/features/purchase/pages/SupplierDetailPage'))
+const QuickEntryPage = lazy(staffPages['/staff/quick-entry'])
 const PurchasesPage = lazy(staffPages['/staff/purchases'])
 const NewPurchasePage = lazy(staffPages['/staff/purchases/new'])
 const PurchaseDetailPage = lazy(() => import('@/features/purchase/pages/PurchaseDetailPage'))
@@ -142,6 +143,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/staff', element: <Navigate to="/staff/sale" replace /> },
           { path: '/staff/sale', element: wrap(<QuickSalePage />) },
+          { path: '/staff/quick-entry', element: wrap(<QuickEntryPage />) },
           { path: '/staff/orders', element: wrap(<StaffOrdersPage />) },
           { path: '/staff/complaints', element: wrap(<StaffComplaintsPage />) },
           { path: '/staff/customer-help', element: wrap(<CustomerHelpPage />) },

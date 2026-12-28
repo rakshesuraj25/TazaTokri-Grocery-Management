@@ -25,21 +25,15 @@ import { OrderStatusStepper } from '../components/OrderStatusStepper'
 import { useCustomerOrderHistory } from '../hooks'
 import { customerDeliveryLabel, customerPaymentLabel } from '../customerStatusLabels'
 import { mapOrderItemsToCart } from '../orderAgain'
+import { isRunning } from '../runningOrder'
 import type { OrderResponse } from '../types'
+import { useOrderLiveUpdates } from '../useOrderLiveUpdates'
 
 type OrderFilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'CANCELLED'
 
-const ACTIVE_STATUSES = new Set([
-  'PENDING_PAYMENT',
-  'PLACED',
-  'CONFIRMED',
-  'PACKED',
-  'OUT_FOR_DELIVERY',
-])
-
 const MATCHES: Record<OrderFilterTab, (order: OrderResponse) => boolean> = {
   ALL: () => true,
-  ACTIVE: (order) => ACTIVE_STATUSES.has(order.status),
+  ACTIVE: isRunning,
   DELIVERED: (order) => order.status === 'DELIVERED',
   CANCELLED: (order) => order.status === 'CANCELLED',
 }
@@ -114,7 +108,7 @@ function OrderCard({
         </p>
       )}
 
-      {ACTIVE_STATUSES.has(order.status) && <OrderStatusStepper status={order.status} />}
+      {isRunning(order) && <OrderStatusStepper status={order.status} />}
 
       <div className="border-border/70 mt-auto flex flex-wrap items-center gap-2 border-t pt-3">
         {labels.map((label) => (
@@ -158,6 +152,7 @@ export default function CustomerOrdersPage() {
   const addItem = useCartStore((s) => s.addItem)
 
   const list = useMemo(() => orders.data?.pages.flat() ?? [], [orders.data])
+  useOrderLiveUpdates('customer', list.some(isRunning))
   const filtered = useMemo(() => list.filter(MATCHES[tab]), [list, tab])
   const searched = useMemo(() => {
     const names = words ? list.flatMap((order) => order.items.map((i) => i.vegetableName)) : []

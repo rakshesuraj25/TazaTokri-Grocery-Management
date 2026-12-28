@@ -19,6 +19,7 @@ import {
   LifeBuoy,
   Megaphone,
   MessageSquareWarning,
+  Mic,
   Monitor,
   Package,
   PackageX,
@@ -49,6 +50,8 @@ interface PageDef {
   /** Everyday words people may type to find the page, in all three languages. Never shown on screen. */
   words: string
   ownerOnly?: boolean
+  /** The name for staff, where they can do only a part of what the owner does there. */
+  staffLabelKey?: string
 }
 
 interface GroupDef {
@@ -77,6 +80,14 @@ const GROUPS: GroupDef[] = [
         labelKey: 'nav.dashboard',
         words: 'dashboard home overview today summary aaj आज आढावा सारांश मुख्य',
         ownerOnly: true,
+      },
+      {
+        to: '/staff/quick-entry',
+        icon: Mic,
+        labelKey: 'quickEntry.title',
+        staffLabelKey: 'quickEntry.titleStaff',
+        words:
+          'easy quick entry add stock maal came purchase set prices speak voice mic bhav daam सोपे पटकन माल आला स्टॉक भाव बोला आवाज आसान जल्दी माल आया दाम बोलें',
       },
     ],
   },
@@ -421,7 +432,7 @@ export function useStaffNav(): { groups: StaffNavGroup[]; pages: StaffPage[] } {
     const toPage = (page: PageDef, group: string, under = page.to): StaffPage => ({
       to: page.to,
       icon: page.icon,
-      label: t(page.labelKey),
+      label: t((!isOwner && page.staffLabelKey) || page.labelKey),
       group,
       words: page.words,
       under,
@@ -464,13 +475,15 @@ function fold(text: string): string {
     .toLowerCase()
 }
 
+/** The first of the search words is the page's own name, so it counts like a word of its label. */
 function matchScore(page: StaffPage, terms: string[]): number {
   const label = fold(page.label)
-  const words = ` ${fold(`${page.group} ${page.words}`)}`
+  const own = fold(page.words)
+  const words = ` ${fold(page.group)} ${own}`
   let total = 0
   for (const term of terms) {
     if (label.startsWith(term)) total += 4
-    else if (label.includes(` ${term}`)) total += 3
+    else if (label.includes(` ${term}`) || own.startsWith(term)) total += 3
     else if (words.includes(` ${term}`)) total += 2
     else if (label.includes(term)) total += 1
     else return 0

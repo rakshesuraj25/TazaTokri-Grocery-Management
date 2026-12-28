@@ -4,17 +4,25 @@ import { Panel } from '@/components/Panel'
 import { Switch } from '@/components/ui/switch'
 import { useAlerts } from '../useAlerts'
 
-/** News about the customer's own order on this phone. `onlyWhenOff`: an offer that goes away once it is taken. */
-export function AlertsCard({ onlyWhenOff = false }: { onlyWhenOff?: boolean }) {
+interface AlertsCardProps {
+  /** An offer that goes away once it is taken. */
+  onlyWhenOff?: boolean
+  /** A rider hears of deliveries, a customer of their own order. */
+  rider?: boolean
+}
+
+/** News for the person who is signed in, on this phone. */
+export function AlertsCard({ onlyWhenOff = false, rider = false }: AlertsCardProps) {
   const { t } = useTranslation()
+  const title = t(rider ? 'alerts.riderTitle' : 'alerts.myTitle')
   const { state, busy, toggle } = useAlerts(false)
   if (state === 'checking' || (onlyWhenOff && state !== 'off')) return null
 
   const canSwitch = state === 'on' || state === 'off'
   return (
     <Panel
-      title={t('alerts.myTitle')}
-      description={t('alerts.myHint')}
+      title={title}
+      description={t(rider ? 'alerts.riderHint' : 'alerts.myHint')}
       icon={<BellRing className="text-primary" aria-hidden />}
       action={
         canSwitch ? (
@@ -22,7 +30,7 @@ export function AlertsCard({ onlyWhenOff = false }: { onlyWhenOff?: boolean }) {
             checked={state === 'on'}
             disabled={busy}
             onCheckedChange={() => void toggle()}
-            aria-label={t('alerts.myTitle')}
+            aria-label={title}
           />
         ) : undefined
       }

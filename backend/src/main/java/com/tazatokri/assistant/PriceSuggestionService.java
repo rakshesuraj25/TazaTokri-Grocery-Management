@@ -87,7 +87,8 @@ public class PriceSuggestionService {
 	public record View(LocalDate date, Settings settings, List<String> cities, LocalDate marketDate, boolean marketOld,
 			boolean canFetch, boolean aiOn, LocalDateTime aiAt, List<Line> lines, List<NoCost> noCost) {}
 
-	public record PriceToApply(Long vegetableId, BigDecimal price) {}
+	/** {@code byHand}: somebody chose this price, it is not the suggested one. Only the price history shows it. */
+	public record PriceToApply(Long vegetableId, BigDecimal price, Boolean byHand) {}
 
 	record Choice(BigDecimal price, Reason reason) {}
 
@@ -196,7 +197,7 @@ public class PriceSuggestionService {
 		return get();
 	}
 
-	/** Sets the prices the owner ticked, exactly as they saw them. All or none. */
+	/** Sets the prices the owner checked, exactly as they saw them. All or none. */
 	@Transactional
 	public int apply(List<PriceToApply> chosen, String actorPhone) {
 		if (chosen == null || chosen.isEmpty()) throw new BadRequestException("Choose at least one price");
@@ -208,7 +209,9 @@ public class PriceSuggestionService {
 			if (p.price() == null || p.price().signum() <= 0 || p.price().scale() > 2 || p.price().precision() - p.price().scale() > 8) {
 				throw new BadRequestException("The price must be more than zero");
 			}
-			pricing.setPrice(p.vegetableId(), p.price(), note, PriceSource.SUGGESTED, actorPhone);
+			boolean byHand = Boolean.TRUE.equals(p.byHand());
+			pricing.setPrice(p.vegetableId(), p.price(), byHand ? "Easy entry" : note,
+					byHand ? PriceSource.MANUAL : PriceSource.SUGGESTED, actorPhone);
 		}
 		return chosen.size();
 	}

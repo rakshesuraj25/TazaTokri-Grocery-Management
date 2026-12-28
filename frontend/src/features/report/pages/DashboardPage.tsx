@@ -6,6 +6,7 @@ import {
   Calculator,
   ClipboardList,
   History,
+  Mic,
   Package,
   Plus,
   RefreshCw,
@@ -352,6 +353,7 @@ function PanelLink({ to, children }: { to: string; children: string }) {
 function QuickActions() {
   const { t } = useTranslation()
   const actions = [
+    { to: '/staff/quick-entry', icon: Mic, label: t('quickEntry.title') },
     { to: '/staff/catalog/new', icon: Plus, label: t('overview.addVegetable') },
     { to: '/staff/purchases/new', icon: ShoppingBag, label: t('overview.createPurchase') },
     { to: '/staff/orders', icon: ClipboardList, label: t('overview.viewOrders') },
