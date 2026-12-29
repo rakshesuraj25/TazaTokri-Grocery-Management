@@ -44,7 +44,10 @@ export function DishPhoto({
       decoding="async"
       onError={() => setHasFailed(true)}
       data-testid="dish-photo"
-      className={cn('size-full object-cover', className)}
+      className={cn(
+        'size-full bg-linear-to-br from-[#b98a4c] to-[#5b3a1c] object-cover text-transparent',
+        className,
+      )}
     />
   )
 }

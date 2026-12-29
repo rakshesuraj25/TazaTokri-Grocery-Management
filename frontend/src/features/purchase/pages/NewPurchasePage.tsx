@@ -235,7 +235,7 @@ export default function NewPurchasePage() {
             title={t('purchases.details')}
             icon={<Truck className="text-primary" aria-hidden />}
           >
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
               <div className="space-y-1.5">
                 <Label htmlFor="pur-supplier">{t('staff.purchase.supplier')}</Label>
                 <select
@@ -299,7 +299,7 @@ export default function NewPurchasePage() {
             icon={<ShoppingBag className="text-primary" aria-hidden />}
           >
             {/* Column names once on a wide screen; on a phone the boxes say it themselves. */}
-            <div className="text-muted-foreground hidden gap-2 px-2.5 text-xs font-semibold md:grid md:grid-cols-[minmax(0,1fr)_9rem_9rem_8rem_2.75rem]">
+            <div className="text-muted-foreground hidden gap-2 px-2.5 text-xs font-semibold md:grid md:grid-cols-[minmax(0,1fr)_7.5rem_8rem_6rem_2.75rem] 2xl:grid-cols-[minmax(0,1fr)_9rem_9rem_8rem_2.75rem]">
               <span>{t('staff.purchase.vegetable')}</span>
               <span>{t('staff.stock.quantity')}</span>
               <span>{t('staff.purchase.ratePerUnit')}</span>
@@ -327,7 +327,7 @@ export default function NewPurchasePage() {
                     key={field.id}
                     className="hover:border-primary/30 rounded-lg border p-2.5 transition-colors"
                   >
-                    <div className="grid grid-cols-2 items-center gap-2 md:grid-cols-[minmax(0,1fr)_9rem_9rem_8rem_2.75rem]">
+                    <div className="grid grid-cols-2 items-center gap-2 md:grid-cols-[minmax(0,1fr)_7.5rem_8rem_6rem_2.75rem] 2xl:grid-cols-[minmax(0,1fr)_9rem_9rem_8rem_2.75rem]">
                       <select
                         aria-label={t('staff.purchase.vegetable')}
                         aria-invalid={!!rowErrors?.vegetableId}

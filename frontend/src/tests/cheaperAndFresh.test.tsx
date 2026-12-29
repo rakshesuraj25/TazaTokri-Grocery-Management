@@ -98,6 +98,13 @@ describe('the golden sign of the banner', () => {
     await waitFor(() => expect(box).not.toHaveTextContent('₹300'))
     expect(box).toHaveTextContent('₹150')
   })
+
+  it('lets the scooter ride along the whole road, only for the eye', async () => {
+    const box = await sign({})
+    const ride = within(box).getByTestId('free-delivery-ride')
+    expect(ride).toHaveClass('animate-ride', 'inset-x-0')
+    expect(ride).toHaveAttribute('aria-hidden')
+  })
 })
 
 describe('cheaper than yesterday', () => {

@@ -103,9 +103,9 @@ describe('VisibilityStatusBlock & QuickPriceDialog quick actions', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByText('Stock available, hidden')).toBeInTheDocument()
-    expect(screen.getByText('Missing selling price')).toBeInTheDocument()
-    expect(screen.getByText('Not marked Available Today')).toBeInTheDocument()
+    expect(screen.getByText('Not shown')).toBeInTheDocument()
+    expect(screen.getByText('No price')).toBeInTheDocument()
+    expect(screen.getByText('"Available today" is off')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /set price/i }))
     await user.click(screen.getByRole('button', { name: /enable available today/i }))
@@ -130,7 +130,9 @@ describe('VisibilityStatusBlock & QuickPriceDialog quick actions', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.queryByRole('button', { name: /enable available today/i })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /enable available today/i }),
+    ).not.toBeInTheDocument()
   })
 
   it('validates positive price and submits via pricingApi.setPrice', async () => {

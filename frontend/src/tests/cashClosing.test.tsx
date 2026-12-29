@@ -76,23 +76,23 @@ describe('CashClosingPage', () => {
 
     renderPage()
 
-    await waitFor(() => expect(screen.getByText(/shop cash sales \(pos\)/i)).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/^counter sales in cash$/i)).toBeInTheDocument())
 
-    const expensesInput = screen.getByLabelText(/cash drawer expenses/i)
+    const expensesInput = screen.getByLabelText(/paid out of the drawer/i)
     await user.clear(expensesInput)
     await user.type(expensesInput, '150')
 
-    const countedInput = screen.getByLabelText(/actual physical cash counted/i)
+    const countedInput = screen.getByLabelText(/cash you counted/i)
     await user.type(countedInput, '2050')
 
     // Expected = 500 + 1200 + 600 - 150 - 50 = 2100; Counted = 2050 -> Short ₹50.00
     expect(screen.getByText(/short ₹50\.00/i)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /complete daily closing/i }))
+    await user.click(screen.getByRole('button', { name: /close the day/i }))
 
     await waitFor(() => expect(closeSpy).toHaveBeenCalledTimes(1))
-    await waitFor(() => expect(screen.getByText(/closing summary/i)).toBeInTheDocument())
-    expect(screen.queryByRole('button', { name: /complete daily closing/i })).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/how the day was closed/i)).toBeInTheDocument())
+    expect(screen.queryByRole('button', { name: /close the day/i })).not.toBeInTheDocument()
   })
 
   it('shows empty state when there are no transactions and validates negative cash counted', async () => {
@@ -118,14 +118,12 @@ describe('CashClosingPage', () => {
 
     renderPage()
 
-    await waitFor(() =>
-      expect(screen.getByText(/no transactions recorded for/i)).toBeInTheDocument(),
-    )
+    await waitFor(() => expect(screen.getByText(/nothing sold or bought on/i)).toBeInTheDocument())
 
-    const countedInput = screen.getByLabelText(/actual physical cash counted/i)
+    const countedInput = screen.getByLabelText(/cash you counted/i)
     await user.type(countedInput, '-10')
-    await user.click(screen.getByRole('button', { name: /complete daily closing/i }))
+    await user.click(screen.getByRole('button', { name: /close the day/i }))
 
-    expect(screen.getByRole('alert')).toHaveTextContent(/0 or greater/i)
+    expect(screen.getByRole('alert')).toHaveTextContent(/0 or more/i)
   })
 })
