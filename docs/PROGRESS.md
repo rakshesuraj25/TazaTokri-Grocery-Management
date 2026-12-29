@@ -4,7 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 29 December 2026
-**Live:** `qa-tidb` at `8a142ae` (release PR #101, 29 December 2026, 19:25). Everything up to phase 23 is live.
+**Live:** `qa-tidb` at `9f3d2b7` (release PR #104, 30 December 2026, 00:26). Everything up to phase 24 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V34` live (`V34` city prices and delivery hours, released 29 Dec 2026; `V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -37,7 +37,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 21 | Classic look in light and dark, stock on the same tap as the price, 88 dishes with 59 from Maharashtra | ✅ Live |
 | 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Live |
 | 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | ✅ Live |
-| 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | 🔄 Not released yet |
+| 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | ✅ Live |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -563,7 +563,7 @@ Asked for by the owner on 29 December 2026. Adds migration `V34` (two new tables
 - [x] Bill photo reading switched on (`BILL_PHOTOS_ENABLED`), asked for by the owner. Not tried yet with a real bill.
 - [ ] Owner: set the last order time to 16:00 (now 19:00, after the evening round has started).
 
-## Phase 24 — No order gets lost 🔄
+## Phase 24 — No order gets lost ✅ live
 
 Asked for by the owner on 29 December 2026: an order was paid online, but staff and rider did not see it. No price, cash,
 refund or stock rule changed; no database change.
@@ -605,6 +605,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #104 | `9f3d2b7` | Phase 24: paid orders reach staff and riders at once, "To do" lists, a bottom bar for every role, "Buy again" (#103); documents (#102); no migration |
 | #101 | `8a142ae` | Phase 23: suggested prices follow the city, two delivery rounds, the day step by step, Today and Tomorrow for staff (#100); documents (#98, #99); bill photos switched on; `V34` |
 | #96 | `22d090d` | Phase 22: a scooter that rides, a catalog in chapters, one text for the delivery day, everyday words on the money pages (#95); no database change |
 | #94 | `9a47fbe` | Phase 21: classic look in light and dark, stock on the price page, 88 dishes with 17 new photos (#93); the Chef waits for the vegetables (#92) |
