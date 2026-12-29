@@ -27,7 +27,6 @@ import { toApiError } from '@/lib/api'
 import { dec, formatMoney, sumMoney } from '@/lib/money'
 import { useMyDeliveryDay, useMyDeliveryOrders, useStartDelivery } from '../hooks'
 import { byRound } from '@/features/orders/byRound'
-import { useOrderLiveUpdates } from '@/features/orders/useOrderLiveUpdates'
 import { AlertsCard } from '@/features/push/components/AlertsCard'
 import type { DeliveryOrder } from '../types'
 import { DeliverOrderDialog, FailOrderDialog } from '../components/DeliveryModals'
@@ -37,7 +36,6 @@ import { mapsRoute } from '../maps'
 
 export default function DeliveryOrdersPage() {
   const { t } = useTranslation()
-  useOrderLiveUpdates('ops')
   const orders = useMyDeliveryOrders()
   const startDelivery = useStartDelivery()
   const myDay = useMyDeliveryDay()
@@ -50,17 +48,6 @@ export default function DeliveryOrdersPage() {
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   )
   const touchStartY = useRef<number | null>(null)
-
-  // A stop that arrives while the page is open is announced.
-  const known = useRef<Set<string> | null>(null)
-  useEffect(() => {
-    if (!orders.data) return
-    const ids = orders.data.map((o) => String(o.orderId))
-    const fresh = known.current ? ids.filter((id) => !known.current!.has(id)) : []
-    known.current = new Set(ids)
-    for (const id of fresh) toast.info(t('delivery.newForYou', { id }), { duration: 10_000 })
-    if (fresh.length > 0) navigator.vibrate?.([200, 100, 200])
-  }, [orders.data, t])
 
   useEffect(() => {
     const onOnline = () => setIsOnline(true)
@@ -268,7 +255,12 @@ export default function DeliveryOrdersPage() {
             </CardGrid>
           </div>
 
-          {myDay.data && <RiderDayPanel day={myDay.data} />}
+          {/* On a phone it has its own page in the bar at the bottom. */}
+          {myDay.data && (
+            <div className="max-md:hidden">
+              <RiderDayPanel day={myDay.data} />
+            </div>
+          )}
         </div>
       </PageShell>
 
@@ -276,7 +268,7 @@ export default function DeliveryOrdersPage() {
         <div
           ref={dockBottom}
           data-testid="delivery-active-thumb-bar"
-          className="bg-card border-border fixed inset-x-0 bottom-0 z-30 border-t px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:hidden"
+          className="bg-card border-border fixed inset-x-0 bottom-[var(--tabbar,0px)] z-30 border-t px-3 py-2.5 sm:hidden"
         >
           <div className="flex items-center gap-2">
             {activePhone && (

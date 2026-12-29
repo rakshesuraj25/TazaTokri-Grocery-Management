@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LayoutGrid, List, Plus, Search, Sprout } from 'lucide-react'
 import { toast } from 'sonner'
@@ -51,7 +51,7 @@ import {
   type ShopSortOption,
   isCheaperNow,
 } from '../shopHelpers'
-import { useShopPanel } from '../useShopPanel'
+import { BUY_AGAIN, useShopPanel } from '../useShopPanel'
 import { vegetableSlug } from '../vegetableImages'
 import { ListToBasketDialog } from '../components/ListToBasketDialog'
 import { ProductShelf } from '../components/ProductShelf'
@@ -101,7 +101,9 @@ export default function ShopPage() {
 
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState<ShopSortOption>('name')
-  const [category, setCategory] = useState<string>('ALL')
+  const { key: visit, state: arrival } = useLocation()
+  const wantsAgain = (arrival as typeof BUY_AGAIN | null)?.list === BUY_AGAIN.list
+  const [category, setCategory] = useState<string>(wantsAgain ? BUY_AGAIN.list : 'ALL')
   const [inStockOnly, setInStockOnly] = useState(false)
   const [view, setView] = useState<ShopView>(savedView)
   const [saveBasketOpen, setSaveBasketOpen] = useState(false)
@@ -150,10 +152,11 @@ export default function ShopPage() {
     [vegetables],
   )
   const cheaperCount = useMemo(() => vegetables.filter(isCheaperNow).length, [vegetables])
-  const usualVegetables = useMemo(
-    () => buildUsualVegetables(pastOrders.data ?? [], vegetables, 4),
+  const boughtBefore = useMemo(
+    () => buildUsualVegetables(pastOrders.data ?? [], vegetables, vegetables.length),
     [pastOrders.data, vegetables],
   )
+  const usualVegetables = useMemo(() => boughtBefore.slice(0, 4), [boughtBefore])
 
   const friends = useMemo(
     () =>
@@ -171,11 +174,12 @@ export default function ShopPage() {
       if (category === 'ALL') return true
       if (category === 'FAVOURITES') return favouriteIds.includes(String(v.id))
       if (category === 'CHEAPER') return isCheaperNow(v)
+      if (category === BUY_AGAIN.list) return boughtBefore.includes(v)
       return v.category === category
     })
     const matches = filterVegetablesBySearch(byCategoryAndStock, search)
     return sortPublicVegetables(matches, sortBy, (veg) => name(veg))
-  }, [vegetables, category, favouriteIds, inStockOnly, name, search, sortBy])
+  }, [vegetables, category, favouriteIds, boughtBefore, inStockOnly, name, search, sortBy])
 
   const bySlugNow = useMemo(() => bySlug(vegetables), [vegetables])
   const dishes = useMemo(() => dishesOfTheDay(bySlugNow), [bySlugNow])
@@ -254,15 +258,28 @@ export default function ShopPage() {
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
+  // "Buy again" and "Shop" in the bar at the bottom lead to this same page.
+  const [seenVisit, setSeenVisit] = useState(visit)
+  if (visit !== seenVisit) {
+    setSeenVisit(visit)
+    if (wantsAgain) {
+      setSearch('')
+      setCategory(BUY_AGAIN.list)
+    } else if (category === BUY_AGAIN.list && !window.location.search) setCategory('ALL')
+  }
+
   const listStart = useRef<HTMLElement>(null)
   const changeCategory = (next: string) => {
     setCategory(next)
+    if (next === BUY_AGAIN.list) void navigate('/shop', { replace: true, state: BUY_AGAIN })
+    else if (wantsAgain) void navigate('/shop', { replace: true })
     // "All" on the open page means: show me the list. The bar goes back to the start first, so this comes after it.
     if (next === 'ALL' && !onlyResults) {
       requestAnimationFrame(() => listStart.current?.scrollIntoView({ behavior: 'instant' }))
     }
   }
 
+  const isFirstBuy = category === BUY_AGAIN.list && boughtBefore.length === 0
   const onlyDishesFound = filtered.length === 0 && foundDishes.length > 0
   const listTitle = query
     ? t('shop.resultsFor', { text: query })
@@ -270,9 +287,11 @@ export default function ShopPage() {
       ? t('shop.favourites')
       : category === 'CHEAPER'
         ? t('shop.cheaperNow')
-        : category !== 'ALL'
-          ? translateCategory(category, t)
-          : t('shop.catalogHeading')
+        : category === BUY_AGAIN.list
+          ? t('shop.buyAgain')
+          : category !== 'ALL'
+            ? translateCategory(category, t)
+            : t('shop.catalogHeading')
   const ListHeading = onlyResults ? 'h1' : 'h2'
 
   /** Without a "usual" list the packs stand beside what is trending, so no half of the row stays empty. */
@@ -306,6 +325,7 @@ export default function ShopPage() {
           total={vegetables.length}
           favouritesCount={favouriteIds.length}
           cheaperCount={cheaperCount}
+          againCount={boughtBefore.length}
         />
 
         {!settings.storeOpen && (
@@ -447,8 +467,8 @@ export default function ShopPage() {
                 !onlyDishesFound && (
                   <EmptyState
                     icon={<Search className="size-8" aria-hidden />}
-                    title={t('common.noResults')}
-                    description={t('shop.noSearchMatchHint')}
+                    title={t(isFirstBuy ? 'shop.buyAgain' : 'common.noResults')}
+                    description={t(isFirstBuy ? 'shop.buyAgainEmpty' : 'shop.noSearchMatchHint')}
                     actionLabel={t('shop.clearFilters')}
                     onAction={clearFilters}
                   />

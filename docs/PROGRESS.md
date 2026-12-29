@@ -37,7 +37,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 21 | Classic look in light and dark, stock on the same tap as the price, 88 dishes with 59 from Maharashtra | ✅ Live |
 | 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Live |
 | 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | ✅ Live |
-| 24 | No order gets lost: payments found by the server, one to-do list for staff, orders that reach the rider by themselves | 🔄 Not released yet |
+| 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | 🔄 Not released yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -579,6 +579,13 @@ refund or stock rule changed; no database change.
 - [x] After packing the app asks at once who delivers it: riders as big buttons, chosen already when there is only one.
 - [x] The rider's page announces a new delivery, and repairs its live line after a change from Wi-Fi to mobile data.
 - [x] One browser holds one login: when another account logs in in a second tab, the first tab changes too and says so.
+- [x] **A bar at the bottom of the phone for every role**, like the big shopping and rider apps (`BottomBar.tsx`). Owner:
+      Today, Orders, Sell, Prices, Menu. Staff: Orders, Riders, Sell, Stock, Menu. Rider: Deliveries, My day, Profile.
+      Customer: Shop, Buy again, Cart, My Orders, Account. A number shows what waits. Computers keep the side menu.
+- [x] **Buy again:** everything this customer bought before and that is in stock today, with one tap.
+- [x] **My day** is the rider's own page on a phone: the cash to hand over and the finished deliveries.
+- [x] Pressing the app's icon for long opens *My orders* or *Cart*.
+- [x] The website's files can no longer wait for each other in a circle (blank page); the build stops if they would.
 - [ ] Owner: set the Razorpay webhook ([DEPLOYMENT.md](DEPLOYMENT.md)), so that Razorpay reports payments by itself too.
 
 ## Small helps for customers ✅

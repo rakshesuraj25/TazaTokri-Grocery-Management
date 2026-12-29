@@ -886,7 +886,7 @@
         "mr": "डिलिव्हरीवाल्यांकडून रोख घेणे",
         "hi": "डिलीवरी वालों से नकद लेना"
       },
-      "text": "At the end of the day the rider's 'My day' box shows 'Cash to give the shop', and under 'Finished today' the cash of each order, so both can check it. The rider hands that amount over at the counter. The owner counts it and uses 'Settle COD' on 'Riders & COD', so the cash counts as received by the shop.",
+      "text": "At the end of the day the rider opens 'My day' (on a phone in the bar at the bottom). It shows 'Cash to give the shop', and under 'Finished today' the cash of each order, so both can check it. The rider hands that amount over at the counter. The owner counts it and uses 'Settle COD' on 'Riders & COD', so the cash counts as received by the shop.",
       "words": "rider cash cod collect settle hand over money रायडर रोख जमा पैसे राइडर नकद जमा पैसे",
       "buttons": [
         {
@@ -1492,7 +1492,7 @@
         "mr": "मेनूजवळचे लाल आकडे",
         "hi": "मेनू के पास के लाल नंबर"
       },
-      "text": "A red number beside a page says how much work waits there: today's online orders to confirm or pack, packed orders that no rider has yet, complaints nobody answered and, for the owner, forgotten passwords. The same numbers stand at the top of 'Quick Sale'; tap one to go to that work. A number goes away when the work is done.",
+      "text": "A red number beside a page says how much work waits there: online orders to confirm or pack, today's and tomorrow's, packed orders that no rider has yet, complaints nobody answered and, for the owner, forgotten passwords. The same numbers stand at the top of 'Quick Sale'; tap one to go to that work. A number goes away when the work is done. On a phone the pages used most stand in the bar at the bottom of the screen; 'Menu' in that bar opens all others.",
       "words": "red number badge dot count menu waiting pending work left today लाल आकडा ठिपका मेनू बाकी काम लाल नंबर बिंदु मेनू बाकी काम",
       "buttons": [
         {

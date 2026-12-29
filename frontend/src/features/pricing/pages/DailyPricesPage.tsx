@@ -309,7 +309,7 @@ function Suggestions({ data }: { data: DailyPrices }) {
       {chosen.length > 0 && (
         <div
           ref={dockBottom}
-          className="bg-card sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-xl border p-3 shadow-lg"
+          className="bg-card sticky bottom-[calc(var(--tabbar,0px)+0.75rem)] z-10 flex items-center justify-between gap-3 rounded-xl border p-3 shadow-lg"
         >
           <span className="text-sm font-medium">
             {t('dailyPrices.chosen', { count: chosen.length })}

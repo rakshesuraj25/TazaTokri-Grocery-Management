@@ -83,6 +83,7 @@ const BackupsPage = lazy(staffPages['/staff/backups'])
 
 // Delivery
 const DeliveryOrdersPage = lazy(() => import('@/features/delivery/pages/DeliveryOrdersPage'))
+const RiderDayPage = lazy(() => import('@/features/delivery/pages/RiderDayPage'))
 
 // Public display board
 const ChalkboardPriceBoardPage = lazy(
@@ -199,6 +200,7 @@ export const router = createBrowserRouter([
         element: wrap(<DeliveryLayout />),
         children: [
           { path: '/delivery', element: wrap(<DeliveryOrdersPage />) },
+          { path: '/delivery/day', element: wrap(<RiderDayPage />) },
           { path: '/delivery/profile', element: wrap(<AccountPage />) },
         ],
       },

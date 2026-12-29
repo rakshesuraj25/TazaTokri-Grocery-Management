@@ -81,7 +81,7 @@ export function CheckList({
     <>
       <div
         ref={dockBottom}
-        className="bg-card border-border sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-3 rounded-xl border p-3 shadow-lg"
+        className="bg-card border-border sticky bottom-[calc(var(--tabbar,env(safe-area-inset-bottom))+0.75rem)] z-20 flex items-center gap-3 rounded-xl border p-3 shadow-lg"
       >
         <div className="min-w-0 flex-1 text-sm leading-snug font-semibold">{summary}</div>
         <Button type="button" size="lg" onClick={() => setIsOpen(true)} data-testid="open-check">

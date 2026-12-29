@@ -256,7 +256,9 @@
     "comesTomorrow": "Order now, and it comes tomorrow, {{day}}",
     "comesTodayAt": "Order now, and it comes today, {{hours}}",
     "comesTomorrowAt": "Order now, and it comes tomorrow, {{day}}, {{hours}}",
-    "cutoffBeforeAt": "Order before {{time}}, and it comes today, {{hours}}"
+    "cutoffBeforeAt": "Order before {{time}}, and it comes today, {{hours}}",
+    "buyAgain": "Buy again",
+    "buyAgainEmpty": "What you buy will be here, so next time it takes one tap."
   },
   "cart": {
     "title": "Your Cart",
@@ -748,7 +750,6 @@
     "sidebar": {
       "collapse": "Collapse sidebar",
       "expand": "Expand sidebar",
-      "openMenu": "Open navigation menu",
       "viewShop": "View Store",
       "priceBoard": "Rate Board"
     },
@@ -954,7 +955,8 @@
     "seePhoto": "See photo",
     "bagPhotoOf": "Photo of the bag, order #{{id}}",
     "groupByHours": "By delivery time",
-    "newForYou": "New delivery for you: #{{id}}"
+    "newForYou": "New delivery for you: #{{id}}",
+    "dayPageHint": "Your cash and your finished deliveries of today."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -2994,5 +2996,18 @@
     "buyOk": "Enough stock",
     "cashOpen": "Count it after closing",
     "cashOk": "Counted for today"
+  },
+  "bar": {
+    "today": "Today",
+    "orders": "Orders",
+    "sell": "Sell",
+    "prices": "Prices",
+    "stock": "Stock",
+    "riders": "Riders",
+    "menu": "Menu",
+    "deliveries": "Deliveries",
+    "myDay": "My day",
+    "me": "Profile",
+    "main": "Main pages"
   }
 }

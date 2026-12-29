@@ -1,6 +1,6 @@
-import { Outlet, Link } from 'react-router-dom'
+import { Outlet, Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LogOut } from 'lucide-react'
+import { Bike, LogOut, User, Wallet } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { Logo } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
@@ -11,15 +11,22 @@ import { StaffTomato } from '@/features/assistant/components/TomatoButton'
 import { ProfilePicture } from '@/features/auth/components/ProfilePicture'
 import { useLogout } from '@/features/auth/hooks'
 import { useAuthStore } from '@/features/auth/store'
+import { useNewDeliveryAlert } from '@/features/delivery/useNewDeliveryAlert'
+import { useOrderLiveUpdates } from '@/features/orders/useOrderLiveUpdates'
+import { BottomBar } from './BottomBar'
 
 export function DeliveryLayout() {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const logout = useLogout()
   const displayIdentity = user?.fullName || user?.phone
+  const { pathname } = useLocation()
+  // On every page of the rider, so a new delivery is never missed.
+  useOrderLiveUpdates('ops')
+  const openStops = useNewDeliveryAlert()
 
   return (
-    <div className="delivery-theme bg-background text-foreground min-h-dvh">
+    <div className="delivery-theme bg-background text-foreground min-h-dvh [--tabbar:calc(3.5rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]">
       <header className="bg-card border-border sticky top-0 z-40 border-b">
         <div className="mx-auto flex h-14 max-w-[120rem] items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 2xl:px-6">
           <Link to="/delivery" className="touch-target flex shrink-0 items-center">
@@ -68,11 +75,37 @@ export function DeliveryLayout() {
         </div>
       )}
 
-      <main>
+      <main className="max-md:pb-24">
         <Outlet />
       </main>
       <AssistantHost />
       <StaffTomato />
+      <BottomBar
+        testId="rider-mobile-nav"
+        label={t('bar.main')}
+        className="md:hidden"
+        items={[
+          {
+            to: '/delivery',
+            label: t('bar.deliveries'),
+            icon: <Bike aria-hidden />,
+            active: pathname === '/delivery',
+            count: openStops,
+          },
+          {
+            to: '/delivery/day',
+            label: t('bar.myDay'),
+            icon: <Wallet aria-hidden />,
+            active: pathname === '/delivery/day',
+          },
+          {
+            to: '/delivery/profile',
+            label: t('bar.me'),
+            icon: <User aria-hidden />,
+            active: pathname === '/delivery/profile',
+          },
+        ]}
+      />
     </div>
   )
 }
