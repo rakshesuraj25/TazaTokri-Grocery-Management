@@ -67,7 +67,9 @@
     },
     "themeToDark": "Switch to dark colours",
     "themeToLight": "Switch to light colours",
-    "moreBelow": "More below"
+    "moreBelow": "More below",
+    "hours": "{{from}} to {{to}}",
+    "andBoth": "{{first}} and {{second}}"
   },
   "auth": {
     "login": "Log in",
@@ -249,7 +251,10 @@
       "min": "Minimum order {{min}}"
     },
     "cheaperBy": "{{percent}}% cheaper",
-    "comesTomorrow": "Order now, and it comes tomorrow, {{day}}"
+    "comesTomorrow": "Order now, and it comes tomorrow, {{day}}",
+    "comesTodayAt": "Order now, and it comes today, {{hours}}",
+    "comesTomorrowAt": "Order now, and it comes tomorrow, {{day}}, {{hours}}",
+    "cutoffBeforeAt": "Order before {{time}}, and it comes today, {{hours}}"
   },
   "cart": {
     "title": "Your Cart",
@@ -370,7 +375,8 @@
     "thanksHint": "We pack it fresh. You can follow it on this page.",
     "thanksPay": "Please pay below, then we start packing.",
     "running": "Your order #{{id}}",
-    "runningMore": "+{{count}} more"
+    "runningMore": "+{{count}} more",
+    "deliveryDateAt": "Delivery on {{date}}, {{hours}}"
   },
   "addresses": {
     "title": "My Addresses",
@@ -562,7 +568,9 @@
       "packedVsOrdered": "{{actual}} packed (ordered {{ordered}})",
       "searchPlaceholder": "Search order #, address, pincode or vegetable",
       "listTab": "Order list",
-      "orderedAt": "Ordered {{time}}"
+      "orderedAt": "Ordered {{time}}",
+      "tomorrow": "Tomorrow",
+      "otherDay": "Another day"
     },
     "dashboard": {
       "missingPhotosAttention": "Missing vegetable photos — see docs/IMAGES.md & Image Review",
@@ -934,7 +942,8 @@
     "photoSaved": "Photo saved",
     "photoNotSent": "The photo could not be sent. You can still finish the delivery.",
     "seePhoto": "See photo",
-    "bagPhotoOf": "Photo of the bag, order #{{id}}"
+    "bagPhotoOf": "Photo of the bag, order #{{id}}",
+    "groupByHours": "By delivery time"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -1393,7 +1402,8 @@
     "attnRunningLow": "Items running low: {{count}}",
     "attnRiderCash": "Collect {{amount}} cash from riders",
     "attnSupplierDue": "{{amount}} to pay suppliers",
-    "attnAllClear": "All clear. Nothing needs you right now."
+    "attnAllClear": "All clear. Nothing needs you right now.",
+    "showAll": "Show all numbers"
   },
   "reports": {
     "moneyBreadcrumb": "Money",
@@ -1622,7 +1632,19 @@
     "nationwideTitle": "Where you deliver",
     "nationwideDesc": "The app takes orders from every PIN code in India.",
     "nationwideBadge": "All India",
-    "cutoffMidnight": "At midnight (00:00) no order is early enough: every order comes the next day. For delivery on the same day choose a time such as 16:00."
+    "cutoffMidnight": "At midnight (00:00) no order is early enough: every order comes the next day. For delivery on the same day choose a time such as 16:00.",
+    "hours": {
+      "title": "Delivery times",
+      "description": "Two rounds a day. Customers see when their order comes.",
+      "morning": "Morning round",
+      "evening": "Evening round",
+      "from": "From",
+      "to": "Until",
+      "save": "Save delivery times",
+      "wrong": "Fill in all four times. The morning round must end before the evening round starts.",
+      "customerReads": "A customer who orders now reads:",
+      "lateCutoff": "Your last order time is {{time}}. An order placed just before it must still arrive by {{end}}. A last order time before {{start}} leaves time to pack."
+    }
   },
   "loyalty": {
     "errEarnRate": "Points per ₹100 must be 0 or greater.",
@@ -2366,7 +2388,8 @@
     "basis": {
       "PURCHASE": "Bought at {{cost}}/{{unit}}, transport included",
       "CITY": "{{city}} wholesale, with extra cost: {{cost}}/{{unit}}",
-      "ALL_MARKETS": "No good price in {{city}}. Average of all markets, with extra cost: {{cost}}/{{unit}}"
+      "ALL_MARKETS": "No good price in {{city}}. Average of all markets, with extra cost: {{cost}}/{{unit}}",
+      "SEEN": "No purchase and no wholesale price, only what other shops ask"
     },
     "allMarkets": "all markets {{price}}",
     "reason": {
@@ -2377,10 +2400,11 @@
       "SLOW": "In stock but not sold for 7 days",
       "SELLING_FAST": "Selling fast, stock is low",
       "ABOVE_USUAL": "Our price is far above the market",
-      "STEADY": "Steady price"
+      "STEADY": "Steady price",
+      "BELOW_CITY": "Our price is far below the city"
     },
-    "noCost": "No suggestion for: {{names}}. Market prices are per kg, so bunches and pieces need a purchase from the last few days.",
-    "howItWorks": "Price = cost + usual wastage + your margin. AI may move it by up to 15%, never below cost. Changes of 30% or more are marked; check those one by one.",
+    "noCost": "No suggestion for: {{names}}. Market prices are per kg, so bunches and pieces need a purchase from the last few days or a price seen in another shop.",
+    "howItWorks": "Price = cost + usual wastage + your margin, but not below what the city pays. That is what you saw in other shops this week, or our estimate: wholesale price + transport, bags and rent + wastage + margin. AI may move it by up to 15%, never below cost. Changes of 30% or more are marked; check those one by one.",
     "chosen_one": "{{count}} price chosen",
     "chosen_other": "{{count}} prices chosen",
     "chosen": "{{count}} prices chosen",
@@ -2393,7 +2417,9 @@
     "applied_one": "{{count}} price changed",
     "applied_other": "{{count}} prices changed",
     "applied": "{{count}} prices changed",
-    "wastage": "Wastage in this price {{used}}% · really wasted {{real}}%"
+    "wastage": "Wastage in this price {{used}}% · really wasted {{real}}%",
+    "cityAbout": "in the city about {{price}}",
+    "citySeen": "other shops {{price}} ({{day}})"
   },
   "customerHelp": {
     "passwordTitle": "Codes to send",
@@ -2454,7 +2480,8 @@
     "photo-credits": "Photo credits",
     "photoTitle": "Photo credits",
     "photoText": "Some photos of vegetables and dishes were taken by these people, who let everybody use them. Thank you! We cropped the photos and made some brighter, and some got a new background.",
-    "photoOriginal": "Original"
+    "photoOriginal": "Original",
+    "rounds": "We deliver twice a day: {{hours}}."
   },
   "stockCount": {
     "todayTitle": "Count these today",
@@ -2699,7 +2726,7 @@
     "asking": "The AI is working…",
     "youSaid": "You said: “{{words}}”",
     "belowPaid": "Less than you paid: {{price}}",
-    "belowMarket": "Less than the market price: {{price}}",
+    "belowMarket": "Less than the wholesale price: {{price}}",
     "muchMore": "{{percent}}% more than now",
     "muchLess": "{{percent}}% less than now",
     "isNew": "new",
@@ -2738,7 +2765,7 @@
       "none": "no price yet",
       "now": "Now {{price}} /{{unit}}",
       "paid": "you paid {{price}}",
-      "market": "market {{price}}",
+      "market": "wholesale {{price}}",
       "field": "New price",
       "stockField": "In the shop now",
       "soldOut": "Sold out",
@@ -2748,7 +2775,9 @@
       "stockSaved_one": "stock of {{count}} vegetable set right",
       "stockSaved_other": "stock of {{count}} vegetables set right",
       "saveAll_one": "Save {{count}} change",
-      "saveAll_other": "Save {{count}} changes"
+      "saveAll_other": "Save {{count}} changes",
+      "bigChanges_one": "{{count}} big change: look at it by itself",
+      "bigChanges_other": "{{count}} big changes: look at them one by one"
     },
     "stock": {
       "tab": "Goods that came",
@@ -2782,7 +2811,33 @@
       "seeStock": "See the stock",
       "fullForm": "Full form or bill photo"
     },
-    "fillPrices": "Fill in many prices"
+    "fillPrices": "Fill in many prices",
+    "belowCityAbout": "Less than in the city: about {{price}}",
+    "belowCitySeen": "Less than other shops: {{price}} ({{day}})",
+    "dearPiece": "{{price}} for one {{unit}}? That looks like the price of a kilo",
+    "city": {
+      "tab": "City prices",
+      "subtitle": "What do other shops and apps sell for? Your own prices do not change here.",
+      "box": "Prices of other shops, spoken or typed",
+      "example": "onion 38, tomato 30, methi 20",
+      "why": "No office publishes daily selling prices for Pune. What you see in a shop or an app is the best guide. It counts for 7 days.",
+      "boardHint": "Fill in what another shop asks",
+      "field": "Price in another shop",
+      "ours": "we sell at {{price}}",
+      "seenOn": "seen on {{day}}",
+      "none": "no price seen yet",
+      "remove": "Take it away",
+      "check": "Check the city prices",
+      "empty": "The city prices you fill in are listed here.",
+      "count_one": "{{count}} city price",
+      "count_other": "{{count}} city prices",
+      "save_one": "Save {{count}} city price",
+      "save_other": "Save {{count}} city prices",
+      "saveHint": "Only the suggestions change, not your prices.",
+      "saved_one": "{{count}} city price saved. The suggestions follow it now.",
+      "saved_other": "{{count}} city prices saved. The suggestions follow them now.",
+      "next": "See the new suggestions"
+    }
   },
   "talking": {
     "label": "A vegetable has something to tell you",
@@ -2801,7 +2856,8 @@
     "LOW_STOCK": "I'm {{name}}, and only {{stock}} of me is left!",
     "askPrice": "What price should I set for {{name}}, and why?",
     "askBuy": "How much {{name}} should I buy for tomorrow?",
-    "askStock": "Which vegetables are nearly sold out?"
+    "askStock": "Which vegetables are nearly sold out?",
+    "BELOW_CITY": "I'm {{name}}! You sell me for {{price}}, but others in the city ask more. The suggested price is {{suggested}}."
   },
   "chef": {
     "name": "TazaTokri Chef",
@@ -2909,5 +2965,23 @@
       "JUICE": "Juices",
       "STEAMED": "Steamed"
     }
+  },
+  "dayPlan": {
+    "title": "Your day, step by step",
+    "prices": "Prices",
+    "orders": "Online orders",
+    "buy": "Buying",
+    "cash": "Cash",
+    "toCheck_one": "{{count}} price to look at",
+    "toCheck_other": "{{count}} prices to look at",
+    "pricesOk": "Nothing stands out",
+    "toPack_one": "{{count}} order to pack",
+    "toPack_other": "{{count}} orders to pack",
+    "ordersOk": "Everything is packed",
+    "toBuy_one": "{{count}} vegetable is running low",
+    "toBuy_other": "{{count}} vegetables are running low",
+    "buyOk": "Enough stock",
+    "cashOpen": "Count it after closing",
+    "cashOk": "Counted for today"
   }
 }

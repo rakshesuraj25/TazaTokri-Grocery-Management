@@ -19,8 +19,4 @@ export const pricingApi = {
   /** OWNER only — returns 400 if no recent purchases */
   getSuggestion: (vegetableId: number | string) =>
     api.get<PriceSuggestion>(`/api/pricing/vegetables/${vegetableId}/suggestion`),
-
-  /** OWNER only */
-  applySuggestion: (vegetableId: number | string) =>
-    api.post<CurrentPriceItem>(`/api/pricing/vegetables/${vegetableId}/apply-suggestion`),
 }

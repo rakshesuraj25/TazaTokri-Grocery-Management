@@ -36,11 +36,7 @@ import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { translateUnit } from '@/lib/i18nFormatters'
 import { cn } from '@/lib/utils'
-import {
-  PriceHistorySheet,
-  PriceSuggestionDialog,
-  SetPriceDialog,
-} from '../components/PricingDialogs'
+import { PriceHistorySheet, SetPriceDialog } from '../components/PricingDialogs'
 import { useSetPrice } from '../hooks'
 
 type PriceFilter = 'all' | 'set' | 'unset'
@@ -56,7 +52,6 @@ export default function PricingPage() {
   const [priceFilter, setPriceFilter] = useState<PriceFilter>('all')
   const [view, setView] = useState<'cards' | 'table'>('cards')
   const [editTarget, setEditTarget] = useState<StaffCatalogItem | null>(null)
-  const [suggestTarget, setSuggestTarget] = useState<StaffCatalogItem | null>(null)
   const [historyTarget, setHistoryTarget] = useState<StaffCatalogItem | null>(null)
 
   const items = useMemo(() => catalog.data ?? [], [catalog.data])
@@ -84,7 +79,6 @@ export default function PricingPage() {
     setPriceFilter((now) => (now === value ? 'all' : value))
   const actions = {
     onSetPrice: setEditTarget,
-    onSuggest: setSuggestTarget,
     onHistory: setHistoryTarget,
   }
 
@@ -218,7 +212,6 @@ export default function PricingPage() {
       )}
 
       <SetPriceDialog vegetable={editTarget} onClose={() => setEditTarget(null)} />
-      <PriceSuggestionDialog vegetable={suggestTarget} onClose={() => setSuggestTarget(null)} />
       <PriceHistorySheet vegetable={historyTarget} onClose={() => setHistoryTarget(null)} />
     </PageShell>
   )
@@ -226,16 +219,10 @@ export default function PricingPage() {
 
 interface PriceActions {
   onSetPrice: (item: StaffCatalogItem) => void
-  onSuggest: (item: StaffCatalogItem) => void
   onHistory: (item: StaffCatalogItem) => void
 }
 
-function PriceCard({
-  item,
-  onSetPrice,
-  onSuggest,
-  onHistory,
-}: { item: StaffCatalogItem } & PriceActions) {
+function PriceCard({ item, onSetPrice, onHistory }: { item: StaffCatalogItem } & PriceActions) {
   const { t } = useTranslation()
   const { name, subtitle } = useVegetableName()
   const label = name(item)
@@ -268,13 +255,23 @@ function PriceCard({
           <Tag aria-hidden />
           {t('staff.pricing.setPrice')}
         </Button>
-        <Button variant="secondary" size="sm" className="flex-1" onClick={() => onSuggest(item)}>
-          <Lightbulb aria-hidden />
-          {t('staff.pricing.suggest')}
-        </Button>
+        <SuggestLink item={item} className="flex-1" />
         <HistoryButton item={item} onHistory={onHistory} />
       </div>
     </Card>
+  )
+}
+
+/** To the page where the suggestion stands beside what it is based on. */
+function SuggestLink({ item, className }: { item: StaffCatalogItem; className?: string }) {
+  const { t } = useTranslation()
+  return (
+    <Button variant="secondary" size="sm" className={className} asChild>
+      <Link to={`/staff/quick-entry?for=prices&only=${item.id}`}>
+        <Lightbulb aria-hidden />
+        {t('staff.pricing.suggest')}
+      </Link>
+    </Button>
   )
 }
 
@@ -305,7 +302,6 @@ function HistoryButton({
 function PriceTable({
   items,
   onSetPrice,
-  onSuggest,
   onHistory,
 }: { items: StaffCatalogItem[] } & PriceActions) {
   const { t } = useTranslation()
@@ -355,10 +351,7 @@ function PriceTable({
                 <Button variant="outline" size="sm" onClick={() => onSetPrice(item)}>
                   {t('staff.pricing.setPrice')}
                 </Button>
-                <Button variant="secondary" size="sm" onClick={() => onSuggest(item)}>
-                  <Lightbulb aria-hidden />
-                  {t('staff.pricing.suggest')}
-                </Button>
+                <SuggestLink item={item} />
                 <HistoryButton item={item} onHistory={onHistory} />
               </div>
             </td>

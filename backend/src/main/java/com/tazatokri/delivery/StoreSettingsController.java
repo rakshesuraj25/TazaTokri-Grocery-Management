@@ -30,7 +30,9 @@ public class StoreSettingsController {
             BigDecimal freeDeliveryAbove,
             String cutoffTime,
             boolean storeOpen,
-            boolean onlinePaymentAvailable) {
+            boolean onlinePaymentAvailable,
+            /** The delivery rounds, for "today, 5 to 8 pm". */
+            DeliveryHoursService.Hours deliveryHours) {
 
         public StoreSettingsDto(
                 List<String> pincodes,
@@ -39,10 +41,11 @@ public class StoreSettingsController {
                 BigDecimal freeDeliveryAbove,
                 String cutoffTime,
                 boolean storeOpen) {
-            this(pincodes, minOrder, deliveryFee, freeDeliveryAbove, cutoffTime, storeOpen, false);
+            this(pincodes, minOrder, deliveryFee, freeDeliveryAbove, cutoffTime, storeOpen, false, null);
         }
 
-        static StoreSettingsDto from(DeliveryRules.Snapshot s, boolean onlinePaymentAvailable) {
+        static StoreSettingsDto from(DeliveryRules.Snapshot s, boolean onlinePaymentAvailable,
+                DeliveryHoursService.Hours deliveryHours) {
             return new StoreSettingsDto(
                     s.pincodes(),
                     s.minOrder(),
@@ -50,7 +53,8 @@ public class StoreSettingsController {
                     s.freeAbove(),
                     s.cutoff().format(TIME_FMT),
                     s.storeOpen(),
-                    onlinePaymentAvailable);
+                    onlinePaymentAvailable,
+                    deliveryHours);
         }
     }
 
@@ -88,6 +92,18 @@ public class StoreSettingsController {
         this.razorpayGateway = razorpayGateway;
     }
 
+    /** Optional, so tests without it keep the day only. */
+    private DeliveryHoursService hours;
+
+    @Autowired(required = false)
+    public void setHours(DeliveryHoursService hours) {
+        this.hours = hours;
+    }
+
+    private StoreSettingsDto answer(DeliveryRules.Snapshot snapshot) {
+        return StoreSettingsDto.from(snapshot, isOnlinePaymentAvailable(), hours == null ? null : hours.current());
+    }
+
     private boolean isOnlinePaymentAvailable() {
         return razorpayGateway != null && razorpayGateway.isConfigured();
     }
@@ -95,7 +111,7 @@ public class StoreSettingsController {
     @GetMapping("/api/owner/settings")
     @PreAuthorize("hasRole('OWNER')")
     public StoreSettingsDto getOwnerSettings() {
-        return StoreSettingsDto.from(rules.getSnapshot(), isOnlinePaymentAvailable());
+        return answer(rules.getSnapshot());
     }
 
     @PutMapping("/api/owner/settings")
@@ -108,11 +124,18 @@ public class StoreSettingsController {
                 req.freeDeliveryAbove(),
                 req.cutoffTime(),
                 req.storeOpen());
-        return StoreSettingsDto.from(updated, isOnlinePaymentAvailable());
+        return answer(updated);
+    }
+
+    @PutMapping("/api/owner/settings/delivery-hours")
+    @PreAuthorize("hasRole('OWNER')")
+    public StoreSettingsDto updateDeliveryHours(@RequestBody DeliveryHoursService.Hours wanted) {
+        hours.save(wanted);
+        return answer(rules.getSnapshot());
     }
 
     @GetMapping("/api/public/store-settings")
     public StoreSettingsDto getPublicSettings() {
-        return StoreSettingsDto.from(rules.getSnapshot(), isOnlinePaymentAvailable());
+        return answer(rules.getSnapshot());
     }
 }

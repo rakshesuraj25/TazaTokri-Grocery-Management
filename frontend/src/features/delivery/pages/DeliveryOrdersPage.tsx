@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils'
 import { toApiError } from '@/lib/api'
 import { dec, formatMoney, sumMoney } from '@/lib/money'
 import { useMyDeliveryDay, useMyDeliveryOrders, useStartDelivery } from '../hooks'
+import { byRound } from '@/features/orders/byRound'
 import { useOrderLiveUpdates } from '@/features/orders/useOrderLiveUpdates'
 import { AlertsCard } from '@/features/push/components/AlertsCard'
 import type { DeliveryOrder } from '../types'
@@ -77,7 +78,14 @@ export default function DeliveryOrdersPage() {
     )
   }
 
-  const list = orders.data ?? []
+  // On the way first, then what was promised earliest. Stops with the same PIN code come one after the other.
+  const list = [...(orders.data ?? [])].sort(
+    (a, b) =>
+      Number(b.deliveryStatus === 'OUT_FOR_DELIVERY') -
+        Number(a.deliveryStatus === 'OUT_FOR_DELIVERY') ||
+      byRound(a, b) ||
+      (a.pincode ?? '').localeCompare(b.pincode ?? ''),
+  )
   const assignedCount = list.filter((o) => o.deliveryStatus === 'ASSIGNED').length
   const outCount = list.filter((o) => o.deliveryStatus === 'OUT_FOR_DELIVERY').length
   // The order list only holds unfinished drops, so "done" comes from the day summary.
@@ -119,10 +127,9 @@ export default function DeliveryOrdersPage() {
 
   const activePhone = (activeOrder?.customerPhone ?? '').replace(/[^\d+]/g, '')
   const activeMapsUrl = activeOrder ? mapsRoute(activeOrder) : ''
-  // Stops with the same PIN code come one after the other.
-  const openStops = list
-    .filter((o) => o.deliveryStatus === 'ASSIGNED' || o.deliveryStatus === 'OUT_FOR_DELIVERY')
-    .sort((a, b) => (a.pincode ?? '').localeCompare(b.pincode ?? ''))
+  const openStops = list.filter(
+    (o) => o.deliveryStatus === 'ASSIGNED' || o.deliveryStatus === 'OUT_FOR_DELIVERY',
+  )
 
   return (
     <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>

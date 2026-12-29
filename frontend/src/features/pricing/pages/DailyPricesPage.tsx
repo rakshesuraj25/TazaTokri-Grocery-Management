@@ -30,6 +30,7 @@ import { fmtDate, fmtTime } from '@/lib/dates'
 import { dockBottom } from '@/lib/dock'
 import { translateUnit } from '@/lib/i18nFormatters'
 import { dec, formatPrice, isValidDecimal, toApiMoney } from '@/lib/money'
+import { cityText } from '../cityText'
 import {
   dailyPricesApi,
   useApplyDailyPrices,
@@ -378,7 +379,7 @@ function SuggestionRow({
   const { name } = useVegetableName()
   const label = name(line)
   const unit = translateUnit(line.unit, t)
-  const cost = formatPrice(line.cost)
+  const cost = line.cost != null ? formatPrice(line.cost) : ''
   const change = line.changePercent
 
   return (
@@ -403,6 +404,9 @@ function SuggestionRow({
               line.allMarketsPerKg != null &&
               ` · ${t('dailyPrices.allMarkets', { price: formatPrice(line.allMarketsPerKg) })}`}
           </span>
+          {line.citySells != null && (
+            <span className="block text-xs font-medium">{cityText(line, t)}</span>
+          )}
           {line.realWastagePercent != null && line.wastagePercent != null && (
             <span className="text-muted-foreground block text-xs">
               {t('dailyPrices.wastage', {

@@ -36,6 +36,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 20 | TazaTokri Chef: recipes and menus with AI, tempting dish cards, the Healthy Tokri with sprouts, a tomato for the AI | ✅ Live |
 | 21 | Classic look in light and dark, stock on the same tap as the price, 88 dishes with 59 from Maharashtra | ✅ Live |
 | 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Live |
+| 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | 🟡 Ready, waits for release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -539,6 +540,26 @@ The owner's wishes of 29 December 2026. No price, cash, refund, delivery or stoc
   "Will run out soon"). The help texts name the new buttons.
 - **Small things:** photos of the vegetables on finished orders, a wider supplier box on a new purchase, "₹15" instead of
   "₹15.00" on the price signs, and the login pages in the same ivory as the shop.
+
+## Phase 23 — Fair prices and delivery times 🟡 waits for release
+
+Asked for by the owner on 29 December 2026. Adds migration `V34` (two new tables, two new columns on `orders`).
+
+- [x] **Suggested prices were too low.** Cabbage at ₹8.17 wholesale gave ₹10: nothing for transport, bags and rent. Now a
+      suggestion is not below what the city pays: (wholesale + ₹10 for each kg) with usual wastage and margin
+      (`app.pricing.shop-cost-per-kg`). Cabbage gives ₹24.
+- [x] **City prices** (third tab of Prices & stock, owner only): say, type or tap what other shops ask. It counts for 7 days
+      and goes before the estimate, also for bunches and pieces. No office publishes daily selling prices for Pune: the
+      government page needs a CAPTCHA, and the Horticulture Board leaves Pune empty.
+- [x] Warnings for a price far below the city and for a bunch or piece that costs as much as a kilo. "Fill in the
+      suggested prices" leaves out big changes; they are looked at one by one.
+- [x] One suggestion in the whole app: the price list used another sum and now opens the same page.
+- [x] **Two delivery rounds**, 8 to 11 am and 5 to 8 pm, with an own card in Store Settings. The customer sees the day and
+      the hours in the shop, the cart, at checkout, on the order and on the receipt. An order keeps what it was promised.
+- [x] Staff: Today and Tomorrow on one tap (orders for tomorrow morning were easy to miss), packing and lists by round,
+      a round filter on the delivery board. Riders: the earliest round first.
+- [x] Owner: "Your day, step by step" on the dashboard, and on a phone the numbers for later are folded.
+- [ ] Owner: set the last order time to 16:00 when the release is live (now 19:00, after the evening round has started).
 
 ## Small helps for customers ✅
 

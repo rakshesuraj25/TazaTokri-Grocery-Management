@@ -1,12 +1,7 @@
 import type { OrderPaymentMethod, OrderStatus } from '@/features/orders/types'
 
 export type DeliveryStatus =
-  | 'ASSIGNED'
-  | 'OUT_FOR_DELIVERY'
-  | 'DELIVERED'
-  | 'FAILED'
-  | 'UNASSIGNED'
-  | 'RETURNED_TO_STORE'
+  'ASSIGNED' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'FAILED' | 'UNASSIGNED' | 'RETURNED_TO_STORE'
 
 export interface DeliveryPerson {
   id: number | string
@@ -41,6 +36,8 @@ export interface DeliveryOrder {
   orderId: number | string
   deliveryStatus: DeliveryStatus
   deliveryDate: string
+  deliveryFrom?: string | null
+  deliveryTo?: string | null
   address: string
   pincode: string
   deliveryInstructions?: string | null
@@ -115,6 +112,8 @@ export interface StaffDeliveryOrderItem {
   attemptStatus: DeliveryStatus | null
   attemptId: number | string | null
   deliveryDate: string
+  deliveryFrom?: string | null
+  deliveryTo?: string | null
   customerName: string
   customerPhone: string
   deliveryAddress: string

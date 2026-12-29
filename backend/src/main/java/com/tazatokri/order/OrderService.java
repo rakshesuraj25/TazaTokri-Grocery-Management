@@ -35,6 +35,7 @@ import com.tazatokri.common.InsufficientStockException;
 import com.tazatokri.shop.ShopRulesService;
 import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.common.ResourceNotFoundException;
+import com.tazatokri.delivery.DeliveryHoursService;
 import com.tazatokri.delivery.DeliveryRules;
 import com.tazatokri.inventory.InventoryService;
 import com.tazatokri.inventory.MovementType;
@@ -98,6 +99,14 @@ public class OrderService {
 
     public void setShopRules(ShopRulesService shopRules) {
         this.shopRules = shopRules;
+    }
+
+    /** Optional: without it an order gets a day, but no hours. */
+    private DeliveryHoursService deliveryHours;
+
+    @Autowired(required = false)
+    public void setDeliveryHours(DeliveryHoursService deliveryHours) {
+        this.deliveryHours = deliveryHours;
     }
 
     /** Optional: the owner's limit on the first cash orders. */
@@ -392,9 +401,15 @@ public class OrderService {
         if (firstCashLimit != null && req.paymentMethod() == OrderPaymentMethod.COD) {
             firstCashLimit.check(customerId, order.getEstimatedTotal());
         }
-        order.setDeliveryDate(
-                rules.deliveryDateFor(LocalDateTime.now(clock.withZone(DeliveryRules.IST)))
-        );
+        LocalDateTime orderedAt = LocalDateTime.now(clock.withZone(DeliveryRules.IST));
+        if (deliveryHours == null) {
+            order.setDeliveryDate(rules.deliveryDateFor(orderedAt));
+        } else {
+            DeliveryHoursService.Promise promise = deliveryHours.promiseFor(orderedAt);
+            order.setDeliveryDate(promise.day());
+            order.setDeliveryFrom(promise.from());
+            order.setDeliveryTo(promise.to());
+        }
         if (tokenService != null) {
             tokenService.allocateAndAssign(order);
         }

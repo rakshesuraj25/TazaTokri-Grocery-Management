@@ -129,7 +129,7 @@ export function CartContents({
               {rules.storeOpen && (
                 <p className="flex items-start gap-2" data-testid="cart-delivery-day">
                   <Truck className="text-primary mt-0.5 size-4 shrink-0" aria-hidden />
-                  {deliveryDayText(rules.cutoffTime, t)}
+                  {deliveryDayText(rules, t)}
                 </p>
               )}
             </div>

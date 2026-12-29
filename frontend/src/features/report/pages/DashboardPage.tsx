@@ -1,9 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
-  ArrowRight,
   Calculator,
+  ChevronDown,
   ClipboardList,
   History,
   Mic,
@@ -26,11 +27,11 @@ import { StatGridSkeleton } from '@/components/Skeletons'
 import { toApiError } from '@/lib/api'
 import { GreetingBand } from '@/features/auth/components/Greeting'
 import { fmtDate } from '@/lib/dates'
-import { useDayPart } from '@/hooks/useDayPart'
-import type { DayPart } from '@/lib/dayPart'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { translateUnit, formatDays } from '@/lib/i18nFormatters'
 import { formatMoney, formatQty } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { DayPlan } from '../components/DayPlan'
 import { DashboardGlance, NeedsAttentionPanel } from '../components/DashboardGlance'
 import { DaySummaryCard } from '../components/DaySummaryCard'
 import { MorningMessageCard } from '../components/MorningMessageCard'
@@ -45,19 +46,14 @@ function alertBadgeVariant(
   return 'secondary'
 }
 
-/** The job that usually comes next at this time of day. */
-const NEXT_JOB: Record<DayPart, string> = {
-  morning: '/staff/price-suggestions',
-  afternoon: '/staff/buy-list',
-  evening: '/staff/cash-closing',
-  night: '/staff/cash-closing',
-}
-
 export default function DashboardPage() {
   const { t } = useTranslation()
   const overview = useBusinessOverview()
   const data = overview.data
-  const now = useDayPart()
+  // On a phone the numbers for later stay folded, so the day fits on two screens.
+  const isWide = useMediaQuery('(min-width: 768px)')
+  const [isOpen, setIsOpen] = useState(false)
+  const showsAll = isWide || isOpen
 
   const alertLabel = (alertType: InventoryAlertItem['alertType']): string => {
     switch (alertType) {
@@ -76,15 +72,6 @@ export default function DashboardPage() {
     <PageShell>
       <GreetingBand
         title={t('overview.title')}
-        hint={
-          <Link
-            to={NEXT_JOB[now]}
-            className="tap-area inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
-          >
-            {t(`greeting.owner.${now}`)}
-            <ArrowRight className="size-3.5 shrink-0" aria-hidden />
-          </Link>
-        }
         actions={
           <>
             {data?.kpis.date && (
@@ -120,6 +107,7 @@ export default function DashboardPage() {
         />
       ) : (
         <>
+          <DayPlan data={data} />
           <DashboardGlance data={data} />
           <QuickActions />
           <MorningMessageCard />
@@ -129,7 +117,21 @@ export default function DashboardPage() {
             <DaySummaryCard />
           </div>
 
-          <div className={THREE_ACROSS}>
+          {!showsAll && (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="w-full"
+              onClick={() => setIsOpen(true)}
+              data-testid="dashboard-all"
+            >
+              {t('overview.showAll')}
+              <ChevronDown aria-hidden />
+            </Button>
+          )}
+
+          <div className={cn(THREE_ACROSS, !showsAll && 'hidden')}>
             <MoneyReceivedPanel data={data} />
             <Panel
               title={t('overview.orderOverviewToday')}
@@ -203,7 +205,7 @@ export default function DashboardPage() {
             </Panel>
           </div>
 
-          <div className={THREE_ACROSS}>
+          <div className={cn(THREE_ACROSS, !showsAll && 'hidden')}>
             <Panel
               title={t('overview.inventoryAlerts')}
               icon={<AlertTriangle className="text-tomato" aria-hidden />}

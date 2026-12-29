@@ -9,6 +9,7 @@ import { dec } from '@/lib/money'
 export type TopicKind =
   | 'BELOW_COST'
   | 'NO_PRICE'
+  | 'BELOW_CITY'
   | 'MARKET_UP'
   | 'MARKET_DOWN'
   | 'SELLING_FAST'
@@ -29,7 +30,7 @@ export interface Topic {
     baseUnit: string
   }
   price?: string | number | null
-  cost?: string | number
+  cost?: string | number | null
   suggested?: string | number
   stock?: string | number | null
 }
@@ -39,6 +40,7 @@ const MOST = 3
 const OWNER_ORDER = [
   'BELOW_COST',
   'NO_PRICE',
+  'BELOW_CITY',
   'MARKET_UP',
   'SELLING_FAST',
   'MARKET_DOWN',
@@ -84,9 +86,10 @@ function says(kind: (typeof OWNER_ORDER)[number], line: DailyPriceLine): boolean
   const price = line.currentPrice == null ? null : dec(line.currentPrice)
   switch (kind) {
     case 'BELOW_COST':
-      return price !== null && price.lt(line.cost)
+      return price !== null && line.cost != null && price.lt(line.cost)
     case 'NO_PRICE':
       return price === null && dec(line.stock).gt(0)
+    case 'BELOW_CITY':
     case 'MARKET_UP':
       return price !== null && dec(line.suggested).gt(price)
     case 'MARKET_DOWN':

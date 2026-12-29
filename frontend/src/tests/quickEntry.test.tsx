@@ -11,6 +11,7 @@ import {
   type DailyPriceLine,
   type DailyPrices,
 } from '@/features/pricing/dailyPrices'
+import { seenPricesApi } from '@/features/pricing/seenPrices'
 import { inventoryApi } from '@/features/inventory/api'
 import { purchaseApi } from '@/features/purchase/api'
 import type { PurchaseResponse, VegetableRates } from '@/features/purchase/types'
@@ -161,6 +162,69 @@ beforeEach(async () => {
   ] as never)
 })
 afterEach(() => vi.unstubAllGlobals())
+
+describe('What the city pays', () => {
+  it('saves prices of other shops without touching our own, and says that suggestions follow', async () => {
+    vi.spyOn(seenPricesApi, 'get').mockResolvedValue([
+      { vegetableId: 2, price: '45.00', seenOn: '2026-12-27' },
+    ])
+    const save = vi.spyOn(seenPricesApi, 'save').mockResolvedValue([])
+    const apply = vi.spyOn(dailyPricesApi, 'apply')
+    open('?for=city')
+    expect(await screen.findByTestId('entry-tile-2')).toHaveTextContent('₹45')
+    expect(screen.getByTestId('entry-tile-1')).toHaveTextContent('?')
+    // A price that is wrong can be taken away, but only where there is one.
+    fireEvent.click(screen.getByTestId('entry-tile-2'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Take it away' }))
+    await type('tomato 42')
+    expect(screen.getByTestId('check-1')).toHaveTextContent('we sell at ₹30')
+    fireEvent.click(screen.getByTestId('city-save'))
+    await waitFor(() => expect(save).toHaveBeenCalled())
+    expect(save.mock.calls[0][0]).toEqual([
+      { vegetableId: 1, price: '42.00' },
+      { vegetableId: 2, price: '0.00' },
+    ])
+    expect(await screen.findByTestId('entry-saved')).toHaveTextContent('2 city prices saved')
+    expect(apply).not.toHaveBeenCalled()
+  })
+
+  it('is only for the owner', async () => {
+    open('?for=city', { role: 'STAFF' })
+    expect(await screen.findByTestId('entry-text')).toBeInTheDocument()
+    expect(screen.queryByTestId('entry-tab-city')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('city-save')).not.toBeInTheDocument()
+  })
+
+  it('warns when a new price is far below the city, and when a bunch costs like a kilo', async () => {
+    vi.spyOn(dailyPricesApi, 'get').mockResolvedValue({
+      ...DAILY,
+      lines: [
+        line(1, { cost: 8, citySells: 30, citySeenOn: '2026-12-28' }),
+        line(2, { cost: 19, citySells: 39 }),
+      ],
+    })
+    open()
+    await screen.findByTestId('entry-suggest')
+    await type('tomato 20\nonion 36\ncoriander 120')
+    expect(screen.getByTestId('check-1')).toHaveTextContent('Less than other shops: ₹30 (28 Dec)')
+    // A little below an estimate is nothing to worry about.
+    expect(screen.getByTestId('check-2')).not.toHaveTextContent('Less than')
+    expect(screen.getByTestId('check-3')).toHaveTextContent('looks like the price of a kilo')
+  })
+
+  it('leaves big changes out of "fill in all" and shows them one by one', async () => {
+    vi.spyOn(dailyPricesApi, 'get').mockResolvedValue({
+      ...DAILY,
+      lines: [line(1, {}), line(2, { suggested: 20, bigChange: true, citySells: 20 })],
+    })
+    open()
+    fireEvent.click(await screen.findByTestId('entry-suggest'))
+    expect(screen.getByTestId('check-1')).toHaveTextContent('₹36')
+    expect(screen.queryByTestId('check-2')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('entry-big-changes'))
+    expect(await screen.findByText(/in the city about ₹20/)).toBeInTheDocument()
+  })
+})
 
 describe('Many prices at once', () => {
   it('reads what was typed, shows the old and the new price, saves them, and takes them back', async () => {

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ChevronRight, Package, Truck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { StatusBadge } from '@/components/StatusBadge'
+import { deliveryWhen } from '@/features/settings/deliveryDay'
 import { cn } from '@/lib/utils'
 import { isRunning, stepOf } from '../runningOrder'
 import type { OrderResponse } from '../types'
@@ -30,6 +31,9 @@ export function RunningOrder({ orders }: { orders: OrderResponse[] }) {
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-sm font-semibold">{t('orders.running', { id: order.id })}</span>
           <StatusBadge kind="order" status={order.status} />
+          {order.deliveryFrom && (
+            <span className="text-muted-foreground text-xs">{deliveryWhen(order, t)}</span>
+          )}
           {running.length > 1 && (
             <span className="text-muted-foreground text-xs">
               {t('orders.runningMore', { count: running.length - 1 })}

@@ -16,6 +16,7 @@ import { toApiError } from '@/lib/api'
 import { formatClock } from '@/lib/i18nFormatters'
 import { formatPrice } from '@/lib/money'
 import { isAlwaysNextDay } from '../deliveryDay'
+import { DeliveryHoursCard } from '../components/DeliveryHoursCard'
 import { useStoreSettings, useUpdateStoreSettings } from '../hooks'
 import { ShopRulesCard } from '@/features/shop-rules/components/ShopRulesCard'
 import { ShopContactCard } from '@/features/shop-contact/components/ShopContactCard'
@@ -238,6 +239,7 @@ export default function StoreSettingsPage() {
         )}
 
         <div className="min-w-0 space-y-4">
+          <DeliveryHoursCard />
           <ShopRulesCard />
           <ShopContactCard />
           <LoyaltySettingsCard />

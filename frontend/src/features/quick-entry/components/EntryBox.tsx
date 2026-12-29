@@ -12,7 +12,8 @@ import type { EntryKind, Reading } from '../reader'
 const LANGUAGE_NAME = { mr: 'मराठी', hi: 'हिंदी', en: 'English' } as const
 
 interface EntryBoxProps {
-  kind: EntryKind
+  /** Which words it shows. City prices are read like our own prices. */
+  kind: EntryKind | 'city'
   text: string
   reading: Reading
   onChange: (text: string) => void
