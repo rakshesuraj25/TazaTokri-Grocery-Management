@@ -95,7 +95,12 @@ export function StaffOrderCard({
               </Badge>
             )}
             <StatusBadge kind="order" status={order.status} />
-            <RoundBadge from={order.deliveryFrom} to={order.deliveryTo} />
+            <RoundBadge
+              from={order.deliveryFrom}
+              to={order.deliveryTo}
+              day={order.deliveryDate}
+              isOpen={!['DELIVERED', 'CANCELLED'].includes(order.status)}
+            />
           </div>
           <p className="text-muted-foreground text-xs">
             {t('staff.orders.orderedAt', { time: fmtDateTime(order.createdAt) })}

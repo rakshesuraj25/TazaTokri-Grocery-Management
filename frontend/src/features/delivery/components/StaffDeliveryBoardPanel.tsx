@@ -27,6 +27,8 @@ import { SeeBagPhoto } from './BagPhoto'
 
 interface StaffDeliveryBoardPanelProps {
   date?: string
+  /** Every order that is not delivered yet, instead of one day. */
+  open?: boolean
   onRequestAssign: (orderId: number | string) => void
 }
 
@@ -47,7 +49,11 @@ const riderKey = (item: StaffDeliveryOrderItem) =>
   item.assignedDeliveryUserId === null ? NO_RIDER : String(item.assignedDeliveryUserId)
 
 /** All deliveries of one day, to plan who takes which area. The whole day is loaded once; filters are instant. */
-export function StaffDeliveryBoardPanel({ date, onRequestAssign }: StaffDeliveryBoardPanelProps) {
+export function StaffDeliveryBoardPanel({
+  date,
+  open,
+  onRequestAssign,
+}: StaffDeliveryBoardPanelProps) {
   const { t } = useTranslation()
   const [stage, setStage] = useState<Stage>('ALL')
   const [pincode, setPincode] = useState('')
@@ -55,7 +61,7 @@ export function StaffDeliveryBoardPanel({ date, onRequestAssign }: StaffDelivery
   const [rider, setRider] = useState('')
   const [round, setRound] = useState('')
 
-  const boardQuery = useStaffDeliveryBoard({ date })
+  const boardQuery = useStaffDeliveryBoard(open ? { open } : { date })
   const board = boardQuery.data
   const orders = useMemo(() => board?.orders ?? [], [board])
 
@@ -74,7 +80,7 @@ export function StaffDeliveryBoardPanel({ date, onRequestAssign }: StaffDelivery
   const list = useShowMore(
     filtered,
     18,
-    `${date}|${stage}|${pincode}|${locality}|${rider}|${round}`,
+    `${open ? 'open' : date}|${stage}|${pincode}|${locality}|${rider}|${round}`,
   )
   const hasFilter = stage !== 'ALL' || Boolean(pincode || locality || rider || round)
   const clearFilters = () => {
@@ -289,7 +295,12 @@ function BoardCard({
           {translatePaymentMethod(item.paymentMethod, t)} •{' '}
           {translatePaymentStatus(item.paymentStatus, t)}
         </Badge>
-        <RoundBadge from={item.deliveryFrom} to={item.deliveryTo} />
+        <RoundBadge
+          from={item.deliveryFrom}
+          to={item.deliveryTo}
+          day={item.deliveryDate}
+          isOpen={!['DELIVERED', 'CANCELLED'].includes(item.orderStatus)}
+        />
         {item.otpVerified && (
           <Badge variant="success" className="gap-1">
             <ShieldCheck className="size-3" aria-hidden />

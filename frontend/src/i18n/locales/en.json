@@ -69,7 +69,8 @@
     "themeToLight": "Switch to light colours",
     "moreBelow": "More below",
     "hours": "{{from}} to {{to}}",
-    "andBoth": "{{first}} and {{second}}"
+    "andBoth": "{{first}} and {{second}}",
+    "lateSince": "Late: {{day}}"
   },
   "auth": {
     "login": "Log in",
@@ -137,7 +138,8 @@
     "shopSendsCode": "If {{phone}} has an account, the shop will send a 6-digit code to it on WhatsApp. It can take a while, so please send us a message too.",
     "askShopButton": "Tell the shop on WhatsApp",
     "askShopMessage": "Hello TazaTokri, I forgot my password. I asked for a new code in the app. Please send it to me.",
-    "signupPolicies": "By creating an account you accept our <terms>terms</terms> and <privacy>privacy policy</privacy>."
+    "signupPolicies": "By creating an account you accept our <terms>terms</terms> and <privacy>privacy policy</privacy>.",
+    "otherAccount": "Another account logged in in this browser: {{name}}. One browser holds one account at a time."
   },
   "nav": {
     "shop": "Shop",
@@ -312,7 +314,9 @@
       "line": "Promo ({{code}})"
     },
     "noAddress": "No address saved yet. Add one so we know where to deliver.",
-    "cashLimit": "Until your first delivery, cash orders can be up to {{amount}}. Pay online or order less."
+    "cashLimit": "Until your first delivery, cash orders can be up to {{amount}}. Pay online or order less.",
+    "alreadyPaid": "Already paid? Stay on this page. We ask the bank ourselves, and it changes in a few seconds.",
+    "paymentArrived": "Your payment has arrived. The order is placed."
   },
   "orders": {
     "title": "My Orders",
@@ -570,7 +574,13 @@
       "listTab": "Order list",
       "orderedAt": "Ordered {{time}}",
       "tomorrow": "Tomorrow",
-      "otherDay": "Another day"
+      "otherDay": "Another day",
+      "toDo": "To do",
+      "view": "Which orders",
+      "nothingToDo": "Everything is packed and delivered. New orders appear here by themselves.",
+      "nowWith": "Order #{{id}} is with {{name}} now. It is on their phone.",
+      "whoDelivers": "Who delivers it?",
+      "noRiders": "There is no rider yet. The owner adds one on the page \"Users\" with the role Delivery."
     },
     "dashboard": {
       "missingPhotosAttention": "Missing vegetable photos — see docs/IMAGES.md & Image Review",
@@ -943,7 +953,8 @@
     "photoNotSent": "The photo could not be sent. You can still finish the delivery.",
     "seePhoto": "See photo",
     "bagPhotoOf": "Photo of the bag, order #{{id}}",
-    "groupByHours": "By delivery time"
+    "groupByHours": "By delivery time",
+    "newForYou": "New delivery for you: #{{id}}"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",

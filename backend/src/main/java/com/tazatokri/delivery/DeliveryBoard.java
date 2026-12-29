@@ -50,7 +50,17 @@ class DeliveryBoard {
 			Long deliveryUserIdFilter) {
 
 		LocalDate targetDate = (date == null) ? LocalDate.now(IST) : date;
-		List<CustomerOrder> dateOrders = orders.findByDeliveryDateOrderByIdDesc(targetDate);
+		return boardOf(orders.findByDeliveryDateOrderByIdDesc(targetDate), targetDate, stageFilter, pincodeFilter,
+				deliveryUserIdFilter);
+	}
+
+	StaffDeliveryBoardResponse openBoard() {
+		return boardOf(orders.findByStatusInOrderByDeliveryDateAscIdAsc(OrderStatus.OPEN), LocalDate.now(IST),
+				null, null, null);
+	}
+
+	private StaffDeliveryBoardResponse boardOf(List<CustomerOrder> dateOrders, LocalDate targetDate,
+			String stageFilter, String pincodeFilter, Long deliveryUserIdFilter) {
 		if (dateOrders.isEmpty()) {
 			return new StaffDeliveryBoardResponse(
 					targetDate, 0, 0, 0, 0, 0, 0,

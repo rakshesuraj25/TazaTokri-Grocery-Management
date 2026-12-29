@@ -47,6 +47,7 @@ export function PendingPaymentCard({
           <Timer className="size-3.5 shrink-0" aria-hidden />
           {t('checkout.paymentExpires', { time: fmtCountdown(remainingSec) })}
         </p>
+        <p className="text-turmeric-foreground pt-1 text-sm">{t('checkout.alreadyPaid')}</p>
         {onlineUnavailable && (
           <p role="status" className="text-turmeric-foreground pt-1 text-sm">
             {t('checkout.onlineUnavailableOrderNotice', {

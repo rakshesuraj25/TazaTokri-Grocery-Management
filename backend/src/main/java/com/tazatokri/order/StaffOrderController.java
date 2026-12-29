@@ -53,8 +53,9 @@ public class StaffOrderController {
     public List<OrderResponse> list(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(required = false) OrderStatus status,
-            @RequestParam(required = false) String token) {
-        return service.listForStaff(date, status, token);
+            @RequestParam(required = false) String token,
+            @RequestParam(defaultValue = "false") boolean open) {
+        return open ? service.listOpen() : service.listForStaff(date, status, token);
     }
 
     @GetMapping("/tokens")

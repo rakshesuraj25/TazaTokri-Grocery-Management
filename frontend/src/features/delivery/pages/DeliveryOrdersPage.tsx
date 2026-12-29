@@ -51,6 +51,17 @@ export default function DeliveryOrdersPage() {
   )
   const touchStartY = useRef<number | null>(null)
 
+  // A stop that arrives while the page is open is announced.
+  const known = useRef<Set<string> | null>(null)
+  useEffect(() => {
+    if (!orders.data) return
+    const ids = orders.data.map((o) => String(o.orderId))
+    const fresh = known.current ? ids.filter((id) => !known.current!.has(id)) : []
+    known.current = new Set(ids)
+    for (const id of fresh) toast.info(t('delivery.newForYou', { id }), { duration: 10_000 })
+    if (fresh.length > 0) navigator.vibrate?.([200, 100, 200])
+  }, [orders.data, t])
+
   useEffect(() => {
     const onOnline = () => setIsOnline(true)
     const onOffline = () => setIsOnline(false)

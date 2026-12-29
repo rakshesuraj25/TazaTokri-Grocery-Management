@@ -27,9 +27,11 @@ import { IfUnavailableNote, ReplaceItem } from './ReplaceItem'
 interface PackOrderDialogProps {
   order: OrderResponse | null
   onClose: () => void
+  /** After packing: the next step is a rider. */
+  onPacked?: (order: OrderResponse) => void
 }
 
-export function PackOrderDialog({ order: opened, onClose }: PackOrderDialogProps) {
+export function PackOrderDialog({ order: opened, onClose, onPacked }: PackOrderDialogProps) {
   const { t } = useTranslation()
   const { name } = useVegetableName()
   const packOrder = usePackOrder()
@@ -60,6 +62,7 @@ export function PackOrderDialog({ order: opened, onClose }: PackOrderDialogProps
         onSuccess: () => {
           toast.success(t('orders.status.PACKED'))
           onClose()
+          onPacked?.(order)
         },
         onError: (err) => setServerError(toApiError(err).message),
       },

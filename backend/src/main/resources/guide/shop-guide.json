@@ -230,14 +230,20 @@
         "mr": "नवीन ऑनलाइन ऑर्डर",
         "hi": "नया ऑनलाइन ऑर्डर"
       },
-      "text": "On 'Orders': 1. Open the new order and tap 'Confirm order'. 2. Weigh and pack exactly what is listed, enter the packed amounts, then tap 'Pack'. The bill uses the packed amounts. 3. Tap 'Assign delivery', choose the rider and give them the bag.",
-      "words": "new order online accept confirm pack rider steps ऑर्डर मंजूर आली नवीन ऑर्डर पक्का आया नया",
+      "text": "'Orders' opens on 'To do': every order that still needs work, today's, tomorrow's and late ones. 1. Open the new order and tap 'Confirm order'. 2. Weigh and pack exactly what is listed, enter the packed amounts, then tap 'Pack'. The bill uses the packed amounts. 3. The app then asks who delivers it: tap the rider, tap 'Assign delivery' and give them the bag. The order appears on the rider's phone by itself. An order that waits for online payment appears here after the payment.",
+      "words": "new order online accept confirm pack rider steps missing not see to do ऑर्डर मंजूर आली नवीन ऑर्डर पक्का आया नया",
       "buttons": [
         {
           "key": "nav.ordersStaff",
           "en": "Orders",
           "mr": "ऑर्डर",
           "hi": "ऑर्डर"
+        },
+        {
+          "key": "staff.orders.toDo",
+          "en": "To do",
+          "mr": "करायचे",
+          "hi": "करना है"
         },
         {
           "key": "staff.orders.confirm",

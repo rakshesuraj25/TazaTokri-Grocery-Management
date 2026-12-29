@@ -70,6 +70,30 @@ describe('orders that move on by themselves', () => {
     expect(orderRefreshes()).toBe(3)
   })
 
+  it('replaces a line that went silent, and fetches the lists while there is no line', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    let calls = 0
+    vi.stubGlobal('fetch', (_url: string, { signal }: RequestInit) => {
+      calls++
+      if (calls > 1) return Promise.reject(new Error('no network'))
+      // Open, but nothing ever comes: a phone that changed from Wi-Fi to mobile data.
+      const body = new ReadableStream({
+        start: (out) => signal!.addEventListener('abort', () => out.error(new Error('ended'))),
+      })
+      return Promise.resolve(new Response(body, { status: 200 }))
+    })
+    const { unmount } = renderHook(() => useOrderLiveUpdates('ops'), { wrapper })
+    await waitFor(() => expect(calls).toBe(1))
+    await act(() => vi.advanceTimersByTimeAsync(61_000))
+    expect(calls).toBe(1)
+    await act(() => vi.advanceTimersByTimeAsync(35_000))
+    expect(calls).toBeGreaterThan(1)
+    const before = orderRefreshes()
+    await act(() => vi.advanceTimersByTimeAsync(31_000))
+    expect(orderRefreshes()).toBeGreaterThan(before)
+    unmount()
+  })
+
   it('the shop shows the order that is furthest on its way, and nothing when all have arrived', () => {
     vi.stubGlobal('fetch', () => new Promise(() => undefined))
     const { rerender } = render(

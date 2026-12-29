@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { App } from './app/App'
+import { watchOtherTabs } from './features/auth/otherTab'
 import { handleUnauthorized } from './features/auth/sessionExpiry'
 import { queryClient } from './app/providers'
 import { i18nReady } from './i18n/index'
@@ -16,6 +17,8 @@ initFrontendMonitoring()
 window.addEventListener('auth:unauthorized', () => {
   handleUnauthorized(queryClient, window.location.pathname, (url) => window.location.assign(url))
 })
+
+watchOtherTabs(() => window.location.reload())
 
 async function prepare() {
   // MSW mocks ONLY when VITE_USE_MOCKS=true (default false).

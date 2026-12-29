@@ -23,8 +23,10 @@ export const deliveryApi = {
     stage?: string
     pincode?: string
     deliveryUserId?: number | string
+    open?: boolean
   }) => {
     const qs = new URLSearchParams()
+    if (params?.open) qs.set('open', 'true')
     if (params?.date) qs.set('date', params.date)
     if (params?.stage && params.stage !== 'ALL') qs.set('stage', params.stage)
     if (params?.pincode) qs.set('pincode', params.pincode)

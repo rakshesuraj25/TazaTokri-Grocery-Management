@@ -26,6 +26,7 @@ export const ordersKeys = {
     [...ordersKeys.all, 'customer', 'detail', String(id)] as const,
   staffList: (date?: string, status?: OrderStatus) =>
     [...ordersKeys.all, 'staff', date ?? '', status ?? ''] as const,
+  staffOpen: () => [...ordersKeys.all, 'staff', 'open'] as const,
   staffDetail: (id: number | string) => [...ordersKeys.all, 'staff', 'detail', String(id)] as const,
 }
 
@@ -137,9 +138,14 @@ export function useFailOnlinePayment() {
   })
 }
 
-export function useStaffOrders(params: { date?: string; status?: OrderStatus } = {}) {
+/** `open`: everything that still needs work, whatever its day. */
+export function useStaffOrders(
+  params: { date?: string; status?: OrderStatus; open?: boolean } = {},
+) {
   return useQuery({
-    queryKey: ordersKeys.staffList(params.date, params.status),
+    queryKey: params.open
+      ? ordersKeys.staffOpen()
+      : ordersKeys.staffList(params.date, params.status),
     queryFn: () => ordersApi.listStaffOrders(params),
     refetchOnWindowFocus: false,
   })

@@ -19,7 +19,23 @@ beforeEach(() => {
   useStaffOrders.mockReturnValue({ data: [], isLoading: false, isPending: false, isError: false })
 })
 
-it('always asks for the date shown, with one tap for today and tomorrow', () => {
+const ORDER = {
+  id: 7,
+  status: 'PLACED',
+  deliveryDate: addDaysIST(todayIST(), 1),
+  deliveryFrom: '08:00',
+  deliveryTo: '11:00',
+  deliveryAddress: 'Flat 1, Sample Lane',
+  deliveryPincode: '411026',
+  paymentMethod: 'ONLINE',
+  paymentStatus: 'SUCCESS',
+  estimatedTotal: '200',
+  finalTotal: null,
+  createdAt: '2026-01-05T23:15:00',
+  items: [],
+}
+
+function show() {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
@@ -27,6 +43,22 @@ it('always asks for the date shown, with one tap for today and tomorrow', () => 
       </MemoryRouter>
     </QueryClientProvider>,
   )
+}
+
+it('opens with everything that still needs work, also an order for tomorrow', () => {
+  useStaffOrders.mockImplementation(({ open }: { open?: boolean }) => ({
+    data: open ? [ORDER] : [],
+  }))
+  show()
+  expect(screen.getByRole('button', { name: /^To do/ })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByText('#7')).toBeInTheDocument()
+  expect(screen.getByTestId('round-badge')).toHaveTextContent('Tomorrow, 8 AM to 11 AM')
+  fireEvent.click(screen.getByRole('button', { name: /^Today/ }))
+  expect(screen.queryByText('#7')).toBeNull()
+})
+
+it('always asks for the date shown, with one tap for today and tomorrow', () => {
+  show()
   const today = todayIST()
   const tomorrow = addDaysIST(today, 1)
   const dateBox = screen.getByLabelText('Another day')
@@ -35,22 +67,16 @@ it('always asks for the date shown, with one tap for today and tomorrow', () => 
   const expectDay = (date: string, chip: RegExp) => {
     expect(dateBox).toHaveValue(date)
     expect(day(chip)).toHaveAttribute('aria-pressed', 'true')
-    // Tomorrow's orders are always asked for too, for the number on its chip.
-    expect(useStaffOrders.mock.calls.slice(-2)).toEqual([[{ date }], [{ date: tomorrow }]])
+    expect(useStaffOrders.mock.calls.slice(-2)).toEqual([[{ open: true }], [{ date }]])
   }
-
-  expectDay(today, /^Today/)
-
-  fireEvent.click(day(/^Tomorrow/))
-  expectDay(tomorrow, /^Tomorrow/)
-
-  fireEvent.change(dateBox, { target: { value: '2026-01-05' } })
-  expectDay('2026-01-05', /5 Jan/)
 
   fireEvent.click(day(/^Today/))
   expectDay(today, /^Today/)
-
+  fireEvent.click(day(/^Tomorrow/))
+  expectDay(tomorrow, /^Tomorrow/)
   fireEvent.change(dateBox, { target: { value: '2026-01-05' } })
+  expectDay('2026-01-05', /5 Jan/)
+
   fireEvent.change(dateBox, { target: { value: '' } })
-  expectDay(today, /^Today/)
+  expect(day(/^To do/)).toHaveAttribute('aria-pressed', 'true')
 })

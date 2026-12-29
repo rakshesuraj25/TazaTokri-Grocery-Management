@@ -77,7 +77,7 @@ export function DeliveryOrderCard({
           <Badge variant={STATUS_VARIANT[order.deliveryStatus] ?? 'secondary'}>
             {t(`delivery.status.${order.deliveryStatus}`)}
           </Badge>
-          <RoundBadge from={order.deliveryFrom} to={order.deliveryTo} />
+          <RoundBadge from={order.deliveryFrom} to={order.deliveryTo} day={order.deliveryDate} />
           {order.otpVerified && (
             <Badge variant="success">
               <ShieldCheck className="size-3" aria-hidden />
