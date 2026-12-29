@@ -38,7 +38,15 @@ const samplePublic: PublicVegetable[] = [
     baseUnit: 'KG',
     pricePerUnit: '45.00',
     inStock: true,
-    options: [{ unitId: 11, label: '500g', quantityInBaseUnit: '0.500', price: '22.50', defaultOption: true }],
+    options: [
+      {
+        unitId: 11,
+        label: '500g',
+        quantityInBaseUnit: '0.500',
+        price: '22.50',
+        defaultOption: true,
+      },
+    ],
   },
   {
     id: 2,
@@ -49,7 +57,15 @@ const samplePublic: PublicVegetable[] = [
     baseUnit: 'BUNCH',
     pricePerUnit: '20.00',
     inStock: true,
-    options: [{ unitId: 21, label: '1 bunch', quantityInBaseUnit: '1.000', price: '20.00', defaultOption: true }],
+    options: [
+      {
+        unitId: 21,
+        label: '1 bunch',
+        quantityInBaseUnit: '1.000',
+        price: '20.00',
+        defaultOption: true,
+      },
+    ],
   },
   {
     id: 3,
@@ -60,7 +76,9 @@ const samplePublic: PublicVegetable[] = [
     baseUnit: 'KG',
     pricePerUnit: null,
     inStock: false,
-    options: [{ unitId: 31, label: '1 kg', quantityInBaseUnit: '1.000', price: null, defaultOption: true }],
+    options: [
+      { unitId: 31, label: '1 kg', quantityInBaseUnit: '1.000', price: null, defaultOption: true },
+    ],
   },
 ]
 
@@ -273,11 +291,11 @@ describe('Visual Redesign v2 — Helpers, Shared Primitives & Filters', () => {
     await waitFor(() => expect(screen.getByText('Spinach')).toBeInTheDocument())
     expect(screen.getByText('Brinjal')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'No price' }))
+    fireEvent.click(screen.getByRole('button', { name: /^No price/ }))
     expect(screen.queryByText('Spinach')).not.toBeInTheDocument()
     expect(screen.getByText('Brinjal')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Available today' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Available today/ }))
     expect(screen.getByText('Spinach')).toBeInTheDocument()
     expect(screen.queryByText('Brinjal')).not.toBeInTheDocument()
   })

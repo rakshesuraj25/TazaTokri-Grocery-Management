@@ -21,13 +21,13 @@ import { dec } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { ProductsTabs } from '../components/ProductsTabs'
 import { CatalogToolbar, type CatalogStatusFilter } from '../components/CatalogToolbar'
-import { CatalogCardsGrid } from '../components/CatalogCardsGrid'
+import { CatalogCardsGrid, CatalogChapter } from '../components/CatalogCardsGrid'
 import { CatalogImportDialog } from '../components/CatalogImportDialog'
 import { QuickPriceDialog, type QuickPriceTarget } from '../components/QuickPriceDialog'
 import { deriveProductVisibility, isNotSoldYet } from '../visibility'
 import { matchesVegetableSearch } from '../shopHelpers'
 import type { SeedCatalogSummary } from '../defaultCatalog'
-import type { StaffCatalogItem } from '../types'
+import type { StaffCatalogItem, VegetableResponse } from '../types'
 import {
   useSeedCatalog,
   useStaffCatalog,
@@ -68,45 +68,56 @@ export default function CatalogPage() {
     return Array.from(set)
   }, [vegetables.data])
 
-  const hiddenStockedCount = useMemo(() => {
-    let count = 0
-    for (const v of vegetables.data ?? []) {
-      const staffItem = staffByVegId.get(String(v.id))
-      const vis = deriveProductVisibility({
-        active: v.active,
-        available: v.available,
-        pricePerUnit: staffItem?.pricePerUnit ?? null,
-        stock: staffItem?.stock ?? '0',
-      })
-      if (vis.code === 'HIDDEN_STOCKED') count++
-    }
-    return count
-  }, [vegetables.data, staffByVegId])
+  /** Every vegetable with what the filters and the chapters need to know about it. */
+  const entries = useMemo(
+    () =>
+      (vegetables.data ?? []).map((veg) => {
+        const staffItem = staffByVegId.get(String(veg.id))
+        const price = staffItem?.pricePerUnit ?? null
+        const stock = staffItem?.stock ?? '0'
+        const isUnsold = Boolean(staffItem && isNotSoldYet(staffItem))
+        const { code } = deriveProductVisibility({ ...veg, pricePerUnit: price, stock })
+        return {
+          veg,
+          /** Vegetables the shop does not sell yet stand together at the end. */
+          chapter: isUnsold ? null : veg.categoryName,
+          is: {
+            all: true,
+            available: veg.available,
+            hidden_stocked: code === 'HIDDEN_STOCKED',
+            out: !isUnsold && !dec(stock).gt(0),
+            noprice: Boolean(staffItem) && price === null,
+          } satisfies Record<CatalogStatusFilter, boolean>,
+        }
+      }),
+    [vegetables.data, staffByVegId],
+  )
 
-  const filtered = useMemo(() => {
-    return (vegetables.data ?? []).filter((v) => {
-      if (catFilter !== 'ALL' && v.categoryName !== catFilter) return false
-      const staffItem = staffByVegId.get(String(v.id))
-      if (statusFilter === 'available' && !v.available) return false
-      if (statusFilter === 'hidden_stocked') {
-        const vis = deriveProductVisibility({
-          active: v.active,
-          available: v.available,
-          pricePerUnit: staffItem?.pricePerUnit ?? null,
-          stock: staffItem?.stock ?? '0',
-        })
-        if (vis.code !== 'HIDDEN_STOCKED') return false
-      }
-      if (statusFilter === 'out') {
-        if (dec(staffItem?.stock ?? '0').gt(0) || (staffItem && isNotSoldYet(staffItem)))
-          return false
-      }
-      if (statusFilter === 'noprice' && staffItem?.pricePerUnit !== null) return false
-      return matchesVegetableSearch(v, search)
-    })
-  }, [vegetables.data, catFilter, statusFilter, staffByVegId, search])
+  const counts = useMemo(() => {
+    const of = (status: CatalogStatusFilter) => entries.filter(({ is }) => is[status]).length
+    return {
+      all: of('all'),
+      available: of('available'),
+      hidden_stocked: of('hidden_stocked'),
+      out: of('out'),
+      noprice: of('noprice'),
+    }
+  }, [entries])
+  const hiddenStockedCount = counts.hidden_stocked
+
+  const chapters = useMemo(() => {
+    const byChapter = new Map<string | null, VegetableResponse[]>(categories.map((c) => [c, []]))
+    byChapter.set(null, [])
+    for (const { veg, chapter, is } of entries) {
+      if (catFilter !== 'ALL' && veg.categoryName !== catFilter) continue
+      if (is[statusFilter] && matchesVegetableSearch(veg, search)) byChapter.get(chapter)?.push(veg)
+    }
+    return [...byChapter].filter(([, items]) => items.length > 0)
+  }, [entries, categories, catFilter, statusFilter, search])
+  const filtered = useMemo(() => chapters.flatMap(([, items]) => items), [chapters])
 
   const list = useShowMore(filtered, 24, `${search}|${catFilter}|${statusFilter}`)
+  const shown = useMemo(() => new Set(list.visible), [list.visible])
 
   const handleToggleAvail = (id: string | number, value: boolean) => {
     toggleAvail.mutate(
@@ -257,6 +268,7 @@ export default function CatalogPage() {
         catFilter={catFilter}
         onCatFilterChange={setCatFilter}
         statusFilter={statusFilter}
+        counts={counts}
         onStatusFilterChange={setStatusFilter}
       />
 
@@ -284,14 +296,24 @@ export default function CatalogPage() {
         />
       ) : (
         <>
-          <CatalogCardsGrid
-            items={list.visible}
-            staffByVegId={staffByVegId}
-            isOwner={isOwner}
-            onToggleAvail={handleToggleAvail}
-            onToggleActive={(id, value) => toggleActive.mutate({ id, value })}
-            onQuickPrice={setPriceTarget}
-          />
+          {chapters.map(([category, items]) => {
+            const visible = items.filter((veg) => shown.has(veg))
+            return (
+              visible.length > 0 && (
+                <section key={category ?? ''} className="space-y-3 sm:space-y-4">
+                  <CatalogChapter category={category} count={items.length} />
+                  <CatalogCardsGrid
+                    items={visible}
+                    staffByVegId={staffByVegId}
+                    isOwner={isOwner}
+                    onToggleAvail={handleToggleAvail}
+                    onToggleActive={(id, value) => toggleActive.mutate({ id, value })}
+                    onQuickPrice={setPriceTarget}
+                  />
+                </section>
+              )
+            )
+          })}
           <LoadMore
             shown={list.shown}
             total={list.total}

@@ -84,7 +84,10 @@ export function PriceEntry({
   const { t } = useTranslation()
   const { name } = useVegetableName()
   const [draft, change] = useDraft<NewPrice>('prices')
-  const [picked, setPicked] = useState<{ id: number; order: number[] } | null>(null)
+  // Opened for one vegetable, for example from the catalog: its keys are open at once.
+  const [picked, setPicked] = useState<{ id: number; order: number[] } | null>(() =>
+    only?.size === 1 ? { id: [...only][0], order: [...only] } : null,
+  )
   const [saved, setSaved] = useState<{
     /** Vegetables with a new price. */
     prices: number
@@ -399,15 +402,21 @@ export function PriceEntry({
             const stock = amount(vegetable, hasNewStock(id) ? values[id].stock : undefined)
             const price = isFilled ? formatPrice(values[id].price) : before && formatPrice(before)
             return {
-              tag: price ?? '?',
+              tag: (
+                <>
+                  {price ?? '?'}
+                  <span className="text-[0.6875rem] font-semibold">
+                    /{translateUnit(vegetable.baseUnit, t)}
+                  </span>
+                </>
+              ),
               isNew: isFilled || hasNewStock(id),
               line: (
                 <>
-                  {isFilled
-                    ? before
+                  {isFilled &&
+                    (before
                       ? t('quickEntry.prices.was', { price: formatPrice(before) })
-                      : t('quickEntry.isNew')
-                    : `/${translateUnit(vegetable.baseUnit, t)}`}
+                      : t('quickEntry.isNew'))}
                   <span className="flex items-start gap-1">
                     <Package className="mt-px size-3 shrink-0" aria-hidden />
                     {stock}
@@ -432,7 +441,9 @@ export function PriceEntry({
             summary={
               <>
                 {newPrices > 0 && (
-                  <span className="block">{t('quickEntry.prices.count', { count: newPrices })}</span>
+                  <span className="block">
+                    {t('quickEntry.prices.count', { count: newPrices })}
+                  </span>
                 )}
                 {newStocks > 0 && (
                   <span className="block">

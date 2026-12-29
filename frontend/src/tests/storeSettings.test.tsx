@@ -48,9 +48,7 @@ describe('StoreSettingsPage', () => {
   it('displays nationwide delivery coverage status without requiring manual PIN management', async () => {
     renderPage()
 
-    await waitFor(() =>
-      expect(screen.getByText(/nationwide delivery coverage/i)).toBeInTheDocument(),
-    )
+    await waitFor(() => expect(screen.getByText(/where you deliver/i)).toBeInTheDocument())
     expect(screen.getByText(/all india/i)).toBeInTheDocument()
     expect(screen.queryByLabelText(/add 6-digit pin code/i)).not.toBeInTheDocument()
   })
@@ -68,9 +66,7 @@ describe('StoreSettingsPage', () => {
     })
     renderPage()
 
-    await waitFor(() =>
-      expect(screen.getByText(/nationwide delivery coverage/i)).toBeInTheDocument(),
-    )
+    await waitFor(() => expect(screen.getByText(/where you deliver/i)).toBeInTheDocument())
 
     const feeInput = screen.getByLabelText(/delivery fee/i)
     await user.clear(feeInput)
@@ -81,7 +77,7 @@ describe('StoreSettingsPage', () => {
 
     await user.clear(feeInput)
     await user.type(feeInput, '25')
-    const minInput = screen.getByLabelText(/minimum order amount/i)
+    const minInput = screen.getByLabelText(/smallest order/i)
     await user.clear(minInput)
     await user.type(minInput, '200')
     await user.click(screen.getByRole('button', { name: /save settings/i }))
