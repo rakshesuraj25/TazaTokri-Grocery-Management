@@ -57,7 +57,7 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
   book (`chef/recipe-book.json`). The server checks the answer and keeps it for the next family; when anything is
   wrong or slow, the customer gets our own recipe. `CHEF_ENABLED=false` switches the AI part off.
   **Customers' lists are read by our own word matcher only and never sent out**; a test checks this.
-  **Bill photos have their own switch** (`BILL_PHOTOS_ENABLED`, off): the app cuts the photo to the item lines,
+  **Bill photos have their own switch** (`BILL_PHOTOS_ENABLED`, on since 29 Dec 2026): the app cuts the photo to the item lines,
   and names, phone numbers and bank details must stay outside the box. Pasted bill lines stay in the app.
   Price suggestions: the app works out the price; the AI may move it by up to 15%, never below cost, and only
   the owner can apply it. A suggestion is not below what the city pays (29 Dec 2026): what the owner saw in other shops

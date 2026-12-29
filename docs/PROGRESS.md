@@ -4,8 +4,8 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 29 December 2026
-**Live:** `qa-tidb` at `22d090d` (release PR #96, 29 December 2026, 12:43). Everything up to phase 22 is live.
-**Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V33` live (`V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
+**Live:** `qa-tidb` at `8a142ae` (release PR #101, 29 December 2026, 19:25). Everything up to phase 23 is live.
+**Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V34` live (`V34` city prices and delivery hours, released 29 Dec 2026; `V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
 
@@ -36,7 +36,8 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 20 | TazaTokri Chef: recipes and menus with AI, tempting dish cards, the Healthy Tokri with sprouts, a tomato for the AI | ✅ Live |
 | 21 | Classic look in light and dark, stock on the same tap as the price, 88 dishes with 59 from Maharashtra | ✅ Live |
 | 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Live |
-| 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | 🟡 Ready, waits for release |
+| 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | ✅ Live |
+| 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | 🔄 Not released yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -541,7 +542,7 @@ The owner's wishes of 29 December 2026. No price, cash, refund, delivery or stoc
 - **Small things:** photos of the vegetables on finished orders, a wider supplier box on a new purchase, "₹15" instead of
   "₹15.00" on the price signs, and the login pages in the same ivory as the shop.
 
-## Phase 23 — Fair prices and delivery times 🟡 waits for release
+## Phase 23 — Fair prices and delivery times ✅ live
 
 Asked for by the owner on 29 December 2026. Adds migration `V34` (two new tables, two new columns on `orders`).
 
@@ -559,7 +560,33 @@ Asked for by the owner on 29 December 2026. Adds migration `V34` (two new tables
 - [x] Staff: Today and Tomorrow on one tap (orders for tomorrow morning were easy to miss), packing and lists by round,
       a round filter on the delivery board. Riders: the earliest round first.
 - [x] Owner: "Your day, step by step" on the dashboard, and on a phone the numbers for later are folded.
-- [ ] Owner: set the last order time to 16:00 when the release is live (now 19:00, after the evening round has started).
+- [x] Bill photo reading switched on (`BILL_PHOTOS_ENABLED`), asked for by the owner. Not tried yet with a real bill.
+- [ ] Owner: set the last order time to 16:00 (now 19:00, after the evening round has started).
+
+## Phase 24 — No order gets lost 🔄
+
+Asked for by the owner on 29 December 2026: an order was paid online, but staff and rider did not see it. No price, cash,
+refund or stock rule changed; no database change.
+
+- [x] **Cause:** the customer's phone never reported the payment (the payment app opens on top and the shop page can be
+      closed meanwhile), so the order waited about 18 minutes as "not paid". It was also for tomorrow, while the staff
+      pages opened on today.
+- [x] **The server asks Razorpay itself** (`PaymentCheckService`): every 10 seconds while the customer's order page is
+      open, and in the job that runs every minute. Also before a customer cancels, and before an unpaid order expires.
+- [x] A paid order is no longer cancelled when the first try failed and the second one worked.
+- [x] **"To do" list** on Orders and on the delivery board: every open order, whatever its day, the earliest first. Cards
+      show "Tomorrow" or a red "Late". The number in the menu counts orders up to tomorrow.
+- [x] After packing the app asks at once who delivers it: riders as big buttons, chosen already when there is only one.
+- [x] The rider's page announces a new delivery, and repairs its live line after a change from Wi-Fi to mobile data.
+- [x] One browser holds one login: when another account logs in in a second tab, the first tab changes too and says so.
+- [x] **A bar at the bottom of the phone for every role**, like the big shopping and rider apps (`BottomBar.tsx`). Owner:
+      Today, Orders, Sell, Prices, Menu. Staff: Orders, Riders, Sell, Stock, Menu. Rider: Deliveries, My day, Profile.
+      Customer: Shop, Buy again, Cart, My Orders, Account. A number shows what waits. Computers keep the side menu.
+- [x] **Buy again:** everything this customer bought before and that is in stock today, with one tap.
+- [x] **My day** is the rider's own page on a phone: the cash to hand over and the finished deliveries.
+- [x] Pressing the app's icon for long opens *My orders* or *Cart*.
+- [x] The website's files can no longer wait for each other in a circle (blank page); the build stops if they would.
+- [ ] Owner: set the Razorpay webhook ([DEPLOYMENT.md](DEPLOYMENT.md)), so that Razorpay reports payments by itself too.
 
 ## Small helps for customers ✅
 
@@ -578,6 +605,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #101 | `8a142ae` | Phase 23: suggested prices follow the city, two delivery rounds, the day step by step, Today and Tomorrow for staff (#100); documents (#98, #99); bill photos switched on; `V34` |
 | #96 | `22d090d` | Phase 22: a scooter that rides, a catalog in chapters, one text for the delivery day, everyday words on the money pages (#95); no database change |
 | #94 | `9a47fbe` | Phase 21: classic look in light and dark, stock on the price page, 88 dishes with 17 new photos (#93); the Chef waits for the vegetables (#92) |
 | #91 | `2f879cb` | Phase 20: TazaTokri Chef, tempting dish cards and dish window, Healthy Tokri with sprouts, a tomato for the AI, other scroll signs (#90); Users page in the owner's language (#89); `V33` |

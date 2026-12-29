@@ -101,6 +101,10 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
         """, nativeQuery = true)
     List<Payment> lockUnsettledCash(@Param("userId") Long userId);
 
+    /** The online payments of an order in one of these states, the oldest first. */
+    List<Payment> findByOrderIdAndMethodAndKindAndStatusInOrderByIdAsc(
+        Long orderId, PaymentMethod method, PaymentKind kind, java.util.Collection<PaymentStatus> statuses);
+
     // Find payment using provider reference.
     Optional<Payment> findFirstByMethodAndKindAndReference(
         PaymentMethod method,

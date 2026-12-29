@@ -41,6 +41,7 @@ import {
 import { customerDeliveryLabel, customerPaymentLabel } from '../customerStatusLabels'
 import { mapOrderItemsToCart } from '../orderAgain'
 import { isRunning } from '../runningOrder'
+import { usePaymentCheck } from '../usePaymentCheck'
 import { useOrderLiveUpdates } from '../useOrderLiveUpdates'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import {
@@ -124,6 +125,7 @@ export default function CustomerOrderDetailPage() {
 
   const orderQuery = useCustomerOrder(id, polling ? PAYMENT_POLL_INTERVAL_MS : false)
   useOrderLiveUpdates('customer', isRunning(orderQuery.data))
+  const paymentArrived = usePaymentCheck(orderQuery.data)
   const { settings } = usePublicStoreSettings()
   const catalog = usePublicVegetables()
   const cancelOrder = useCancelCustomerOrder()
@@ -198,6 +200,7 @@ export default function CustomerOrderDetailPage() {
               ondismiss: () => {
                 payingRef.current = false
                 setPolling(false)
+                void paymentArrived()
               },
             },
             handler: (res: RazorpaySuccessPayload) => {
@@ -289,7 +292,12 @@ export default function CustomerOrderDetailPage() {
     })
   }
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
+    // Never cancel an order that was paid a moment ago.
+    if (order.status === 'PENDING_PAYMENT' && (await paymentArrived())) {
+      toast.success(t('checkout.paymentArrived'))
+      return
+    }
     cancelOrder.mutate(
       { id: order.id },
       {
@@ -469,7 +477,7 @@ export default function CustomerOrderDetailPage() {
                   variant="outline"
                   className="text-destructive"
                   loading={cancelOrder.isPending}
-                  onClick={handleCancel}
+                  onClick={() => void handleCancel()}
                 >
                   <XCircle className="size-4" aria-hidden />
                   {t('orders.cancelOrder')}

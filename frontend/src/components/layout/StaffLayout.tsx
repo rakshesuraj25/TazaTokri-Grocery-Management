@@ -5,7 +5,6 @@ import {
   ChevronRight,
   KeyRound,
   LogOut,
-  Menu,
   Monitor,
   PanelLeftClose,
   PanelLeftOpen,
@@ -23,12 +22,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/features/auth/store'
 import { useLogout } from '@/features/auth/hooks'
-import { useWaitingWork } from '@/features/orders/waitingWork'
 import { useAutoSendOfflineBills } from '@/features/sales/useSendOfflineBills'
 import { ChangePasswordDialog } from '@/features/auth/components/ChangePasswordDialog'
 import { ProfilePicture } from '@/features/auth/components/ProfilePicture'
 import { cn } from '@/lib/utils'
 import { StaffChromeContext } from './staffChrome'
+import { StaffBottomBar } from './StaffBottomBar'
 import { StaffMenu } from './StaffMenu'
 import { findGroup, findOpenPage, useStaffNav } from './staffNav'
 
@@ -53,7 +52,6 @@ export function StaffLayout() {
   const logout = useLogout()
   const { groups, pages } = useStaffNav()
   useAutoSendOfflineBills()
-  const somethingWaits = useWaitingWork().length > 0
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [collapsed, setCollapsed] = useState<boolean>(getInitialCollapsed)
   const [passwordOpen, setPasswordOpen] = useState(false)
@@ -155,7 +153,7 @@ export function StaffLayout() {
   )
 
   return (
-    <div className="admin-theme bg-background text-foreground flex min-h-dvh">
+    <div className="admin-theme bg-background text-foreground flex min-h-dvh [--tabbar:calc(3.5rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]">
       {/* Side menu from tablets up. It stays on screen; only its own list scrolls. */}
       <aside
         data-testid="staff-sidebar"
@@ -238,22 +236,6 @@ export function StaffLayout() {
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         <header className="bg-card border-border sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b px-3 sm:px-4 lg:px-5 2xl:px-6">
           <div className="flex min-w-0 items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => setDrawerOpen(true)}
-              aria-label={t('staff.sidebar.openMenu')}
-              className="text-foreground relative -ml-2 shrink-0 rounded-lg md:hidden"
-            >
-              <Menu className="size-5" aria-hidden />
-              {somethingWaits && (
-                <span
-                  data-testid="menu-dot"
-                  className="bg-tomato ring-card absolute top-2 right-2 size-2.5 rounded-full ring-2"
-                />
-              )}
-            </Button>
             <Link
               to="/staff"
               className="touch-target flex shrink-0 items-center gap-1.5 md:hidden"
@@ -262,10 +244,10 @@ export function StaffLayout() {
               <LogoMark size="sm" decorative />
             </Link>
 
-            <div className="hidden min-w-0 items-center gap-1.5 sm:flex">
+            <div className="flex min-w-0 items-center gap-1.5">
               <span
                 data-tone={section?.tone ?? 'leaf'}
-                className="bg-tone-light text-tone-ink inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold"
+                className="bg-tone-light text-tone-ink hidden min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold sm:inline-flex"
               >
                 {SectionIcon && <SectionIcon className="size-3.5 shrink-0" aria-hidden />}
                 <span className="truncate">{section?.heading ?? t('app.staffArea')}</span>
@@ -273,10 +255,10 @@ export function StaffLayout() {
               {openPage?.label !== section?.heading && (
                 <>
                   <ChevronRight
-                    className="text-muted-foreground/60 size-3.5 shrink-0"
+                    className="text-muted-foreground/60 size-3.5 shrink-0 max-sm:hidden"
                     aria-hidden
                   />
-                  <span className="text-foreground font-display truncate text-sm font-bold">
+                  <span className="text-foreground font-display truncate text-sm font-bold max-sm:hidden">
                     {openPage?.label ?? t('app.name')}
                   </span>
                 </>
@@ -306,7 +288,7 @@ export function StaffLayout() {
           </div>
         </header>
 
-        <main data-tone={section?.tone ?? 'leaf'} className="flex-1 pb-28 print:pb-0">
+        <main data-tone={section?.tone ?? 'leaf'} className="flex-1 pb-40 md:pb-28 print:pb-0">
           <StaffChromeContext.Provider value={{ icon: SectionIcon }}>
             <Outlet />
             <AssistantHost />
@@ -315,6 +297,8 @@ export function StaffLayout() {
           </StaffChromeContext.Provider>
         </main>
       </div>
+
+      <StaffBottomBar menuOpen={drawerOpen} onOpenMenu={() => setDrawerOpen(true)} />
 
       {/* Phone menu */}
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>

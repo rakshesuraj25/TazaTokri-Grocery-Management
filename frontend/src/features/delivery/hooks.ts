@@ -11,17 +11,17 @@ export const deliveryKeys = {
     stage?: string
     pincode?: string
     deliveryUserId?: number | string
+    open?: boolean
   }) =>
     [
       ...deliveryKeys.all,
       'board',
-      params?.date ?? 'today',
+      params?.open ? 'open' : (params?.date ?? 'today'),
       params?.stage ?? 'ALL',
       params?.pincode ?? 'ALL',
       String(params?.deliveryUserId ?? 'ALL'),
     ] as const,
-  history: (orderId: number | string) =>
-    [...deliveryKeys.all, 'history', String(orderId)] as const,
+  history: (orderId: number | string) => [...deliveryKeys.all, 'history', String(orderId)] as const,
   myOrders: () => [...deliveryKeys.all, 'mine'] as const,
   myDay: () => [...deliveryKeys.all, 'my-day'] as const,
 }
@@ -39,6 +39,7 @@ export function useStaffDeliveryBoard(
     stage?: string
     pincode?: string
     deliveryUserId?: number | string
+    open?: boolean
   },
   enabled = true,
 ) {
@@ -175,13 +176,8 @@ export function useSendBagPhoto() {
 export function useMarkDelivered() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({
-      orderId,
-      body,
-    }: {
-      orderId: number | string
-      body?: DeliverCollectionInput
-    }) => deliveryApi.markDelivered(orderId, body),
+    mutationFn: ({ orderId, body }: { orderId: number | string; body?: DeliverCollectionInput }) =>
+      deliveryApi.markDelivered(orderId, body),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: deliveryKeys.all })
       void qc.invalidateQueries({ queryKey: ordersKeys.all })

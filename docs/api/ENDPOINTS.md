@@ -191,6 +191,7 @@ customer still gets only their own things; the code behind the address checks th
 | Method | Address | Who |
 | --- | --- | --- |
 | POST | `/api/customer/orders/{orderId}/payment` | CUSTOMER |
+| POST | `/api/customer/orders/{orderId}/payment/check` | CUSTOMER |
 | POST | `/api/customer/orders/{orderId}/payment/fail` | CUSTOMER |
 | POST | `/api/customer/orders/{orderId}/payment/verify` | CUSTOMER |
 

@@ -26,10 +26,10 @@ public interface DeliveryAttemptRepository extends JpaRepository<DeliveryAttempt
 	List<DeliveryAttempt> findByDeliveryUserIdAndStatusInAndFinishedAtGreaterThanEqualOrderByFinishedAtDesc(
 			Long deliveryUserId, Collection<DeliveryStatus> statuses, java.time.LocalDateTime from);
 
-	/** Packed orders of this day that no rider has yet. */
+	/** Packed orders up to this day that no rider has yet. */
 	@Query("""
 			select count(o) from CustomerOrder o
-			where o.deliveryDate = :day and o.status = com.tazatokri.order.OrderStatus.PACKED
+			where o.deliveryDate <= :day and o.status = com.tazatokri.order.OrderStatus.PACKED
 			  and not exists (select a.id from DeliveryAttempt a where a.orderId = o.id
 			      and a.status in (com.tazatokri.delivery.DeliveryStatus.ASSIGNED,
 			                       com.tazatokri.delivery.DeliveryStatus.OUT_FOR_DELIVERY))

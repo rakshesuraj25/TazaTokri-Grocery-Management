@@ -145,6 +145,12 @@ public class DeliveryService {
 		return board.staffBoard(date, stageFilter, pincodeFilter, deliveryUserIdFilter);
 	}
 
+	/** Every order that is not delivered yet, whatever its day. */
+	@Transactional(readOnly = true)
+	public StaffDeliveryBoardResponse openBoard() {
+		return board.openBoard();
+	}
+
 	@Transactional
 	public AttemptResponse assign(Long orderId, Long deliveryUserId, String actorPhone) {
 		User actor = access.findUser(actorPhone);

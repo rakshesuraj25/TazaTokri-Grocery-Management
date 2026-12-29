@@ -22,7 +22,18 @@ public class CustomerPaymentController {
             String reason) {}
 
     private final OnlinePaymentService service;
-    public CustomerPaymentController(OnlinePaymentService service) { this.service = service; }
+    private final PaymentCheckService checks;
+
+    public CustomerPaymentController(OnlinePaymentService service, PaymentCheckService checks) {
+        this.service = service;
+        this.checks = checks;
+    }
+
+    /** "Did my payment arrive?" The answer comes from Razorpay, not from the phone. */
+    @PostMapping("/check")
+    public OnlinePaymentService.VerifyResult check(@PathVariable Long orderId, Authentication auth) {
+        return checks.check(orderId, auth.getName());
+    }
 
     @PostMapping
     public OnlinePaymentService.PaymentInit start(@PathVariable Long orderId, Authentication auth) {

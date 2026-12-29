@@ -30,6 +30,8 @@ import { PackingMode } from '../components/PackingMode'
 
 type StatusFilter = OrderStatus | 'ALL'
 
+const TO_DO = 'TO_DO'
+
 const STATUS_FILTERS: StatusFilter[] = [
   'ALL',
   'PLACED',
@@ -45,7 +47,9 @@ export default function StaffOrdersPage() {
   useOrderLiveUpdates('ops')
   const today = todayIST()
   const tomorrow = addDaysIST(today, 1)
-  const [date, setDate] = useState<string>(today)
+  // 'TO_DO' shows every open order, whatever its day: one placed at night is for tomorrow and must not be missed.
+  const [view, setView] = useState<string>(TO_DO)
+  const isToDo = view === TO_DO
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
   const [search, setSearch] = useState('')
   const [packingMode, setPackingMode] = useState(false)
@@ -54,8 +58,9 @@ export default function StaffOrdersPage() {
   const [cancelTarget, setCancelTarget] = useState<OrderResponse | null>(null)
 
   const catalog = useStaffCatalog()
-  const orders = useStaffOrders({ date })
-  const forTomorrow = useStaffOrders({ date: tomorrow })
+  const toDo = useStaffOrders({ open: true })
+  const ofDay = useStaffOrders({ date: isToDo ? today : view })
+  const orders = isToDo ? toDo : ofDay
   const confirmOrder = useConfirmOrder()
 
   const catalogById = useMemo(
@@ -81,7 +86,7 @@ export default function StaffOrdersPage() {
     // What still needs work comes first, the earliest round on top.
     return found.sort((a, b) => Number(isOpen(b)) - Number(isOpen(a)) || byRound(a, b))
   }, [orders.data, search, statusFilter])
-  const list = useShowMore(filteredOrders, 12, `${date}|${statusFilter}|${search}`)
+  const list = useShowMore(filteredOrders, 12, `${view}|${statusFilter}|${search}`)
 
   const statusCounts = useMemo(() => {
     const counts = new Map<string, number>()
@@ -132,8 +137,8 @@ export default function StaffOrdersPage() {
               </Button>
               <Input
                 type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value || today)}
+                value={isToDo ? '' : view}
+                onChange={(e) => setView(e.target.value || TO_DO)}
                 aria-label={t('staff.orders.otherDay')}
                 className="h-9 w-44 max-sm:w-38 max-sm:px-1 pointer-coarse:h-11"
               />
@@ -141,25 +146,23 @@ export default function StaffOrdersPage() {
           }
         />
 
+        <FilterChips
+          // Room below: the bar under it starts a little higher than its first line.
+          className="pb-2.5"
+          label={t('staff.orders.view')}
+          value={view}
+          onChange={setView}
+          options={[
+            { value: TO_DO, label: t('staff.orders.toDo'), count: toDo.data?.length },
+            { value: today, label: t('common.today') },
+            { value: tomorrow, label: t('staff.orders.tomorrow') },
+            ...(isToDo || view === today || view === tomorrow
+              ? []
+              : [{ value: view, label: fmtDate(view) }]),
+          ]}
+        />
+
         <TabsContent value="orders" className="mt-0 space-y-4">
-          <FilterChips
-            // Room below: the bar under it starts a little higher than its first line.
-            className="pb-2.5"
-            label={t('checkout.deliveryDate')}
-            value={date}
-            onChange={setDate}
-            options={[
-              { value: today, label: t('common.today') },
-              {
-                value: tomorrow,
-                label: t('staff.orders.tomorrow'),
-                count: forTomorrow.data?.filter(({ status }) => status !== 'CANCELLED').length,
-              },
-              ...(date !== today && date !== tomorrow
-                ? [{ value: date, label: fmtDate(date) }]
-                : []),
-            ]}
-          />
           <StickyBar
             search={
               <SearchBox
@@ -194,7 +197,9 @@ export default function StaffOrdersPage() {
           ) : filteredOrders.length === 0 ? (
             <EmptyState
               title={
-                search || statusFilter !== 'ALL' ? t('common.noResults') : t('orders.noOrders')
+                search || statusFilter !== 'ALL'
+                  ? t('common.noResults')
+                  : t(isToDo ? 'staff.orders.nothingToDo' : 'orders.noOrders')
               }
               actionLabel={search || statusFilter !== 'ALL' ? t('common.resetFilters') : undefined}
               onAction={() => {
@@ -230,7 +235,8 @@ export default function StaffOrdersPage() {
 
         <TabsContent value="board" className="mt-0 space-y-4">
           <StaffDeliveryBoardPanel
-            date={date}
+            date={view}
+            open={isToDo}
             onRequestAssign={(orderId) => {
               const match = (orders.data ?? []).find((o) => String(o.id) === String(orderId))
               if (match) setAssignTarget(match)
@@ -242,7 +248,11 @@ export default function StaffOrdersPage() {
       {packingMode && (
         <PackingMode orders={orders.data ?? []} onClose={() => setPackingMode(false)} />
       )}
-      <PackOrderDialog order={packTarget} onClose={() => setPackTarget(null)} />
+      <PackOrderDialog
+        order={packTarget}
+        onClose={() => setPackTarget(null)}
+        onPacked={setAssignTarget}
+      />
       <AssignDeliveryDialog order={assignTarget} onClose={() => setAssignTarget(null)} />
       <CancelStaffOrderDialog order={cancelTarget} onClose={() => setCancelTarget(null)} />
     </PageShell>
