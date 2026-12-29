@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { deliveryOnText } from '@/features/settings/deliveryDay'
 import { ArrowRight, ChevronRight, Package, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
@@ -19,7 +20,6 @@ import { useCartStore } from '@/features/cart/store'
 import { usePublicVegetables } from '@/features/catalog/hooks'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useVegetableName } from '@/hooks/useVegetableName'
-import { fmtDate } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { matchesVegetableSearch } from '@/utils/vegetable-search'
 import { OrderStatusStepper } from '../components/OrderStatusStepper'
@@ -73,9 +73,7 @@ function OrderCard({
             <h2 className="font-display text-lg leading-tight font-extrabold">#{order.id}</h2>
             <StatusBadge kind="order" status={order.status} />
           </div>
-          <p className="text-muted-foreground text-sm">
-            {t('orders.deliveryDate', { date: fmtDate(order.deliveryDate) })}
-          </p>
+          <p className="text-muted-foreground text-sm">{deliveryOnText(order, t)}</p>
         </div>
         {order.finalTotal !== null ? (
           <MoneyDisplay

@@ -43,17 +43,6 @@ export function useSetPrice() {
   })
 }
 
-export function useApplyPriceSuggestion() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (vegId: number | string) => pricingApi.applySuggestion(vegId),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: pricingKeys.all })
-      void qc.invalidateQueries({ queryKey: catalogKeys.all })
-    },
-  })
-}
-
 export function useApplyMarkdownPrice() {
   const qc = useQueryClient()
   return useMutation({

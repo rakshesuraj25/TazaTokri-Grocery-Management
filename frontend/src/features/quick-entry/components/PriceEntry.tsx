@@ -15,6 +15,7 @@ import {
   useApplyDailyPrices,
   useDailyPrices,
   useDailyPricesAction,
+  type DailyPriceLine,
   type DailyPrices,
 } from '@/features/pricing/dailyPrices'
 import { useCountStock } from '@/features/stock-count/api'
@@ -23,6 +24,7 @@ import { toApiError } from '@/lib/api'
 import { formatQtyWithUnit, translateUnit } from '@/lib/i18nFormatters'
 import { dec, formatPrice, toApiMoney, toApiQty } from '@/lib/money'
 import type { Reading } from '../reader'
+import { cityText } from '@/features/pricing/cityText'
 import { useDraft, without, type Draft } from '../useDraft'
 import { useEntryText } from '../useEntryText'
 import { CheckList, type CheckRow } from './CheckList'
@@ -45,10 +47,19 @@ interface NewPrice {
 /** From this change on, somebody should look twice: it is mostly a slip of the finger. */
 const BIG_CHANGE_PERCENT = 30
 
+/** So far below what the city pays, it is probably too cheap. A little below is fine. */
+const FAR_BELOW_CITY = 0.85
+
+/** One piece or bunch for this much is mostly the price of a whole kilo. */
+const DEAR_PIECE = 100
+
 /** What the assistant hands over when its button "Check" is pressed. */
 export interface PriceEntryState {
   prices?: AssistantPriceLine[]
 }
+
+const isFarBelowCity = (price: string, hint: DailyPriceLine | undefined) =>
+  hint?.citySells != null && dec(price).lt(dec(hint.citySells).times(FAR_BELOW_CITY))
 
 /** New prices on top of what is filled in. A stock that was set right stays. */
 function withPrices(now: Draft<NewPrice>, prices: Draft<NewPrice>): Draft<NewPrice> {
@@ -159,7 +170,17 @@ export function PriceEntry({
       const hint = hints.get(id)
       const warnings: string[] = []
       if (hasNewPrice && check) warnings.push(t('quickEntry.youSaid', { words: check }))
-      if (hasNewPrice && hint && dec(price).lt(hint.cost))
+      const isBelowCost = hasNewPrice && hint?.cost != null && dec(price).lt(hint.cost)
+      if (hasNewPrice && vegetable.baseUnit !== 'KG' && dec(price).gte(DEAR_PIECE))
+        warnings.push(
+          t('quickEntry.dearPiece', {
+            price: formatPrice(price),
+            unit: translateUnit(vegetable.baseUnit, t),
+          }),
+        )
+      if (hasNewPrice && !isBelowCost && isFarBelowCity(price, hint))
+        warnings.push(cityText(hint, t, 'quickEntry.belowCity'))
+      if (isBelowCost)
         warnings.push(
           t(hint.basis === 'PURCHASE' ? 'quickEntry.belowPaid' : 'quickEntry.belowMarket', {
             price: formatPrice(hint.cost),
@@ -273,6 +294,8 @@ export function PriceEntry({
       const next = { ...current }
       for (const line of data?.lines ?? []) {
         if (only && !only.has(line.vegetableId)) continue
+        // A big jump is looked at by itself: a tap on the vegetable shows its suggestion.
+        if (line.bigChange && !only) continue
         next[line.vegetableId] = {
           stock: current[line.vegetableId]?.stock,
           price: dec(line.suggested).toString(),
@@ -292,8 +315,14 @@ export function PriceEntry({
       },
     })
   }
+  const bigChanges = only
+    ? []
+    : (daily.data?.lines ?? []).filter((line) => line.bigChange && byId.has(line.vegetableId))
   const canSuggest = (daily.data?.lines ?? []).some(
-    (line) => byId.has(line.vegetableId) && !now(line.vegetableId)?.eq(line.suggested),
+    (line) =>
+      byId.has(line.vegetableId) &&
+      (only || !line.bigChange) &&
+      !now(line.vegetableId)?.eq(line.suggested),
   )
 
   const put = (id: number, value: Partial<NewPrice>) =>
@@ -374,6 +403,22 @@ export function PriceEntry({
             >
               {!askAi.isPending && daily.data?.aiOn && <AiMark size="sm" />}
               {t(askAi.isPending ? 'quickEntry.asking' : 'quickEntry.prices.suggestAll')}
+            </Button>
+          )}
+          {bigChanges.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="text-turmeric-foreground h-auto min-h-11 w-full py-2 text-xs whitespace-normal"
+              onClick={() =>
+                setPicked({
+                  id: bigChanges[0].vegetableId,
+                  order: bigChanges.map((line) => line.vegetableId),
+                })
+              }
+              data-testid="entry-big-changes"
+            >
+              {t('quickEntry.prices.bigChanges', { count: bigChanges.length })}
             </Button>
           )}
           <OtherWays
@@ -491,8 +536,9 @@ export function PriceEntry({
                   {now(Number(veg.id))
                     ? t('quickEntry.prices.now', { price: formatPrice(now(Number(veg.id))), unit })
                     : t('quickEntry.prices.none')}
-                  {hint &&
+                  {hint?.cost != null &&
                     ` · ${t(hint.basis === 'PURCHASE' ? 'quickEntry.prices.paid' : 'quickEntry.prices.market', { price: formatPrice(hint.cost) })}`}
+                  {hint?.citySells != null && ` · ${cityText(hint, t)}`}
                 </>
               )
             }

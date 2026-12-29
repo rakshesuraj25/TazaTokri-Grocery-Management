@@ -133,7 +133,9 @@ public final class DeliveryDtos {
 			String otpVerificationMethod,
 			boolean hasProofPhoto,
 			Long latestProofEvidenceId,
-			String failureReason) {
+			String failureReason,
+			String deliveryFrom,
+			String deliveryTo) {
 	}
 
 	public record GroupBucket(

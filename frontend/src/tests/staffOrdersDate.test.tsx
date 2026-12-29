@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import StaffOrdersPage from '@/features/orders/pages/StaffOrdersPage'
-import { todayIST } from '@/lib/dates'
+import { addDaysIST, todayIST } from '@/lib/dates'
 
 const useStaffOrders = vi.hoisted(() => vi.fn())
 
@@ -19,7 +19,7 @@ beforeEach(() => {
   useStaffOrders.mockReturnValue({ data: [], isLoading: false, isPending: false, isError: false })
 })
 
-it('always asks for the date shown in the date box, and "Today" returns to today', () => {
+it('always asks for the date shown, with one tap for today and tomorrow', () => {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
@@ -28,22 +28,29 @@ it('always asks for the date shown in the date box, and "Today" returns to today
     </QueryClientProvider>,
   )
   const today = todayIST()
-  const dateBox = screen.getByLabelText(/delivery date/i)
-  const todayButton = () => screen.queryByRole('button', { name: 'Today' })
+  const tomorrow = addDaysIST(today, 1)
+  const dateBox = screen.getByLabelText('Another day')
+  const day = (name: RegExp) => screen.getByRole('button', { name })
+  /** The box, the chip and the question to the server must agree. */
+  const expectDay = (date: string, chip: RegExp) => {
+    expect(dateBox).toHaveValue(date)
+    expect(day(chip)).toHaveAttribute('aria-pressed', 'true')
+    // Tomorrow's orders are always asked for too, for the number on its chip.
+    expect(useStaffOrders.mock.calls.slice(-2)).toEqual([[{ date }], [{ date: tomorrow }]])
+  }
 
-  expect(dateBox).toHaveValue(today)
-  expect(todayButton()).not.toBeInTheDocument()
+  expectDay(today, /^Today/)
+
+  fireEvent.click(day(/^Tomorrow/))
+  expectDay(tomorrow, /^Tomorrow/)
 
   fireEvent.change(dateBox, { target: { value: '2026-01-05' } })
-  expect(useStaffOrders).toHaveBeenLastCalledWith({ date: '2026-01-05' })
+  expectDay('2026-01-05', /5 Jan/)
 
-  fireEvent.click(todayButton()!)
-  expect(dateBox).toHaveValue(today)
-  expect(useStaffOrders).toHaveBeenLastCalledWith({ date: today })
-  expect(todayButton()).not.toBeInTheDocument()
+  fireEvent.click(day(/^Today/))
+  expectDay(today, /^Today/)
 
   fireEvent.change(dateBox, { target: { value: '2026-01-05' } })
   fireEvent.change(dateBox, { target: { value: '' } })
-  expect(dateBox).toHaveValue(today)
-  expect(useStaffOrders).toHaveBeenLastCalledWith({ date: today })
+  expectDay(today, /^Today/)
 })

@@ -1,10 +1,10 @@
+import { deliveryDayText } from '@/features/settings/deliveryDay'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Banknote, Clock, Scale, Sprout, Truck } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { useAuthStore } from '@/features/auth/store'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
-import { formatClock } from '@/lib/i18nFormatters'
 import { formatPrice } from '@/lib/money'
 
 /** End of the shop page: why to buy here, the delivery rules and links. */
@@ -51,7 +51,7 @@ export function ShopTrustFooter() {
           <h2 className="text-foreground text-sm font-bold">{t('shop.footerDeliveryTitle')}</h2>
           <p className="flex items-start gap-1.5">
             <Clock className="text-primary mt-px size-3.5 shrink-0" aria-hidden />
-            <span>{t('shop.cutoffBefore', { time: formatClock(settings.cutoffTime, t) })}</span>
+            <span>{deliveryDayText(settings, t)}</span>
           </p>
           <p className="flex items-start gap-1.5">
             <Truck className="text-primary mt-px size-3.5 shrink-0" aria-hidden />

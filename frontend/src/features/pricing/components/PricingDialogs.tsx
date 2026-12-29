@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@/lib/zod'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Lightbulb } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   Dialog,
@@ -17,10 +17,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { useVegetableName } from '@/hooks/useVegetableName'
-import { dec, formatQty, isValidDecimal, toApiMoney } from '@/lib/money'
+import { dec, isValidDecimal, toApiMoney } from '@/lib/money'
 import { toApiError } from '@/lib/api'
 import type { StaffCatalogItem } from '@/features/catalog/types'
-import { useApplyPriceSuggestion, usePriceSuggestion, useSetPrice } from '../hooks'
+import { usePriceSuggestion, useSetPrice } from '../hooks'
 import { translateUnit } from '@/lib/i18nFormatters'
 
 export { PriceHistorySheet } from './PriceHistorySheet'
@@ -159,102 +159,6 @@ export function SetPriceDialog({ vegetable, onClose }: SetPriceDialogProps) {
                 </Button>
               </DialogFooter>
             </form>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-interface PriceSuggestionDialogProps {
-  vegetable: StaffCatalogItem | null
-  onClose: () => void
-}
-
-export function PriceSuggestionDialog({ vegetable, onClose }: PriceSuggestionDialogProps) {
-  const { t } = useTranslation()
-  const { name } = useVegetableName()
-  const suggestion = usePriceSuggestion(vegetable?.id)
-  const applySuggestion = useApplyPriceSuggestion()
-
-  const handleApply = () => {
-    if (!vegetable) return
-    applySuggestion.mutate(vegetable.id, {
-      onSuccess: () => {
-        toast.success(t('pricing.quickUpdated', { name: name(vegetable) }))
-        onClose()
-      },
-      onError: (err) => toast.error(toApiError(err).message),
-    })
-  }
-
-  return (
-    <Dialog open={Boolean(vegetable)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        {vegetable && (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Lightbulb className="text-primary size-5" aria-hidden />
-                {t('staff.pricing.suggestion')} — {name(vegetable)}
-              </DialogTitle>
-            </DialogHeader>
-
-            {suggestion.isLoading ? (
-              <div className="skeleton h-36" />
-            ) : suggestion.isError || !suggestion.data ? (
-              <p className="bg-turmeric-light text-turmeric-foreground rounded-lg p-3 text-sm font-medium">
-                {toApiError(suggestion.error).status === 400
-                  ? t('staff.pricing.noPurchases')
-                  : toApiError(suggestion.error).message}
-              </p>
-            ) : (
-              <div className="space-y-2 rounded-xl border p-4 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t('staff.pricing.landedCost')}</span>
-                  <MoneyDisplay value={suggestion.data.averageLandedCost} className="font-bold" />
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t('staff.pricing.wastageAdj')}</span>
-                  <span>
-                    {formatQty(suggestion.data.wastagePercent, 1)}% →{' '}
-                    <MoneyDisplay value={suggestion.data.costWithWastage} className="font-bold" />
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t('staff.pricing.margin')}</span>
-                  <span>{formatQty(suggestion.data.marginPercent, 1)}%</span>
-                </div>
-                <div className="bg-secondary mt-2 flex items-center justify-between rounded-lg p-3">
-                  <span className="font-semibold">{t('staff.pricing.suggestedPrice')}</span>
-                  <MoneyDisplay
-                    value={suggestion.data.suggestedPrice}
-                    className="font-display text-primary text-xl font-extrabold"
-                  />
-                </div>
-                <div className="flex items-center justify-between border-t pt-2 text-xs">
-                  <span className="text-muted-foreground">{t('staff.pricing.currentPrice')}</span>
-                  {vegetable.pricePerUnit !== null ? (
-                    <MoneyDisplay value={vegetable.pricePerUnit} className="font-bold" />
-                  ) : (
-                    <span className="text-turmeric-foreground font-semibold">
-                      {t('staff.sale.noPriceBadge')}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <DialogFooter>
-              <Button variant="outline" onClick={onClose}>
-                {t('common.close')}
-              </Button>
-              {suggestion.data && (
-                <Button onClick={handleApply} loading={applySuggestion.isPending}>
-                  {t('staff.pricing.applyPrice')}
-                </Button>
-              )}
-            </DialogFooter>
           </>
         )}
       </DialogContent>

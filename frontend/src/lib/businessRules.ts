@@ -158,6 +158,23 @@ export function isPincodeServiceable(
   return isValidIndianPincode(pincode)
 }
 
+/** The two delivery rounds of a day, as "08:00". Not shown: customers read only the day. */
+export interface DeliveryHours {
+  shown: boolean
+  morningFrom: string
+  morningTo: string
+  eveningFrom: string
+  eveningTo: string
+}
+
+export const DEFAULT_DELIVERY_HOURS: DeliveryHours = {
+  shown: true,
+  morningFrom: '08:00',
+  morningTo: '11:00',
+  eveningFrom: '17:00',
+  eveningTo: '20:00',
+}
+
 export interface StoreRules {
   minOrder: number
   deliveryFee: number
@@ -165,6 +182,8 @@ export interface StoreRules {
   cutoffTime: string
   storeOpen: boolean
   pincodes?: string[]
+  /** Missing while the server is older than the website. */
+  deliveryHours?: DeliveryHours | null
 }
 
 export const DEFAULT_STORE_RULES: StoreRules = {

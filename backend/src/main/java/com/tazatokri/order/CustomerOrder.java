@@ -64,6 +64,13 @@ public class CustomerOrder {
     @Column(nullable = false)
     private LocalDate deliveryDate;
 
+    /** The hours promised when the order was placed, such as 17:00. Null: only the day was promised. */
+    @Column(name = "delivery_from", length = 5)
+    private String deliveryFrom;
+
+    @Column(name = "delivery_to", length = 5)
+    private String deliveryTo;
+
     @Column(nullable = false, length = 500)
     private String deliveryAddress;       // snapshot text
 

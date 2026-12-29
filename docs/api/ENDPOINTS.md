@@ -434,6 +434,13 @@ customer still gets only their own things; the code behind the address checks th
 | GET | `/api/sales/{id}` | OWNER, STAFF |
 | POST | `/api/sales/{id}/cancel` | OWNER |
 
+## seen price
+
+| Method | Address | Who |
+| --- | --- | --- |
+| GET | `/api/pricing/seen` | OWNER |
+| POST | `/api/pricing/seen` | OWNER |
+
 ## shop contact
 
 | Method | Address | Who |
@@ -484,6 +491,7 @@ customer still gets only their own things; the code behind the address checks th
 | --- | --- | --- |
 | GET | `/api/owner/settings` | OWNER |
 | PUT | `/api/owner/settings` | OWNER |
+| PUT | `/api/owner/settings/delivery-hours` | OWNER |
 | GET | `/api/public/store-settings` | everyone |
 
 ## supplier

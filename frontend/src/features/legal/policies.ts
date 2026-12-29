@@ -1,6 +1,6 @@
 /**
  * The shop's policies. They describe what the app really does: change them together with the code.
- * {minOrder}, {fee}, {freeAbove} and {cutoff} come from the owner's store settings.
+ * {minOrder}, {fee}, {freeAbove}, {cutoff} and {rounds} come from the owner's store settings.
  */
 export type PolicyId = 'privacy' | 'terms' | 'refunds'
 interface Section {
@@ -66,7 +66,7 @@ const en: Policies = {
       points: [
         'The smallest online order is {minOrder}.',
         'Delivery costs {fee}. It is free for orders of {freeAbove} or more.',
-        'Orders placed before {cutoff} are for the same day. Later orders are for the next day.',
+        'Orders placed before {cutoff} are for the same day. Later orders are for the next day. {rounds}',
         'The shop can stop taking online orders for some time, for example on a holiday.',
       ],
     },
@@ -176,7 +176,7 @@ const mr: Policies = {
       points: [
         'सर्वात लहान ऑनलाइन ऑर्डर {minOrder} आहे.',
         'डिलिव्हरीचे {fee} लागतात. {freeAbove} किंवा जास्त ऑर्डरवर डिलिव्हरी मोफत.',
-        '{cutoff} च्या आधी दिलेली ऑर्डर त्याच दिवसासाठी, नंतरची दुसऱ्या दिवसासाठी.',
+        '{cutoff} च्या आधी दिलेली ऑर्डर त्याच दिवसासाठी, नंतरची दुसऱ्या दिवसासाठी. {rounds}',
         'दुकान काही वेळ ऑनलाइन ऑर्डर बंद ठेवू शकते, उदाहरणार्थ सुट्टीच्या दिवशी.',
       ],
     },
@@ -286,7 +286,7 @@ const hi: Policies = {
       points: [
         'सबसे छोटा ऑनलाइन ऑर्डर {minOrder} का है।',
         'डिलीवरी के {fee} लगते हैं। {freeAbove} या ज़्यादा के ऑर्डर पर डिलीवरी मुफ़्त।',
-        '{cutoff} से पहले दिया ऑर्डर उसी दिन के लिए, बाद का अगले दिन के लिए।',
+        '{cutoff} से पहले दिया ऑर्डर उसी दिन के लिए, बाद का अगले दिन के लिए। {rounds}',
         'दुकान कुछ समय ऑनलाइन ऑर्डर बंद रख सकती है, जैसे छुट्टी के दिन।',
       ],
     },

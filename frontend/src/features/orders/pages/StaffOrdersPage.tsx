@@ -15,7 +15,8 @@ import { StaffDeliveryBoardPanel } from '@/features/delivery/components/StaffDel
 import { ShopAlertsButton } from '@/features/push/components/ShopAlertsButton'
 import { useShowMore } from '@/hooks/useShowMore'
 import { toApiError } from '@/lib/api'
-import { todayIST } from '@/lib/dates'
+import { addDaysIST, fmtDate, todayIST } from '@/lib/dates'
+import { byRound } from '../byRound'
 import { useConfirmOrder, useStaffOrders } from '../hooks'
 import { useOrderLiveUpdates } from '../useOrderLiveUpdates'
 import type { OrderResponse, OrderStatus } from '../types'
@@ -43,6 +44,7 @@ export default function StaffOrdersPage() {
   const { t } = useTranslation()
   useOrderLiveUpdates('ops')
   const today = todayIST()
+  const tomorrow = addDaysIST(today, 1)
   const [date, setDate] = useState<string>(today)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
   const [search, setSearch] = useState('')
@@ -53,6 +55,7 @@ export default function StaffOrdersPage() {
 
   const catalog = useStaffCatalog()
   const orders = useStaffOrders({ date })
+  const forTomorrow = useStaffOrders({ date: tomorrow })
   const confirmOrder = useConfirmOrder()
 
   const catalogById = useMemo(
@@ -63,7 +66,8 @@ export default function StaffOrdersPage() {
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase()
     const token = q.replace(/^#/, '')
-    return (orders.data ?? []).filter((o) => {
+    const isOpen = (o: OrderResponse) => !['DELIVERED', 'CANCELLED'].includes(o.status)
+    const found = (orders.data ?? []).filter((o) => {
       if (statusFilter !== 'ALL' && o.status !== statusFilter) return false
       if (!q) return true
       return (
@@ -74,6 +78,8 @@ export default function StaffOrdersPage() {
         o.items.some((item) => item.vegetableName.toLowerCase().includes(q))
       )
     })
+    // What still needs work comes first, the earliest round on top.
+    return found.sort((a, b) => Number(isOpen(b)) - Number(isOpen(a)) || byRound(a, b))
   }, [orders.data, search, statusFilter])
   const list = useShowMore(filteredOrders, 12, `${date}|${statusFilter}|${search}`)
 
@@ -128,19 +134,32 @@ export default function StaffOrdersPage() {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value || today)}
-                aria-label={t('checkout.deliveryDate')}
+                aria-label={t('staff.orders.otherDay')}
                 className="h-9 w-44 max-sm:w-38 max-sm:px-1 pointer-coarse:h-11"
               />
-              {date !== today && (
-                <Button variant="ghost" size="sm" onClick={() => setDate(today)}>
-                  {t('common.today')}
-                </Button>
-              )}
             </>
           }
         />
 
         <TabsContent value="orders" className="mt-0 space-y-4">
+          <FilterChips
+            // Room below: the bar under it starts a little higher than its first line.
+            className="pb-2.5"
+            label={t('checkout.deliveryDate')}
+            value={date}
+            onChange={setDate}
+            options={[
+              { value: today, label: t('common.today') },
+              {
+                value: tomorrow,
+                label: t('staff.orders.tomorrow'),
+                count: forTomorrow.data?.filter(({ status }) => status !== 'CANCELLED').length,
+              },
+              ...(date !== today && date !== tomorrow
+                ? [{ value: date, label: fmtDate(date) }]
+                : []),
+            ]}
+          />
           <StickyBar
             search={
               <SearchBox

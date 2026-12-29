@@ -18,7 +18,9 @@ public record OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paym
         /** For staff: has the shop checked the customer's phone number? Null for customers. */
         Boolean phoneChecked,
         /** What to do when a vegetable is not there. Null on older orders. */
-        IfUnavailable ifUnavailable) {
+        IfUnavailable ifUnavailable,
+        /** The promised hours, such as 17:00 and 20:00. Null when only the day was promised. */
+        String deliveryFrom, String deliveryTo) {
 
     public OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paymentMethod,
             LocalDate deliveryDate, String deliveryAddress, String deliveryPincode,
@@ -32,14 +34,15 @@ public record OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paym
         this(id, status, paymentMethod, deliveryDate, deliveryAddress, deliveryPincode,
                 deliveryInstructions, subtotal, deliveryFee, estimatedTotal, finalTotal,
                 createdAt, items, loyaltyPointsRedeemed, loyaltyDiscountAmount, promoCode, promoDiscountAmount,
-                tokenDate, tokenNumber, dailyToken, paymentStatus, deliveryStatus, null, null);
+                tokenDate, tokenNumber, dailyToken, paymentStatus, deliveryStatus, null, null, null, null);
     }
 
     public OrderResponse withPhoneChecked(boolean checked) {
         return new OrderResponse(id, status, paymentMethod, deliveryDate, deliveryAddress, deliveryPincode,
                 deliveryInstructions, subtotal, deliveryFee, estimatedTotal, finalTotal,
                 createdAt, items, loyaltyPointsRedeemed, loyaltyDiscountAmount, promoCode, promoDiscountAmount,
-                tokenDate, tokenNumber, dailyToken, paymentStatus, deliveryStatus, checked, ifUnavailable);
+                tokenDate, tokenNumber, dailyToken, paymentStatus, deliveryStatus, checked, ifUnavailable,
+                deliveryFrom, deliveryTo);
     }
 
     public OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paymentMethod,
@@ -137,6 +140,6 @@ public record OrderResponse(Long id, OrderStatus status, OrderPaymentMethod paym
                 o.getDailyToken(),
                 o.getPaymentStatus() != null ? o.getPaymentStatus() : OrderPaymentStatus.PENDING,
                 o.getDeliveryStatus() != null ? o.getDeliveryStatus() : OrderDeliveryStatus.PENDING,
-                null, o.getIfUnavailable());
+                null, o.getIfUnavailable(), o.getDeliveryFrom(), o.getDeliveryTo());
     }
 }

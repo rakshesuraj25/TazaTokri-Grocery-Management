@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { Badge, type BadgeProps } from '@/components/ui/badge'
+import { RoundBadge } from '@/components/RoundBadge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
@@ -76,6 +77,7 @@ export function DeliveryOrderCard({
           <Badge variant={STATUS_VARIANT[order.deliveryStatus] ?? 'secondary'}>
             {t(`delivery.status.${order.deliveryStatus}`)}
           </Badge>
+          <RoundBadge from={order.deliveryFrom} to={order.deliveryTo} />
           {order.otpVerified && (
             <Badge variant="success">
               <ShieldCheck className="size-3" aria-hidden />

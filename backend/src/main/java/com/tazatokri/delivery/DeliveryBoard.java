@@ -173,7 +173,9 @@ class DeliveryBoard {
 					attempt != null ? attempt.getOtpVerificationMethod() : null,
 					evidenceId != null,
 					evidenceId,
-					attempt != null ? attempt.getFailureReason() : o.getCancelReason()));
+					attempt != null ? attempt.getFailureReason() : o.getCancelReason(),
+					o.getDeliveryFrom(),
+					o.getDeliveryTo()));
 		}
 
 		List<GroupBucket> byPincode = pincodeCounts.entrySet().stream()

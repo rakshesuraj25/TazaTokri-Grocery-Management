@@ -7,6 +7,7 @@ import { pricingKeys } from './hooks'
 export type PriceReason =
   | 'BELOW_COST'
   | 'NO_PRICE'
+  | 'BELOW_CITY'
   | 'MARKET_UP'
   | 'MARKET_DOWN'
   | 'SLOW'
@@ -29,9 +30,9 @@ interface Named {
 }
 
 export interface DailyPriceLine extends Named {
-  /** What the cost comes from: our own purchase, the chosen city, or the average of all markets. */
-  basis: 'PURCHASE' | 'CITY' | 'ALL_MARKETS'
-  cost: string | number
+  /** What the cost comes from: our own purchase, the chosen city, all markets, or nothing but a seen price. */
+  basis: 'PURCHASE' | 'CITY' | 'ALL_MARKETS' | 'SEEN'
+  cost: string | number | null
   cityPerKg: string | number | null
   allMarketsPerKg: string | number | null
   marketDate: string | null
@@ -48,6 +49,9 @@ export interface DailyPriceLine extends Named {
   /** The wastage in this price, and what the shop really wasted (null: too few purchases to know). */
   wastagePercent?: string | number | null
   realWastagePercent?: string | number | null
+  /** What customers pay in the city; an estimate unless there is a day on which it was seen. */
+  citySells?: string | number | null
+  citySeenOn?: string | null
 }
 
 export interface DailyPrices {

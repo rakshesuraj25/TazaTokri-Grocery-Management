@@ -1869,11 +1869,17 @@
             "format" : "date",
             "type" : "string"
           },
+          "deliveryFrom" : {
+            "type" : "string"
+          },
           "deliveryInstructions" : {
             "type" : "string"
           },
           "deliveryStatus" : {
             "enum" : [ "ASSIGNED", "OUT_FOR_DELIVERY", "DELIVERED", "FAILED", "UNASSIGNED", "RETURNED_TO_STORE" ],
+            "type" : "string"
+          },
+          "deliveryTo" : {
             "type" : "string"
           },
           "hasProofPhoto" : {
@@ -1933,6 +1939,18 @@
           }
         },
         "required" : [ "endpoint" ],
+        "type" : "object"
+      },
+      "Entry" : {
+        "properties" : {
+          "price" : {
+            "type" : "number"
+          },
+          "vegetableId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "EntryLine" : {
@@ -2213,6 +2231,26 @@
         },
         "type" : "object"
       },
+      "Hours" : {
+        "properties" : {
+          "eveningFrom" : {
+            "type" : "string"
+          },
+          "eveningTo" : {
+            "type" : "string"
+          },
+          "morningFrom" : {
+            "type" : "string"
+          },
+          "morningTo" : {
+            "type" : "string"
+          },
+          "shown" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "ImportRequest" : {
         "properties" : {
           "csv" : {
@@ -2470,7 +2508,7 @@
             "type" : "number"
           },
           "basis" : {
-            "enum" : [ "PURCHASE", "CITY", "ALL_MARKETS" ],
+            "enum" : [ "PURCHASE", "CITY", "ALL_MARKETS", "SEEN" ],
             "type" : "string"
           },
           "bigChange" : {
@@ -2486,6 +2524,13 @@
           "cityPerKg" : {
             "type" : "number"
           },
+          "citySeenOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "citySells" : {
+            "type" : "number"
+          },
           "cost" : {
             "type" : "number"
           },
@@ -2494,7 +2539,7 @@
           },
           "facts" : {
             "items" : {
-              "enum" : [ "BELOW_COST", "NO_PRICE", "MARKET_UP", "MARKET_DOWN", "SLOW", "SELLING_FAST", "ABOVE_USUAL", "STEADY" ],
+              "enum" : [ "BELOW_COST", "NO_PRICE", "BELOW_CITY", "MARKET_UP", "MARKET_DOWN", "SLOW", "SELLING_FAST", "ABOVE_USUAL", "STEADY" ],
               "type" : "string"
             },
             "type" : "array",
@@ -2523,7 +2568,7 @@
             "type" : "number"
           },
           "reason" : {
-            "enum" : [ "BELOW_COST", "NO_PRICE", "MARKET_UP", "MARKET_DOWN", "SLOW", "SELLING_FAST", "ABOVE_USUAL", "STEADY" ],
+            "enum" : [ "BELOW_COST", "NO_PRICE", "BELOW_CITY", "MARKET_UP", "MARKET_DOWN", "SLOW", "SELLING_FAST", "ABOVE_USUAL", "STEADY" ],
             "type" : "string"
           },
           "soldWeek" : {
@@ -3098,6 +3143,9 @@
           "deliveryFee" : {
             "type" : "number"
           },
+          "deliveryFrom" : {
+            "type" : "string"
+          },
           "deliveryInstructions" : {
             "type" : "string"
           },
@@ -3106,6 +3154,9 @@
           },
           "deliveryStatus" : {
             "enum" : [ "PENDING", "ASSIGNED", "OUT_FOR_DELIVERY", "DELIVERED", "FAILED", "RETURNED_TO_SHOP" ],
+            "type" : "string"
+          },
+          "deliveryTo" : {
             "type" : "string"
           },
           "estimatedTotal" : {
@@ -5064,6 +5115,17 @@
         },
         "type" : "object"
       },
+      "SaveRequest" : {
+        "properties" : {
+          "prices" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Entry"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "SavedBasketDto" : {
         "properties" : {
           "estimatedTotal" : {
@@ -5198,6 +5260,22 @@
           },
           "vegetablesUpdated" : {
             "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Seen" : {
+        "properties" : {
+          "price" : {
+            "type" : "number"
+          },
+          "seenOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "vegetableId" : {
+            "format" : "int64",
             "type" : "integer"
           }
         },
@@ -5492,6 +5570,9 @@
             "format" : "date",
             "type" : "string"
           },
+          "deliveryFrom" : {
+            "type" : "string"
+          },
           "deliveryInstructions" : {
             "type" : "string"
           },
@@ -5499,6 +5580,9 @@
             "type" : "string"
           },
           "deliveryStage" : {
+            "type" : "string"
+          },
+          "deliveryTo" : {
             "type" : "string"
           },
           "failureReason" : {
@@ -5647,6 +5731,9 @@
           },
           "deliveryFee" : {
             "type" : "number"
+          },
+          "deliveryHours" : {
+            "$ref" : "#/components/schemas/Hours"
           },
           "freeDeliveryAbove" : {
             "type" : "number"
@@ -7077,7 +7164,7 @@
         "x-roles" : "signed in"
       },
       "post" : {
-        "operationId" : "save_2",
+        "operationId" : "save_3",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -8142,7 +8229,7 @@
     },
     "/api/customer/orders/{id}" : {
       "get" : {
-        "operationId" : "get_7",
+        "operationId" : "get_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -9755,7 +9842,7 @@
     },
     "/api/orders/{id}" : {
       "get" : {
-        "operationId" : "get_6",
+        "operationId" : "get_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -10876,6 +10963,35 @@
         "x-roles" : "OWNER"
       }
     },
+    "/api/owner/settings/delivery-hours" : {
+      "put" : {
+        "operationId" : "updateDeliveryHours",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Hours"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoreSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "store-settings-controller" ],
+        "x-roles" : "OWNER"
+      }
+    },
     "/api/owner/shop-contact" : {
       "put" : {
         "operationId" : "save_1",
@@ -11364,7 +11480,7 @@
     },
     "/api/pricing/daily" : {
       "get" : {
-        "operationId" : "get_5",
+        "operationId" : "get_6",
         "responses" : {
           "200" : {
             "content" : {
@@ -11493,6 +11609,58 @@
           }
         },
         "tags" : [ "price-effect-controller" ],
+        "x-roles" : "OWNER"
+      }
+    },
+    "/api/pricing/seen" : {
+      "get" : {
+        "operationId" : "get_2",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Seen"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "seen-price-controller" ],
+        "x-roles" : "OWNER"
+      },
+      "post" : {
+        "operationId" : "save_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Seen"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "seen-price-controller" ],
         "x-roles" : "OWNER"
       }
     },
@@ -11838,7 +12006,7 @@
     },
     "/api/public/shop-contact" : {
       "get" : {
-        "operationId" : "get_4",
+        "operationId" : "get_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -12055,7 +12223,7 @@
     },
     "/api/purchases/{id}" : {
       "get" : {
-        "operationId" : "get_3",
+        "operationId" : "get_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -12507,7 +12675,7 @@
     },
     "/api/sales/{id}" : {
       "get" : {
-        "operationId" : "get_2",
+        "operationId" : "get_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",

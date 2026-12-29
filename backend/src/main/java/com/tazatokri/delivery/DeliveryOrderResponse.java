@@ -23,7 +23,10 @@ public record DeliveryOrderResponse(
 		String otpVerificationMethod,
 		boolean hasProofPhoto,
 		Long latestProofEvidenceId,
-		List<Line> items) {
+		List<Line> items,
+		/** The promised hours, such as 17:00 and 20:00. Null when only the day was promised. */
+		String deliveryFrom,
+		String deliveryTo) {
 
 	public DeliveryOrderResponse(
 			Long orderId,
@@ -38,7 +41,7 @@ public record DeliveryOrderResponse(
 			List<Line> items) {
 		this(orderId, deliveryStatus, deliveryDate, address, pincode, null,
 				customerName, customerPhone, paymentMethod, amountToCollect,
-				false, null, false, null, items);
+				false, null, false, null, items, null, null);
 	}
 
 	public record Line(
@@ -85,6 +88,8 @@ public record DeliveryOrderResponse(
 				a.getOtpVerificationMethod(),
 				hasProofPhoto,
 				latestProofEvidenceId,
-				lines);
+				lines,
+				o.getDeliveryFrom(),
+				o.getDeliveryTo());
 	}
 }

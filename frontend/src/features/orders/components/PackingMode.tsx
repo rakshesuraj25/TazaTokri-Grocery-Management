@@ -7,13 +7,14 @@ import { Input } from '@/components/ui/input'
 import { formatQtyWithUnit, translateUnit } from '@/lib/i18nFormatters'
 import { dec, isValidDecimal, toApiQty } from '@/lib/money'
 import { toApiError } from '@/lib/api'
+import { byRound } from '../byRound'
 import { usePackOrder } from '../hooks'
 import { replacementOf, startWeights, weightsAfterChange } from '../replacements'
 import type { OrderResponse } from '../types'
 import { IfUnavailableNote, ReplaceItem } from './ReplaceItem'
 
 interface PackingModeProps {
-  /** Today's orders; packing mode works through the CONFIRMED ones, oldest first. */
+  /** Orders of one day; packing mode works through the CONFIRMED ones: the earliest round first, then the oldest. */
   orders: OrderResponse[]
   onClose: () => void
 }
@@ -30,7 +31,7 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
   const [queue] = useState(() =>
     orders
       .filter((o) => o.status === 'CONFIRMED')
-      .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))
+      .sort((a, b) => byRound(a, b) || String(a.createdAt).localeCompare(String(b.createdAt)))
       .map((o) => String(o.id)),
   )
   const [finished, setFinished] = useState<Set<string>>(new Set())
@@ -169,8 +170,7 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
                   const replaced = Boolean(replacementOf(order, item))
                   const done = replaced || ticked.has(key)
                   const val = weights[key] ?? String(item.quantity)
-                  const over =
-                    isValidDecimal(val, 3) && dec(val).gt(dec(item.quantity).mul(1.2))
+                  const over = isValidDecimal(val, 3) && dec(val).gt(dec(item.quantity).mul(1.2))
                   return (
                     <li
                       key={key}
@@ -190,7 +190,9 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
                         <span
                           aria-hidden
                           className={`flex size-7 shrink-0 items-center justify-center rounded-md border-2 ${
-                            done ? 'border-primary bg-primary text-primary-foreground' : 'border-border'
+                            done
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'border-border'
                           }`}
                         >
                           {done && <Check className="size-4" />}
@@ -213,7 +215,9 @@ export function PackingMode({ orders, onClose }: PackingModeProps) {
                           min="0"
                           value={val}
                           disabled={replaced}
-                          onChange={(e) => setWeights((prev) => ({ ...prev, [key]: e.target.value }))}
+                          onChange={(e) =>
+                            setWeights((prev) => ({ ...prev, [key]: e.target.value }))
+                          }
                           className="h-11 w-28 font-mono"
                         />
                         {item.baseUnit && (

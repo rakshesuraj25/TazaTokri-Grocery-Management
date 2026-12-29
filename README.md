@@ -5,12 +5,39 @@ purchases and daily cash, in English, Marathi and Hindi.
 
 **Live:** https://tazatokri-grocery-management.pages.dev
 
+![The shop: today's vegetables, free delivery sign and order status](docs/screens/shop.webp)
+
 | Who | Where | What they do |
 | --- | --- | --- |
 | Customer | `/shop` | Browse, order, pay by Razorpay or cash on delivery, track orders |
 | Owner and staff | `/staff` | Quick Sale, orders, stock, purchases, prices, reports, cash closing |
 | Delivery rider | `/delivery` | See today's deliveries, collect payment, mark delivered |
 | Shop TV | `/display/prices` | Public price board that refreshes by itself |
+
+## Screens
+
+All names, orders and amounts in these pictures are made up.
+
+| Counter: Quick Sale | Owner's dashboard, dark mode |
+| --- | --- |
+| ![Quick Sale at the counter](docs/screens/counter.webp) | ![Dashboard in dark mode](docs/screens/today-dark.webp) |
+
+| Shop on a phone | Prices and stock | Delivery rider |
+| --- | --- | --- |
+| ![Shop on a phone](docs/screens/phone-shop.webp) | ![Setting prices and stock by voice, typing or tapping](docs/screens/phone-quick.webp) | ![Deliveries of a rider](docs/screens/phone-rider.webp) |
+
+## How it works
+
+```mermaid
+flowchart LR
+    P["Customer, owner, staff, rider<br/>phone, tablet or PC"] --> W["Website<br/>React on Cloudflare Pages"]
+    W -->|"HTTPS, JSON"| B["Backend<br/>Spring Boot on Render"]
+    B --> D[("Database<br/>TiDB, works like MySQL")]
+    B --> R["Razorpay<br/>online payment"]
+    B --> G["Google Gemini<br/>help for the shop, recipes"]
+```
+
+The website only shows and sends. Prices, stock, payments and who may do what are always checked by the backend.
 
 ## Structure
 
@@ -27,6 +54,13 @@ docker-compose.yml   MySQL, backend and frontend together
 **Frontend:** React 19, TypeScript, Vite, TanStack Query, Tailwind CSS 4, installable as an app (PWA).
 
 It is one backend (a modular monolith), not microservices: one shop needs one thing that is easy to run.
+
+## Branches
+
+| Branch | What it is |
+| --- | --- |
+| `main` | Finished and tested work. Every change arrives by pull request |
+| `qa-tidb` | The live app. Every push goes live, so it only gets a release pull request from `main` |
 
 ## Run it on your PC
 
@@ -70,10 +104,11 @@ MySQL; with Docker running, `./mvnw test "-Dmysql.tests=docker"` starts one for 
 
 - [API addresses](docs/api/ENDPOINTS.md): every backend address and who may call it
 - [Progress](docs/PROGRESS.md): what is done, what is live and what is next
+- [Plan of phases 7 to 12](docs/PLAN.md): how those phases were planned, on free plans only
 - [Shop research](docs/SHOP-RESEARCH.md): what we learned from other grocery shops, and what we built from it
 - [Rules](docs/RULES.md): safety, branches, code style and responsive UI rules
 - [Testing](docs/TESTING.md): checks to run before a pull request and after a release
-- [AGENTS.md](AGENTS.md): short guide for AI coding assistants
+- [AGENTS.md](AGENTS.md): short working rules for this repository
 - [Deployment](docs/DEPLOYMENT.md): where the app runs, how to release it and how to undo a release
 - [Environment](docs/ENVIRONMENT.md): every setting and what it does
 - [Backups](docs/BACKUPS.md): how to get and restore a backup

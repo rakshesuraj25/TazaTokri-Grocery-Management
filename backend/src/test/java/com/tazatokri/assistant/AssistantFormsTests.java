@@ -93,7 +93,8 @@ class AssistantFormsTests {
 	void usesTheAppsOwnSuggestionsForWhatHasNoPrice() {
 		var line = new PriceSuggestionService.Line(4L, "Tomato", null, null, UnitType.KG, PriceSuggestionService.Basis.PURCHASE,
 				d("20"), null, null, null, null, d("22"), d("30"), d("27.00"), null, false,
-				PriceSuggestionService.Reason.NO_PRICE, false, java.util.Set.of(), d("5"), d("0"), d("5"), null);
+				PriceSuggestionService.Reason.NO_PRICE, false, java.util.Set.of(), d("5"), d("0"), d("5"), null,
+				null, null);
 		when(suggestions.get()).thenReturn(new PriceSuggestionService.View(null, null, List.of(), null, false, false, true, null,
 				List.of(line), List.of()));
 		assertThat(short_(forms.prices(List.of(Map.of("who", "NO_PRICE", "suggested", true))))).containsExactly("4: null -> 27.00");

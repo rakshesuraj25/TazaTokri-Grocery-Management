@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ClipboardList, Clock, Sprout } from 'lucide-react'
 import { VegetableImage } from '@/components/VegetableImage'
 import { GreetingLine } from '@/features/auth/components/Greeting'
-import { isSameDayDeliveryIST } from '@/lib/businessRules'
-import { deliveryDayText } from '@/features/settings/deliveryDay'
+import { deliveryDayText, nextDelivery } from '@/features/settings/deliveryDay'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { useDayPart } from '@/hooks/useDayPart'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -28,7 +27,7 @@ export function ShopHero({
   const { t } = useTranslation()
   const { settings } = usePublicStoreSettings()
   const part = useDayPart()
-  const isSameDay = isSameDayDeliveryIST(new Date(), settings.cutoffTime)
+  const isSameDay = nextDelivery(settings).isToday
   const [photoFailed, setPhotoFailed] = useState(false)
   const isTablet = useMediaQuery('(min-width: 640px)')
   const isPc = useMediaQuery('(min-width: 1024px)')
@@ -60,7 +59,7 @@ export function ShopHero({
         <div className="space-y-2.5">
           <p className="flex items-start gap-2 text-sm">
             <Clock className="text-turmeric mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>{deliveryDayText(settings.cutoffTime, t)}</span>
+            <span>{deliveryDayText(settings, t)}</span>
           </p>
           {onOpenList && (
             <button

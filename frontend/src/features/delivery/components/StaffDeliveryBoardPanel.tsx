@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { FilterChips } from '@/components/Filters'
+import { RoundBadge } from '@/components/RoundBadge'
+import { hoursText } from '@/features/settings/deliveryDay'
 import { CardGrid, StickyBar } from '@/components/layout/PageShell'
 import { LoadMore } from '@/components/LoadMore'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
@@ -51,6 +53,7 @@ export function StaffDeliveryBoardPanel({ date, onRequestAssign }: StaffDelivery
   const [pincode, setPincode] = useState('')
   const [locality, setLocality] = useState('')
   const [rider, setRider] = useState('')
+  const [round, setRound] = useState('')
 
   const boardQuery = useStaffDeliveryBoard({ date })
   const board = boardQuery.data
@@ -63,18 +66,38 @@ export function StaffDeliveryBoardPanel({ date, onRequestAssign }: StaffDelivery
           (stage === 'ALL' || item.deliveryStage === stage) &&
           (!pincode || item.deliveryPincode === pincode) &&
           (!locality || item.locality === locality) &&
-          (!rider || riderKey(item) === rider),
+          (!rider || riderKey(item) === rider) &&
+          (!round || item.deliveryFrom === round),
       ),
-    [orders, stage, pincode, locality, rider],
+    [orders, stage, pincode, locality, rider, round],
   )
-  const list = useShowMore(filtered, 18, `${date}|${stage}|${pincode}|${locality}|${rider}`)
-  const hasFilter = stage !== 'ALL' || Boolean(pincode || locality || rider)
+  const list = useShowMore(
+    filtered,
+    18,
+    `${date}|${stage}|${pincode}|${locality}|${rider}|${round}`,
+  )
+  const hasFilter = stage !== 'ALL' || Boolean(pincode || locality || rider || round)
   const clearFilters = () => {
     setStage('ALL')
     setPincode('')
     setLocality('')
     setRider('')
+    setRound('')
   }
+
+  const rounds: GroupBucket[] = []
+  for (const { deliveryFrom, deliveryTo, deliveryStage } of orders) {
+    if (!deliveryFrom || deliveryStage === 'CANCELLED') continue
+    const known = rounds.find((one) => one.groupKey === deliveryFrom)
+    if (known) known.orderCount++
+    else
+      rounds.push({
+        groupKey: deliveryFrom,
+        label: hoursText(deliveryFrom, deliveryTo, t),
+        orderCount: 1,
+      })
+  }
+  rounds.sort((a, b) => a.groupKey.localeCompare(b.groupKey))
 
   return (
     <div data-testid="staff-delivery-board-panel" className="space-y-4">
@@ -119,6 +142,14 @@ export function StaffDeliveryBoardPanel({ date, onRequestAssign }: StaffDelivery
           {board && (board.byPincode.length > 0 || board.byAssignee.length > 0) && (
             <Card className="space-y-3 p-4">
               <p className="text-muted-foreground text-sm">{t('delivery.board.hint')}</p>
+              {rounds.length > 0 && (
+                <Group
+                  title={t('delivery.groupByHours')}
+                  groups={rounds}
+                  value={round}
+                  onChange={setRound}
+                />
+              )}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <Group
                   title={t('delivery.groupByPincode')}
@@ -258,6 +289,7 @@ function BoardCard({
           {translatePaymentMethod(item.paymentMethod, t)} •{' '}
           {translatePaymentStatus(item.paymentStatus, t)}
         </Badge>
+        <RoundBadge from={item.deliveryFrom} to={item.deliveryTo} />
         {item.otpVerified && (
           <Badge variant="success" className="gap-1">
             <ShieldCheck className="size-3" aria-hidden />

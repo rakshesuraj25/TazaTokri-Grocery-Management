@@ -4,7 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 29 December 2026
-**Live:** `qa-tidb` at `3150d7e` (release PR #94, 28 December 2026, 21:03). Everything up to phase 21 is live.
+**Live:** `qa-tidb` at `22d090d` (release PR #96, 29 December 2026, 12:43). Everything up to phase 22 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V33` live (`V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -35,7 +35,8 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 19 | Easier every day: cancelled purchases, dish photos, rates inside the list, faster prices and stock, a livelier AI helper | ✅ Done, live |
 | 20 | TazaTokri Chef: recipes and menus with AI, tempting dish cards, the Healthy Tokri with sprouts, a tomato for the AI | ✅ Live |
 | 21 | Classic look in light and dark, stock on the same tap as the price, 88 dishes with 59 from Maharashtra | ✅ Live |
-| 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Done, waits for a release |
+| 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Live |
+| 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | 🟡 Ready, waits for release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -192,6 +193,7 @@ each language and one library. Nothing on the screens changed.
 - [ ] Old branch `add-db-backup` is unmerged; decide whether to keep it
 - [ ] By 31 Mar 2027: check for a fixed `jjwt` (advisory GHSA-j78m-9g88-c867). The scan accepts it until then;
   `JweDecompressionTests` proves our login tokens are not affected
+- [x] Front page on GitHub: screens with made-up data, a diagram of how it works, and what each branch is for (29 Dec 2026)
 
 ## Phase 7 — Safety ✅ live
 
@@ -525,7 +527,7 @@ The owner's wishes of 28 December 2026, evening. No price, cash, refund, deliver
   own basket: only a photo that surely shows the dish is used. The list is in `frontend/docs/IMAGES.md`.
 - **Fixed:** the grey boxes on the Purchases page no longer stay when the totals cannot be loaded.
 
-## Phase 22 — Final polish ✅ done, not live yet
+## Phase 22 — Final polish ✅ live
 
 The owner's wishes of 29 December 2026. No price, cash, refund, delivery or stock rule changed; no database change.
 
@@ -538,6 +540,26 @@ The owner's wishes of 29 December 2026. No price, cash, refund, delivery or stoc
   "Will run out soon"). The help texts name the new buttons.
 - **Small things:** photos of the vegetables on finished orders, a wider supplier box on a new purchase, "₹15" instead of
   "₹15.00" on the price signs, and the login pages in the same ivory as the shop.
+
+## Phase 23 — Fair prices and delivery times 🟡 waits for release
+
+Asked for by the owner on 29 December 2026. Adds migration `V34` (two new tables, two new columns on `orders`).
+
+- [x] **Suggested prices were too low.** Cabbage at ₹8.17 wholesale gave ₹10: nothing for transport, bags and rent. Now a
+      suggestion is not below what the city pays: (wholesale + ₹10 for each kg) with usual wastage and margin
+      (`app.pricing.shop-cost-per-kg`). Cabbage gives ₹24.
+- [x] **City prices** (third tab of Prices & stock, owner only): say, type or tap what other shops ask. It counts for 7 days
+      and goes before the estimate, also for bunches and pieces. No office publishes daily selling prices for Pune: the
+      government page needs a CAPTCHA, and the Horticulture Board leaves Pune empty.
+- [x] Warnings for a price far below the city and for a bunch or piece that costs as much as a kilo. "Fill in the
+      suggested prices" leaves out big changes; they are looked at one by one.
+- [x] One suggestion in the whole app: the price list used another sum and now opens the same page.
+- [x] **Two delivery rounds**, 8 to 11 am and 5 to 8 pm, with an own card in Store Settings. The customer sees the day and
+      the hours in the shop, the cart, at checkout, on the order and on the receipt. An order keeps what it was promised.
+- [x] Staff: Today and Tomorrow on one tap (orders for tomorrow morning were easy to miss), packing and lists by round,
+      a round filter on the delivery board. Riders: the earliest round first.
+- [x] Owner: "Your day, step by step" on the dashboard, and on a phone the numbers for later are folded.
+- [ ] Owner: set the last order time to 16:00 when the release is live (now 19:00, after the evening round has started).
 
 ## Small helps for customers ✅
 
@@ -556,28 +578,29 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
-| #94 | `3150d7e` | Phase 21: classic look in light and dark, stock on the price page, 88 dishes with 17 new photos (#93); the Chef waits for the vegetables (#92) |
-| #91 | `023a834` | Phase 20: TazaTokri Chef, tempting dish cards and dish window, Healthy Tokri with sprouts, a tomato for the AI, other scroll signs (#90); Users page in the owner's language (#89); `V33` |
-| #88 | `37b894f` | Phase 19: prices and stock by voice, typing, tapping or AI, the talking vegetable, order pages that follow by themselves, rider alerts (#87); cancelled purchases left out of prices and reports, dish photos, today's rates in the shopping list (#86); no database change |
-| #84 | `362c750` | Phase 18: new phone number without SMS, photos kept in the database, APMC Pune first, dishes in the empty cart (#83), unused website code removed (#76); `V32` |
-| #82 | `8b01a87` | Phase 17: dishes that fill the cart, vegetable details, price per kilo, a cart that helps, links with a picture (#81); no database change |
-| #80 | `536c8b3` | Phase 16: vegetables that greet, rate board to scroll, own profile photo, lighter photos (#79); `V31` |
-| #78 | `f351d74` | Server stays within 512 MB, fewer questions to the database (#77); no database change |
-| #74 | `d710365` | Phase 14: greeting, profiles, team page, waiting work, cheaper now, small screens (#72); run-out choice in the cart and search in My Orders (#73); `V30` |
-| #71 | `8a2dfc6` | Phase 13: section colours, greeting, rate board, 76 vegetables, last labels in three languages (#70); no database change |
-| #69 | `ecfa388` | Backend build uses Google's copy when Maven Central refuses Render (#68); this finished release #67 |
-| #67 | `94a0be1` | Phases 7 to 12 (#61–#66); `V25`–`V29`. Website live at once, backend with #69 |
-| #60 | `9a4cbfc` | Daily price suggestions (#59) and the assistant's market fix; `V24` |
-| #58 | `1e599c1` | Screen and speed round (#56) and AI helpers (#57); `V23` |
-| #55 | `bc4c28d` | Assistant's free-limit fix (#54) |
-| #53 | `d991819` | Mandi spellings matched to our vegetable names (#52) |
-| #50 | `e255f02` | Assistant: 60 s time limit, no cut-off answers (#49) |
-| #48 | `61f2aa7` | Assistant for owner and staff only (free tier); JJWT scan exception with proof test (#47) |
+| #96 | `22d090d` | Phase 22: a scooter that rides, a catalog in chapters, one text for the delivery day, everyday words on the money pages (#95); no database change |
+| #94 | `9a47fbe` | Phase 21: classic look in light and dark, stock on the price page, 88 dishes with 17 new photos (#93); the Chef waits for the vegetables (#92) |
+| #91 | `2f879cb` | Phase 20: TazaTokri Chef, tempting dish cards and dish window, Healthy Tokri with sprouts, a tomato for the AI, other scroll signs (#90); Users page in the owner's language (#89); `V33` |
+| #88 | `1a92071` | Phase 19: prices and stock by voice, typing, tapping or AI, the talking vegetable, order pages that follow by themselves, rider alerts (#87); cancelled purchases left out of prices and reports, dish photos, today's rates in the shopping list (#86); no database change |
+| #84 | `3611095` | Phase 18: new phone number without SMS, photos kept in the database, APMC Pune first, dishes in the empty cart (#83), unused website code removed (#76); `V32` |
+| #82 | `6fe52c4` | Phase 17: dishes that fill the cart, vegetable details, price per kilo, a cart that helps, links with a picture (#81); no database change |
+| #80 | `832cad4` | Phase 16: vegetables that greet, rate board to scroll, own profile photo, lighter photos (#79); `V31` |
+| #78 | `d48716d` | Server stays within 512 MB, fewer questions to the database (#77); no database change |
+| #74 | `52e6860` | Phase 14: greeting, profiles, team page, waiting work, cheaper now, small screens (#72); run-out choice in the cart and search in My Orders (#73); `V30` |
+| #71 | `fcf00fd` | Phase 13: section colours, greeting, rate board, 76 vegetables, last labels in three languages (#70); no database change |
+| #69 | `9da3f00` | Backend build uses Google's copy when Maven Central refuses Render (#68); this finished release #67 |
+| #67 | `6b5e6b9` | Phases 7 to 12 (#61–#66); `V25`–`V29`. Website live at once, backend with #69 |
+| #60 | `fd0499c` | Daily price suggestions (#59) and the assistant's market fix; `V24` |
+| #58 | `38c3d13` | Screen and speed round (#56) and AI helpers (#57); `V23` |
+| #55 | `ddfbaf4` | Assistant's free-limit fix (#54) |
+| #53 | `f99b6e2` | Mandi spellings matched to our vegetable names (#52) |
+| #50 | `50526f2` | Assistant: 60 s time limit, no cut-off answers (#49) |
+| #48 | `2a846b0` | Assistant for owner and staff only (free tier); JJWT scan exception with proof test (#47) |
 | #46 | `2701332` | Phase 5: missed sales, slow movers, bought together, quiet regulars, trending, mandi prices, AI assistant (#40–#45); `V20`–`V22` |
-| #39 | `c090916` | Project docs (#38) |
-| #37 | `5d3e7c1` | Responsive sweep (#36) |
-| #35 | `dea0159` | npm audit fix, log clean-up (#33, #34) |
-| #32 | `cea7b76` | Spring Boot 4.1.3 security fix, CI retry (#30, #31) |
-| #29 | `3df869f` | Phase 4 (#25–#28) |
-| #24 | `5fe2138` | Dark mode button on phones (#23) |
+| #39 | `7ca6c06` | Project docs (#38) |
+| #37 | `0f8062e` | Responsive sweep (#36) |
+| #35 | `e8a8e24` | npm audit fix, log clean-up (#33, #34) |
+| #32 | `cf24a4d` | Spring Boot 4.1.3 security fix, CI retry (#30, #31) |
+| #29 | `620901e` | Phase 4 (#25–#28) |
+| #24 | `5dcdbc0` | Dark mode button on phones (#23) |
 | #22 | `4911495` | Phase 3 (#18–#21) |
