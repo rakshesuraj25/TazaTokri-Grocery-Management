@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Instructions for AI coding assistants (Claude Code, Codex, Copilot and others) working in this repository.
-People can read it too: it is the short version of how to work here.
+Working rules for everyone who changes this repository.
+It is the short version of how to work here.
 
 ## What this is
 

@@ -73,7 +73,7 @@ MySQL; with Docker running, `./mvnw test "-Dmysql.tests=docker"` starts one for 
 - [Shop research](docs/SHOP-RESEARCH.md): what we learned from other grocery shops, and what we built from it
 - [Rules](docs/RULES.md): safety, branches, code style and responsive UI rules
 - [Testing](docs/TESTING.md): checks to run before a pull request and after a release
-- [AGENTS.md](AGENTS.md): short guide for AI coding assistants
+- [AGENTS.md](AGENTS.md): short working rules for this repository
 - [Deployment](docs/DEPLOYMENT.md): where the app runs, how to release it and how to undo a release
 - [Environment](docs/ENVIRONMENT.md): every setting and what it does
 - [Backups](docs/BACKUPS.md): how to get and restore a backup
