@@ -122,6 +122,12 @@ public class OrderFlowService {
         return forStaff(list);
     }
 
+    /** What still has to be packed or delivered: today, tomorrow and anything left over from before. */
+    @Transactional(readOnly = true)
+    public List<OrderResponse> listOpen() {
+        return forStaff(orders.findByStatusInOrderByDeliveryDateAscIdAsc(OrderStatus.OPEN));
+    }
+
     private PhoneCheckLookup phoneChecks;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)

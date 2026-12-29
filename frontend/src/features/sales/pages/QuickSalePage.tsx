@@ -163,7 +163,7 @@ export default function QuickSalePage() {
         <div
           ref={dockBottom}
           data-making-bill
-          className="bg-card fixed inset-x-0 bottom-0 z-30 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg lg:hidden"
+          className="bg-card fixed inset-x-0 bottom-[var(--tabbar,0px)] z-30 border-t p-3 shadow-lg md:pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
         >
           <Button
             size="xl"

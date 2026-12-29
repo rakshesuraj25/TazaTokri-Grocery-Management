@@ -46,6 +46,12 @@ export const ordersApi = {
       body,
     ),
 
+  /** "Did my payment arrive?" The server asks Razorpay. */
+  checkOnlinePayment: (orderId: number | string) =>
+    api.post<{ orderId: number; status: OrderStatus }>(
+      `/api/customer/orders/${orderId}/payment/check`,
+    ),
+
   failOnlinePayment: (
     orderId: number | string,
     body: { razorpayOrderId: string; razorpayPaymentId?: string; reason?: string },
@@ -62,11 +68,14 @@ export const ordersApi = {
     ),
 
   /** Staff / Owner order endpoints */
-  listStaffOrders: (params: { date?: string; status?: OrderStatus; token?: string } = {}) => {
+  listStaffOrders: (
+    params: { date?: string; status?: OrderStatus; token?: string; open?: boolean } = {},
+  ) => {
     const qs = new URLSearchParams()
     if (params.date) qs.set('date', params.date)
     if (params.status) qs.set('status', params.status)
     if (params.token) qs.set('token', params.token)
+    if (params.open) qs.set('open', 'true')
     const suffix = qs.toString() ? `?${qs.toString()}` : ''
     return api.get<OrderResponse[]>(`/api/orders${suffix}`)
   },

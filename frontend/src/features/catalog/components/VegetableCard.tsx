@@ -152,17 +152,13 @@ export const VegetableCard = memo(function VegetableCard({
               before={price.before}
               className="flex-nowrap gap-1.5 whitespace-nowrap [&>span:first-child]:text-xl [&>span:first-child]:leading-tight"
             />
-            <p className="text-muted-foreground money-num truncate text-xs">
+            <p className="text-muted-foreground money-num text-xs leading-tight tracking-tight">
               {price.price != null && `/ ${price.unitLabel}`}
               {price.kiloPrice != null &&
                 ` · ${t('shop.perKilo', { price: formatPrice(price.kiloPrice) })}`}
             </p>
           </div>
-          <BuyButton
-            buy={buy}
-            onAdded={onAdded}
-            className="relative z-10 @min-[14rem]:min-w-26"
-          />
+          <BuyButton buy={buy} onAdded={onAdded} className="relative z-10 @min-[14rem]:min-w-24" />
         </div>
       </div>
     </Card>

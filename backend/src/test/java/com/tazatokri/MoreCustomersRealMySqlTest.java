@@ -127,7 +127,8 @@ class MoreCustomersRealMySqlTest {
 		LocalDate today = now.toLocalDate();
 		order("PLACED", today);
 		order("CONFIRMED", today);
-		order("PLACED", today.plusDays(1)); // tomorrow's work
+		order("PLACED", today.plusDays(1)); // placed at night, for tomorrow morning
+		order("PLACED", today.plusDays(2)); // later work
 		order("CANCELLED", today);
 		order("PACKED", today);
 		long packed = order("PACKED", today);
@@ -139,7 +140,7 @@ class MoreCustomersRealMySqlTest {
 				+ "values (now(6), 1, ?, ?, 'ASSIGNED')", riderId, packed);
 
 		var after = waiting.now(true);
-		assertEquals(before.orders() + 2, after.orders());
+		assertEquals(before.orders() + 3, after.orders());
 		assertEquals(before.riders() + 1, after.riders());
 		assertEquals(before.complaints(), after.complaints());
 		assertEquals(0, waiting.now(false).help(), "staff cannot help with passwords");

@@ -37,6 +37,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 21 | Classic look in light and dark, stock on the same tap as the price, 88 dishes with 59 from Maharashtra | ✅ Live |
 | 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Live |
 | 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | ✅ Live |
+| 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | 🔄 Not released yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -561,6 +562,31 @@ Asked for by the owner on 29 December 2026. Adds migration `V34` (two new tables
 - [x] Owner: "Your day, step by step" on the dashboard, and on a phone the numbers for later are folded.
 - [x] Bill photo reading switched on (`BILL_PHOTOS_ENABLED`), asked for by the owner. Not tried yet with a real bill.
 - [ ] Owner: set the last order time to 16:00 (now 19:00, after the evening round has started).
+
+## Phase 24 — No order gets lost 🔄
+
+Asked for by the owner on 29 December 2026: an order was paid online, but staff and rider did not see it. No price, cash,
+refund or stock rule changed; no database change.
+
+- [x] **Cause:** the customer's phone never reported the payment (the payment app opens on top and the shop page can be
+      closed meanwhile), so the order waited about 18 minutes as "not paid". It was also for tomorrow, while the staff
+      pages opened on today.
+- [x] **The server asks Razorpay itself** (`PaymentCheckService`): every 10 seconds while the customer's order page is
+      open, and in the job that runs every minute. Also before a customer cancels, and before an unpaid order expires.
+- [x] A paid order is no longer cancelled when the first try failed and the second one worked.
+- [x] **"To do" list** on Orders and on the delivery board: every open order, whatever its day, the earliest first. Cards
+      show "Tomorrow" or a red "Late". The number in the menu counts orders up to tomorrow.
+- [x] After packing the app asks at once who delivers it: riders as big buttons, chosen already when there is only one.
+- [x] The rider's page announces a new delivery, and repairs its live line after a change from Wi-Fi to mobile data.
+- [x] One browser holds one login: when another account logs in in a second tab, the first tab changes too and says so.
+- [x] **A bar at the bottom of the phone for every role**, like the big shopping and rider apps (`BottomBar.tsx`). Owner:
+      Today, Orders, Sell, Prices, Menu. Staff: Orders, Riders, Sell, Stock, Menu. Rider: Deliveries, My day, Profile.
+      Customer: Shop, Buy again, Cart, My Orders, Account. A number shows what waits. Computers keep the side menu.
+- [x] **Buy again:** everything this customer bought before and that is in stock today, with one tap.
+- [x] **My day** is the rider's own page on a phone: the cash to hand over and the finished deliveries.
+- [x] Pressing the app's icon for long opens *My orders* or *Cart*.
+- [x] The website's files can no longer wait for each other in a circle (blank page); the build stops if they would.
+- [ ] Owner: set the Razorpay webhook ([DEPLOYMENT.md](DEPLOYMENT.md)), so that Razorpay reports payments by itself too.
 
 ## Small helps for customers ✅
 

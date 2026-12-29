@@ -75,6 +75,18 @@ database in Tokyo stays until 10 January 2027 and can be deleted then.
 
 Order numbers can jump after a move, for example from 120 to 30,001. TiDB does that, and it does no harm.
 
+## Razorpay webhook (owner, once)
+
+A webhook is a message that Razorpay sends to our server when a payment arrives. Without it our server still finds the
+payment by asking, within a minute or two. With it the order appears at once, also when the customer closed the page.
+
+1. Razorpay Dashboard → *Account & Settings* → *Webhooks* → *Add new webhook*. Test mode and live mode each have their own.
+2. URL: `https://tazatokri-backend-qa.onrender.com/api/payments/razorpay/webhook`
+3. Secret: a long random text of your own. Never send it to anyone or put it in Git.
+4. Events: `payment.captured`, `order.paid`, `payment.failed`.
+5. Render → the backend → *Environment*: put the same secret into `RAZORPAY_WEBHOOK_SECRET` and save. The server restarts,
+   so do it after the shop closes.
+
 ## Undo a bad release
 
 - **The app is broken but the data is fine:** in Render and in Cloudflare Pages, roll back to the previous

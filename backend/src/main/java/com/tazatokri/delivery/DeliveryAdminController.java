@@ -47,8 +47,9 @@ public class DeliveryAdminController {
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
 			@RequestParam(required = false) String stage,
 			@RequestParam(required = false) String pincode,
-			@RequestParam(required = false) Long deliveryUserId) {
-		return service.staffBoard(date, stage, pincode, deliveryUserId);
+			@RequestParam(required = false) Long deliveryUserId,
+			@RequestParam(defaultValue = "false") boolean open) {
+		return open ? service.openBoard() : service.staffBoard(date, stage, pincode, deliveryUserId);
 	}
 
 	@PostMapping("/orders/{id}/assign")

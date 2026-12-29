@@ -44,10 +44,11 @@ public class WaitingWorkService {
 
 	@Transactional(readOnly = true)
 	public WaitingWork now(boolean forOwner) {
-		LocalDate today = LocalDate.now(clock);
+		// Tomorrow too: an order placed at night is for tomorrow morning and must not wait unseen.
+		LocalDate until = LocalDate.now(clock).plusDays(1);
 		return new WaitingWork(
-				orders.countByDeliveryDateAndStatusIn(today, List.of(OrderStatus.PLACED, OrderStatus.CONFIRMED)),
-				deliveries.countPackedWithoutRider(today),
+				orders.countByDeliveryDateLessThanEqualAndStatusIn(until, List.of(OrderStatus.PLACED, OrderStatus.CONFIRMED)),
+				deliveries.countPackedWithoutRider(until),
 				complaints.countByStatus(OrderComplaint.Status.OPEN),
 				forOwner ? passwords.open().size() : 0);
 	}

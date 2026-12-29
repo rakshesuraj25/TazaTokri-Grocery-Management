@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { Heart, PackageCheck, TrendingDown } from 'lucide-react'
+import { Heart, PackageCheck, RotateCcw, TrendingDown } from 'lucide-react'
 import { CategoryChips, FilterToggle, SearchBox } from '@/components/Filters'
 import { StickyBar } from '@/components/layout/PageShell'
+import { BUY_AGAIN } from '../useShopPanel'
 
 interface ShopToolbarProps {
   search: string
@@ -17,6 +18,8 @@ interface ShopToolbarProps {
   favouritesCount: number
   /** How many vegetables went down in price since yesterday. */
   cheaperCount: number
+  /** How many of the vegetables this customer bought before. */
+  againCount: number
 }
 
 /** Search and categories of the shop; stays under the top bar while the customer scrolls. */
@@ -31,15 +34,26 @@ export function ShopToolbar({
   total,
   favouritesCount,
   cheaperCount,
+  againCount,
 }: ShopToolbarProps) {
   const { t } = useTranslation()
   const favouritesOnly = category === 'FAVOURITES'
   const cheaperOnly = category === 'CHEAPER'
+  const againOnly = category === BUY_AGAIN.list
 
   return (
     <StickyBar
       search={<SearchBox value={search} onChange={onSearchChange} placeholder={t('shop.search')} />}
     >
+      {(againCount > 0 || againOnly) && (
+        <FilterToggle
+          pressed={againOnly}
+          onChange={(on) => onCategoryChange(on ? BUY_AGAIN.list : 'ALL')}
+          icon={RotateCcw}
+        >
+          {t('shop.buyAgain')}
+        </FilterToggle>
+      )}
       {(cheaperCount > 0 || cheaperOnly) && (
         <FilterToggle
           pressed={cheaperOnly}

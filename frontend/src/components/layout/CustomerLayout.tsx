@@ -1,6 +1,6 @@
 import type { MouseEventHandler, ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Package, ShoppingBag, Store, User } from 'lucide-react'
+import { LayoutDashboard, Package, RotateCcw, ShoppingBag, Store, User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
@@ -15,9 +15,9 @@ import { canOrderOnline, workHomeOf } from '@/features/auth/workHome'
 import { LegalFooter } from '@/features/legal/components/LegalFooter'
 import { FlyToCart } from '@/features/cart/components/FlyToCart'
 import { useCartStore } from '@/features/cart/store'
-import { cartLink } from '@/features/catalog/useShopPanel'
-import { dockBottom } from '@/lib/dock'
+import { BUY_AGAIN, cartLink } from '@/features/catalog/useShopPanel'
 import { cn } from '@/lib/utils'
+import { BottomBar } from './BottomBar'
 
 interface NavEntry {
   to: string
@@ -33,7 +33,7 @@ const CART_BUTTON =
 
 export function CustomerLayout() {
   const { t } = useTranslation()
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const user = useAuthStore((s) => s.user)
   const cartCount = useCartStore(
     (s) =>
@@ -42,10 +42,18 @@ export function CustomerLayout() {
 
   /** Pages that need a login send a guest there first, and back afterwards. */
   const needsLogin = (path: string) => (user ? path : `/login?next=${encodeURIComponent(path)}`)
+  const isInShop = pathname === '/' || pathname === '/shop'
+  const isBuyAgain = isInShop && (state as typeof BUY_AGAIN | null)?.list === BUY_AGAIN.list
   const shop: NavEntry = {
     to: '/shop',
     label: t('nav.shop'),
-    active: pathname === '/' || pathname === '/shop',
+    active: isInShop && !isBuyAgain,
+  }
+  const buyAgain: NavEntry = {
+    to: '/shop',
+    state: BUY_AGAIN,
+    label: t('shop.buyAgain'),
+    active: isBuyAgain,
   }
   const orders: NavEntry = {
     to: needsLogin('/shop/orders'),
@@ -57,7 +65,7 @@ export function CustomerLayout() {
   const hasOrders = canOrderOnline(user)
   // Everybody may look into the cart; only the checkout needs a login.
   const cart: NavEntry = {
-    ...cartLink(shop.active),
+    ...cartLink(isInShop),
     label: t('nav.cart'),
     active: pathname.startsWith('/shop/checkout'),
   }
@@ -152,85 +160,30 @@ export function CustomerLayout() {
         <Outlet />
       </main>
       {/* The space below keeps the links above the menu, and the cart bar, at the bottom of a phone. */}
-      <LegalFooter className="pb-20 max-lg:px-20 group-has-data-cart-bar/page:pb-36 lg:pb-3 lg:max-xl:group-has-data-cart-bar/page:pb-24 xl:group-has-data-cart-bar/page:pb-3" />
+      <LegalFooter className="pb-20 group-has-data-cart-bar/page:pb-36 max-lg:px-20 lg:pb-3 lg:max-xl:group-has-data-cart-bar/page:pb-24 xl:group-has-data-cart-bar/page:pb-3" />
       <AssistantHost />
       <FlyToCart />
       <ShopTomato />
 
-      {/* Phone and tablet menu at the bottom of the screen */}
-      <nav
-        ref={dockBottom}
-        data-testid="customer-mobile-nav"
-        aria-label={t('nav.shop')}
-        className="bg-card border-border fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
-        <div className="mx-auto grid max-w-3xl auto-cols-fr grid-flow-col">
-          <BottomLink {...shop} icon={<Store className="size-5" aria-hidden />} />
-          {!hasOrders && workHome ? (
-            <BottomLink
-              to={workHome.to}
-              label={t(`workHome.short.${workHome.role}`)}
-              active={false}
-              className="text-primary font-bold"
-              icon={<LayoutDashboard className="size-5" aria-hidden />}
-            />
-          ) : (
-            <BottomLink {...orders} icon={<Package className="size-5" aria-hidden />} />
-          )}
-          <BottomLink
-            {...cart}
-            icon={
-              <span className="relative" data-cart-target>
-                <ShoppingBag className="size-5" aria-hidden />
-                {cartCount > 0 && (
-                  <span
-                    key={cartCount}
-                    className="animate-bump bg-tomato text-primary-foreground money-num absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold"
-                  >
-                    {cartCount > 99 ? '99+' : cartCount}
-                  </span>
-                )}
-              </span>
-            }
-          />
-          <BottomLink {...account} icon={account.icon ?? <User className="size-5" aria-hidden />} />
-        </div>
-      </nav>
+      <BottomBar
+        testId="customer-mobile-nav"
+        label={t('nav.shop')}
+        className="lg:hidden"
+        items={[
+          { ...shop, icon: <Store aria-hidden /> },
+          ...(user && hasOrders ? [{ ...buyAgain, icon: <RotateCcw aria-hidden /> }] : []),
+          { ...cart, icon: <ShoppingBag aria-hidden />, count: cartCount, isCart: true },
+          !hasOrders && workHome
+            ? {
+                to: workHome.to,
+                label: t(`workHome.short.${workHome.role}`),
+                className: 'text-primary font-bold',
+                icon: <LayoutDashboard aria-hidden />,
+              }
+            : { ...orders, icon: <Package aria-hidden /> },
+          { ...account, icon: account.icon ?? <User aria-hidden /> },
+        ]}
+      />
     </div>
-  )
-}
-
-function BottomLink({
-  to,
-  state,
-  onClick,
-  label,
-  active,
-  icon,
-  className,
-}: {
-  to: string
-  state?: object
-  onClick?: MouseEventHandler
-  label: string
-  active: boolean
-  icon: ReactNode
-  className?: string
-}) {
-  return (
-    <Link
-      to={to}
-      state={state}
-      onClick={onClick}
-      aria-current={active ? 'page' : undefined}
-      className={cn(
-        'flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] transition-colors',
-        active ? 'text-primary font-bold' : 'text-muted-foreground hover:text-primary font-medium',
-        className,
-      )}
-    >
-      {icon}
-      <span className="max-w-full truncate">{label}</span>
-    </Link>
   )
 }

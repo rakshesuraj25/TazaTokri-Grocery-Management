@@ -2,7 +2,6 @@ package com.tazatokri.order;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,13 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.tazatokri.payment.OnlinePaymentService;
-import com.tazatokri.payment.Payment;
-import com.tazatokri.payment.PaymentKind;
-import com.tazatokri.payment.PaymentMethod;
-import com.tazatokri.payment.PaymentRepository;
-import com.tazatokri.payment.PaymentStatus;
-import com.tazatokri.payment.RazorpayGateway;
+import com.tazatokri.payment.PaymentCheckService;
 import com.tazatokri.user.UserRepository;
 
 @Service
@@ -25,43 +18,53 @@ public class OrderExpiryService {
 	private static final Logger log = LoggerFactory.getLogger(OrderExpiryService.class);
 
 	private final CustomerOrderRepository orders;
-	private final PaymentRepository payments;
 	private final UserRepository users;
 	private final OrderFlowService flow;
-	private final OnlinePaymentService online;
-	private final RazorpayGateway gateway;
+	private final PaymentCheckService checks;
 	private final TransactionTemplate tx;
 	private final long holdPlusGraceMinutes;
 
-	public OrderExpiryService(CustomerOrderRepository orders, PaymentRepository payments, UserRepository users,
-			OrderFlowService flow, OnlinePaymentService online, RazorpayGateway gateway, TransactionTemplate tx,
+	public OrderExpiryService(CustomerOrderRepository orders, UserRepository users,
+			OrderFlowService flow, PaymentCheckService checks, TransactionTemplate tx,
 			@Value("${app.order.payment-hold-minutes}") long holdMinutes,
 			@Value("${app.order.expiry-grace-minutes}") long graceMinutes) {
 		this.orders = orders;
-		this.payments = payments;
 		this.users = users;
 		this.flow = flow;
-		this.online = online;
-		this.gateway = gateway;
+		this.checks = checks;
 		this.tx = tx;
 		this.holdPlusGraceMinutes = holdMinutes + graceMinutes;
 	}
 
 	/**
+	 * Looks at every order that waits for its online payment. Paid ones are placed within a minute or two, also when
+	 * the customer's phone never told us. The others are cancelled when their time is over.
 	 * Returns how many orders were expired. One failure does not stop the others.
 	 */
 	public int expireUnpaid() {
-		LocalDateTime before = LocalDateTime.now().minusMinutes(holdPlusGraceMinutes);
-		List<Long> ids = orders.findExpiredPendingIds(before);
+		LocalDateTime now = LocalDateTime.now();
+		List<Long> waiting = orders.findExpiredPendingIds(now.minusMinutes(1));
+		if (waiting.isEmpty()) {
+			return 0;
+		}
+		List<Long> overdue = orders.findExpiredPendingIds(now.minusMinutes(holdPlusGraceMinutes));
 		int expired = 0;
-		for (Long id : ids) {
+		for (Long id : waiting) {
 			try {
+				// a failure here throws: we do not cancel when we cannot be sure
+				if (checks.applyIfPaid(id)) {
+					log.info("Order {} was paid; the customer's phone had not told us", id);
+					continue;
+				}
+				if (!overdue.contains(id)) {
+					continue;
+				}
 				Boolean result = tx.execute(status -> expireOne(id));
 				if (Boolean.TRUE.equals(result)) {
 					expired++;
 				}
 			} catch (Exception e) {
-				log.error("Could not expire order {}, will retry next run", id, e);
+				log.error("Could not check the payment of order {}, will retry next run", id, e);
 			}
 		}
 		return expired;
@@ -72,19 +75,6 @@ public class OrderExpiryService {
 		CustomerOrder o = orders.findByIdForUpdate(id).orElse(null);
 		if (o == null || o.getStatus() != OrderStatus.PENDING_PAYMENT) {
 			return false;
-		}
-
-		Optional<Payment> open = payments.findFirstByOrderIdAndMethodAndKindAndStatus(id, PaymentMethod.RAZORPAY,
-				PaymentKind.COLLECTION, PaymentStatus.PENDING);
-
-		if (open.isPresent() && gateway.isConfigured()) {
-			// a failure here throws: we do not cancel when we cannot be sure
-			Optional<RazorpayGateway.CapturedPayment> paid = gateway.findCapturedPayment(open.get().getReference());
-			if (paid.isPresent()) {
-				online.handleCaptured(open.get().getReference(), paid.get().id(), paid.get().amountPaise());
-				log.info("Order {} was already paid; applied payment instead of expiring", id);
-				return false;
-			}
 		}
 
 		String phone = users.findById(o.getCustomerId()).orElseThrow().getPhone();

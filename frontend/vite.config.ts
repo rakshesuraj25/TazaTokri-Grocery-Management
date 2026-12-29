@@ -68,11 +68,51 @@ const keptOnPhone = (cacheName: string, urlPattern: RegExp, type: string) => ({
   },
 })
 
+/**
+ * Libraries that change seldom get their own files, so a phone keeps them after an update of the shop.
+ * React's core is named first and on its own: when it lands in another file, two files wait for each other and the page
+ * stays blank.
+ */
+const VENDOR_FILES: [file: string, libraries: string[]][] = [
+  ['vendor-react', ['react', 'react-dom', 'scheduler', 'react-router', 'react-router-dom']],
+  // `clsx` is named here because charts use it too: without this it lands in the chart file,
+  // and then every visitor downloads the charts, which only the Reports page needs.
+  [
+    'vendor-ui',
+    ['lucide-react', 'i18next', 'react-i18next', 'decimal.js', 'sonner', 'clsx', 'tailwind-merge'],
+  ],
+  ['vendor-query', ['@tanstack/react-query', '@tanstack/query-core', 'zustand']],
+  ['vendor-forms', ['zod', 'react-hook-form', '@hookform/resolvers']],
+  ['vendor-charts', ['recharts']],
+]
+
+function vendorChunk(id: string): string | undefined {
+  // Small helpers of the build tool that React needs before anything else.
+  if (id.includes('commonjsHelpers')) return 'vendor-react'
+  const library = id.replaceAll('\\', '/').split('/node_modules/').at(-1)
+  if (!library || !id.includes('node_modules')) return undefined
+  return VENDOR_FILES.find(([, names]) => names.some((name) => library.startsWith(`${name}/`)))?.[0]
+}
+
+/** Stops the build when React's file needs another one: the shop would open as a blank page. */
+function reactComesFirst(): Plugin {
+  return {
+    name: 'react-comes-first',
+    generateBundle(_options, files) {
+      for (const file of Object.values(files)) {
+        if (file.type === 'chunk' && file.name === 'vendor-react' && file.imports.length > 0)
+          this.error(`vendor-react must not import other files, but needs ${file.imports.join(', ')}`)
+      }
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     contentSecurityPolicy(),
+    reactComesFirst(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png', 'icons/*.svg'],
@@ -86,6 +126,11 @@ export default defineConfig({
         // The counter tablet is often held sideways.
         orientation: 'any',
         start_url: '/',
+        // Press the app's icon for long: straight to these pages.
+        shortcuts: [
+          { name: 'My orders', url: '/shop/orders' },
+          { name: 'Cart', url: '/shop?cart=1' },
+        ],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -134,15 +179,7 @@ export default defineConfig({
       output: {
         // Joins very small files, so a page does not need dozens of requests to open.
         experimentalMinChunkSize: 12_000,
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-dom/client', 'react-router-dom'],
-          // `clsx` is named here because charts use it too: without this it lands in the chart file,
-          // and then every visitor downloads the charts, which only the Reports page needs.
-          'vendor-ui': ['lucide-react', 'i18next', 'react-i18next', 'decimal.js', 'sonner', 'clsx', 'tailwind-merge'],
-          'vendor-query': ['@tanstack/react-query', 'zustand'],
-          'vendor-forms': ['zod', 'react-hook-form', '@hookform/resolvers/zod'],
-          'vendor-charts': ['recharts'],
-        },
+        manualChunks: vendorChunk,
       },
     },
   },

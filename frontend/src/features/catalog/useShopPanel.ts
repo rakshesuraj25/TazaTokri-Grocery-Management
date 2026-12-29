@@ -4,6 +4,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 const PANELS = ['veg', 'dish', 'cook', 'chef', 'cart'] as const
 export type ShopPanel = (typeof PANELS)[number]
 
+/** Sent along with a link to the shop: open on what this customer bought before. */
+export const BUY_AGAIN = { list: 'AGAIN' } as const
+
 /** The panel in this part of an address: one at a time, whatever somebody types there. */
 const panelIn = (params: URLSearchParams) => PANELS.find((panel) => params.has(panel))
 
