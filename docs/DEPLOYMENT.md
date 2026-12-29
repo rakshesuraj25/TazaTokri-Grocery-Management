@@ -13,7 +13,7 @@ website through `CORS_ALLOWED_ORIGINS`, set in Render. See [ENVIRONMENT.md](ENVI
 
 ## Release
 
-1. Work on a branch and open a pull request into `qa-tidb`.
+1. When the work is in `main`, open a pull request from `main` into `qa-tidb`.
 2. Wait for the checks to pass, then merge.
 3. On Render, wait for the deploy to say **Live**. A start can take more than two minutes.
 4. Check the live app:

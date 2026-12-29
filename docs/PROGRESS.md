@@ -192,6 +192,7 @@ each language and one library. Nothing on the screens changed.
 - [ ] Old branch `add-db-backup` is unmerged; decide whether to keep it
 - [ ] By 31 Mar 2027: check for a fixed `jjwt` (advisory GHSA-j78m-9g88-c867). The scan accepts it until then;
   `JweDecompressionTests` proves our login tokens are not affected
+- [x] Front page on GitHub: screens with made-up data, a diagram of how it works, and what each branch is for (29 Dec 2026)
 
 ## Phase 7 — Safety ✅ live
 
