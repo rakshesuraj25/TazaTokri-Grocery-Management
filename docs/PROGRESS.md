@@ -4,7 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 29 December 2026
-**Live:** `qa-tidb` at `3150d7e` (release PR #94, 28 December 2026, 21:03). Everything up to phase 21 is live.
+**Live:** `qa-tidb` at `ec54b05` (release PR #96, 29 December 2026, 12:43). Everything up to phase 22 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V33` live (`V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -35,7 +35,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 19 | Easier every day: cancelled purchases, dish photos, rates inside the list, faster prices and stock, a livelier AI helper | ✅ Done, live |
 | 20 | TazaTokri Chef: recipes and menus with AI, tempting dish cards, the Healthy Tokri with sprouts, a tomato for the AI | ✅ Live |
 | 21 | Classic look in light and dark, stock on the same tap as the price, 88 dishes with 59 from Maharashtra | ✅ Live |
-| 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Done, waits for a release |
+| 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Live |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -525,7 +525,7 @@ The owner's wishes of 28 December 2026, evening. No price, cash, refund, deliver
   own basket: only a photo that surely shows the dish is used. The list is in `frontend/docs/IMAGES.md`.
 - **Fixed:** the grey boxes on the Purchases page no longer stay when the totals cannot be loaded.
 
-## Phase 22 — Final polish ✅ done, not live yet
+## Phase 22 — Final polish ✅ live
 
 The owner's wishes of 29 December 2026. No price, cash, refund, delivery or stock rule changed; no database change.
 
@@ -556,6 +556,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #96 | `ec54b05` | Phase 22: a scooter that rides, a catalog in chapters, one text for the delivery day, everyday words on the money pages (#95); no database change |
 | #94 | `3150d7e` | Phase 21: classic look in light and dark, stock on the price page, 88 dishes with 17 new photos (#93); the Chef waits for the vegetables (#92) |
 | #91 | `023a834` | Phase 20: TazaTokri Chef, tempting dish cards and dish window, Healthy Tokri with sprouts, a tomato for the AI, other scroll signs (#90); Users page in the owner's language (#89); `V33` |
 | #88 | `37b894f` | Phase 19: prices and stock by voice, typing, tapping or AI, the talking vegetable, order pages that follow by themselves, rider alerts (#87); cancelled purchases left out of prices and reports, dish photos, today's rates in the shopping list (#86); no database change |
