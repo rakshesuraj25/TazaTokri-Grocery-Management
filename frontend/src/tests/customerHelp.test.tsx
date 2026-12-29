@@ -203,7 +203,7 @@ describe('shop information pages', () => {
     })
     show(<PolicyPage id="terms" />)
     expect(await screen.findByText(/₹175/)).toBeInTheDocument()
-    expect(screen.getByText(/17:30/)).toBeInTheDocument()
+    expect(screen.getByText(/5:30 PM/)).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/\{\w+\}/)
   })
 

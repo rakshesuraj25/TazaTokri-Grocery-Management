@@ -20,7 +20,7 @@ function load<T>(key: string): Draft<T> {
  * What was filled in but not saved yet, by vegetable. It survives a phone call, another page or a closed tab, and is
  * forgotten the next day.
  */
-export function useDraft<T>(name: 'prices' | 'stock' | 'transport') {
+export function useDraft<T>(name: 'prices' | 'stock' | 'transport' | 'city') {
   const key = `tazatokri.quick-entry.${name}`
   const [draft, setDraft] = useState<Draft<T>>(() => load<T>(key))
 

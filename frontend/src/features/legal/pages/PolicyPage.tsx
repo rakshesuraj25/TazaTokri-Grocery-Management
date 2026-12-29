@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { PageShell } from '@/components/layout/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { Card } from '@/components/ui/card'
+import { roundsText } from '@/features/settings/deliveryDay'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
+import { formatClock } from '@/lib/i18nFormatters'
 import { formatMoney } from '@/lib/money'
 import { POLICIES, POLICY_DATE, type PolicyId } from '../policies'
 
@@ -12,13 +14,16 @@ export default function PolicyPage({ id }: { id: PolicyId }) {
   const { t, i18n } = useTranslation()
   const { settings } = usePublicStoreSettings()
   const lang = i18n.language.startsWith('mr') ? 'mr' : i18n.language.startsWith('hi') ? 'hi' : 'en'
+  const rounds = roundsText(settings, t)
   const values: Record<string, string> = {
     minOrder: formatMoney(settings.minOrder),
     fee: formatMoney(settings.deliveryFee),
     freeAbove: formatMoney(settings.freeDeliveryAbove),
-    cutoff: settings.cutoffTime,
+    cutoff: formatClock(settings.cutoffTime, t),
+    rounds: rounds && t('legal.rounds', { hours: rounds }),
   }
-  const fill = (text: string) => text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '')
+  const fill = (text: string) =>
+    text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '').trim()
 
   return (
     <PageShell className="max-w-3xl">

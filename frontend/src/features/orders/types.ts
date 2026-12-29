@@ -64,6 +64,9 @@ export interface OrderResponse {
   status: OrderStatus
   paymentMethod: OrderPaymentMethod
   deliveryDate: string
+  /** The promised hours, such as "17:00" and "20:00". Null when only the day was promised. */
+  deliveryFrom?: string | null
+  deliveryTo?: string | null
   deliveryAddress: string
   deliveryPincode: string
   deliveryInstructions?: string | null

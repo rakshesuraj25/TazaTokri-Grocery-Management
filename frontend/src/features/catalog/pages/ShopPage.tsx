@@ -37,7 +37,7 @@ import { buildUsualVegetables } from '@/features/orders/orderAgain'
 import { useShowMore } from '@/hooks/useShowMore'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
-import { isSameDayDeliveryIST } from '@/lib/businessRules'
+import { nextDelivery } from '@/features/settings/deliveryDay'
 import { translateCategory } from '@/lib/i18nFormatters'
 import { usePublicVegetables, useTrendingIds } from '../hooks'
 import { useFavouritesStore } from '../favouritesStore'
@@ -179,7 +179,7 @@ export default function ShopPage() {
 
   const bySlugNow = useMemo(() => bySlug(vegetables), [vegetables])
   const dishes = useMemo(() => dishesOfTheDay(bySlugNow), [bySlugNow])
-  const isSameDay = isSameDayDeliveryIST(new Date(), settings.cutoffTime)
+  const isSameDay = nextDelivery(settings).isToday
 
   const list = useShowMore(filtered, 24, `${category}|${inStockOnly}|${search}|${sortBy}|${view}`)
   const hasCatalogData = vegetables.length > 0

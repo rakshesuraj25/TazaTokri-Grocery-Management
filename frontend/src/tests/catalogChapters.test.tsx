@@ -131,17 +131,23 @@ describe('when an order placed now comes', () => {
 
   it('names the last time while it is not over', () => {
     at('09:00')
-    expect(deliveryDayText('18:00', i18n.t)).toBe('Order before 6 PM for delivery today')
+    expect(deliveryDayText({ cutoffTime: '18:00' }, i18n.t)).toBe(
+      'Order before 6 PM for delivery today',
+    )
   })
 
   it('names tomorrow and its date after that', () => {
     at('19:30')
-    expect(deliveryDayText('18:00', i18n.t)).toBe('Order now, and it comes tomorrow, 30 Dec')
+    expect(deliveryDayText({ cutoffTime: '18:00' }, i18n.t)).toBe(
+      'Order now, and it comes tomorrow, 30 Dec',
+    )
   })
 
   it('does not speak of midnight when every order comes the next day', () => {
     at('09:00')
     expect(isAlwaysNextDay('00:00')).toBe(true)
-    expect(deliveryDayText('00:00', i18n.t)).toBe('Order now, and it comes tomorrow, 30 Dec')
+    expect(deliveryDayText({ cutoffTime: '00:00' }, i18n.t)).toBe(
+      'Order now, and it comes tomorrow, 30 Dec',
+    )
   })
 })

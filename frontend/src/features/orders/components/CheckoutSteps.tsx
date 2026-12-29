@@ -27,10 +27,9 @@ import {
   DEFAULT_STORE_RULES,
   isMinimumOrderMet,
   isPincodeServiceable,
-  isSameDayDeliveryIST,
   type StoreRules,
 } from '@/lib/businessRules'
-import { deliveryDayText } from '@/features/settings/deliveryDay'
+import { deliveryDayText, nextDelivery } from '@/features/settings/deliveryDay'
 import { translatePackLabel } from '@/lib/i18nFormatters'
 import { mulMoney, subMoney, formatPrice } from '@/lib/money'
 import { cn } from '@/lib/utils'
@@ -266,7 +265,7 @@ export function CheckoutItemsCard({
 }) {
   const { t } = useTranslation()
   const { name } = useVegetableName()
-  const isSameDay = isSameDayDeliveryIST(new Date(), rules.cutoffTime)
+  const isSameDay = nextDelivery(rules).isToday
 
   const lines = [
     ...combos.map((c) => ({
@@ -303,7 +302,7 @@ export function CheckoutItemsCard({
         </Badge>
       }
     >
-      <p className="text-muted-foreground text-sm">{deliveryDayText(rules.cutoffTime, t)}</p>
+      <p className="text-muted-foreground text-sm">{deliveryDayText(rules, t)}</p>
       <ul className="divide-border/70 divide-y">
         {lines.map((line) => (
           <li key={line.key} className="flex items-center gap-3 py-2 text-sm first:pt-0 last:pb-0">

@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { DEFAULT_STORE_RULES } from '@/lib/businessRules'
+import { DEFAULT_STORE_RULES, type DeliveryHours } from '@/lib/businessRules'
 import { storeSettingsApi } from './api'
 import type { StoreSettings, UpdateStoreSettingsRequest } from './types'
 
@@ -40,10 +40,17 @@ export function usePublicStoreSettings() {
   }
 }
 
-export function useUpdateStoreSettings() {
+export const useUpdateStoreSettings = () =>
+  useSaveSettings((body: UpdateStoreSettingsRequest) => storeSettingsApi.update(body))
+
+export const useUpdateDeliveryHours = () =>
+  useSaveSettings((body: DeliveryHours) => storeSettingsApi.updateHours(body))
+
+/** Both ways to save answer with all the settings. */
+function useSaveSettings<T>(save: (body: T) => Promise<StoreSettings>) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: UpdateStoreSettingsRequest) => storeSettingsApi.update(body),
+    mutationFn: save,
     onSuccess: (updated) => {
       qc.setQueryData(storeSettingsKeys.owner, updated)
       qc.setQueryData(storeSettingsKeys.public, updated)

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { deliveryOnText } from '@/features/settings/deliveryDay'
 import {
   BookmarkPlus,
   Printer,
@@ -28,7 +29,6 @@ import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { SaveCurrentBasketDialog } from '@/features/baskets/components/SaveCurrentBasketDialog'
 import { CustomerOrderWhatsAppBar } from '@/features/notifications/components/CustomerOrderWhatsAppBar'
 import { PAYMENT_POLL_INTERVAL_MS } from '@/lib/businessRules'
-import { fmtDate } from '@/lib/dates'
 import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 import { toApiError } from '@/lib/api'
 import {
@@ -321,7 +321,7 @@ export default function CustomerOrderDetailPage() {
         backTo="/shop/orders"
         title={`#${order.id}`}
         serif
-        subtitle={t('orders.deliveryDate', { date: fmtDate(order.deliveryDate) })}
+        subtitle={deliveryOnText(order, t)}
         actions={
           <>
             {order.dailyToken && (

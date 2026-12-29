@@ -781,7 +781,7 @@
         "mr": "खूप भाव एकदम भरणे",
         "hi": "बहुत से भाव एक साथ भरना"
       },
-      "text": "Open 'Prices & stock' from the menu. Four ways, mix them as you like: tap 'Speak' and say names and prices, such as 'onion 30, tomato 40'; type or paste the same words; tap a vegetable on the board and type its price; or tap 'Fill in the suggested prices'. The same tap also sets the stock right: choose 'In the shop now' and type how much is really there, or tap 'Sold out', '−1', '+1', '+5' or '+10'. What is new is listed beside the old, with a warning when a price is below what it cost or very different from now. Correct what is wrong, then save. Nothing changes before you save, and 'Undo' brings the earlier prices and stock back. You can also tell the assistant, such as 'make all leafy vegetables 2 rupees dearer': it fills in the list, and you check and save it.",
+      "text": "Open 'Prices & stock' from the menu. Four ways, mix them as you like: tap 'Speak' and say names and prices, such as 'onion 30, tomato 40'; type or paste the same words; tap a vegetable on the board and type its price; or tap 'Fill in the suggested prices'. The same tap also sets the stock right: choose 'In the shop now' and type how much is really there, or tap 'Sold out', '−1', '+1', '+5' or '+10'. Suggestions that are very different from now are left out: look at them one by one. What is new is listed beside the old, with a warning when a price is below what it cost or very different from now. Correct what is wrong, then save. Nothing changes before you save, and 'Undo' brings the earlier prices and stock back. You can also tell the assistant, such as 'make all leafy vegetables 2 rupees dearer': it fills in the list, and you check and save it.",
       "words": "stock count correct sold out many all fast easy quick speak voice microphone say undo board list together एकदम सगळे पटकन बोलून आवाज माइक भरायचे सोपे एक साथ सभी जल्दी बोलकर आवाज़ माइक भरना आसान",
       "buttons": [
         {
@@ -1004,14 +1004,26 @@
         "mr": "दिवसाच्या भावाची सूचना",
         "hi": "दिन के भाव का सुझाव"
       },
-      "text": "Open 'Price suggestions'. Choose your city and margin once and tap 'Save and recalculate'. The app works out a price from what you paid lately, or else from the wholesale price in your city, plus usual wastage and your margin. 'Ask AI for prices' may move each price a little and gives a reason. Tick the prices you agree with, change any you like, and tap 'Apply prices'. Nothing changes until you confirm.",
-      "words": "suggest suggestion today daily ai city margin सुचवा सूचना आजचे शहर नफा सुझाव शहर मुनाफा",
+      "text": "Open 'Price suggestions'. Choose your city and margin once and tap 'Save and recalculate'. The app works out a price from what you paid lately, or else from the wholesale price in your city, plus usual wastage and your margin. The price is not set below what the city pays: that is what you saw in other shops this week, or an estimate from the wholesale price plus transport, bags and rent. Fill in what other shops ask under 'Prices & stock', 'City prices'. 'Ask AI for prices' may move each price a little and gives a reason. Tick the prices you agree with, change any you like, and tap 'Apply prices'. Nothing changes until you confirm.",
+      "words": "suggest suggestion today daily ai city margin सुचवा सूचना आजचे शहर नफा सुझाव शहर मुनाफा other shops competitor low cheap इतर दुकान स्वस्त दूसरी दुकान सस्ता",
       "buttons": [
         {
           "key": "nav.dailyPrices",
           "en": "Price suggestions",
           "mr": "भाव सुचवा",
           "hi": "भाव के सुझाव"
+        },
+        {
+          "key": "quickEntry.title",
+          "en": "Prices & stock",
+          "mr": "भाव आणि माल भरा",
+          "hi": "भाव और माल भरें"
+        },
+        {
+          "key": "quickEntry.city.tab",
+          "en": "City prices",
+          "mr": "शहरातील भाव",
+          "hi": "शहर के भाव"
         },
         {
           "key": "dailyPrices.saveSettings",
@@ -1321,6 +1333,49 @@
           "en": "Save settings",
           "mr": "सेटिंग्ज सेव्ह करा",
           "hi": "सेटिंग्स सेव करें"
+        }
+      ]
+    },
+    {
+      "id": "delivery-times",
+      "owner": true,
+      "title": {
+        "en": "Set the delivery times",
+        "mr": "डिलिव्हरीच्या वेळा ठरवणे",
+        "hi": "डिलीवरी का समय तय करना"
+      },
+      "text": "Open 'Store Settings' and find 'Delivery times'. There are two rounds a day, a morning and an evening one. Set from when until when each goes, and tap 'Save delivery times'. An order placed before the last order time comes with today's evening round, a later one with tomorrow's morning round, and one placed at night with the same day's morning round. The customer sees this while ordering and on the order. Orders placed before keep the time they were promised. On the page 'Orders', 'Tomorrow' shows what to pack for the next day. Switch 'Delivery times' off to show only the day.",
+      "words": "time hours when slot round evening morning late deliver tomorrow वेळ कधी फेरी सकाळ संध्याकाळ उद्या समय कब चक्कर सुबह शाम कल",
+      "buttons": [
+        {
+          "key": "nav.storeSettings",
+          "en": "Store Settings",
+          "mr": "दुकान सेटिंग्ज",
+          "hi": "स्टोर सेटिंग्स"
+        },
+        {
+          "key": "settings.hours.title",
+          "en": "Delivery times",
+          "mr": "डिलिव्हरीच्या वेळा",
+          "hi": "डिलीवरी का समय"
+        },
+        {
+          "key": "settings.hours.save",
+          "en": "Save delivery times",
+          "mr": "डिलिव्हरीच्या वेळा सेव्ह करा",
+          "hi": "डिलीवरी का समय सेव करें"
+        },
+        {
+          "key": "nav.ordersStaff",
+          "en": "Orders",
+          "mr": "ऑर्डर",
+          "hi": "ऑर्डर"
+        },
+        {
+          "key": "staff.orders.tomorrow",
+          "en": "Tomorrow",
+          "mr": "उद्या",
+          "hi": "कल"
         }
       ]
     },

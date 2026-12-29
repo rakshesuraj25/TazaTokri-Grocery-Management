@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 import com.tazatokri.ai.CustomerListService;
 import com.tazatokri.catalog.VegetableResponse;
 import com.tazatokri.catalog.VegetableService;
+import com.tazatokri.delivery.DeliveryHoursService;
 import com.tazatokri.delivery.DeliveryOrderResponse;
 import com.tazatokri.delivery.DeliveryRules;
 import com.tazatokri.delivery.DeliveryService;
@@ -310,6 +311,14 @@ public class AssistantTools {
 				: "Filled but NOT saved. The person must open each form, check it and press Save.");
 	}
 
+	/** Optional, so tests without it work. */
+	private DeliveryHoursService deliveryHours;
+
+	@Autowired(required = false)
+	public void setDeliveryHours(DeliveryHoursService deliveryHours) {
+		this.deliveryHours = deliveryHours;
+	}
+
 	private Object shopRules() {
 		DeliveryRules.Snapshot s = rules.getSnapshot();
 		Map<String, Object> m = new LinkedHashMap<>();
@@ -318,6 +327,7 @@ public class AssistantTools {
 		m.put("deliveryFee", s.fee());
 		m.put("freeDeliveryAbove", s.freeAbove());
 		m.put("orderCutoffTime", s.cutoff() == null ? null : s.cutoff().toString());
+		if (deliveryHours != null) m.put("deliveryRounds", deliveryHours.current());
 		m.put("deliveryPincodes", s.pincodes() == null ? 0 : s.pincodes().size());
 		return m;
 	}

@@ -10,7 +10,6 @@ import hiLocale from '@/i18n/locales/hi.json'
 import { matchesVegetableSearch } from '@/features/catalog/shopHelpers'
 import type { PublicVegetable, StaffCatalogItem } from '@/features/catalog/types'
 import { QuickSaleTile } from '@/features/sales/components/QuickSaleTile'
-import { PriceSuggestionDialog } from '@/features/pricing/components/PricingDialogs'
 import ChalkboardPriceBoardPage from '@/features/pricing/pages/ChalkboardPriceBoardPage'
 import DashboardPage from '@/features/report/pages/DashboardPage'
 
@@ -104,13 +103,7 @@ describe('Phase H — Redesign, i18n parity & screen regressions', () => {
 
   it('renders QuickSaleTile size chips without truncation and highlights the active unit', () => {
     const onAddQty = vi.fn()
-    wrap(
-      <QuickSaleTile
-        item={staffTomato}
-        inBillQty="0.250"
-        onAddQty={onAddQty}
-      />,
-    )
+    wrap(<QuickSaleTile item={staffTomato} inBillQty="0.250" onAddQty={onAddQty} />)
 
     const chip250 = screen.getByRole('button', { name: '250g' })
     const chip500 = screen.getByRole('button', { name: '500g' })
@@ -122,34 +115,8 @@ describe('Phase H — Redesign, i18n parity & screen regressions', () => {
     expect(chip250).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('shows current price alongside suggested price breakdown in PriceSuggestionDialog', async () => {
-    server.use(
-      http.get('*/api/pricing/vegetables/1/suggestion', () =>
-        HttpResponse.json({
-          vegetableId: 1,
-          vegetableName: 'Tomato',
-          averageLandedCost: '28.50',
-          wastagePercent: '8.0',
-          costWithWastage: '30.98',
-          marginPercent: '25.0',
-          suggestedPrice: '41.30',
-        }),
-      ),
-    )
-
-    wrap(<PriceSuggestionDialog vegetable={staffTomato} onClose={vi.fn()} />)
-
-    await waitFor(() => {
-      expect(screen.getByText('₹41.30')).toBeInTheDocument()
-    })
-    expect(screen.getByText('₹28.50')).toBeInTheDocument()
-    expect(screen.getByText('₹40.00')).toBeInTheDocument()
-  })
-
   it('renders ChalkboardPriceBoardPage with bilingual toggle and public rates', async () => {
-    server.use(
-      http.get('*/api/public/vegetables', () => HttpResponse.json([okraVeg])),
-    )
+    server.use(http.get('*/api/public/vegetables', () => HttpResponse.json([okraVeg])))
 
     wrap(<ChalkboardPriceBoardPage />)
 
@@ -215,9 +182,7 @@ describe('Phase H — Redesign, i18n parity & screen regressions', () => {
           recentActivity: [],
         }),
       ),
-      http.get('*/api/vegetables', () =>
-        HttpResponse.json([{ ...staffTomato, stock: '3.000' }]),
-      ),
+      http.get('*/api/vegetables', () => HttpResponse.json([{ ...staffTomato, stock: '3.000' }])),
       http.get('*/api/orders', () => HttpResponse.json([])),
       http.get('*/api/purchases', () => HttpResponse.json([])),
       http.get('*/api/payments/cash-pending', () => HttpResponse.json([])),

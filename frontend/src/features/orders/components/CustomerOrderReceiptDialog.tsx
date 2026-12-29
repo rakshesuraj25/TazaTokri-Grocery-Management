@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Printer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { deliveryWhen } from '@/features/settings/deliveryDay'
 import {
   Dialog,
   DialogContent,
@@ -9,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { fmtDate, fmtDateTime } from '@/lib/dates'
+import { fmtDateTime } from '@/lib/dates'
 import { formatAddressWithPincode } from '@/lib/address'
 import { formatQtyWithUnit } from '@/lib/i18nFormatters'
 import { formatMoney } from '@/lib/money'
@@ -42,10 +43,7 @@ export function resolveOrderDocumentKind(
   return 'ORDER_CONFIRMATION'
 }
 
-export function CustomerOrderReceiptDialog({
-  order,
-  onClose,
-}: CustomerOrderReceiptDialogProps) {
+export function CustomerOrderReceiptDialog({ order, onClose }: CustomerOrderReceiptDialogProps) {
   const { t } = useTranslation()
   const [settings, setSettings] = useState(() => getReceiptConfig())
 
@@ -69,8 +67,7 @@ export function CustomerOrderReceiptDialog({
           ? '@page { size: 80mm auto; margin: 3mm; }'
           : '@page { size: A4 portrait; margin: 12mm; }'
 
-    const styleEl =
-      (existing as HTMLStyleElement | null) ?? document.createElement('style')
+    const styleEl = (existing as HTMLStyleElement | null) ?? document.createElement('style')
     styleEl.id = styleId
     styleEl.textContent = pageRule
     if (!existing) {
@@ -198,7 +195,7 @@ export function CustomerOrderReceiptDialog({
                 <span className="text-muted-foreground">
                   {t('orders.deliveryDateLabel', { defaultValue: 'Delivery Date' })}:
                 </span>
-                <span>{fmtDate(order.deliveryDate)}</span>
+                <span className="text-right">{deliveryWhen(order, t)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">
@@ -265,9 +262,7 @@ export function CustomerOrderReceiptDialog({
               </div>
               <div className="border-border flex items-center justify-between border-t pt-1.5 text-sm font-bold">
                 <span>
-                  {order.finalTotal !== null
-                    ? t('orders.finalBill')
-                    : t('orders.estimatedBill')}
+                  {order.finalTotal !== null ? t('orders.finalBill') : t('orders.estimatedBill')}
                 </span>
                 <span className="text-primary text-base font-extrabold">
                   {formatMoney(totalValue)}

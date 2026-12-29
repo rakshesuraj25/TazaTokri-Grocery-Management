@@ -37,6 +37,7 @@ import com.tazatokri.mandi.MandiPriceFetcher;
 import com.tazatokri.mandi.MandiPriceRepository;
 import com.tazatokri.pricing.PriceSource;
 import com.tazatokri.pricing.PricingService;
+import com.tazatokri.pricing.SeenPriceService;
 import com.tazatokri.pricing.VegetablePrice;
 import com.tazatokri.pricing.VegetablePriceRepository;
 import com.tazatokri.purchase.PurchaseItem;
@@ -105,7 +106,23 @@ class PriceSuggestionTests {
 	private PriceSuggestionService service(boolean aiOn) {
 		AssistantService assistant = new AssistantService(model, null, null, JSON, CLOCK, aiOn, 200, 100, 50, 20, "OWNER");
 		return new PriceSuggestionService(settings, days, mandi, fetcher, vegetables, prices, purchases, movements, pricing,
-				assistant, model, JSON, CLOCK, 3, d("5"), d("20"), d("1"));
+				assistant, model, JSON, CLOCK, 3, d("5"), d("20"), d("1"), d("10"));
+	}
+
+	private PriceSuggestionService whereOthersAsk(String price, long vegetable) {
+		SeenPriceService seen = mock(SeenPriceService.class);
+		when(seen.current()).thenReturn(Map.of(vegetable, new SeenPriceService.Seen(vegetable, d(price), TODAY)));
+		PriceSuggestionService service = service(false);
+		service.setSeenPrices(seen);
+		return service;
+	}
+
+	private void bought(Vegetable v, String cost, String quantity) {
+		PurchaseItem item = mock(PurchaseItem.class);
+		when(item.getVegetable()).thenReturn(v);
+		when(item.getLineCost()).thenReturn(d(cost));
+		when(item.getQuantity()).thenReturn(d(quantity));
+		when(purchases.findCompletedSince(TODAY.minusDays(3))).thenReturn(List.of(item));
 	}
 
 	private void aiSays(String text) {
@@ -118,12 +135,14 @@ class PriceSuggestionTests {
 	void worksOutThePriceFromTheCitysWholesalePrice() {
 		var view = service(false).get();
 		var line = view.lines().getFirst();
-		// 19 a kg, 5% wastage, 20% margin: 19 / 0.95 / 0.80 = 25
-		assertThat(line.suggested()).isEqualByComparingTo("25");
+		// 19 a kg and 10 for the shop's own costs, 5% wastage, 20% margin: 29 / 0.95 / 0.80 = 38.2
+		assertThat(line.suggested()).isEqualByComparingTo("39");
+		assertThat(line.citySells()).isEqualByComparingTo("39");
+		assertThat(line.citySeenOn()).isNull();
 		assertThat(line.basis()).isEqualTo(PriceSuggestionService.Basis.CITY);
-		assertThat(line.lowest()).isEqualByComparingTo("22");
-		assertThat(line.highest()).isEqualByComparingTo("28");
-		assertThat(line.changePercent()).isEqualTo(-69);
+		assertThat(line.lowest()).isEqualByComparingTo("34");
+		assertThat(line.highest()).isEqualByComparingTo("44");
+		assertThat(line.changePercent()).isEqualTo(-51);
 		assertThat(line.bigChange()).isTrue();
 		assertThat(line.reason()).isEqualTo(PriceSuggestionService.Reason.ABOVE_USUAL);
 		assertThat(view.aiAt()).isNull();
@@ -147,7 +166,7 @@ class PriceSuggestionTests {
 		var line = service(false).get().lines().getFirst();
 		assertThat(line.basis()).isEqualTo(PriceSuggestionService.Basis.PURCHASE);
 		assertThat(line.cost()).isEqualByComparingTo("30");
-		assertThat(line.suggested()).isEqualByComparingTo("40"); // 30 / 0.95 / 0.80 = 39.47, up to the next rupee
+		assertThat(line.suggested()).isEqualByComparingTo("40"); // 30 / 0.95 / 0.80 = 39.47, above the usual 39 in the city
 	}
 
 	@Test
@@ -155,16 +174,16 @@ class PriceSuggestionTests {
 		PriceSuggestionSettings s = new PriceSuggestionSettings();
 		s.setCity("Pune");
 		s.setMarginPercent(d("40"));
-		s.setExtraPerKg(d("3"));
+		s.setExtraPerKg(d("6"));
 		when(settings.findById(1L)).thenReturn(Optional.of(s));
-		assertThat(service(false).get().lines().getFirst().suggested()).isEqualByComparingTo("39"); // 22 / 0.95 / 0.60 = 38.6
+		assertThat(service(false).get().lines().getFirst().suggested()).isEqualByComparingTo("44"); // 25 / 0.95 / 0.60 = 43.9
 	}
 
 	@Test
 	void theAiMovesThePriceInsideTheRange() {
-		aiSays("{\"prices\":[{\"id\":1,\"price\":23,\"reason\":\"ABOVE_USUAL\"}]}");
+		aiSays("{\"prices\":[{\"id\":1,\"price\":36,\"reason\":\"ABOVE_USUAL\"}]}");
 		var view = service(true).askAi();
-		assertThat(view.lines().getFirst().suggested()).isEqualByComparingTo("23");
+		assertThat(view.lines().getFirst().suggested()).isEqualByComparingTo("36");
 		assertThat(view.lines().getFirst().byAi()).isTrue();
 		assertThat(view.aiAt()).isNotNull();
 		verify(pricing, never()).setPrice(any(), any(), any(), any(), any());
@@ -172,18 +191,18 @@ class PriceSuggestionTests {
 
 	@Test
 	void aPriceOutsideTheRangeOrAnUntrueReasonIsNotShown() {
-		for (String bad : List.of("{\"id\":1,\"price\":12,\"reason\":\"ABOVE_USUAL\"}", "{\"id\":1,\"price\":90,\"reason\":\"ABOVE_USUAL\"}",
-				"{\"id\":1,\"price\":24,\"reason\":\"SELLING_FAST\"}")) {
+		for (String bad : List.of("{\"id\":1,\"price\":25,\"reason\":\"ABOVE_USUAL\"}", "{\"id\":1,\"price\":90,\"reason\":\"ABOVE_USUAL\"}",
+				"{\"id\":1,\"price\":38,\"reason\":\"SELLING_FAST\"}")) {
 			aiSays("{\"prices\":[" + bad + "]}");
 			var line = service(true).askAi().lines().getFirst();
-			assertThat(line.suggested()).as(bad).isEqualByComparingTo("25");
+			assertThat(line.suggested()).as(bad).isEqualByComparingTo("39");
 			assertThat(line.byAi()).isFalse();
 		}
 	}
 
 	@Test
 	void anotherCityOrMarginNeedsANewAiAnswer() {
-		aiSays("{\"prices\":[{\"id\":1,\"price\":23,\"reason\":\"ABOVE_USUAL\"}]}");
+		aiSays("{\"prices\":[{\"id\":1,\"price\":36,\"reason\":\"ABOVE_USUAL\"}]}");
 		var service = service(true);
 		service.askAi();
 		PriceSuggestionSettings s = new PriceSuggestionSettings();
@@ -249,6 +268,64 @@ class PriceSuggestionTests {
 		service(true).prepareToday();
 		assertThat(saved).isNotNull();
 		verify(pricing, never()).setPrice(any(), any(), any(), any(), any());
+	}
+
+	@Test
+	void aCheapVegetableIsNotSuggestedFarBelowTheCity() {
+		when(mandi.findByPriceDateIn(any())).thenReturn(List.of(row(TODAY.minusDays(1), "APMC Pune", "Onion", "817")));
+		// Before, 8.17 a kg gave a price of 11: nothing for transport, bags and rent.
+		assertThat(service(false).get().lines().getFirst().suggested()).isEqualByComparingTo("24");
+	}
+
+	@Test
+	void aLowerMarginDoesNotPullThePriceBelowTheCity() {
+		PriceSuggestionSettings s = new PriceSuggestionSettings();
+		s.setCity("Pune");
+		s.setMarginPercent(d("5"));
+		s.setExtraPerKg(d("0"));
+		when(settings.findById(1L)).thenReturn(Optional.of(s));
+		assertThat(service(false).get().lines().getFirst().suggested()).isEqualByComparingTo("39");
+	}
+
+	@Test
+	void whatOtherShopsAskCountsMoreThanOurOwnSum() {
+		for (String price : List.of("30", "52")) {
+			var line = whereOthersAsk(price, 1).get().lines().getFirst();
+			assertThat(line.suggested()).isEqualByComparingTo(price);
+			assertThat(line.citySells()).isEqualByComparingTo(price);
+			assertThat(line.citySeenOn()).isEqualTo(TODAY);
+		}
+	}
+
+	@Test
+	void theSuggestionIsNeverBelowCostEvenWhenOthersAreCheaper() {
+		bought(onion, "300", "10");
+		// 30 paid, with 5% wastage 31.58
+		assertThat(whereOthersAsk("20", 1).get().lines().getFirst().suggested()).isEqualByComparingTo("32");
+	}
+
+	@Test
+	void aBunchGetsASuggestionFromWhatOthersAsk() {
+		var view = whereOthersAsk("18", 2).get();
+		var line = view.lines().stream().filter(l -> l.vegetableId() == 2L).findFirst().orElseThrow();
+		assertThat(line.basis()).isEqualTo(PriceSuggestionService.Basis.SEEN);
+		assertThat(line.cost()).isNull();
+		assertThat(line.suggested()).isEqualByComparingTo("18");
+		assertThat(view.noCost()).isEmpty();
+	}
+
+	@Test
+	void theCostOfABunchIsNotMixedWithACostPerKilo() {
+		bought(methi, "80", "10");
+		var line = service(false).get().lines().stream().filter(l -> l.vegetableId() == 2L).findFirst().orElseThrow();
+		assertThat(line.suggested()).isEqualByComparingTo("11"); // 8 / 0.95 / 0.80 = 10.5
+		assertThat(line.citySells()).isNull();
+	}
+
+	@Test
+	void aPriceFarBelowTheCityIsPointedOut() {
+		when(prices.findAllCurrent()).thenReturn(List.of(new VegetablePrice(onion, d("25"), null, null, null)));
+		assertThat(service(false).get().lines().getFirst().reason()).isEqualTo(PriceSuggestionService.Reason.BELOW_CITY);
 	}
 
 	@Test

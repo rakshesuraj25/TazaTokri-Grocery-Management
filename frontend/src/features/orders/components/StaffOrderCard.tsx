@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, MapPin, MessageCircle, Package, Truck, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
+import { RoundBadge } from '@/components/RoundBadge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
@@ -94,6 +95,7 @@ export function StaffOrderCard({
               </Badge>
             )}
             <StatusBadge kind="order" status={order.status} />
+            <RoundBadge from={order.deliveryFrom} to={order.deliveryTo} />
           </div>
           <p className="text-muted-foreground text-xs">
             {t('staff.orders.orderedAt', { time: fmtDateTime(order.createdAt) })}

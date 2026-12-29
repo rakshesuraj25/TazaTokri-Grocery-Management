@@ -60,7 +60,8 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
   **Bill photos have their own switch** (`BILL_PHOTOS_ENABLED`, off): the app cuts the photo to the item lines,
   and names, phone numbers and bank details must stay outside the box. Pasted bill lines stay in the app.
   Price suggestions: the app works out the price; the AI may move it by up to 15%, never below cost, and only
-  the owner can apply it.
+  the owner can apply it. A suggestion is not below what the city pays (29 Dec 2026): what the owner saw in other shops
+  in the last 7 days, or else (wholesale price + ₹10 for each kg) with 5% wastage and 20% margin.
   **Speaking instead of typing** (owner and staff) uses the speech service of the phone or browser, after a press
   on the microphone. The app gets only the words, and reads prices and amounts from them with our own rules.
   Numbers the AI puts in the morning message must exist in our own data, or the sentence is not shown. The smart features (buy list, day summary, list-to-cart) still use
