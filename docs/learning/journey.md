@@ -90,12 +90,12 @@ Good stories for an interview. Tell each one in this order: problem, cause, fix,
 
 | Problem | Cause | Fix | Lesson |
 | --- | --- | --- | --- |
-| Row locks worked on MySQL but not on TiDB | Hibernate wrote `FOR UPDATE OF <alias>`, which TiDB does not accept | Our own SQL with a plain `FOR UPDATE` (`e39ce70`) | "Compatible" is not "the same". Test on the database you really use |
-| A migration failed on TiDB | One `ALTER TABLE` did several things at once | Split into two (`7bec921`) | Small migrations are easier to repair |
-| The date of the daily order number could move by a day | A date was converted between India time and world time on its way to the database | Send the date as plain text, `2026-11-29` (`3a89726`) | A calendar date is not a moment in time |
-| Cash closings were gone after a restart | They were not saved in the database | Own table, `V18` (`4d40711`) | Anything that must survive a restart belongs in the database |
+| Row locks worked on MySQL but not on TiDB | Hibernate wrote `FOR UPDATE OF <alias>`, which TiDB does not accept | Our own SQL with a plain `FOR UPDATE` (`76aef0a`) | "Compatible" is not "the same". Test on the database you really use |
+| A migration failed on TiDB | One `ALTER TABLE` did several things at once | Split into two (`9597d30`) | Small migrations are easier to repair |
+| The date of the daily order number could move by a day | A date was converted between India time and world time on its way to the database | Send the date as plain text, `2026-11-29` (`dcd9513`) | A calendar date is not a moment in time |
+| Cash closings were gone after a restart | They were not saved in the database | Own table, `V18` (`c996ccb`) | Anything that must survive a restart belongs in the database |
 | The assistant stopped after about 8 questions | The model allowed 20 free requests a day, and one question needs 2 to 5 | Another main model, the old one as backup | Know the limits of an outside service before you depend on it |
-| The live server went down at 7:00 on 26 December | The first morning message needed more than 512 MB | Start options for a small server; two jobs never start together (`d14431e`) | Test with the same limits as the live server |
+| The live server went down at 7:00 on 26 December | The first morning message needed more than 512 MB | Start options for a small server; two jobs never start together (`c9c76ed`) | Test with the same limits as the live server |
 | Saving a bill was slow | A bill asks the database 24 questions, and each took about 70 ms to Tokyo | Fewer questions, and the database moved next to the server | Distance costs time. Count the questions first |
 | Suggested prices used purchases that never arrived | Cancelled purchases were still counted | Only purchases that really arrived count (phase 19) | When something can be cancelled, check every report that adds it up |
 
