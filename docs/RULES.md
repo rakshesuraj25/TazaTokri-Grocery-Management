@@ -1,7 +1,7 @@
 # Rules
 
 How we build and release TazaTokri. These rules protect a real shop: money, stock and customer data.
-Everyone follows them, people and AI assistants alike ([AGENTS.md](../AGENTS.md) points here).
+Everyone follows them ([AGENTS.md](../AGENTS.md) points here).
 
 ## 1. Safety rules (never break these)
 
