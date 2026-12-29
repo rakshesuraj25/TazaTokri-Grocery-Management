@@ -14,14 +14,34 @@ const LABEL_KEY: Record<ProductVisibilityCode, string> = {
 
 interface VisibilityStatusBlockProps {
   visibility: ProductVisibilityStatus
+  /** Off where the badge stands somewhere else already: then only the reasons show. */
+  withBadge?: boolean
   editTo?: string
   onQuickPrice?: () => void
   onQuickEnableAvailable?: () => void
   compact?: boolean
 }
 
+/** One word on a coloured sign: do customers see this vegetable? */
+export function VisibilityBadge({ visibility }: { visibility: ProductVisibilityStatus }) {
+  const { t } = useTranslation()
+  const Icon =
+    visibility.code === 'PUBLISHED'
+      ? CheckCircle2
+      : visibility.code === 'HIDDEN_STOCKED'
+        ? AlertTriangle
+        : EyeOff
+  return (
+    <Badge variant={visibility.badgeVariant} className="shrink-0">
+      <Icon className="size-3 shrink-0" aria-hidden />
+      {t(LABEL_KEY[visibility.code])}
+    </Badge>
+  )
+}
+
 export function VisibilityStatusBlock({
   visibility,
+  withBadge = true,
   editTo,
   onQuickPrice,
   onQuickEnableAvailable,
@@ -36,19 +56,7 @@ export function VisibilityStatusBlock({
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge
-          variant={visibility.badgeVariant}
-          className="inline-flex items-center gap-1 whitespace-nowrap"
-        >
-          {visibility.code === 'PUBLISHED' ? (
-            <CheckCircle2 className="size-3 shrink-0" aria-hidden />
-          ) : visibility.code === 'HIDDEN_STOCKED' ? (
-            <AlertTriangle className="size-3 shrink-0" aria-hidden />
-          ) : (
-            <EyeOff className="size-3 shrink-0" aria-hidden />
-          )}
-          <span>{t(LABEL_KEY[visibility.code])}</span>
-        </Badge>
+        {withBadge && <VisibilityBadge visibility={visibility} />}
 
         {visibility.code === 'HIDDEN_STOCKED' &&
           reasons.map((reason) => (

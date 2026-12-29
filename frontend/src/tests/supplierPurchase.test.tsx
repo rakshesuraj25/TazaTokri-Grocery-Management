@@ -191,7 +191,7 @@ describe('Supplier Management & Purchase Tracking', () => {
     const amountInput = screen.getByLabelText(/amount/i)
     await user.type(amountInput, '800')
     await user.click(screen.getByRole('button', { name: /record payment/i }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(/exceeds outstanding payable/i)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/more than we owe/i)
     expect(paySpy).not.toHaveBeenCalled()
 
     // Valid partial payment

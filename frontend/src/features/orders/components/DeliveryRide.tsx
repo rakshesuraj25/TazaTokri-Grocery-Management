@@ -77,7 +77,8 @@ function Strip({
   )
 }
 
-function Dust({ className }: { className?: string }) {
+/** What the back wheel throws up. */
+export function Dust({ className }: { className?: string }) {
   return (
     <span
       className={cn('animate-dust absolute bottom-1 size-1.5 rounded-full bg-[#cfc7b4]', className)}
