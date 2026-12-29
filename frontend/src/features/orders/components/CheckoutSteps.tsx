@@ -30,7 +30,8 @@ import {
   isSameDayDeliveryIST,
   type StoreRules,
 } from '@/lib/businessRules'
-import { formatClock, translatePackLabel } from '@/lib/i18nFormatters'
+import { deliveryDayText } from '@/features/settings/deliveryDay'
+import { translatePackLabel } from '@/lib/i18nFormatters'
 import { mulMoney, subMoney, formatPrice } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import type Decimal from 'decimal.js'
@@ -302,11 +303,7 @@ export function CheckoutItemsCard({
         </Badge>
       }
     >
-      <p className="text-muted-foreground text-sm">
-        {t(isSameDay ? 'shop.cutoffBefore' : 'shop.cutoffAfter', {
-          time: formatClock(rules.cutoffTime, t),
-        })}
-      </p>
+      <p className="text-muted-foreground text-sm">{deliveryDayText(rules.cutoffTime, t)}</p>
       <ul className="divide-border/70 divide-y">
         {lines.map((line) => (
           <li key={line.key} className="flex items-center gap-3 py-2 text-sm first:pt-0 last:pb-0">

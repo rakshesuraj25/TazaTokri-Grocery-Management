@@ -9,7 +9,7 @@ import { LegalFooter } from '@/features/legal/components/LegalFooter'
 export function PublicLayout() {
   const { t } = useTranslation()
   return (
-    <div className="bg-background min-h-screen">
+    <div className="storefront-theme bg-background text-foreground min-h-screen">
       <header className="bg-card/90 border-border sticky top-0 z-40 border-b backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
           <Link to="/" className="touch-target flex shrink-0 items-center">
@@ -29,7 +29,8 @@ export function PublicLayout() {
       <main>
         <Outlet />
       </main>
-      <LegalFooter />
+      {/* Room for the tomato, so that it never covers the last links. */}
+      <LegalFooter className="pb-20 max-lg:px-20 lg:pb-3" />
     </div>
   )
 }
