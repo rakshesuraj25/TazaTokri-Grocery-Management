@@ -17,8 +17,8 @@ export function PriceLine({ name, price, unitLabel, onEdit }: PriceLineProps) {
   const { t } = useTranslation()
   const text =
     price !== null ? (
-      <span className="font-display text-primary text-base leading-tight font-extrabold">
-        <MoneyDisplay value={price} />{' '}
+      <span className="font-display text-primary text-lg leading-tight font-extrabold">
+        <MoneyDisplay trimZeroPaise value={price} />{' '}
         <span className="text-muted-foreground text-xs font-medium">/ {unitLabel}</span>
       </span>
     ) : (

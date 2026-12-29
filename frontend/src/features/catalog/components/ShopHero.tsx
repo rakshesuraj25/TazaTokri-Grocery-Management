@@ -4,11 +4,11 @@ import { ClipboardList, Clock, Sprout } from 'lucide-react'
 import { VegetableImage } from '@/components/VegetableImage'
 import { GreetingLine } from '@/features/auth/components/Greeting'
 import { isSameDayDeliveryIST } from '@/lib/businessRules'
+import { deliveryDayText } from '@/features/settings/deliveryDay'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { useDayPart } from '@/hooks/useDayPart'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { fmtDate, todayIST } from '@/lib/dates'
-import { formatClock } from '@/lib/i18nFormatters'
 import type { PublicVegetable } from '../types'
 import { FallingLeaves } from './FallingLeaves'
 import { FreeDeliverySign } from './FreeDeliverySign'
@@ -42,7 +42,7 @@ export function ShopHero({
       {/* `dark`: light words on the green card, also when the rest of the page is light. */}
       <div className="dark text-foreground min-w-0 space-y-2 p-4 sm:p-6 lg:self-center lg:py-7">
         <GreetingLine className="[&_span_span]:text-foreground/80">
-          {t(`greeting.cook.${part}`)}
+          {t(part === 'morning' && !isSameDay ? 'greeting.cook.tomorrow' : `greeting.cook.${part}`)}
         </GreetingLine>
         <h1 className="font-organic text-[1.75rem] leading-[1.1] font-semibold text-balance sm:text-4xl xl:text-5xl">
           {title}
@@ -60,11 +60,7 @@ export function ShopHero({
         <div className="space-y-2.5">
           <p className="flex items-start gap-2 text-sm">
             <Clock className="text-turmeric mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              {t(isSameDay ? 'shop.cutoffBefore' : 'shop.cutoffAfter', {
-                time: formatClock(settings.cutoffTime, t),
-              })}
-            </span>
+            <span>{deliveryDayText(settings.cutoffTime, t)}</span>
           </p>
           {onOpenList && (
             <button

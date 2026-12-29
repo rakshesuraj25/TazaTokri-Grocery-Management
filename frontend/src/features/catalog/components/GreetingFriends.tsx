@@ -171,7 +171,7 @@ function About({ vegetable, withPrice }: { vegetable: PublicVegetable; withPrice
       {name(vegetable)}
       {withPrice && pack?.price != null && (
         <span className="text-primary ms-1.5 inline-block font-extrabold">
-          <MoneyDisplay value={pack.price} />
+          <MoneyDisplay trimZeroPaise value={pack.price} />
           <span className="text-muted-foreground font-medium">
             {' '}
             / {translatePackLabel(pack.label, t)}

@@ -750,7 +750,7 @@
         "mr": "विक्रीचा भाव बदलणे",
         "hi": "बिक्री का भाव बदलना"
       },
-      "text": "Only change a price the owner has agreed. On 'Catalog', tap 'Update price' on the vegetable, type the price for one unit and save. The new price is used at the counter and online at once. The owner can also use 'Pricing', which suggests a price from the buying cost and wastage.",
+      "text": "Only change a price the owner has agreed. On 'Catalog', tap 'Update price' on the vegetable, type the price for one unit and save. The new price is used at the counter and online at once. To change price and stock together, the owner taps the stock number on 'Catalog'. The owner can also use 'Pricing', which suggests a price from the buying cost and wastage.",
       "words": "price rate change set update selling भाव दर किंमत बदला भाव दाम कीमत बदलें",
       "buttons": [
         {
@@ -849,7 +849,7 @@
         "mr": "दिवसाची रोख बंद करणे",
         "hi": "दिन की नकद बंद करना"
       },
-      "text": "Open 'Cash Closing' after the last sale. First take the cash from the riders. Enter the opening cash and any cash spent from the drawer, count the notes and type the amount in 'Actual physical cash counted (₹)'. The app shows if cash is short or over; write why in the note. Tap 'Complete Daily Closing'. After closing, a bill of that day cannot be cancelled.",
+      "text": "Open 'Cash Closing' after the last sale. First take the cash from the riders. Enter the opening cash and any cash spent from the drawer, count the notes and type the amount in 'Cash you counted (₹)'. The app shows if cash is short or over; write why in the note. Tap 'Close the day'. After closing, a bill of that day cannot be cancelled.",
       "words": "close day cash count drawer short over tally evening रोख हिशोब बंद मोजा कमी जास्त नकद हिसाब मिलान बंद गिनें कम ज़्यादा",
       "buttons": [
         {
@@ -860,15 +860,15 @@
         },
         {
           "key": "cashClosing.actualCountedInput",
-          "en": "Actual physical cash counted (₹)",
-          "mr": "मोजलेली प्रत्यक्ष रोख रक्कम (₹)",
-          "hi": "गिनी गई वास्तविक नकद राशि (₹)"
+          "en": "Cash you counted (₹)",
+          "mr": "तुम्ही मोजलेली रोख (₹)",
+          "hi": "आपने गिना नकद (₹)"
         },
         {
           "key": "cashClosing.completeClosingBtn",
-          "en": "Complete Daily Closing",
-          "mr": "दैनिक हिशोब पूर्ण करा",
-          "hi": "दैनिक क्लोजिंग पूर्ण करें"
+          "en": "Close the day",
+          "mr": "दिवस बंद करा",
+          "hi": "दिन बंद करें"
         }
       ]
     },

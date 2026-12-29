@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Pencil } from 'lucide-react'
+import { PackagePlus, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 import type { StaffCatalogItem, VegetableResponse } from '../types'
 import { deriveProductVisibility } from '../visibility'
 import { PriceLine } from './PriceLine'
-import { VisibilityStatusBlock } from './VisibilityStatusBadge'
+import { VisibilityBadge, VisibilityStatusBlock } from './VisibilityStatusBadge'
 import type { QuickPriceTarget } from './QuickPriceDialog'
 
 interface CatalogCardsGridProps {
@@ -65,7 +65,13 @@ export function CatalogCardsGrid({
             key={veg.id}
             className="hover:border-gold/70 group grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 overflow-hidden p-3 transition-colors sm:row-span-5 sm:grid-cols-1 sm:grid-rows-subgrid sm:p-0 sm:pb-3.5"
           >
-            <div className="relative self-start max-sm:row-span-2 sm:self-auto">
+            {/* The pencil beside the name does the same and is what a keyboard reaches. */}
+            <Link
+              to={`/staff/catalog/${veg.id}`}
+              tabIndex={-1}
+              aria-hidden
+              className="relative block self-start overflow-hidden max-sm:row-span-2 max-sm:rounded-lg sm:self-auto"
+            >
               <VegetableImage
                 nameEn={veg.nameEn}
                 nameMr={veg.nameMr}
@@ -74,32 +80,24 @@ export function CatalogCardsGrid({
                 category={veg.categoryName}
                 alt={name(veg)}
                 size="card"
-                className="sm:!aspect-[4/3] sm:!rounded-none sm:!border-0"
+                className="transition-[scale] duration-500 group-hover:scale-104 motion-reduce:transition-none sm:!aspect-[4/3] sm:!rounded-none sm:!border-0"
               />
               <span
                 aria-hidden
                 className="ring-gold/45 pointer-events-none absolute inset-1.5 rounded-lg ring-1 ring-inset max-sm:hidden"
               />
-              <p className="bg-card/95 text-foreground absolute bottom-3 left-0 flex items-center gap-1.5 rounded-r-full py-1 pr-3 pl-2.5 text-xs font-semibold shadow-sm max-sm:hidden">
-                <CategoryDot category={veg.categoryName} />
-                {translateCategory(veg.categoryName, t)}
-              </p>
-            </div>
+            </Link>
 
             <div className="flex min-w-0 items-start justify-between gap-1 sm:px-3">
               <div className="min-w-0">
-                <h2 className="font-organic line-clamp-2 text-lg leading-tight font-semibold break-words">
+                <h3 className="font-organic line-clamp-2 text-lg leading-tight font-semibold break-words">
                   {name(veg)}
-                </h2>
+                </h3>
                 {subtitle(veg) && (
                   <p className="text-muted-foreground line-clamp-1 text-xs break-words">
                     {subtitle(veg)}
                   </p>
                 )}
-                <p className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs sm:hidden">
-                  <CategoryDot category={veg.categoryName} />
-                  {translateCategory(veg.categoryName, t)}
-                </p>
               </div>
               <Button
                 asChild
@@ -152,8 +150,28 @@ export function CatalogCardsGrid({
                 quantity={stock}
                 unitLabel={unitLabel}
                 lowThreshold={getLowStockThreshold(veg.baseUnit)}
+                sign={<VisibilityBadge visibility={visibility} />}
+                wrapNumber={(number) =>
+                  isOwner ? (
+                    <Link
+                      to={`/staff/quick-entry?for=prices&only=${veg.id}`}
+                      aria-label={t('staff.catalog.changeStock', { name: name(veg) })}
+                      className="hover:bg-secondary -mx-1.5 inline-flex min-h-8 items-center gap-1.5 rounded-md px-1.5 transition-colors pointer-coarse:min-h-11"
+                    >
+                      {number}
+                      <PackagePlus
+                        className="text-muted-foreground size-3.5 shrink-0"
+                        aria-hidden
+                      />
+                    </Link>
+                  ) : (
+                    number
+                  )
+                }
               />
-              <VisibilityStatusBlock visibility={visibility} />
+              {visibility.code === 'HIDDEN_STOCKED' && (
+                <VisibilityStatusBlock visibility={visibility} withBadge={false} />
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 text-xs max-sm:col-span-2 sm:px-3">
@@ -183,11 +201,27 @@ export function CatalogCardsGrid({
   )
 }
 
-function CategoryDot({ category }: { category: string }) {
+/** The heading of one part of the catalog, as over a chapter in a printed book. */
+export function CatalogChapter({ category, count }: { category: string | null; count: number }) {
+  const { t } = useTranslation()
   return (
-    <span
-      aria-hidden
-      className={cn('size-2 shrink-0 rounded-full', getCategoryTheme(category).barClass)}
-    />
+    <div className="flex items-center gap-3">
+      <h2 className="font-organic flex min-w-0 items-center gap-2.5 text-xl leading-tight font-semibold sm:text-2xl">
+        <span
+          aria-hidden
+          className={cn(
+            'size-2.5 shrink-0 rotate-45 rounded-[2px]',
+            category ? getCategoryTheme(category).barClass : 'bg-muted-foreground/50',
+          )}
+        />
+        <span className="min-w-0 break-words">
+          {category ? translateCategory(category, t) : t('staff.catalog.notSoldYet')}
+        </span>
+      </h2>
+      <span className="text-muted-foreground money-num shrink-0 text-sm font-semibold">
+        {count}
+      </span>
+      <span aria-hidden className="gold-rule min-w-6 flex-1" />
+    </div>
   )
 }

@@ -14,6 +14,8 @@ interface CatalogToolbarProps {
   onCatFilterChange: (cat: string) => void
   statusFilter: CatalogStatusFilter
   onStatusFilterChange: (status: CatalogStatusFilter) => void
+  /** How many vegetables each status has. */
+  counts: Record<CatalogStatusFilter, number>
 }
 
 /** Search and filters of the catalog; stays in view while the cards scroll. */
@@ -25,6 +27,7 @@ export function CatalogToolbar({
   onCatFilterChange,
   statusFilter,
   onStatusFilterChange,
+  counts,
 }: CatalogToolbarProps) {
   const { t } = useTranslation()
 
@@ -51,13 +54,15 @@ export function CatalogToolbar({
         label={t('common.status')}
         value={statusFilter}
         onChange={onStatusFilterChange}
-        options={[
-          { value: 'all', label: t('common.all') },
-          { value: 'available', label: t('staff.catalog.availableToggle') },
-          { value: 'hidden_stocked', label: t('staff.catalog.filterHidden') },
-          { value: 'out', label: t('common.outOfStock') },
-          { value: 'noprice', label: t('staff.catalog.filterNoPrice') },
-        ]}
+        options={(
+          [
+            { value: 'all', label: t('common.all') },
+            { value: 'available', label: t('staff.catalog.availableToggle') },
+            { value: 'hidden_stocked', label: t('staff.catalog.filterHidden') },
+            { value: 'out', label: t('common.outOfStock') },
+            { value: 'noprice', label: t('staff.catalog.filterNoPrice') },
+          ] as const
+        ).map((option) => ({ ...option, count: counts[option.value] }))}
       />
     </StickyBar>
   )

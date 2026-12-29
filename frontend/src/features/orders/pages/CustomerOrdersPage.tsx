@@ -14,6 +14,7 @@ import { EstimatedAmount, MoneyDisplay } from '@/components/MoneyDisplay'
 import { PageHeader } from '@/components/PageHeader'
 import { ListSkeleton } from '@/components/Skeletons'
 import { StatusBadge } from '@/components/StatusBadge'
+import { VegetableImage } from '@/components/VegetableImage'
 import { useCartStore } from '@/features/cart/store'
 import { usePublicVegetables } from '@/features/catalog/hooks'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
@@ -40,6 +41,7 @@ const MATCHES: Record<OrderFilterTab, (order: OrderResponse) => boolean> = {
 
 /** Vegetable names shown on a card before "+3 more". */
 const NAMES_SHOWN = 5
+const PHOTOS_SHOWN = 6
 
 function OrderCard({
   order,
@@ -108,7 +110,20 @@ function OrderCard({
         </p>
       )}
 
-      {isRunning(order) && <OrderStatusStepper status={order.status} />}
+      {isRunning(order) ? (
+        <OrderStatusStepper status={order.status} />
+      ) : (
+        <div aria-hidden className="flex flex-wrap gap-1.5">
+          {items.slice(0, PHOTOS_SHOWN).map((item, index) => (
+            <VegetableImage
+              key={`${item.vegetableId}-${index}`}
+              nameEn={item.vegetableName}
+              alt=""
+              size="sm"
+            />
+          ))}
+        </div>
+      )}
 
       <div className="border-border/70 mt-auto flex flex-wrap items-center gap-2 border-t pt-3">
         {labels.map((label) => (

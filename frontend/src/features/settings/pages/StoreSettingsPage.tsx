@@ -13,7 +13,9 @@ import { PageShell } from '@/components/layout/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { Panel } from '@/components/Panel'
 import { toApiError } from '@/lib/api'
-import { formatMoney } from '@/lib/money'
+import { formatClock } from '@/lib/i18nFormatters'
+import { formatPrice } from '@/lib/money'
+import { isAlwaysNextDay } from '../deliveryDay'
 import { useStoreSettings, useUpdateStoreSettings } from '../hooks'
 import { ShopRulesCard } from '@/features/shop-rules/components/ShopRulesCard'
 import { ShopContactCard } from '@/features/shop-contact/components/ShopContactCard'
@@ -137,7 +139,7 @@ export default function StoreSettingsPage() {
                   id="settings-delivery-fee"
                   label={t('settings.deliveryFeeLabel')}
                   hint={t('settings.deliveryFeeHint', {
-                    amount: formatMoney(Number(deliveryFee || 0)),
+                    amount: formatPrice(Number(deliveryFee || 0)),
                   })}
                 >
                   <Input
@@ -154,7 +156,7 @@ export default function StoreSettingsPage() {
                   id="settings-free-above"
                   label={t('settings.freeAboveLabel')}
                   hint={t('settings.freeAboveHint', {
-                    amount: formatMoney(Number(freeDeliveryAbove || 0)),
+                    amount: formatPrice(Number(freeDeliveryAbove || 0)),
                   })}
                 >
                   <Input
@@ -192,7 +194,7 @@ export default function StoreSettingsPage() {
                 <Field
                   id="settings-min-order"
                   label={t('settings.minOrderLabel')}
-                  hint={t('settings.minOrderHint', { amount: formatMoney(Number(minOrder || 0)) })}
+                  hint={t('settings.minOrderHint', { amount: formatPrice(Number(minOrder || 0)) })}
                 >
                   <Input
                     id="settings-min-order"
@@ -207,7 +209,12 @@ export default function StoreSettingsPage() {
                 <Field
                   id="settings-cutoff"
                   label={t('settings.cutoffLabel')}
-                  hint={t('settings.cutoffHint', { time: cutoffTime || '18:00' })}
+                  hint={t(
+                    isAlwaysNextDay(cutoffTime) ? 'settings.cutoffMidnight' : 'settings.cutoffHint',
+                    {
+                      time: formatClock(cutoffTime || '18:00', t),
+                    },
+                  )}
                 >
                   <Input
                     id="settings-cutoff"
