@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render as draw, screen, within } from '@testing-library/react'
 import i18n from '@/i18n'
 import { useCartStore } from '@/features/cart/store'
 import type { PublicVegetable } from '@/features/catalog/types'
@@ -26,6 +27,9 @@ import {
 import { DISHES, HEALTHY_KINDS, MAHARASHTRIAN } from '@/features/dishes/dishes'
 import { usePeople } from '@/features/dishes/people'
 import { SPROUT_SLUGS } from '@/features/dishes/sprouts'
+
+const render = (ui: React.ReactNode) =>
+  draw(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>)
 
 /** Sold by weight in 250 g, 500 g and 1 kg, at 40 rupees a kilo. */
 const byWeight = (id: number, nameEn: string, extra: Partial<PublicVegetable> = {}) =>

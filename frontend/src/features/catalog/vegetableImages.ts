@@ -1,3 +1,6 @@
+import { publicAddress } from '@/lib/api'
+import { isOwnPhoto } from '@/lib/ownPhoto'
+
 export interface ExpectedVegetableImage {
   nameEn: string
   slug: string
@@ -109,12 +112,14 @@ export function vegetableSlug(nameEn?: string | null): string {
 
 /**
  * Resolves the image path for a vegetable:
+ * - Uses the shop's own photo, which is on the server, when there is one.
  * - Ignores any explicit URL containing `commons.wikimedia.org` (legacy seeded data).
  * - Uses `explicitUrl` if it is a non-empty path starting with `/vegetables/` or `https://`.
  * - Otherwise returns `/vegetables/<slug>.jpg`.
  */
 export function resolveVegetableImage(nameEn?: string | null, explicitUrl?: string | null): string {
   const trimmedUrl = (explicitUrl ?? '').trim()
+  if (isOwnPhoto(trimmedUrl)) return publicAddress(trimmedUrl)
   if (
     trimmedUrl.length > 0 &&
     !trimmedUrl.toLowerCase().includes('commons.wikimedia.org') &&

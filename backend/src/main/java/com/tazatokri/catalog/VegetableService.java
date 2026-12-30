@@ -79,7 +79,10 @@ public class VegetableService {
         v.setNameEn(name);
         v.setNameMr(optional(req.nameMr()));
         v.setNameHi(optional(req.nameHi()));
-        v.setImageUrl(optional(req.imageUrl()));
+        // An own photo is changed only on its own way: this form may have been open since before the last photo.
+        if (!VegetablePhotoService.isOwnPhoto(v.getImageUrl()) && !VegetablePhotoService.isOwnPhoto(req.imageUrl())) {
+            v.setImageUrl(optional(req.imageUrl()));
+        }
         v.setCategory(findActiveCategory(req.categoryId()));
         catalogChanged();
         return VegetableResponse.from(v);

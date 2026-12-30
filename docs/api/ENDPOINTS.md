@@ -228,6 +228,15 @@ customer still gets only their own things; the code behind the address checks th
 | POST | `/api/orders/{id}/return-to-store` | OWNER, STAFF |
 | POST | `/api/orders/{id}/unassign` | OWNER, STAFF |
 
+## dish photo
+
+| Method | Address | Who |
+| --- | --- | --- |
+| POST | `/api/owner/dishes/{dish}/photo` | OWNER |
+| DELETE | `/api/owner/dishes/{dish}/photo` | OWNER |
+| GET | `/api/public/dish-photos` | everyone |
+| GET | `/api/public/dishes/{dish}/photo` | everyone |
+
 ## inventory
 
 | Method | Address | Who |
@@ -528,6 +537,14 @@ customer still gets only their own things; the code behind the address checks th
 | PUT | `/api/vegetables/{id}` | OWNER, STAFF |
 | PATCH | `/api/vegetables/{id}/active` | OWNER |
 | PATCH | `/api/vegetables/{id}/availability` | OWNER, STAFF |
+
+## vegetable photo
+
+| Method | Address | Who |
+| --- | --- | --- |
+| GET | `/api/public/vegetables/{id}/photo` | everyone |
+| POST | `/api/vegetables/{id}/photo` | OWNER, STAFF |
+| DELETE | `/api/vegetables/{id}/photo` | OWNER, STAFF |
 
 ## waiting work
 

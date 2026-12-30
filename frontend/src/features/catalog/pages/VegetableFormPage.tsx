@@ -18,12 +18,15 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { VegetableImage } from '@/components/VegetableImage'
+import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { translateCategory, translateUnit } from '@/lib/i18nFormatters'
 import { dec, isValidDecimal, toApiQty } from '@/lib/money'
+import { isOwnPhoto } from '@/lib/ownPhoto'
 import { cn } from '@/lib/utils'
 import { useCategories, useCreateVegetable, useUpdateVegetable, useVegetable } from '../hooks'
 import type { BaseUnit } from '../types'
+import { VegetablePhotoButtons } from '../components/VegetablePhotoButtons'
 
 // The messages are translation keys.
 const unitRowSchema = z.object({
@@ -55,6 +58,7 @@ type VegFormInput = z.input<typeof createVegSchema>
 
 export default function VegetableFormPage() {
   const { t } = useTranslation()
+  const { name } = useVegetableName()
   const { id } = useParams<{ id?: string }>()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
@@ -92,11 +96,12 @@ export default function VegetableFormPage() {
 
   const { fields, append, remove } = useFieldArray({ control, name: 'units' })
   const unitsWatch = watch('units')
+  const hasOwnPhoto = isOwnPhoto(existing.data?.imageUrl)
 
   useEffect(() => {
     if (isEdit && existing.data) {
       const v = existing.data
-      reset({
+      const saved = {
         nameEn: v.nameEn,
         nameMr: v.nameMr ?? '',
         nameHi: v.nameHi ?? '',
@@ -108,7 +113,9 @@ export default function VegetableFormPage() {
           quantityInBaseUnit: String(u.quantityInBaseUnit),
           defaultOption: u.defaultOption,
         })),
-      })
+      }
+      // A new photo loads the vegetable again; what was typed meanwhile stays.
+      reset(saved, { keepDirtyValues: true })
     }
   }, [isEdit, existing.data, reset])
 
@@ -231,22 +238,35 @@ export default function VegetableFormPage() {
               <div className="flex items-start gap-3">
                 <VegetableImage
                   nameEn={watch('nameEn') || 'Vegetable'}
-                  imageUrl={watch('imageUrl')}
-                  size="md"
+                  imageUrl={
+                    existing.data && hasOwnPhoto ? existing.data.imageUrl : watch('imageUrl')
+                  }
+                  size={isEdit ? 'lg' : 'md'}
                 />
-                <Field
-                  id="veg-img"
-                  label={t('staff.catalog.imageUrl')}
-                  hint={t('staff.catalog.imageUrlHint')}
-                  className="flex-1"
-                >
-                  <Input
-                    id="veg-img"
-                    type="url"
-                    placeholder="https://..."
-                    {...register('imageUrl')}
-                  />
-                </Field>
+                <div className="min-w-0 flex-1 space-y-3">
+                  {existing.data && (
+                    <VegetablePhotoButtons
+                      id={existing.data.id}
+                      name={name(existing.data)}
+                      imageUrl={existing.data.imageUrl}
+                    />
+                  )}
+                  {/* The own photo goes before a link. */}
+                  {!hasOwnPhoto && (
+                    <Field
+                      id="veg-img"
+                      label={t('staff.catalog.imageUrl')}
+                      hint={t('staff.catalog.imageUrlHint')}
+                    >
+                      <Input
+                        id="veg-img"
+                        type="url"
+                        placeholder="https://..."
+                        {...register('imageUrl')}
+                      />
+                    </Field>
+                  )}
+                </div>
               </div>
             </Panel>
 

@@ -15,6 +15,15 @@ const PROFILE_SIDE = 320
 /** The server keeps a profile photo only up to this size. */
 const PROFILE_BYTES = 60 * 1024
 
+/** As big as our standard photos of vegetables. */
+const VEGETABLE_SIDE = 600
+
+/** A dish is shown bigger than a vegetable. */
+const DISH_SIDE = 800
+
+/** Every customer loads the photos of the shop, so they stay light. The server takes at most 200 KB. */
+const SHOP_BYTES = 130 * 1024
+
 /** The other photos are kept in the shop's database too, so they stay well below the server's limit of 2 MB. */
 const PHOTO_BYTES = 500 * 1024
 
@@ -65,6 +74,20 @@ export async function cutProfilePhoto(img: HTMLImageElement, box: CropBox): Prom
   const photo = await cropPhoto(img, box, PROFILE_SIDE)
   return photo.size <= PROFILE_BYTES ? photo : cropPhoto(img, box, PROFILE_SIDE, 0.6)
 }
+
+/** A photo with many small parts, such as coriander, needs more bytes: then it gets a little less sharp. */
+async function cutShopPhoto(img: HTMLImageElement, box: CropBox, side: number): Promise<Blob> {
+  const photo = await cropPhoto(img, box, side, 0.82)
+  if (photo.size <= SHOP_BYTES) return photo
+  const lighter = await cropPhoto(img, box, side, 0.65)
+  return lighter.size <= SHOP_BYTES ? lighter : cropPhoto(img, box, VEGETABLE_SIDE, 0.55)
+}
+
+export const cutVegetablePhoto = (img: HTMLImageElement, box: CropBox) =>
+  cutShopPhoto(img, box, VEGETABLE_SIDE)
+
+export const cutDishPhoto = (img: HTMLImageElement, box: CropBox) =>
+  cutShopPhoto(img, box, DISH_SIDE)
 
 /**
  * Makes a whole photo small enough to send: 5 MB from a phone become less than 0.5 MB, without the hidden place and

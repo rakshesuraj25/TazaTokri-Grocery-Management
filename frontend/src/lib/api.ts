@@ -25,6 +25,9 @@ export class ApiRequestError extends Error {
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 
+/** The full address of something public on the server, for example a photo. */
+export const publicAddress = (path: string) => `${BASE_URL}${path}`
+
 function getToken(): string | null {
   return localStorage.getItem('token')
 }
