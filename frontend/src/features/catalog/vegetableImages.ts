@@ -1,5 +1,5 @@
 import { publicAddress } from '@/lib/api'
-import { todayIST, toISTDay } from '@/lib/dates'
+import { isOwnPhoto } from '@/lib/ownPhoto'
 
 export interface ExpectedVegetableImage {
   nameEn: string
@@ -110,20 +110,6 @@ export function vegetableSlug(nameEn?: string | null): string {
     .replace(/^-|-$/g, '')
 }
 
-/** The shop's own photo of a vegetable: the server puts the time it was taken at the end of the address. */
-const OWN_PHOTO = /^\/api\/public\/vegetables\/\d+\/photo\?v=(\d+)$/
-
-/** When the shop took its own photo; null for every other photo. */
-export function ownPhotoTakenAt(imageUrl?: string | null): Date | null {
-  const time = OWN_PHOTO.exec(imageUrl ?? '')?.[1]
-  return time ? new Date(Number(time)) : null
-}
-
-export function isPhotoOfToday(imageUrl?: string | null): boolean {
-  const taken = ownPhotoTakenAt(imageUrl)
-  return taken !== null && toISTDay(taken) === todayIST()
-}
-
 /**
  * Resolves the image path for a vegetable:
  * - Uses the shop's own photo, which is on the server, when there is one.
@@ -133,7 +119,7 @@ export function isPhotoOfToday(imageUrl?: string | null): boolean {
  */
 export function resolveVegetableImage(nameEn?: string | null, explicitUrl?: string | null): string {
   const trimmedUrl = (explicitUrl ?? '').trim()
-  if (OWN_PHOTO.test(trimmedUrl)) return publicAddress(trimmedUrl)
+  if (isOwnPhoto(trimmedUrl)) return publicAddress(trimmedUrl)
   if (
     trimmedUrl.length > 0 &&
     !trimmedUrl.toLowerCase().includes('commons.wikimedia.org') &&

@@ -228,6 +228,15 @@ customer still gets only their own things; the code behind the address checks th
 | POST | `/api/orders/{id}/return-to-store` | OWNER, STAFF |
 | POST | `/api/orders/{id}/unassign` | OWNER, STAFF |
 
+## dish photo
+
+| Method | Address | Who |
+| --- | --- | --- |
+| POST | `/api/owner/dishes/{dish}/photo` | OWNER |
+| DELETE | `/api/owner/dishes/{dish}/photo` | OWNER |
+| GET | `/api/public/dish-photos` | everyone |
+| GET | `/api/public/dishes/{dish}/photo` | everyone |
+
 ## inventory
 
 | Method | Address | Who |

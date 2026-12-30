@@ -7164,7 +7164,7 @@
         "x-roles" : "signed in"
       },
       "post" : {
-        "operationId" : "save_4",
+        "operationId" : "save_5",
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -10521,6 +10521,80 @@
         "x-roles" : "OWNER"
       }
     },
+    "/api/owner/dishes/{dish}/photo" : {
+      "delete" : {
+        "operationId" : "remove_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "dish",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "dish-photo-controller" ],
+        "x-roles" : "OWNER"
+      },
+      "post" : {
+        "operationId" : "save_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "dish",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "photo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "photo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "dish-photo-controller" ],
+        "x-roles" : "OWNER"
+      }
+    },
     "/api/owner/loyalty/settings" : {
       "get" : {
         "operationId" : "ownerSettings",
@@ -12045,6 +12119,56 @@
           }
         },
         "tags" : [ "combo-controller" ],
+        "x-roles" : "everyone"
+      }
+    },
+    "/api/public/dish-photos" : {
+      "get" : {
+        "operationId" : "addresses",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "dish-photo-controller" ],
+        "x-roles" : "everyone"
+      }
+    },
+    "/api/public/dishes/{dish}/photo" : {
+      "get" : {
+        "operationId" : "read_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "dish",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "dish-photo-controller" ],
         "x-roles" : "everyone"
       }
     },

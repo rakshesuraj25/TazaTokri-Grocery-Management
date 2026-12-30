@@ -6,8 +6,8 @@ This guide explains how to shoot (or source), resize, name, document, and verify
 
 ## Photos from the shop, every day
 
-The owner does not need this guide for that: **Products › Photos** has "Camera" and "Gallery" on every vegetable, and the
-photo is in the shop at once. It is kept in the database and goes before the files described below, which are the standard
+The owner does not need this guide for that: **Products › Photos** has "Camera" and "Gallery" on every vegetable and
+dish, and the photo is in the shop at once. It is kept in the database and goes before the files described below, which are the standard
 photos of the app. The tips in section 1 help there too.
 
 ## 1. Shooting Your Own Photos (Recommended)

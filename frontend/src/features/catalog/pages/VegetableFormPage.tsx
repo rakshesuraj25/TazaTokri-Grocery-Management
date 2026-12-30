@@ -22,11 +22,11 @@ import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { translateCategory, translateUnit } from '@/lib/i18nFormatters'
 import { dec, isValidDecimal, toApiQty } from '@/lib/money'
+import { isOwnPhoto } from '@/lib/ownPhoto'
 import { cn } from '@/lib/utils'
 import { useCategories, useCreateVegetable, useUpdateVegetable, useVegetable } from '../hooks'
 import type { BaseUnit } from '../types'
 import { VegetablePhotoButtons } from '../components/VegetablePhotoButtons'
-import { ownPhotoTakenAt } from '../vegetableImages'
 
 // The messages are translation keys.
 const unitRowSchema = z.object({
@@ -96,7 +96,7 @@ export default function VegetableFormPage() {
 
   const { fields, append, remove } = useFieldArray({ control, name: 'units' })
   const unitsWatch = watch('units')
-  const hasOwnPhoto = ownPhotoTakenAt(existing.data?.imageUrl) !== null
+  const hasOwnPhoto = isOwnPhoto(existing.data?.imageUrl)
 
   useEffect(() => {
     if (isEdit && existing.data) {
