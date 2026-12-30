@@ -111,6 +111,9 @@ replacing a photo run `npm run images:small`; `npm run check:images` reports a m
 
 ## Photos of cooked dishes (`public/dishes/<id>.webp`)
 
+These are the photos that come with the app. The owner's own photo (Products › Photos › Dishes, kept in the database) goes
+before them.
+
 The photo fills the whole card on the shelf "What are you cooking today?", a round bowl in "Healthy Tokri", and the top of
 the dish's window and recipe. Without a photo, or when it does not load, our own basket with the vegetables stands there
 instead. So a dish may be added without a photo.

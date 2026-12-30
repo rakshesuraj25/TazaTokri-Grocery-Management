@@ -6,9 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.InvalidCredentialsException;
 import com.tazatokri.common.ResourceNotFoundException;
+import com.tazatokri.common.SmallJpeg;
 
 /** Own photos for the profile. A customer's photo is for that customer only; the owner also sees the team's photos. */
 @Service
@@ -34,14 +34,7 @@ public class ProfilePhotoService {
 
 	@Transactional
 	public UserResponse save(String phone, MultipartFile file) throws IOException {
-		if (file.getSize() > MAX_BYTES) {
-			throw new BadRequestException("This photo is too big. Please choose it again.");
-		}
-		byte[] photo = file.getBytes();
-		boolean jpeg = photo.length > 3 && photo[0] == (byte) 0xFF && photo[1] == (byte) 0xD8 && photo[2] == (byte) 0xFF;
-		if (!jpeg) {
-			throw new BadRequestException("The app cannot show this photo. Please choose another one.");
-		}
+		byte[] photo = SmallJpeg.read(file, MAX_BYTES);
 		User user = users.findByPhone(phone).filter(User::isActive).orElseThrow(InvalidCredentialsException::new);
 		photos.save(new ProfilePhoto(user.getId(), photo));
 		user.setAvatar(PREFIX + Long.toString(System.currentTimeMillis(), Character.MAX_RADIX));

@@ -1178,12 +1178,12 @@
       "id": "vegetable-photo",
       "owner": false,
       "title": {
-        "en": "Put today's own photo of a vegetable in the shop",
-        "mr": "भाजीचा आजचा स्वतःचा फोटो दुकानात लावणे",
-        "hi": "सब्ज़ी की आज की अपनी फ़ोटो दुकान में लगाना"
+        "en": "Put your own photo of a vegetable or a dish in the shop",
+        "mr": "भाजीचा किंवा पदार्थाचा स्वतःचा फोटो दुकानात लावणे",
+        "hi": "सब्ज़ी या पकवान की अपनी फ़ोटो दुकान में लगाना"
       },
-      "text": "The owner opens 'Catalog' and then 'Photos'; staff open a vegetable with the pencil in 'Catalog'. On the card of the vegetable tap 'Camera' to take a photo now, or 'Gallery' to choose one from the phone; on a PC there is one button, 'New photo'. Move the photo until the vegetable fills the square and tap 'Use this photo'. Customers see it at once, with the sign 'Today's photo' on the first day. A new photo takes the place of the old one, so you can take one every day. 'Remove own photo' brings back the photo from before.",
-      "words": "own photo picture camera gallery upload daily new image vegetable change फोटो कॅमेरा गॅलरी भाजी नवीन रोज बदला लावा फ़ोटो कैमरा गैलरी सब्ज़ी नई रोज़ लगाएँ",
+      "text": "All photos stay as they are until you change one. The owner opens 'Catalog' and then 'Photos', and chooses 'Vegetables' or 'Dishes'; staff open a vegetable with the pencil in 'Catalog', and only the owner changes photos of dishes. On the card tap 'Camera' to take a photo now, or 'Gallery' to choose one from the phone; on a PC there is one button, 'New photo'. Move the photo until the vegetable or dish fills the square and tap 'Use this photo'. Customers see it at once; a vegetable has the sign 'Today's photo' on the first day. A new photo takes the place of the old one, so you can take one every day. 'Remove own photo' brings back the photo from before.",
+      "words": "own photo picture camera gallery upload daily new image vegetable dish recipe change पदार्थ पकवान फोटो कॅमेरा गॅलरी भाजी नवीन रोज बदला लावा फ़ोटो कैमरा गैलरी सब्ज़ी नई रोज़ लगाएँ",
       "buttons": [
         {
           "key": "nav.catalog",

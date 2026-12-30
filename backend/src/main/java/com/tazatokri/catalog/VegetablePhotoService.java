@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.ResourceNotFoundException;
+import com.tazatokri.common.SmallJpeg;
 
 /** The shop's own photos of vegetables. A new photo takes the place of the old one and is in the shop at once. */
 @Service
@@ -37,14 +37,7 @@ public class VegetablePhotoService {
 
 	@Transactional
 	public VegetableResponse save(Long id, MultipartFile file) throws IOException {
-		if (file.getSize() > MAX_BYTES) {
-			throw new BadRequestException("This photo is too big. Please choose it again.");
-		}
-		byte[] image = file.getBytes();
-		boolean jpeg = image.length > 3 && image[0] == (byte) 0xFF && image[1] == (byte) 0xD8 && image[2] == (byte) 0xFF;
-		if (!jpeg) {
-			throw new BadRequestException("The app cannot show this photo. Please choose another one.");
-		}
+		byte[] image = SmallJpeg.read(file, MAX_BYTES);
 		Vegetable v = load(id);
 		VegetablePhoto photo = photos.findById(id).orElse(null);
 		if (photo == null) {

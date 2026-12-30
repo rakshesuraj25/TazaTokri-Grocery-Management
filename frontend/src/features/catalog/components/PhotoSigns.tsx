@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Camera, Leaf, TrendingDown } from 'lucide-react'
+import { isPhotoOfToday } from '@/lib/ownPhoto'
 import { cn } from '@/lib/utils'
 import { cheaperPercent, isCheaperNow } from '../shopHelpers'
 import type { PublicVegetable } from '../types'
-import { isPhotoOfToday } from '../vegetableImages'
 
 const SIGN = 'flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-xs'
 

@@ -664,10 +664,9 @@
       "vegSaved": "Vegetable saved",
       "activeToggle": "Active",
       "availableToggle": "Available today",
-      "imagesTitle": "Vegetable photos",
+      "imagesTitle": "Photos in the shop",
       "photoStatusPhoto": "Photo",
       "photoStatusIllustration": "No photo yet",
-      "imagesSearchPlaceholder": "Search vegetable...",
       "filterNoPrice": "No price",
       "setPriceBtn": "Set price",
       "updatePriceBtn": "Update price",
@@ -693,7 +692,7 @@
       "colPrice": "Price",
       "categoryInUse": "In use",
       "categoryNotInUse": "Not in use",
-      "imagesHint": "Take a photo of what is in the shop today. Customers see it at once. You can take a new one every day.",
+      "imagesHint": "All photos stay as they are. When you want to change one, take a new photo or choose one from the gallery. Customers see it at once.",
       "imageUrlHint": "Leave empty to use our standard photo of this vegetable.",
       "aboutVeg": "Name and photo",
       "sellingUnitsHint": "The sizes customers can pick. Example: 250g is 0.25 kg, 500g is 0.5 kg.",
@@ -716,7 +715,11 @@
         "removeFor": "Remove own photo of {{name}}",
         "removeHint": "Your own photo goes away and the photo from before shows again.",
         "removed": "The photo from before shows again",
-        "new": "New photo"
+        "new": "New photo",
+        "vegetables": "Vegetables",
+        "dishes": "Dishes",
+        "search": "Search by name...",
+        "fitDishHint": "Move the photo until the dish fills the square."
       }
     },
     "purchase": {

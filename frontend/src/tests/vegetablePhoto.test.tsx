@@ -9,13 +9,10 @@ import { PhotoSigns } from '@/features/catalog/components/PhotoSigns'
 import CatalogImagesPage from '@/features/catalog/pages/CatalogImagesPage'
 import VegetableFormPage from '@/features/catalog/pages/VegetableFormPage'
 import type { PublicVegetable, VegetableResponse } from '@/features/catalog/types'
-import {
-  isPhotoOfToday,
-  ownPhotoTakenAt,
-  resolveVegetableImage,
-} from '@/features/catalog/vegetableImages'
+import { resolveVegetableImage } from '@/features/catalog/vegetableImages'
 import i18n from '@/i18n'
 import * as crop from '@/lib/cropPhoto'
+import { isPhotoOfToday, ownPhotoTakenAt } from '@/lib/ownPhoto'
 
 const DAY = 24 * 60 * 60_000
 const own = (time: number) => `/api/public/vegetables/2/photo?v=${time}`

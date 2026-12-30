@@ -39,7 +39,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | ✅ Live |
 | 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | ✅ Live |
 | 25 | Easy orders: one steady order, days, "To confirm" and sorting; better real photos of dishes, vegetables and the empty cart | ✅ Live |
-| 26 | Your own photo of the day: camera or gallery for every vegetable, in the shop at once | ✅ Waits for release |
+| 26 | Your own photos: camera or gallery for every vegetable and dish, in the shop at once | ✅ Waits for release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -606,7 +606,8 @@ refund or stock rule changed; no database change.
 
 ## Phase 26 — Your own photo of the day ✅ (waits for release)
 
-Asked for by the owner on 30 December 2026. New table `vegetable_photos` (`V35`); no price, cash or stock rule changed.
+Asked for by the owner on 30 December 2026. New tables `vegetable_photos` (`V35`) and `dish_photos`
+(`V36`); no price, cash or stock rule changed.
 
 - **Products › Photos:** "Camera" and "Gallery" on every vegetable; on a PC one button, "New photo". Move the photo until
   the vegetable fills the square, save, and customers see it at once. A new photo takes the place of the last one, so it
@@ -618,6 +619,9 @@ Asked for by the owner on 30 December 2026. New table `vegetable_photos` (`V35`)
 - The phone makes the photo small (about 80 KB) and removes the hidden place and time. It is kept in the database, because the
   server's own disk is emptied at every start. Every photo has a new address, so no phone shows an old one.
 - When an own photo does not load, our standard photo shows instead of a drawing.
+- **Dishes too:** Products › Photos has two parts, *Vegetables* and *Dishes*, with the same buttons. Only the owner changes
+  photos of dishes. An own photo shows on the card, in the window of the dish and in the recipe.
+- **All present photos stay** until the owner changes one (owner's decision, 30 December 2026).
 
 ## Small helps for customers ✅
 

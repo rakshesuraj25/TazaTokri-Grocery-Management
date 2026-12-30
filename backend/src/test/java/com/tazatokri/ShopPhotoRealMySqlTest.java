@@ -30,9 +30,10 @@ import com.tazatokri.user.Role;
 import com.tazatokri.user.User;
 import com.tazatokri.user.UserRepository;
 
-/** The shop's own photo of the day, sent and read the way a browser does it, with a real server and a real database. */
-class VegetablePhotoRealMySqlTest {
+/** The shop's own photos of vegetables and dishes, sent and read the way a browser does it, with a real server and a real database. */
+class ShopPhotoRealMySqlTest {
 
+	private static final String OWNER = "9999999999";
 	private static final String STAFF = "9000000171";
 	private static final String CUSTOMER = "9000000172";
 	private static final String RIDER = "9000000173";
@@ -153,6 +154,46 @@ class VegetablePhotoRealMySqlTest {
 		assertFalse(photos() > 0);
 	}
 
+	@Test
+	void anOwnPhotoOfADishShowsUntilTheOwnerRemovesIt() throws Exception {
+		String path = "/api/owner/dishes/pohe/photo";
+		assertFalse(dishPhotos().contains("pohe"), "until then the photo of the app shows");
+		assertEquals(404, read("/api/public/dishes/pohe/photo").statusCode());
+
+		byte[] first = jpeg(100_000, 8);
+		assertEquals(200, upload(OWNER, path, first).statusCode());
+		String address = dishPhotos().replaceAll(".*\"pohe\":\"([^\"]+)\".*", "$1");
+		assertTrue(address.matches("/api/public/dishes/pohe/photo\\?v=\\d{13}"), address);
+		assertArrayEquals(first, read(address).body());
+
+		byte[] second = jpeg(100_000, 9);
+		String answer = upload(OWNER, path, second).body();
+		assertFalse(answer.contains(address), "a new photo gets a new address");
+		assertEquals(answer, dishPhotos());
+		assertArrayEquals(second, read("/api/public/dishes/pohe/photo").body());
+
+		assertEquals(200, send(OWNER, path, "DELETE", null).statusCode());
+		assertFalse(dishPhotos().contains("pohe"));
+		assertEquals(404, send(OWNER, path, "DELETE", null).statusCode());
+	}
+
+	@Test
+	void onlyTheOwnerChangesAPhotoOfADishThatWeKnow() throws Exception {
+		String path = "/api/owner/dishes/pohe/photo";
+		assertEquals(403, upload(STAFF, path, jpeg(5_000, 10)).statusCode());
+		assertEquals(403, upload(CUSTOMER, path, jpeg(5_000, 10)).statusCode());
+		assertEquals(401, upload(null, path, jpeg(5_000, 10)).statusCode());
+		assertEquals(403, send(STAFF, path, "DELETE", null).statusCode());
+		assertEquals(404, upload(OWNER, "/api/owner/dishes/no-such-dish/photo", jpeg(5_000, 10)).statusCode());
+		assertRefused(upload(OWNER, path, new byte[0]), "Please choose another one");
+	}
+
+	private static String dishPhotos() throws Exception {
+		HttpResponse<byte[]> answer = read("/api/public/dish-photos");
+		assertEquals(200, answer.statusCode());
+		return new String(answer.body(), StandardCharsets.UTF_8);
+	}
+
 	private static void assertRefused(HttpResponse<String> answer, String message) {
 		assertEquals(400, answer.statusCode());
 		assertTrue(answer.body().contains(message), answer.body());
@@ -169,11 +210,15 @@ class VegetablePhotoRealMySqlTest {
 	}
 
 	private static HttpResponse<String> upload(String phone, byte[] photo) throws Exception {
+		return upload(phone, photoPath(), photo);
+	}
+
+	private static HttpResponse<String> upload(String phone, String path, byte[] photo) throws Exception {
 		String line = "----photo-of-a-test";
 		byte[] head = ("--" + line + "\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"vegetable.jpg\"\r\n"
 				+ "Content-Type: image/jpeg\r\n\r\n").getBytes(StandardCharsets.UTF_8);
 		byte[] tail = ("\r\n--" + line + "--\r\n").getBytes(StandardCharsets.UTF_8);
-		return HTTP.send(to(phone, photoPath()).header("Content-Type", "multipart/form-data; boundary=" + line)
+		return HTTP.send(to(phone, path).header("Content-Type", "multipart/form-data; boundary=" + line)
 				.POST(HttpRequest.BodyPublishers.concat(BodyPublishers.ofByteArray(head), BodyPublishers.ofByteArray(photo),
 						BodyPublishers.ofByteArray(tail))).build(), HttpResponse.BodyHandlers.ofString());
 	}
@@ -237,6 +282,7 @@ class VegetablePhotoRealMySqlTest {
 
 	private static void cleanUp() {
 		removeVegetable();
+		db.update("DELETE FROM dish_photos WHERE dish = 'pohe'");
 		db.update("DELETE FROM categories WHERE name = 'Photo Test'");
 		db.update("DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE phone LIKE '900000017_')");
 		db.update("DELETE FROM users WHERE phone LIKE '900000017_'");

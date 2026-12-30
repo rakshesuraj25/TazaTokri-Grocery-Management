@@ -121,9 +121,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
             // All customers share the AI's free daily limit: nobody may use it up alone.
             return new Rule("chef", 30, 300, false);
         }
-        if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/public/vegetables/") && uri.endsWith("/photo")) {
-            // One look at the shop can load a photo of every vegetable, and neighbours may share an address.
-            return new Rule("vegetable_photo", 900, 60, false);
+        if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/public/") && uri.endsWith("/photo")) {
+            // One look at the shop can load a photo of every vegetable and dish, and neighbours may share an address.
+            return new Rule("shop_photo", 900, 60, false);
         }
         if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/public/")) {
             return new Rule("public_catalog", 120, 60, false);
