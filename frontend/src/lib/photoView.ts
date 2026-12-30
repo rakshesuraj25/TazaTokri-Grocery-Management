@@ -1,8 +1,8 @@
-import type { CropBox } from '@/lib/cropPhoto'
+import type { CropBox } from './cropPhoto'
 
 export const MAX_ZOOM = 4
 
-/** What the round window shows of a photo: the middle, as shares (0 to 1) of the photo, and how close it is. */
+/** What the window shows of a photo: the middle, as shares (0 to 1) of the photo, and how close it is. */
 export interface View {
   x: number
   y: number
@@ -16,6 +16,9 @@ interface Size {
 
 /** In most photos the face is a little above the middle. */
 export const FIRST_VIEW: View = { x: 0.5, y: 0.42, zoom: 1 }
+
+/** Vegetables lie in the middle. */
+export const MIDDLE_VIEW: View = { x: 0.5, y: 0.5, zoom: 1 }
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 

@@ -15,6 +15,12 @@ const PROFILE_SIDE = 320
 /** The server keeps a profile photo only up to this size. */
 const PROFILE_BYTES = 60 * 1024
 
+/** As big as our standard photos of vegetables. */
+const VEGETABLE_SIDE = 600
+
+/** Every customer loads these photos, so they stay light. */
+const VEGETABLE_BYTES = 130 * 1024
+
 /** The other photos are kept in the shop's database too, so they stay well below the server's limit of 2 MB. */
 const PHOTO_BYTES = 500 * 1024
 
@@ -64,6 +70,12 @@ export function cropPhoto(
 export async function cutProfilePhoto(img: HTMLImageElement, box: CropBox): Promise<Blob> {
   const photo = await cropPhoto(img, box, PROFILE_SIDE)
   return photo.size <= PROFILE_BYTES ? photo : cropPhoto(img, box, PROFILE_SIDE, 0.6)
+}
+
+/** The part of a photo that shows a vegetable, as big as our standard photos. */
+export async function cutVegetablePhoto(img: HTMLImageElement, box: CropBox): Promise<Blob> {
+  const photo = await cropPhoto(img, box, VEGETABLE_SIDE, 0.82)
+  return photo.size <= VEGETABLE_BYTES ? photo : cropPhoto(img, box, VEGETABLE_SIDE, 0.65)
 }
 
 /**

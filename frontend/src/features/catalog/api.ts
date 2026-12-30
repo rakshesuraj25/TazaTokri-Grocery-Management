@@ -31,6 +31,13 @@ export const catalogApi = {
     api.post<VegetableResponse>('/api/vegetables', body),
   updateVegetable: (id: number | string, body: UpdateVegetableRequest) =>
     api.put<VegetableResponse>(`/api/vegetables/${id}`, body),
+  /** The shop's own photo; it takes the place of the last one and customers see it at once. */
+  savePhoto: (id: number, photo: Blob) => {
+    const form = new FormData()
+    form.append('photo', photo, 'vegetable.jpg')
+    return api.post<VegetableResponse>(`/api/vegetables/${id}/photo`, form)
+  },
+  removePhoto: (id: number) => api.delete<VegetableResponse>(`/api/vegetables/${id}/photo`),
   setAvailability: (id: number | string, value: boolean) =>
     api.patch<VegetableResponse>(`/api/vegetables/${id}/availability?value=${value}`),
   setActive: (id: number | string, value: boolean) =>

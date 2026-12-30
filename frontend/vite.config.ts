@@ -25,7 +25,8 @@ function contentSecurityPolicy(): Plugin {
         "script-src 'self' https://checkout.razorpay.com",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
-        "img-src 'self' data: blob: https:",
+        // The shop's own vegetable photos come from the backend, which has no https on a developer's computer.
+        `img-src 'self' data: blob: https: ${apiOrigin}`.trim(),
         `connect-src 'self' ${apiOrigin} https://api.razorpay.com https://lumberjack.razorpay.com https://fonts.googleapis.com https://fonts.gstatic.com`
           .replace(/ +/g, ' '),
         'frame-src https://api.razorpay.com https://checkout.razorpay.com',

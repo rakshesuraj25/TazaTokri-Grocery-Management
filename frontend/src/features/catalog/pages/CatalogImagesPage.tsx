@@ -11,20 +11,27 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
+import { fmtDayMonth } from '@/lib/dates'
 import { ProductsTabs } from '../components/ProductsTabs'
+import { VegetablePhotoButtons } from '../components/VegetablePhotoButtons'
 import { useVegetables } from '../hooks'
-import { EXPECTED_VEGETABLE_IMAGES, vegetableSlug } from '../vegetableImages'
+import {
+  EXPECTED_VEGETABLE_IMAGES,
+  isPhotoOfToday,
+  ownPhotoTakenAt,
+  vegetableSlug,
+} from '../vegetableImages'
 
 type PhotoStatus = 'photo' | 'illustration'
 
-/** Which vegetables have a real photo, and which still show a drawing. */
+/** New photos from the camera or the gallery, and which vegetables still show a drawing. */
 export default function CatalogImagesPage() {
   const { t } = useTranslation()
   const { name, subtitle } = useVegetableName()
   const vegetables = useVegetables()
 
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState<'all' | PhotoStatus>('all')
+  const [filter, setFilter] = useState<'all' | 'today' | PhotoStatus>('all')
   const [statusBySlug, setStatusBySlug] = useState<Record<string, PhotoStatus>>({})
 
   const handleStatusChange = useCallback((slug: string, status: PhotoStatus) => {
@@ -45,6 +52,8 @@ export default function CatalogImagesPage() {
           id: v?.id,
           names: { nameEn, nameMr: v?.nameMr ?? undefined, nameHi: v?.nameHi ?? undefined },
           imageUrl: v?.imageUrl,
+          ownFrom: ownPhotoTakenAt(v?.imageUrl),
+          today: isPhotoOfToday(v?.imageUrl),
           categoryName: v?.categoryName,
           // Pictures load only when they come into view, so until then this is what we expect to see.
           status:
@@ -58,7 +67,7 @@ export default function CatalogImagesPage() {
   const q = search.trim().toLowerCase()
   const filtered = rows.filter(
     (r) =>
-      (filter === 'all' || r.status === filter) &&
+      (filter === 'all' || (filter === 'today' ? r.today : r.status === filter)) &&
       (!q || Object.values(r.names).some((text) => text?.toLowerCase().includes(q))),
   )
 
@@ -90,6 +99,11 @@ export default function CatalogImagesPage() {
           onChange={setFilter}
           options={[
             { value: 'all', label: t('common.all'), count: rows.length },
+            {
+              value: 'today',
+              label: t('staff.catalog.photo.today'),
+              count: rows.filter((r) => r.today).length,
+            },
             { value: 'photo', label: t('staff.catalog.photoStatusPhoto'), count: photoCount },
             {
               value: 'illustration',
@@ -134,18 +148,25 @@ export default function CatalogImagesPage() {
                   )}
                 </div>
                 <div className="flex items-center justify-between gap-1">
-                  <Badge variant={item.status === 'photo' ? 'success' : 'warning'}>
+                  <Badge
+                    variant={item.status === 'photo' ? 'success' : 'warning'}
+                    className="min-w-0 whitespace-normal"
+                  >
                     {item.status === 'photo' ? (
                       <Camera className="size-3" aria-hidden />
                     ) : (
                       <ImageIcon className="size-3" aria-hidden />
                     )}
-                    {item.status === 'photo'
-                      ? t('staff.catalog.photoStatusPhoto')
-                      : t('staff.catalog.photoStatusIllustration')}
+                    {item.today
+                      ? t('staff.catalog.photo.today')
+                      : item.ownFrom
+                        ? t('staff.catalog.photo.own', { date: fmtDayMonth(item.ownFrom) })
+                        : item.status === 'photo'
+                          ? t('staff.catalog.photoStatusPhoto')
+                          : t('staff.catalog.photoStatusIllustration')}
                   </Badge>
                   {item.id && (
-                    <Button asChild variant="ghost" size="icon">
+                    <Button asChild variant="ghost" size="icon" className="shrink-0">
                       <Link
                         to={`/staff/catalog/${item.id}`}
                         aria-label={`${t('common.edit')} ${label}`}
@@ -156,6 +177,9 @@ export default function CatalogImagesPage() {
                     </Button>
                   )}
                 </div>
+                {item.id && (
+                  <VegetablePhotoButtons id={item.id} name={label} imageUrl={item.imageUrl} />
+                )}
               </Card>
             )
           })}
