@@ -69,26 +69,26 @@ Every vegetable image must be self-hosted at `public/vegetables/<slug>.jpg` (**s
 | 53 | `flat-beans` | Flat Beans (Ghevda) | photo | Wikimedia Commons (cropped) | Caduser2003 | https://commons.wikimedia.org/wiki/File:Amarakka-001.jpg | CC BY-SA 2.5 | 2026-12-26 | no |
 | 54 | `double-beans` | Double Beans | photo | Wikimedia Commons (cropped) | Jud McCranie | https://commons.wikimedia.org/wiki/File:Speckled_butterbeans.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
 | 55 | `kohlrabi` | Kohlrabi (Navalkol) | photo | Wikimedia Commons (cropped) | IgorCalzone1 | https://commons.wikimedia.org/wiki/File:Kohlrabi_IMG_20220618_162716.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
-| 56 | `broccoli` | Broccoli | photo | Wikimedia Commons (cropped) | David | https://commons.wikimedia.org/wiki/File:Basket_of_broccoli_in_Singapore_market.jpg | Public domain | 2026-12-26 | no |
+| 56 | `broccoli` | Broccoli | photo | Unsplash (cropped) | Katherine Jenswold | https://unsplash.com/photos/TL6bTnQWMbk | Unsplash | 2026-12-30 | no |
 | 57 | `red-cabbage` | Red Cabbage | photo | Wikimedia Commons (cropped) | Agência Brasília | https://commons.wikimedia.org/wiki/File:Agricultura_familiar_fornece_alimentos_a_669_escolas_da_rede_p%C3%BAblica_do_DF_(52419247374).jpg | CC BY 2.0 | 2026-12-26 | no |
-| 58 | `button-mushroom` | Button Mushroom | photo | Wikimedia Commons (cropped) | chris_73 | https://commons.wikimedia.org/wiki/File:ChampignonMushroom.jpg | CC BY-SA 3.0 | 2026-12-26 | no |
+| 58 | `button-mushroom` | Button Mushroom | photo | Unsplash (cropped) | Waldemar Brandt | https://unsplash.com/photos/Ql9oYxramg0 | Unsplash | 2026-12-30 | no |
 | 59 | `baby-corn` | Baby Corn | photo | Wikimedia Commons (cropped) | Quinn Dombrowski | https://commons.wikimedia.org/wiki/File:Baby_corn_1.jpg | CC BY-SA 2.0 | 2026-12-26 | no |
 | 60 | `zucchini` | Zucchini | photo | Wikimedia Commons (cropped) | Evan-Amos | https://commons.wikimedia.org/wiki/File:Zucchini-Whole.jpg | Public domain | 2026-12-26 | no |
 | 61 | `red-capsicum` | Red Capsicum | photo | Wikimedia Commons (cropped) | Fructibus | https://commons.wikimedia.org/wiki/File:Two_red_bell_peppers_2017_A.jpg | CC0 | 2026-12-26 | no |
 | 62 | `yellow-capsicum` | Yellow Capsicum | photo | Wikimedia Commons (cropped) | Sharunas Jurevic | https://commons.wikimedia.org/wiki/File:Yellow_Bell_Pepper_(5572058294).jpg | CC BY 2.0 | 2026-12-26 | no |
 | 63 | `bajji-chilli` | Bajji Chilli (Bhavnagri) | photo | Wikimedia Commons (cropped) | Narek75 | https://commons.wikimedia.org/wiki/File:Banana_Peppers_(Armenia).jpg | CC BY-SA 4.0 | 2026-12-26 | no |
 | 64 | `cherry-tomato` | Cherry Tomato | photo | Wikimedia Commons (cropped) | Luc Viatour | https://commons.wikimedia.org/wiki/File:Tomates_cerises_Luc_Viatour.jpg | CC BY-SA 3.0 | 2026-12-26 | no |
-| 65 | `raw-mango` | Raw Mango (Kairi) | photo | Wikimedia Commons (cropped) | Lalsing Vanya Valavi | https://commons.wikimedia.org/wiki/File:Unripe_green_mangoes_(local_wild_variety_-_Gaauti_Aam)_of_Nandurbar_district.jpg | CC0 | 2026-12-26 | no |
+| 65 | `raw-mango` | Raw Mango (Kairi) | photo | Unsplash (cropped) | Derrick Sumpter Jr | https://unsplash.com/photos/FVBq1HsVOpY | Unsplash | 2026-12-30 | no |
 | 66 | `raw-papaya` | Raw Papaya | photo | Wikimedia Commons (cropped) | Forest & Kim Starr | https://commons.wikimedia.org/wiki/File:Starr_080608-7452_Carica_papaya.jpg | CC BY 3.0 | 2026-12-26 | no |
-| 67 | `raw-jackfruit` | Raw Jackfruit (Phanas) | photo | Wikimedia Commons (cropped) | Shahnoor Habib Munmun | https://commons.wikimedia.org/wiki/File:Jackfruit_Bangladesh_(3).JPG | CC BY 3.0 | 2026-12-26 | no |
+| 67 | `raw-jackfruit` | Raw Jackfruit (Phanas) | photo | Unsplash (cropped) | Michaela Böhm (Římáková) | https://unsplash.com/photos/GttikZDR1Oc | Unsplash | 2026-12-30 | no |
 | 68 | `amla` | Amla (Avla) | photo | Wikimedia Commons (cropped) | Suyash.dwivedi | https://commons.wikimedia.org/wiki/File:Amala_in_Madhya_Pradesh_2.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
 | 69 | `green-chickpeas` | Green Chickpeas (Harbhara) | photo | Wikimedia Commons (cropped) | Eitan Ferman | https://commons.wikimedia.org/wiki/File:Chickpea_pods.jpg | Public domain | 2026-12-26 | no |
 | 70 | `pigeon-pea-pods` | Pigeon Pea Pods (Tur) | photo | Wikimedia Commons (cropped) | Filo gèn' | https://commons.wikimedia.org/wiki/File:Cajanus_cajan_Leaf,_flowers_and_fruits.png | CC BY-SA 4.0 | 2026-12-26 | no |
 | 71 | `groundnut-pods` | Groundnut Pods | photo | Wikimedia Commons (cropped) | TorbeyCharbel | https://commons.wikimedia.org/wiki/File:Peanuts_in_their_shells.jpg | CC BY 4.0 | 2026-12-26 | no |
-| 72 | `coconut` | Coconut (Naral) | photo | Wikimedia Commons (cropped) | P1898 | https://commons.wikimedia.org/wiki/File:Coconut_fruit_unhusked_2026-11-24_showing_2_faces_03.jpg | CC BY 4.0 | 2026-12-26 | no |
+| 72 | `coconut` | Coconut (Naral) | photo | Unsplash (cropped) | Louis Hansel | https://unsplash.com/photos/WUMxEBWvE64 | Unsplash | 2026-12-30 | no |
 | 73 | `banana-flower` | Banana Flower (Kelphul) | photo | Wikimedia Commons (cropped) | စာကလေး SarKaLay | https://commons.wikimedia.org/wiki/File:A_banana_flower,a_banana_blossom_or_banana_heart.jpg | CC0 | 2026-12-26 | no |
 | 74 | `colocasia-root` | Colocasia Root (Arvi) | photo | Wikimedia Commons (cropped) | စာကလေး | https://commons.wikimedia.org/wiki/File:%E1%80%95%E1%80%AD%E1%80%94%E1%80%BA%E1%80%B8%E1%80%A5.jpg | CC0 | 2026-12-26 | no |
-| 75 | `turnip` | Turnip (Shalgam) | photo | Wikimedia Commons (cropped) | thebittenword.com | https://commons.wikimedia.org/wiki/File:Turnip_2622027.jpg | CC BY 2.0 | 2026-12-26 | no |
+| 75 | `turnip` | Turnip (Shalgam) | photo | Unsplash (cropped) | Vanessa Bucceri | https://unsplash.com/photos/jzqyx7vfmpI | Unsplash | 2026-12-30 | no |
 | 76 | `fresh-turmeric` | Fresh Turmeric | photo | Wikimedia Commons (cropped) | Simon A. Eugster | https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg | CC BY-SA 3.0 | 2026-12-26 | no |
 | 77 | `sprouted-moong` | Sprouted Moong | photo | Wikimedia Commons (cropped) | Lucianne | https://commons.wikimedia.org/wiki/File:Sprouted_mung_beans.jpg | CC BY-SA 3.0 | 2026-12-28 | no |
 | 78 | `sprouted-matki` | Sprouted Matki | illustration | - | - | - | - | - | - |
@@ -120,12 +120,20 @@ To add or replace one (a photo taken at home is always the best one):
 1. Crop it to 4:3 and save it as WebP, `800x600`, with the id from `src/features/dishes/dishes.ts` as its name. Close,
    bright and warm works best. Keep the dish in the middle: the bowl shows a circle, and the card an upright cut.
 2. Name who made it, the licence and the original in `src/features/dishes/dishPhotos.ts`. The app shows it at
-   `/photo-credits`. Only free licences: CC0, CC BY, CC BY-SA or public domain.
+   `/photo-credits`. Only free licences: CC0, CC BY, CC BY-SA, public domain or the
+   Unsplash licence (free, also for a shop). On Unsplash read the title on the photo's own page before using it: the search
+   also shows meat and fish. Never a photo marked Unsplash+.
 3. Run `npm run images:small` for the phone-size copy.
 
-Still without a photo (33), because no free one was found that surely shows this dish:
-`upvas`, `bhogi`, `shepu`, `math`, `kothimbir-vadi`, `alu-bhaji`, `shevga-amti`, `kairi-dal`, `tondli-bhat`,
-`gharge`, `suran`, `chavli`, `harbhara-usal`, `ambadi`, `takatla-palak`, `tomato-saar`, `vangi-bhat`,
-`kandyachi-pat`, `mirchi-thecha`, `shev-bhaji`, `veg-kolhapuri`, `mung-usal`, `chana-chaat`, `moong-dhirde`,
-`kobi-pachadi`, `mula-koshimbir`, `khamang-kakdi`, `bhopla-soup`, `shevga-soup`, `corn-soup`, `panhe`, `lemon-
-sharbat`, `steamed-broccoli`.
+Still without a photo (27), because no free one was found that surely shows this dish:
+`upvas`, `bhogi`, `shepu`, `math`, `kothimbir-vadi`, `alu-bhaji`, `shevga-amti`, `kairi-dal`, `tondli-bhat`, `gharge`,
+`suran`, `chavli`, `harbhara-usal`, `ambadi`, `takatla-palak`, `tomato-saar`, `vangi-bhat`, `kandyachi-pat`,
+`mirchi-thecha`, `shev-bhaji`, `veg-kolhapuri`, `mung-usal`, `moong-dhirde`, `mula-koshimbir`, `khamang-kakdi`,
+`shevga-soup`, `panhe`.
+
+---
+
+## Photos on empty pages (`public/pages/<name>.webp`)
+
+The empty cart and the customer's empty order list open with a photo, `720x450`. Name the photographer in `PAGE_PHOTOS` in
+`src/features/legal/photoCredits.ts`.
