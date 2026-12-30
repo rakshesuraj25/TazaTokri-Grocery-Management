@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { toApiError } from '@/lib/api'
 import { catalogApi } from './api'
 import { seedDefaultCatalog } from './defaultCatalog'
 import type { CreateVegetableRequest, StaffCatalogItem, UpdateVegetableRequest } from './types'
@@ -21,8 +22,9 @@ export const publicVegetablesQuery = queryOptions({
   queryFn: () => catalogApi.listPublicVegetables(),
 })
 
+/** Asked again every two minutes while the shop is on the screen: new prices, stock and photos come by themselves. */
 export function usePublicVegetables(enabled = true) {
-  return useQuery({ ...publicVegetablesQuery, enabled })
+  return useQuery({ ...publicVegetablesQuery, enabled, refetchInterval: 2 * 60_000 })
 }
 
 /** Phase 5.5: trending ids. The server re-reads sales at most every 30 minutes, so 10 is plenty here. */
@@ -107,6 +109,17 @@ export function useUpdateVegetable(id: number | string) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: catalogKeys.all })
     },
+  })
+}
+
+/** Saves a new own photo of a vegetable, or takes it away (`null`). */
+export function useVegetablePhoto(id: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (photo: Blob | null) =>
+      photo ? catalogApi.savePhoto(id, photo) : catalogApi.removePhoto(id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: catalogKeys.all }),
+    onError: (err) => toast.error(toApiError(err).message),
   })
 }
 

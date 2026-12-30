@@ -64,10 +64,13 @@ export function VegetableImage({
   onStatusChange,
 }: VegetableImageProps) {
   const { name } = useVegetableName()
-  const activeUrl = resolveVegetableImage(nameEn, imageUrl)
   const slug = vegetableSlug(nameEn)
-  const [failedUrl, setFailedUrl] = useState<string | null>(null)
-  const hasError = !activeUrl || failedUrl === activeUrl
+  const [failedUrls, setFailedUrls] = useState<string[]>([])
+  // When the first photo does not load, our standard photo is still better than a drawing.
+  const activeUrl = [resolveVegetableImage(nameEn, imageUrl), resolveVegetableImage(nameEn)].find(
+    (url) => url && !failedUrls.includes(url),
+  )
+  const hasError = !activeUrl
 
   const finalAlt =
     alt ??
@@ -105,10 +108,7 @@ export function VegetableImage({
           fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
           onLoad={() => onStatusChange?.('photo')}
-          onError={() => {
-            setFailedUrl(activeUrl)
-            onStatusChange?.('illustration')
-          }}
+          onError={() => setFailedUrls((failed) => [...failed, activeUrl])}
           className="h-full w-full object-cover object-center transition-transform duration-200"
         />
       ) : (

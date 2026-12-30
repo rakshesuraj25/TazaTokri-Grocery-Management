@@ -3,7 +3,7 @@
 What is done, what is live and what is next. Update this file when a task is finished
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
-**Last updated:** 29 December 2026
+**Last updated:** 30 December 2026
 **Live:** `qa-tidb` at `be2b883` (release PR #107, 30 December 2026, 11:00). Everything up to phase 25 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V34` live (`V34` city prices and delivery hours, released 29 Dec 2026; `V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
@@ -39,6 +39,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | ✅ Live |
 | 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | ✅ Live |
 | 25 | Easy orders: one steady order, days, "To confirm" and sorting; better real photos of dishes, vegetables and the empty cart | ✅ Live |
+| 26 | Your own photo of the day: camera or gallery for every vegetable, in the shop at once | ✅ Waits for release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -602,6 +603,21 @@ refund or stock rule changed; no database change.
   real photos from Unsplash, with their photographers on `/photo-credits`. 61 of 88 dishes now have a photo. The first 36
   vegetables still show computer-made pictures; photos from the shop itself would be best.
 - No change to the server or the database.
+
+## Phase 26 — Your own photo of the day ✅ (waits for release)
+
+Asked for by the owner on 30 December 2026. New table `vegetable_photos` (`V35`); no price, cash or stock rule changed.
+
+- **Products › Photos:** "Camera" and "Gallery" on every vegetable; on a PC one button, "New photo". Move the photo until
+  the vegetable fills the square, save, and customers see it at once. A new photo takes the place of the last one, so it
+  can be done every day. The chip "Photo of today" shows which ones are done.
+- The page of a single vegetable (pencil) has the same buttons; staff use it there. "Remove own photo" brings back the photo
+  from before.
+- **In the shop** a photo taken today has the sign "Today's photo". An open shop page asks for new photos, prices and stock
+  every two minutes.
+- The phone makes the photo small (about 80 KB) and removes the hidden place and time. It is kept in the database, because the
+  server's own disk is emptied at every start. Every photo has a new address, so no phone shows an old one.
+- When an own photo does not load, our standard photo shows instead of a drawing.
 
 ## Small helps for customers ✅
 

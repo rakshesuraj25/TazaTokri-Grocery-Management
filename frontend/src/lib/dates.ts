@@ -24,6 +24,11 @@ export function todayIST(): string {
   return formatInTimeZone(new Date(), IST, 'yyyy-MM-dd')
 }
 
+/** The day of a moment in the shop's time, as YYYY-MM-DD. */
+export function toISTDay(moment: Date): string {
+  return formatInTimeZone(moment, IST, 'yyyy-MM-dd')
+}
+
 /** Add or subtract days from a YYYY-MM-DD date string and return YYYY-MM-DD. */
 export function addDaysIST(isoDate: string, days: number): string {
   const base = parseISO(isoDate)

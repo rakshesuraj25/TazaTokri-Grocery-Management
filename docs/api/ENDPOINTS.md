@@ -529,6 +529,14 @@ customer still gets only their own things; the code behind the address checks th
 | PATCH | `/api/vegetables/{id}/active` | OWNER |
 | PATCH | `/api/vegetables/{id}/availability` | OWNER, STAFF |
 
+## vegetable photo
+
+| Method | Address | Who |
+| --- | --- | --- |
+| GET | `/api/public/vegetables/{id}/photo` | everyone |
+| POST | `/api/vegetables/{id}/photo` | OWNER, STAFF |
+| DELETE | `/api/vegetables/{id}/photo` | OWNER, STAFF |
+
 ## waiting work
 
 | Method | Address | Who |
