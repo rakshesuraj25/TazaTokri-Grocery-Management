@@ -147,9 +147,10 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
   },
   {
     nameEn: 'Broccoli',
-    author: 'David',
-    licence: 'Public domain',
-    source: 'https://commons.wikimedia.org/wiki/File:Basket_of_broccoli_in_Singapore_market.jpg',
+    author: 'Katherine Jenswold',
+    licence: 'Unsplash',
+    licenceUrl: 'https://unsplash.com/license',
+    source: 'https://unsplash.com/photos/TL6bTnQWMbk',
   },
   {
     nameEn: 'Red Cabbage',
@@ -161,10 +162,10 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
   },
   {
     nameEn: 'Button Mushroom',
-    author: 'chris_73',
-    licence: 'CC BY-SA 3.0',
-    licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-    source: 'https://commons.wikimedia.org/wiki/File:ChampignonMushroom.jpg',
+    author: 'Waldemar Brandt',
+    licence: 'Unsplash',
+    licenceUrl: 'https://unsplash.com/license',
+    source: 'https://unsplash.com/photos/Ql9oYxramg0',
   },
   {
     nameEn: 'Baby Corn',
@@ -209,11 +210,10 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
   },
   {
     nameEn: 'Raw Mango (Kairi)',
-    author: 'Lalsing Vanya Valavi',
-    licence: 'CC0',
-    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
-    source:
-      'https://commons.wikimedia.org/wiki/File:Unripe_green_mangoes_(local_wild_variety_-_Gaauti_Aam)_of_Nandurbar_district.jpg',
+    author: 'Derrick Sumpter Jr',
+    licence: 'Unsplash',
+    licenceUrl: 'https://unsplash.com/license',
+    source: 'https://unsplash.com/photos/FVBq1HsVOpY',
   },
   {
     nameEn: 'Raw Papaya',
@@ -224,10 +224,10 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
   },
   {
     nameEn: 'Raw Jackfruit (Phanas)',
-    author: 'Shahnoor Habib Munmun',
-    licence: 'CC BY 3.0',
-    licenceUrl: 'https://creativecommons.org/licenses/by/3.0',
-    source: 'https://commons.wikimedia.org/wiki/File:Jackfruit_Bangladesh_(3).JPG',
+    author: 'Michaela Böhm (Římáková)',
+    licence: 'Unsplash',
+    licenceUrl: 'https://unsplash.com/license',
+    source: 'https://unsplash.com/photos/GttikZDR1Oc',
   },
   {
     nameEn: 'Amla (Avla)',
@@ -258,11 +258,10 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
   },
   {
     nameEn: 'Coconut (Naral)',
-    author: 'P1898',
-    licence: 'CC BY 4.0',
-    licenceUrl: 'https://creativecommons.org/licenses/by/4.0',
-    source:
-      'https://commons.wikimedia.org/wiki/File:Coconut_fruit_unhusked_2026-11-24_showing_2_faces_03.jpg',
+    author: 'Louis Hansel',
+    licence: 'Unsplash',
+    licenceUrl: 'https://unsplash.com/license',
+    source: 'https://unsplash.com/photos/WUMxEBWvE64',
   },
   {
     nameEn: 'Banana Flower (Kelphul)',
@@ -282,10 +281,10 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
   },
   {
     nameEn: 'Turnip (Shalgam)',
-    author: 'thebittenword.com',
-    licence: 'CC BY 2.0',
-    licenceUrl: 'https://creativecommons.org/licenses/by/2.0',
-    source: 'https://commons.wikimedia.org/wiki/File:Turnip_2622027.jpg',
+    author: 'Vanessa Bucceri',
+    licence: 'Unsplash',
+    licenceUrl: 'https://unsplash.com/license',
+    source: 'https://unsplash.com/photos/jzqyx7vfmpI',
   },
   {
     nameEn: 'Fresh Turmeric',
@@ -314,5 +313,25 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
     licence: 'CC BY-SA 3.0',
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
     source: 'https://commons.wikimedia.org/wiki/File:Organic_mixed_beans_shoots.jpg',
+  },
+]
+
+/** Photos on empty pages (public/pages). `titleKey` names the picture on the credits page. */
+export const PAGE_PHOTOS: readonly (PhotoSource & { file: string; titleKey: string })[] = [
+  {
+    file: 'empty-cart',
+    titleKey: 'legal.photoBasket',
+    author: 'Vije Vijendranath',
+    licence: 'Unsplash',
+    licenceUrl: 'https://unsplash.com/license',
+    source: 'https://unsplash.com/photos/26LFdL8exMo',
+  },
+  {
+    file: 'no-orders',
+    titleKey: 'legal.photoBag',
+    author: 'Ratul Ghosh',
+    licence: 'Unsplash',
+    licenceUrl: 'https://unsplash.com/license',
+    source: 'https://unsplash.com/photos/e5hucrUutDE',
   },
 ]

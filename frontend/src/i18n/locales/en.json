@@ -582,7 +582,22 @@
       "nothingToDo": "Everything is packed and delivered. New orders appear here by themselves.",
       "nowWith": "Order #{{id}} is with {{name}} now. It is on their phone.",
       "whoDelivers": "Who delivers it?",
-      "noRiders": "There is no rider yet. The owner adds one on the page \"Users\" with the role Delivery."
+      "noRiders": "There is no rider yet. The owner adds one on the page \"Users\" with the role Delivery.",
+      "yesterday": "Yesterday",
+      "next": {
+        "PLACED": "To confirm",
+        "CONFIRMED": "To pack",
+        "PACKED": "Packed",
+        "OUT_FOR_DELIVERY": "On the way",
+        "DELIVERED": "Delivered",
+        "CANCELLED": "Cancelled"
+      },
+      "sort": {
+        "DELIVERY": "Delivery time",
+        "OLDEST": "Oldest first",
+        "NEWEST": "Newest first"
+      },
+      "lateDay": "Late, from {{day}}"
     },
     "dashboard": {
       "missingPhotosAttention": "Missing vegetable photos — see docs/IMAGES.md & Image Review",
@@ -2494,7 +2509,9 @@
     "photoTitle": "Photo credits",
     "photoText": "Some photos of vegetables and dishes were taken by these people, who let everybody use them. Thank you! We cropped the photos and made some brighter, and some got a new background.",
     "photoOriginal": "Original",
-    "rounds": "We deliver twice a day: {{hours}}."
+    "rounds": "We deliver twice a day: {{hours}}.",
+    "photoBasket": "Basket of vegetables (empty cart)",
+    "photoBag": "Bag of vegetables (no orders yet)"
   },
   "stockCount": {
     "todayTitle": "Count these today",

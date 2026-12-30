@@ -10,7 +10,7 @@ import { VegetableImage } from '@/components/VegetableImage'
 import { VegetablePlaceholder } from '@/components/VegetablePlaceholder'
 import { DISH_PHOTOS } from '@/features/dishes/dishPhotos'
 import { DISHES } from '@/features/dishes/dishes'
-import { PHOTO_CREDITS } from '@/features/legal/photoCredits'
+import { PAGE_PHOTOS, PHOTO_CREDITS } from '@/features/legal/photoCredits'
 import {
   EXPECTED_VEGETABLE_IMAGES,
   resolveVegetableImage,
@@ -237,14 +237,15 @@ describe('Vegetable image & per-slug illustration pipeline', () => {
 
 describe('photos made by others', () => {
   const root = path.resolve(__dirname, '../..')
+  const FREE = /^(CC0|CC BY(-SA)? \d\.\d|Public domain|Unsplash)$/
 
   it('names the photographer, licence and original of every one of them, in the docs and in the app', () => {
     const docs = fs.readFileSync(path.join(root, 'docs/IMAGES.md'), 'utf8').split('\n')
-    const borrowed = docs.filter((row) => row.includes('| Wikimedia Commons'))
+    const borrowed = docs.filter((row) => /\| (Wikimedia Commons|Unsplash) /.test(row))
     expect(borrowed).toHaveLength(PHOTO_CREDITS.length)
     for (const { nameEn, author, licence, source } of PHOTO_CREDITS) {
       expect(author.trim(), nameEn).not.toBe('')
-      expect(licence, nameEn).toMatch(/^(CC0|CC BY(-SA)? \d\.\d|Public domain)$/)
+      expect(licence, nameEn).toMatch(FREE)
       const row = borrowed.find((line) => line.includes(`| ${nameEn} |`))
       expect(row, nameEn).toContain(source)
       expect(row, nameEn).toContain(`| ${licence} |`)
@@ -259,11 +260,22 @@ describe('photos made by others', () => {
     for (const [id, photo] of Object.entries(DISH_PHOTOS)) {
       expect(known, id).toContain(id)
       expect(photo!.author.trim(), id).not.toBe('')
-      expect(photo!.licence, id).toMatch(/^(CC0|CC BY(-SA)? \d\.\d|Public domain)$/)
+      expect(photo!.licence, id).toMatch(FREE)
       // What is in the public domain has no licence to read.
       if (photo!.licence !== 'Public domain')
-        expect(photo!.licenceUrl, id).toMatch(/^https:\/\/creativecommons\.org\//)
-      expect(photo!.source, id).toMatch(/^https:\/\/(commons\.wikimedia\.org|www\.flickr\.com)\//)
+        expect(photo!.licenceUrl, id).toMatch(/^https:\/\/(creativecommons\.org\/|unsplash\.com\/license$)/)
+      expect(photo!.source, id).toMatch(
+        /^https:\/\/(commons\.wikimedia\.org|www\.flickr\.com|unsplash\.com\/photos)\//,
+      )
+    }
+  })
+
+  it('names the photographer of every photo on an empty page', () => {
+    const files = fs.readdirSync(path.join(root, 'public/pages'))
+    expect(files).toEqual(PAGE_PHOTOS.map(({ file }) => `${file}.webp`).sort())
+    for (const { author, licence } of PAGE_PHOTOS) {
+      expect(author.trim()).not.toBe('')
+      expect(licence).toMatch(FREE)
     }
   })
 

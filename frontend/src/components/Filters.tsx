@@ -74,6 +74,8 @@ export interface FilterOption<T extends string> {
   count?: number
   /** Background class of a small colour dot before the label. */
   dot?: string
+  /** Something waits here: the filter stands out while it is off. */
+  isWaiting?: boolean
   testId?: string
 }
 
@@ -89,6 +91,8 @@ interface FilterProps<T extends string> {
 const CHIP =
   'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-colors pointer-coarse:min-h-11 pointer-coarse:px-3.5'
 const CHIP_ON = 'bg-primary text-primary-foreground border-primary'
+const CHIP_WAITING =
+  'border-turmeric bg-turmeric-light text-turmeric-foreground hover:border-turmeric-foreground/50'
 const CHIP_OFF = 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary'
 
 /** One-tap filters in a single line; on a narrow screen the line slides sideways. */
@@ -117,7 +121,7 @@ export function FilterChips<T extends string>({
             aria-pressed={active}
             data-testid={option.testId}
             onClick={() => onChange(option.value)}
-            className={cn(CHIP, active ? CHIP_ON : CHIP_OFF)}
+            className={cn(CHIP, active ? CHIP_ON : option.isWaiting ? CHIP_WAITING : CHIP_OFF)}
           >
             {option.dot && (
               <span

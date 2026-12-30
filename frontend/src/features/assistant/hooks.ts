@@ -59,6 +59,7 @@ export function useWriteProductHealth(month: string, lang: string) {
 
 /** Where people bill, count or type, nobody talks to them, and the tomato makes itself small. */
 const QUIET_PAGES = [
+  '/staff/orders',
   '/staff/sale',
   '/staff/quick-entry',
   '/staff/purchases/new',

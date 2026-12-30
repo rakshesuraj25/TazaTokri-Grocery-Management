@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Inbox, RefreshCw } from 'lucide-react'
@@ -7,6 +7,8 @@ import { WeaveDivider } from '@/components/WeaveDivider'
 
 export interface EmptyStateProps {
   icon?: ReactNode
+  /** Photo in place of the icon: a file name in public/pages. The icon stands there when it does not load. */
+  photo?: string
   title: string
   description?: string
   /** Custom action element OR provide actionLabel + onAction / actionTo */
@@ -22,6 +24,7 @@ export interface EmptyStateProps {
 
 export function EmptyState({
   icon,
+  photo,
   title,
   description,
   action,
@@ -31,6 +34,7 @@ export function EmptyState({
   headingLevel: Heading = 'h3',
   compact = false,
 }: EmptyStateProps) {
+  const [photoFailed, setPhotoFailed] = useState(false)
   const renderedIcon =
     icon === undefined || typeof icon === 'string' ? (
       <Inbox className="h-8 w-8" aria-hidden />
@@ -68,9 +72,22 @@ export function EmptyState({
       data-testid="empty-state"
       className="flex min-h-[240px] flex-col items-center justify-center gap-3 p-8 text-center"
     >
-      <div className="bg-secondary text-primary flex h-16 w-16 items-center justify-center rounded-full">
-        {renderedIcon}
-      </div>
+      {photo && !photoFailed ? (
+        <img
+          src={`/pages/${photo}.webp`}
+          alt=""
+          width={720}
+          height={450}
+          decoding="async"
+          onError={() => setPhotoFailed(true)}
+          className="shadow-card h-auto w-full max-w-xs rounded-2xl object-cover"
+          data-testid="empty-photo"
+        />
+      ) : (
+        <div className="bg-secondary text-primary flex h-16 w-16 items-center justify-center rounded-full">
+          {renderedIcon}
+        </div>
+      )}
       <Heading className="font-display text-lg font-semibold">{title}</Heading>
       <WeaveDivider className="max-w-[140px]" />
       {description && <p className="text-muted-foreground max-w-xs text-sm">{description}</p>}
