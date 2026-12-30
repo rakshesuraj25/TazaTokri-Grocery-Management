@@ -100,6 +100,7 @@ export function CartContents({
           <>
             <EmptyState
               icon={<ShoppingBasket className="size-8" aria-hidden />}
+              photo="empty-cart"
               title={t('shop.cartEmpty')}
               description={t('shop.cartEmptyHint')}
               action={

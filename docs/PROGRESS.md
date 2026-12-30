@@ -38,6 +38,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Live |
 | 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | ✅ Live |
 | 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | ✅ Live |
+| 25 | Easy orders: one steady order, days, "To confirm" and sorting; better real photos of dishes, vegetables and the empty cart | 🟡 In main, waits for the release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -587,6 +588,20 @@ refund or stock rule changed; no database change.
 - [x] Pressing the app's icon for long opens *My orders* or *Cart*.
 - [x] The website's files can no longer wait for each other in a circle (blank page); the build stops if they would.
 - [ ] Owner: set the Razorpay webhook ([DEPLOYMENT.md](DEPLOYMENT.md)), so that Razorpay reports payments by itself too.
+
+## Phase 25 — Easy orders and better photos 🟡 waits for the release
+
+- **Orders keep their place.** By delivery time, and first come, first served where two are equal. Confirming or packing
+  an order never moves it. Finished ones stand at the end.
+- **Find them with one tap:** a day (To do, Today, Tomorrow, Yesterday or any date) and the next step (To confirm, To pack,
+  Packed, On the way). Steps that wait for the shop are yellow. "To do" has a heading for every day, late ones in red.
+- **Sort** by delivery time, oldest first or newest first. The device remembers it; day and step stand in the address, so
+  going back keeps them.
+- The talking vegetable no longer comes on the Orders page, where its bubble covered an order.
+- **Photos:** 17 dishes (6 had none before), 6 vegetables, the empty cart and the customer's empty order list have better
+  real photos from Unsplash, with their photographers on `/photo-credits`. 61 of 88 dishes now have a photo. The first 36
+  vegetables still show computer-made pictures; photos from the shop itself would be best.
+- No change to the server or the database.
 
 ## Small helps for customers ✅
 

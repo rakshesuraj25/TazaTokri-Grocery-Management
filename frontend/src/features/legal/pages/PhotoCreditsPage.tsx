@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card'
 import { DISH_PHOTOS, dishPhotoUrl } from '@/features/dishes/dishPhotos'
 import { DISHES } from '@/features/dishes/dishes'
 import { useVegetableName } from '@/hooks/useVegetableName'
-import { PHOTO_CREDITS, type PhotoSource } from '../photoCredits'
+import { PAGE_PHOTOS, PHOTO_CREDITS, type PhotoSource } from '../photoCredits'
 
 /** Thanks the people whose photos we use, with the licence and the original, as those licences ask. */
 export default function PhotoCreditsPage() {
@@ -47,6 +47,22 @@ export default function PhotoCreditsPage() {
               )
             )
           })}
+          {PAGE_PHOTOS.map(({ file, titleKey, ...photo }) => (
+            <Credit
+              key={file}
+              name={t(titleKey)}
+              photo={photo}
+              picture={
+                <img
+                  src={`/pages/${file}.webp`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="border-border/60 size-12 shrink-0 rounded-lg border object-cover"
+                />
+              }
+            />
+          ))}
         </ul>
       </Card>
     </PageShell>

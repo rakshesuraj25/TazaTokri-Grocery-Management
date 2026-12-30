@@ -212,6 +212,7 @@ export default function CustomerOrdersPage() {
       <PageShell>
         <EmptyState
           icon={<Package className="size-8" aria-hidden />}
+          photo="no-orders"
           headingLevel="h1"
           title={t('orders.noOrders')}
           description={t('orders.noOrdersHint')}
