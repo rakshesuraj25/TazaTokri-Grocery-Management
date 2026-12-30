@@ -4,7 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 29 December 2026
-**Live:** `qa-tidb` at `9f3d2b7` (release PR #104, 30 December 2026, 00:26). Everything up to phase 24 is live.
+**Live:** `qa-tidb` at `be2b883` (release PR #107, 30 December 2026, 11:00). Everything up to phase 25 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V34` live (`V34` city prices and delivery hours, released 29 Dec 2026; `V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -38,7 +38,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 22 | Final polish: a scooter that rides, a catalog in chapters, everyday words on the money pages | ✅ Live |
 | 23 | Fair prices and delivery times: suggestions follow the city, two delivery rounds, a simpler day for owner, staff and riders | ✅ Live |
 | 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | ✅ Live |
-| 25 | Easy orders: one steady order, days, "To confirm" and sorting; better real photos of dishes, vegetables and the empty cart | 🟡 In main, waits for the release |
+| 25 | Easy orders: one steady order, days, "To confirm" and sorting; better real photos of dishes, vegetables and the empty cart | ✅ Live |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -589,7 +589,7 @@ refund or stock rule changed; no database change.
 - [x] The website's files can no longer wait for each other in a circle (blank page); the build stops if they would.
 - [ ] Owner: set the Razorpay webhook ([DEPLOYMENT.md](DEPLOYMENT.md)), so that Razorpay reports payments by itself too.
 
-## Phase 25 — Easy orders and better photos 🟡 waits for the release
+## Phase 25 — Easy orders and better photos ✅ live
 
 - **Orders keep their place.** By delivery time, and first come, first served where two are equal. Confirming or packing
   an order never moves it. Finished ones stand at the end.
@@ -620,6 +620,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #107 | `be2b883` | Phase 25: orders in one steady order, by day, next step and sorting; better real photos (#106); documents (#105); no migration |
 | #104 | `9f3d2b7` | Phase 24: paid orders reach staff and riders at once, "To do" lists, a bottom bar for every role, "Buy again" (#103); documents (#102); no migration |
 | #101 | `8a142ae` | Phase 23: suggested prices follow the city, two delivery rounds, the day step by step, Today and Tomorrow for staff (#100); documents (#98, #99); bill photos switched on; `V34` |
 | #96 | `22d090d` | Phase 22: a scooter that rides, a catalog in chapters, one text for the delivery day, everyday words on the money pages (#95); no database change |
