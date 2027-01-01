@@ -378,6 +378,67 @@ export const DISH_PHOTOS: Readonly<Partial<Record<string, PhotoSource>>> = {
     licenceUrl: 'https://unsplash.com/license',
     source: 'https://unsplash.com/photos/jSQxj-Ug0H8',
   },
+  'kothimbir-vadi': {
+    author: 'Hrishikesh',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Kothimbir_Wadi_1.jpg',
+  },
+  'tomato-saar': {
+    author: 'Miansari66',
+    licence: 'Public domain',
+    licenceUrl: 'https://commons.wikimedia.org/wiki/File:Rasam_Hot.JPG',
+    source: 'https://commons.wikimedia.org/wiki/File:Rasam_Hot.JPG',
+  },
+  'mung-usal': {
+    author: 'Darekarpmanali',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Moong_usal_misal_pav.jpg',
+  },
+  'shev-bhaji': {
+    author: 'Rahul Patil',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Shev_Bhaaji.JPG',
+  },
+  'shevga-amti': {
+    author: 'Booradleyp1',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Sambar_(drumstick).jpg',
+  },
+  'moong-dhirde': {
+    author: 'Radhikamprabhu82',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Grean_gram_dosa.jpg',
+  },
+  panhe: {
+    author: 'Rahul Patil',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Aam_Panna_(Kairi_cha_Panha).JPG',
+  },
+  'vangi-bhat': {
+    author: 'Sapanabehl',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Aubergine_rce.png',
+  },
+  'khamang-kakdi': {
+    author: 'Pamri',
+    licence: 'Public domain',
+    licenceUrl: 'https://commons.wikimedia.org/wiki/File:Cucumber_kosambri.jpg',
+    source: 'https://commons.wikimedia.org/wiki/File:Cucumber_kosambri.jpg',
+  },
+  upvas: {
+    author: 'Phadke09',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Sweet_Potato_Delicacy-_Homemade_-_Maharashtra.jpg',
+  },
 }
 
 export const dishPhotoUrl = (id: string, size: 'small' | 'big') =>

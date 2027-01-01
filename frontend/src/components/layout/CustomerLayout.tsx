@@ -1,5 +1,6 @@
 import type { MouseEventHandler, ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { OfflineStrip } from '@/components/layout/OfflineStrip'
 import { LayoutDashboard, Package, RotateCcw, ShoppingBag, Store, User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
@@ -157,6 +158,7 @@ export function CustomerLayout() {
       )}
 
       <main className="w-full flex-1 pb-6">
+        <OfflineStrip />
         <Outlet />
       </main>
       {/* The space below keeps the links above the menu, and the cart bar, at the bottom of a phone. */}

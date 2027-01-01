@@ -197,7 +197,7 @@ export default function CheckoutPage() {
           const apiErr = toApiError(err)
           if (
             apiErr.status === 400 &&
-            apiErr.message.toLowerCase().includes('online payment is not available')
+            apiErr.said?.toLowerCase().includes('online payment is not available')
           ) {
             setOnlineDisabled(true)
             setPaymentMethod('COD')

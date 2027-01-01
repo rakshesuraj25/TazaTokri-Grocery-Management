@@ -277,7 +277,7 @@ export default function CustomerOrderDetailPage() {
         const apiErr = toApiError(err)
         const unavailable =
           apiErr.status === 400 &&
-          apiErr.message.toLowerCase().includes('online payment is not available')
+          apiErr.said?.toLowerCase().includes('online payment is not available')
         if (unavailable) {
           setOnlineUnavailableFromError(true)
         }

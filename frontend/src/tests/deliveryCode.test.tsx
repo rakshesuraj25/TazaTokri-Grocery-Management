@@ -51,6 +51,6 @@ describe('Customer delivery code card', () => {
     )
     renderCard()
     await userEvent.click(screen.getByRole('button', { name: /show delivery code/i }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(/out for delivery/i)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/when the order is on the way/i)
   })
 })

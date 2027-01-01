@@ -142,6 +142,7 @@ public class PurchaseService {
 
     @Transactional
     public PurchaseResponse cancel(Long id, String reason, String actorPhone) {
+        purchases.findByIdForUpdate(id);
         Purchase p = purchases.findWithDetailsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Purchase not found: " + id));
         if (p.getStatus() == PurchaseStatus.CANCELLED) {

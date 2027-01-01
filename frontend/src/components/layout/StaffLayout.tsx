@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
+import { OfflineStrip } from '@/components/layout/OfflineStrip'
 import { useTranslation } from 'react-i18next'
 import {
   ChevronRight,
@@ -290,6 +291,7 @@ export function StaffLayout() {
 
         <main data-tone={section?.tone ?? 'leaf'} className="flex-1 pb-40 md:pb-28 print:pb-0">
           <StaffChromeContext.Provider value={{ icon: SectionIcon }}>
+            <OfflineStrip />
             <Outlet />
             <AssistantHost />
             <TalkingVegetableHost />

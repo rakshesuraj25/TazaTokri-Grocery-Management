@@ -169,6 +169,9 @@ public class OnlinePaymentService {
             return;
         }
         p.setStatus(PaymentStatus.FAILED);
+        if (o.getStatus() != OrderStatus.PENDING_PAYMENT) {
+            return;   // another payment already paid this order, or it is cancelled
+        }
         OrderPaymentStatus prevPayStatus = o.getPaymentStatus();
         o.setPaymentStatus(OrderPaymentStatus.FAILED);
         if (rzpPaymentId != null && !rzpPaymentId.isBlank() && p.getProviderPaymentId() == null) {
@@ -214,6 +217,9 @@ public class OnlinePaymentService {
             }
         } else if (o.getStatus() == OrderStatus.CANCELLED) {
             paymentService.queueRefund(o.getId(), BigDecimal.ZERO);   // paid too late: give it back
+        } else {
+            log.warn("Order {} was paid a second time; the second payment goes back", o.getId());
+            paymentService.refundSecondPayment(p);
         }
         if (orderEventsService != null) {
             orderEventsService.publishAfterCommit(o, "PAYMENT_CAPTURED");

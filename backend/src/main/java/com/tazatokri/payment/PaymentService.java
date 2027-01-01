@@ -45,12 +45,12 @@ public class PaymentService {
         }
         BigDecimal due = o.getFinalTotal().subtract(payments.netPaid(o.getId()));
 
-        if (due.signum() < 0) {
-            // prepaid and now cheaper: the refund flow arrives in step 21
-            throw new InvalidOrderStateException("A refund of Rs "
-                    + due.negate().toPlainString() + " is pending. Ask the owner");
+        if (due.signum() < 0 && !hasFailedRefund(o.getId())) {
+            queueRefund(o.getId(), o.getFinalTotal());
         }
-        if (due.signum() == 0) {
+        // Less than nothing to pay: the customer is owed a refund that did not go through yet. It stays on the owner's
+        // list; the vegetables are paid for, so the rider can hand them over.
+        if (due.signum() <= 0) {
             if (o.getPaymentStatus() != OrderPaymentStatus.SUCCESS) {
                 OrderPaymentStatus prev = o.getPaymentStatus();
                 o.setPaymentStatus(OrderPaymentStatus.SUCCESS);
@@ -137,6 +137,17 @@ public class PaymentService {
         return new SettlementResponse(deliveryUserId, sum, pending.size(), now);
     }
     
+    private boolean hasFailedRefund(Long orderId) {
+        return payments.findByOrderIdOrderByIdAsc(orderId).stream()
+                .anyMatch(p -> p.getKind() == PaymentKind.REFUND && p.getStatus() == PaymentStatus.FAILED);
+    }
+
+    /** The customer paid an order that was paid already, for example when a slow UPI payment came through after all. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void refundSecondPayment(Payment second) {
+        payments.save(waitingRefund(second.getOrderId(), second.getAmount()));
+    }
+
     /** Queue a refund for anything paid above what the customer should keep. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void queueRefund(Long orderId, BigDecimal keep) {
@@ -144,12 +155,16 @@ public class PaymentService {
         if (excess.signum() <= 0) {
             return;
         }
+        payments.save(waitingRefund(orderId, excess));
+    }
+
+    private static Payment waitingRefund(Long orderId, BigDecimal amount) {
         Payment r = new Payment();
         r.setOrderId(orderId);
         r.setKind(PaymentKind.REFUND);
         r.setMethod(PaymentMethod.RAZORPAY);
         r.setStatus(PaymentStatus.PENDING);
-        r.setAmount(excess);
-        payments.save(r);
+        r.setAmount(amount);
+        return r;
     }
 }

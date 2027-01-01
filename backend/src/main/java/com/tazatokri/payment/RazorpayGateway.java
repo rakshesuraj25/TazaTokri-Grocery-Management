@@ -90,6 +90,16 @@ public class RazorpayGateway {
         }
     }
 
+    /** What Razorpay still holds of a payment after earlier refunds. */
+    public long refundablePaise(String razorpayPaymentId) {
+        try {
+            JSONObject payment = client.payments.fetch(razorpayPaymentId).toJson();
+            return payment.getLong("amount") - payment.optLong("amount_refunded", 0);
+        } catch (RazorpayException e) {
+            throw new PaymentGatewayException("Razorpay payment lookup failed", e);
+        }
+    }
+
     public boolean verifyPaymentSignature(String razorpayOrderId, String razorpayPaymentId, String signature) {
         if (keySecret.isBlank() || signature == null) return false;
         String expected = hmac((razorpayOrderId + "|" + razorpayPaymentId).getBytes(StandardCharsets.UTF_8), keySecret);
