@@ -23,6 +23,7 @@ import {
   translatePaymentMethod,
   translatePaymentStatus,
 } from '@/lib/i18nFormatters'
+import { ApproveWithoutCode } from '@/features/delivery/components/ApproveWithoutCode'
 import { InPlaceOf } from './ReplaceItem'
 import type { OrderResponse } from '../types'
 
@@ -213,6 +214,16 @@ export function StaffOrderCard({
               ? t('delivery.reassignBtn')
               : t('staff.orders.assign')}
           </Button>
+        )}
+
+        {order.status === 'OUT_FOR_DELIVERY' && order.deliveryStatus !== 'FAILED' && (
+          <ApproveWithoutCode orderId={order.id} />
+        )}
+
+        {order.status === 'PACKED' && order.deliveryStatus === 'ASSIGNED' && (
+          <p className="text-muted-foreground order-last basis-full text-sm">
+            {t('delivery.waitingForStart')}
+          </p>
         )}
 
         <Button

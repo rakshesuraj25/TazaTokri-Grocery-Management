@@ -308,21 +308,6 @@ test.describe('TazaTokri Phase 4 End-to-End Workflows (Customer, Staff, Delivery
         }),
       })
     })
-    await page.route('**/api/delivery/orders/900/otp/issue', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          orderId: 900,
-          deliveryAttemptId: 1,
-          expiresAt: '2026-11-18T10:45:00',
-          maxAttempts: 5,
-          deliveryChannel: 'CUSTOMER_FALLBACK',
-          maskedCustomerPhone: '******6655',
-          message: '6-digit OTP generated for order #900 (******6655).',
-        }),
-      })
-    })
     await page.route('**/api/delivery/orders/900/otp/verify', async (route) => {
       const body = route.request().postDataJSON() as { otp: string }
       if (body.otp !== '654321') {
@@ -387,22 +372,14 @@ test.describe('TazaTokri Phase 4 End-to-End Workflows (Customer, Staff, Delivery
     await page.getByRole('button', { name: /^delivered$/i }).click()
     await expect(page.getByTestId('delivery-otp-section')).toBeVisible()
 
-    // The customer code section is open by default
-    const otpSection = page.getByTestId('delivery-otp-section')
-
-    // Issue OTP
-    await otpSection.getByRole('button', {
-      name: /Send 6-Digit OTP/i,
-    }).click()
+    // The sixth digit checks the code by itself
     // Enter wrong OTP and verify rejection
-    const otpInput = page.getByPlaceholder('6-digit OTP')
+    const otpInput = page.getByPlaceholder('6-digit code')
     await otpInput.fill('111111')
-    await page.getByRole('button', { name: /Verify OTP/i }).click()
     await expect(page.getByText('This code is not right. You can try 4 more times.')).toBeVisible()
 
     // Enter correct OTP and verify success
     await otpInput.fill('654321')
-    await page.getByRole('button', { name: /Verify OTP/i }).click()
     await expect(page.getByText(/Verified/i).first()).toBeVisible()
   })
 })

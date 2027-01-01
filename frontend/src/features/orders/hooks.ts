@@ -99,9 +99,30 @@ export function useCancelCustomerOrder() {
   })
 }
 
-export function useIssueDeliveryCode() {
+const deliveryCodeKey = (orderId: number | string) =>
+  [...ordersKeys.customerDetail(orderId), 'delivery-code'] as const
+
+/**
+ * The server gives the same code until it runs out, so asking again is safe. Asking every minute brings the next code,
+ * and tells when the rider has checked it or the shop has allowed the delivery without it.
+ */
+export function useDeliveryCode(orderId: number | string) {
+  return useQuery({
+    queryKey: deliveryCodeKey(orderId),
+    queryFn: () => ordersApi.deliveryCode(orderId),
+    staleTime: 0,
+    gcTime: 0,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: 'always',
+    retry: false,
+  })
+}
+
+export function useNewDeliveryCode(orderId: number | string) {
+  const qc = useQueryClient()
   return useMutation({
-    mutationFn: (orderId: number | string) => ordersApi.issueDeliveryCode(orderId),
+    mutationFn: () => ordersApi.deliveryCode(orderId, true),
+    onSuccess: (code) => qc.setQueryData(deliveryCodeKey(orderId), code),
   })
 }
 

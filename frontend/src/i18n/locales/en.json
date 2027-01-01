@@ -373,7 +373,7 @@
     "deliveryPrefix": "Delivery:",
     "tokenPrefix": "Token #{{token}}",
     "deliveryCodeTitle": "Delivery code",
-    "deliveryCodeHint": "Share this code with the rider only when your order reaches you.",
+    "deliveryCodeHint": "Read this code to the rider when your vegetables reach you. Not before.",
     "deliveryCodeShow": "Show delivery code",
     "deliveryCodeRefresh": "Get a new code",
     "deliveryCodeExpires": "Valid until {{time}}",
@@ -384,7 +384,9 @@
     "thanksPay": "Please pay below, then we start packing.",
     "running": "Your order #{{id}}",
     "runningMore": "+{{count}} more",
-    "deliveryDateAt": "Delivery on {{date}}, {{hours}}"
+    "deliveryDateAt": "Delivery on {{date}}, {{hours}}",
+    "deliveryCodeChecked": "The code is checked. Nothing more to do.",
+    "runningCode": "Tap to see your delivery code"
   },
   "addresses": {
     "title": "My Addresses",
@@ -901,7 +903,7 @@
       "FAILED": "Failed",
       "UNASSIGNED": "Unassigned"
     },
-    "otpSixDigitsRequired": "Enter the 6-digit delivery OTP shared by the customer.",
+    "otpSixDigitsRequired": "Type the 6-digit code from the customer.",
     "manualVerifiedBadge": "Approved by shop",
     "otpVerifiedBadge": "OTP Verified",
     "podUploadedBadge": "Photo Proof",
@@ -936,9 +938,8 @@
     "approveWithoutCode": "Approve without code",
     "approveReason": "Reason (at least 10 characters)",
     "approveConfirm": "Approve",
-    "approved": "Delivery approved without code",
+    "approved": "Allowed. The rider can now mark it delivered.",
     "codeTitle": "Customer delivery code",
-    "codeHelp": "Ask the customer for the code shown in their order. If they cannot give it, call the shop to approve.",
     "board": {
       "manualOverride": "Approved without code",
       "unassignedToast": "Delivery unassigned",
@@ -965,9 +966,8 @@
       "typeName": "Or type a name"
     },
     "codeChecked": "Verified",
-    "sendOtp": "Send 6-Digit OTP",
-    "otpPlaceholder": "6-digit OTP",
-    "verifyOtp": "Verify OTP",
+    "otpPlaceholder": "6-digit code",
+    "verifyOtp": "Check code",
     "unableTitle": "Unable to Deliver — #{{id}}",
     "unableToast": "Marked as unable to deliver",
     "failNoteNeeded": "Please enter a short note describing the reason.",
@@ -992,7 +992,23 @@
     "bagPhotoOf": "Photo of the bag, order #{{id}}",
     "groupByHours": "By delivery time",
     "newForYou": "New delivery for you: #{{id}}",
-    "dayPageHint": "Your cash and your finished deliveries of today."
+    "dayPageHint": "Your cash and your finished deliveries of today.",
+    "codeStepOpen": "Ask the customer to open My Orders in the app and tap this order.",
+    "codeStepType": "The code stands there in big numbers. Type it here.",
+    "codeNone": "No code? Call the shop. They can allow it without one.",
+    "callShop": "Call the shop",
+    "codeRight": "The code is right",
+    "approveTitle": "Order #{{id}}: allow without code",
+    "approveHint": "Call the customer first and make sure the bag has arrived. Your name and the reason are kept.",
+    "approveWhy": "Why is there no code?",
+    "approveReasons": {
+      "noPhone": "Customer has no phone at hand",
+      "noInternet": "Customer has no internet",
+      "family": "A family member took the bag",
+      "neighbour": "Left with neighbour or security",
+      "other": "Another reason"
+    },
+    "waitingForStart": "Waiting for the rider to tap Start Delivery. After that you can approve without code."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",

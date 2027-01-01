@@ -6,7 +6,6 @@ import type {
   DeliveryAttempt,
   DeliveryOrder,
   DeliveryPerson,
-  OtpIssueResponse,
   OtpVerifyResponse,
   StaffDeliveryBoardResponse,
 } from './types'
@@ -55,9 +54,6 @@ export const deliveryApi = {
 
   startDelivery: (orderId: number | string) =>
     api.post<DeliveryAttempt>(`/api/delivery/orders/${orderId}/start`),
-
-  issueOtp: (orderId: number | string) =>
-    api.post<OtpIssueResponse>(`/api/delivery/orders/${orderId}/otp/issue`),
 
   verifyOtp: (orderId: number | string, otp: string) =>
     api.post<OtpVerifyResponse>(`/api/delivery/orders/${orderId}/otp/verify`, { otp }),

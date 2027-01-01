@@ -67,7 +67,7 @@ export function formatOrderWhatsAppMessage({
       case 'ORDER_PACKED':
         return `${prefix} तुमची ताजा टोकरी ऑर्डर #${orderId}${billSuffix} पॅक झाली असून डिलिव्हरीसाठी तयार आहे.`
       case 'OUT_FOR_DELIVERY':
-        return `${prefix} तुमची ताजा टोकरी ऑर्डर #${orderId}${billSuffix} डिलिव्हरीसाठी निघाली आहे. ताजा टोकरी निवडल्याबद्दल धन्यवाद!`
+        return `${prefix} तुमची ताजा टोकरी ऑर्डर #${orderId}${billSuffix} डिलिव्हरीसाठी निघाली आहे. तुमचा डिलिव्हरी कोड ॲपमध्ये ‘माझे ऑर्डर’ मध्ये आहे. ताजा टोकरी निवडल्याबद्दल धन्यवाद!`
       case 'DELIVERED':
         return `${prefix} तुमची ताजा टोकरी ऑर्डर #${orderId}${billSuffix} पोहोचवण्यात आली आहे. ताजा टोकरी निवडल्याबद्दल धन्यवाद!`
       case 'CANCELLED':
@@ -85,7 +85,7 @@ export function formatOrderWhatsAppMessage({
       case 'ORDER_PACKED':
         return `${prefix} आपका ताज़ा टोकरी ऑर्डर #${orderId}${billSuffix} पैक हो चुका है और डिलीवरी के लिए तैयार है।`
       case 'OUT_FOR_DELIVERY':
-        return `${prefix} आपका ताज़ा टोकरी ऑर्डर #${orderId}${billSuffix} डिलीवरी के लिए निकल चुका है। ताज़ा टोकरी से खरीदारी के लिए धन्यवाद!`
+        return `${prefix} आपका ताज़ा टोकरी ऑर्डर #${orderId}${billSuffix} डिलीवरी के लिए निकल चुका है। आपका डिलीवरी कोड ऐप में ‘मेरे ऑर्डर’ में है। ताज़ा टोकरी से खरीदारी के लिए धन्यवाद!`
       case 'DELIVERED':
         return `${prefix} आपका ताज़ा टोकरी ऑर्डर #${orderId}${billSuffix} डिलीवर हो गया है। ताज़ा टोकरी चुनने के लिए धन्यवाद!`
       case 'CANCELLED':
@@ -103,7 +103,7 @@ export function formatOrderWhatsAppMessage({
     case 'ORDER_PACKED':
       return `${hiPrefix}Your TazaTokri order #${orderId}${billSuffix} is packed and ready for delivery.`
     case 'OUT_FOR_DELIVERY':
-      return `${hiPrefix}Your TazaTokri order #${orderId}${billSuffix} is out for delivery. Thank you for shopping with TazaTokri!`
+      return `${hiPrefix}Your TazaTokri order #${orderId}${billSuffix} is out for delivery. Your delivery code is in the app under My Orders. Thank you for shopping with TazaTokri!`
     case 'DELIVERED':
       return `${hiPrefix}Your TazaTokri order #${orderId}${billSuffix} has been delivered. Thank you for choosing TazaTokri!`
     case 'CANCELLED':

@@ -1,6 +1,13 @@
 package com.tazatokri.delivery;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -37,6 +44,7 @@ class DeliveryCodes {
 
 	/** Set only by tests, to read a new code. Codes never go into logs or answers to the shop. */
 	private BiConsumer<Long, String> testListener;
+	private byte[] key = randomKey();
 
 	DeliveryCodes(DeliveryAccess access, DeliveryAttemptRepository attempts, UserRepository users,
 			DeliveryOtpRepository otpRepo, PasswordEncoder passwordEncoder, WhatsAppCloudApiProvider whatsappProvider,
@@ -60,7 +68,16 @@ class DeliveryCodes {
 		this.testListener = listener;
 	}
 
-	DeliveryDtos.CustomerDeliveryOtpResponse issueCustomerOtp(Long orderId, String customerPhone) {
+	/** Makes the customer's codes, so that the same code can be shown again although only its hash is stored. */
+	void setKey(byte[] key) {
+		this.key = key;
+	}
+
+	/**
+	 * The code for the customer's order page. Looking again, or on a second phone, shows the same code until it runs out
+	 * or is locked: the rider may be typing it. {@code fresh} is the customer asking for another one.
+	 */
+	DeliveryDtos.CustomerDeliveryOtpResponse issueCustomerOtp(Long orderId, String customerPhone, boolean fresh) {
 		if (otpRepo == null || passwordEncoder == null) {
 			throw new BadRequestException("OTP service is not configured");
 		}
@@ -77,9 +94,13 @@ class DeliveryCodes {
 		if (a.isOtpVerified()) {
 			throw new BadRequestException("Delivery is already verified for order #" + orderId);
 		}
+		if (!fresh) {
+			var shown = sameCodeAgain(a);
+			if (shown != null) return shown;
+		}
 		invalidateActiveOtps(orderId);
-		String rawOtp = newCode();
-		LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(otpTtlMinutes);
+		LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(otpTtlMinutes).truncatedTo(ChronoUnit.SECONDS);
+		String rawOtp = customerCode(a, expiresAt);
 		save(a, rawOtp, expiresAt, "CUSTOMER_APP", customer);
 		access.recordAudit(orderId, a.getId(), "OTP_ISSUED", a.getStatus().name(), a.getStatus().name(), customer,
 				"6-digit OTP shown in customer app (expires at " + expiresAt + ")");
@@ -327,6 +348,38 @@ class DeliveryCodes {
 		if (!activeOtps.isEmpty()) {
 			otpRepo.saveAll(activeOtps);
 		}
+	}
+
+	private DeliveryDtos.CustomerDeliveryOtpResponse sameCodeAgain(DeliveryAttempt a) {
+		DeliveryOtp otp = otpRepo.findFirstByOrderIdAndStatusOrderByIdDesc(a.getOrderId(), "ACTIVE").orElse(null);
+		if (otp == null || !"CUSTOMER_APP".equals(otp.getDeliveryChannel())
+				|| !a.getId().equals(otp.getDeliveryAttemptId())
+				|| otp.getFailedAttempts() >= otp.getMaxAttempts()
+				|| otp.getExpiresAt().isBefore(LocalDateTime.now().plusMinutes(1))) {
+			return null;
+		}
+		String code = customerCode(a, otp.getExpiresAt());
+		// Another key (a restart with a new secret, or a code from before this way) gives another code.
+		if (!passwordEncoder.matches(code, otp.getOtpHash())) return null;
+		return new DeliveryDtos.CustomerDeliveryOtpResponse(a.getOrderId(), code, otp.getExpiresAt(), otp.getMaxAttempts());
+	}
+
+	private String customerCode(DeliveryAttempt a, LocalDateTime expiresAt) {
+		try {
+			Mac mac = Mac.getInstance("HmacSHA256");
+			mac.init(new SecretKeySpec(key, "HmacSHA256"));
+			String what = "delivery-code|" + a.getOrderId() + "|" + a.getId() + "|" + expiresAt.toEpochSecond(ZoneOffset.UTC);
+			long number = ByteBuffer.wrap(mac.doFinal(what.getBytes(StandardCharsets.UTF_8))).getLong();
+			return String.valueOf(100000 + Long.remainderUnsigned(number, 900000));
+		} catch (GeneralSecurityException e) {
+			throw new IllegalStateException("HmacSHA256 is missing", e);
+		}
+	}
+
+	private static byte[] randomKey() {
+		byte[] random = new byte[32];
+		SECURE_RANDOM.nextBytes(random);
+		return random;
 	}
 
 	private static String newCode() {
