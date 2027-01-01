@@ -29,6 +29,7 @@ values. With the `prod` profile the backend refuses to start if a required one i
 | `JAVA_TOOL_OPTIONS` | Extra start options for Java, set in Render. The options in `backend/Dockerfile` win, so change them there | not needed |
 | `APP_VERSION` | Application version tag | `0.4.0` |
 | `PUSH_CONTACT` | Address of the app, told to Google, Mozilla and Apple with each phone alert | The live site's address |
+| `RATE_LIMIT_CLIENT_IP_HEADER` | Header with the visitor's real address, for the login and request limits. Only name one that the service in front of the server always writes itself; empty = use `X-Forwarded-For` from trusted proxies | `CF-Connecting-IP` with `prod`, else empty |
 
 ## 3. Storage & Backups
 

@@ -94,7 +94,7 @@ export function CatalogCardsGrid({
                   {name(veg)}
                 </h3>
                 {subtitle(veg) && (
-                  <p className="text-muted-foreground line-clamp-1 text-xs break-words">
+                  <p className="text-muted-foreground line-clamp-2 text-xs break-words">
                     {subtitle(veg)}
                   </p>
                 )}

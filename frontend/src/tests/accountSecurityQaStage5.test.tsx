@@ -67,7 +67,7 @@ describe('Stage 5 Account & Security QA (Frontend)', () => {
     await user.type(screen.getByLabelText(/Confirm password/i), 'SecurePass123')
     await user.click(screen.getByRole('button', { name: /^Sign up$/i }))
 
-    expect(await screen.findByText(/Phone already registered/i)).toBeInTheDocument()
+    expect(await screen.findByText('This number already has an account.')).toBeInTheDocument()
     expect(signupCalls).toBe(1)
   })
 

@@ -3,7 +3,7 @@
 What is done, what is live and what is next. Update this file when a task is finished
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
-**Last updated:** 30 December 2026
+**Last updated:** 1 January 2027
 **Live:** `qa-tidb` at `484c77d` (release PR #111, 30 December 2026, 16:18). Everything up to phase 26 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V36` live (`V35` own photos of vegetables and `V36` own photos of dishes, released 30 Dec 2026; `V34` city prices and delivery hours, released 29 Dec 2026; `V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
@@ -40,6 +40,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | ✅ Live |
 | 25 | Easy orders: one steady order, days, "To confirm" and sorting; better real photos of dishes, vegetables and the empty cart | ✅ Live |
 | 26 | Your own photos: camera or gallery for every vegetable and dish, in the shop at once | ✅ Live |
+| 27 | End-to-end review: safer payments, cancels and login limits; server messages in three languages; clear words without internet; ten more dish photos | 🟡 In `main`, not live yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -622,6 +623,29 @@ Asked for by the owner on 30 December 2026. New tables `vegetable_photos` (`V35`
 - **Dishes too:** Products › Photos has two parts, *Vegetables* and *Dishes*, with the same buttons. Only the owner changes
   photos of dishes. An own photo shows on the card, in the window of the dish and in the recipe.
 - **All present photos stay** until the owner changes one (owner's decision, 30 December 2026).
+
+## Phase 27 — End-to-end review 🟡 in `main`, not live yet
+
+Asked for by the owner on 1 January 2027. No price, cash, refund or stock rule changed; no database change.
+
+**Server**
+
+- **An order is paid once.** When the money of an order already arrived, a second online payment for it goes back to the
+  customer, and a late "failed" message can no longer turn a paid order into an unpaid one.
+- **A refund that keeps failing no longer stops the rider** from finishing the delivery. It stays on the owner's list.
+- **Cancelling a packed order** also takes it off the rider's list.
+- **Two taps on "Cancel" of a purchase** take the stock out once.
+- **Login and request limits** count the visitor's real address ([ENVIRONMENT.md](ENVIRONMENT.md#2-database--runtime)).
+
+**Website**
+
+- **Messages of the server are in the reader's language.** About 60 stood in English for everyone, also "wrong phone or
+  password". `src/lib/serverWords.ts` knows each sentence and its text in `server.*`. A new message of the server needs a line
+  there.
+- **Without internet** a strip says so, and "Save" or "Place order" answers at once instead of waiting silently. Counter
+  sales and the rider's page keep their own offline way.
+- **Ten more dishes have a real photo** (71 of 88). For the other 17 no free photo was found that surely shows the dish; the
+  basket stands there until the owner takes one. The list is in `frontend/docs/IMAGES.md`.
 
 ## Small helps for customers ✅
 

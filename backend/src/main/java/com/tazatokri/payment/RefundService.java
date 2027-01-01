@@ -99,15 +99,21 @@ public class RefundService {
         if (r.getStatus() != PaymentStatus.PENDING) {
             return;
         }
-        Payment source = payments.findFirstByOrderIdAndMethodAndKindAndStatus(
-                        r.getOrderId(), PaymentMethod.RAZORPAY, PaymentKind.COLLECTION, PaymentStatus.SUCCESS)
-                .orElseThrow(() -> new IllegalStateException("No paid Razorpay payment for order " + r.getOrderId()));
+        List<Payment> paid = payments.findByOrderIdAndMethodAndKindAndStatusInOrderByIdAsc(r.getOrderId(),
+                PaymentMethod.RAZORPAY, PaymentKind.COLLECTION, List.of(PaymentStatus.SUCCESS));
+        if (paid.isEmpty()) {
+            throw new IllegalStateException("No paid Razorpay payment for order " + r.getOrderId());
+        }
 
         // Idempotent retry: if an earlier run reached Razorpay but its commit was lost, reuse that refund.
         String receipt = "refund-" + r.getId();
-        String refundId = gateway.findRefundIdByReceipt(source.getProviderPaymentId(), receipt)
-                .orElseGet(() -> gateway.refund(source.getProviderPaymentId(),
-                        RazorpayGateway.toPaise(r.getAmount()), receipt));
+        String refundId = paid.stream()
+                .flatMap(p -> gateway.findRefundIdByReceipt(p.getProviderPaymentId(), receipt).stream())
+                .findFirst()
+                .orElseGet(() -> {
+                    long paise = RazorpayGateway.toPaise(r.getAmount());
+                    return gateway.refund(paymentToRefund(paid, paise), paise, receipt);
+                });
         r.setLastError(null);
         r.setStatus(PaymentStatus.SUCCESS);
         r.setReference(refundId);
@@ -124,6 +130,17 @@ public class RefundService {
                 }
             });
         }
+    }
+
+    /** An order paid twice has two payments; Razorpay refuses a refund larger than what is left of the one named. */
+    private String paymentToRefund(List<Payment> paid, long paise) {
+        if (paid.size() == 1) {
+            return paid.get(0).getProviderPaymentId();
+        }
+        return paid.stream().map(Payment::getProviderPaymentId)
+                .filter(id -> gateway.refundablePaise(id) >= paise)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No single payment has enough left for this refund"));
     }
 
     /** Counts a failed attempt; after MAX_ATTEMPTS the refund is marked FAILED for the owner to resolve. */

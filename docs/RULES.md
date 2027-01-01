@@ -93,6 +93,7 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
 - Lists that can grow long never draw everything at once: `useShowMore` or `useInfiniteQuery` + `nextPageOf`,
   with `<LoadMore>` at the end.
 - Units are translated (`kg`, `जुडी`, `नग`), never raw codes like `BUNCH`.
+- A new message of the server to people also gets a line in `src/lib/serverWords.ts` and its text in all three files.
 
 ## 6. Responsive UI
 

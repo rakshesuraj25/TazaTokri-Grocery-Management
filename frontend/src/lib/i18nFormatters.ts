@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import i18n from '@/i18n'
 import { toApiError } from './api'
+import { serverWords } from './serverWords'
 import { dec, formatQty, type Decimalish } from './money'
 
 function activeIntlLocale(): 'en-IN' | 'mr-IN' | 'hi-IN' {
@@ -196,32 +197,8 @@ export function translateSupplierType(type: string | null | undefined, t: TFunct
   return key ? t(key) : type.replaceAll('_', ' ')
 }
 
-const KNOWN_BACKEND_ERRORS: [RegExp, string][] = [
-  [/^Network error$/i, 'errors.network'],
-  [/^Invalid credentials$/i, 'auth.invalidCredentials'],
-  [/^Authentication required$/i, 'errors.unauthorized'],
-  [/^You do not have permission$/i, 'errors.forbidden'],
-  [/^Access denied$/i, 'errors.forbidden'],
-  [/^Forbidden$/i, 'errors.forbidden'],
-  [/^Resource not found$/i, 'errors.notFound'],
-  [/^An unexpected server error occurred/i, 'errors.serverError'],
-  [/^Phone already registered$/i, 'errors.phoneTaken'],
-  [/^New mobile number must be different/i, 'errors.samePhone'],
-  [/^This code is wrong or too old/i, 'errors.wrongCode'],
-  [/^Current password is incorrect/i, 'errors.wrongCurrentPassword'],
-]
-
 export function translateApiErrorMessage(err: unknown, t: TFunction): string {
   const apiErr = toApiError(err)
   if (apiErr.status === 0) return t('errors.network')
-  if (apiErr.status === 401 && (!apiErr.message || apiErr.message === 'HTTP 401')) {
-    return t('errors.unauthorized')
-  }
-  if (apiErr.status === 403 && (!apiErr.message || apiErr.message === 'HTTP 403')) {
-    return t('errors.forbidden')
-  }
-  for (const [pattern, key] of KNOWN_BACKEND_ERRORS) {
-    if (pattern.test(apiErr.message)) return t(key)
-  }
-  return apiErr.message
+  return serverWords(apiErr.said ?? apiErr.message, t) ?? apiErr.message
 }

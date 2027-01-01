@@ -128,11 +128,9 @@ To add or replace one (a photo taken at home is always the best one):
    also shows meat and fish. Never a photo marked Unsplash+.
 3. Run `npm run images:small` for the phone-size copy.
 
-Still without a photo (27), because no free one was found that surely shows this dish:
-`upvas`, `bhogi`, `shepu`, `math`, `kothimbir-vadi`, `alu-bhaji`, `shevga-amti`, `kairi-dal`, `tondli-bhat`, `gharge`,
-`suran`, `chavli`, `harbhara-usal`, `ambadi`, `takatla-palak`, `tomato-saar`, `vangi-bhat`, `kandyachi-pat`,
-`mirchi-thecha`, `shev-bhaji`, `veg-kolhapuri`, `mung-usal`, `moong-dhirde`, `mula-koshimbir`, `khamang-kakdi`,
-`shevga-soup`, `panhe`.
+Still without a photo (17), because no free one was found that surely shows this dish:
+`bhogi`, `shepu`, `math`, `alu-bhaji`, `kairi-dal`, `tondli-bhat`, `gharge`, `suran`, `chavli`, `harbhara-usal`,
+`ambadi`, `takatla-palak`, `kandyachi-pat`, `mirchi-thecha`, `veg-kolhapuri`, `mula-koshimbir`, `shevga-soup`.
 
 ---
 

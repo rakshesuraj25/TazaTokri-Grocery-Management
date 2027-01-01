@@ -28,11 +28,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private final RateLimitService rateLimitService;
     private final boolean enabled;
     private final List<String> trustedProxyPrefixes;
+    private final String clientIpHeader;
 
     public RateLimitFilter(
             RateLimitService rateLimitService,
             @Value("${app.rate-limit.enabled:true}") boolean enabled,
-            @Value("${app.rate-limit.trusted-proxies:127.0.0.1,::1,0:0:0:0:0:0:0:1,172.,10.,192.168.}") String trustedProxiesCsv) {
+            @Value("${app.rate-limit.trusted-proxies:127.0.0.1,::1,0:0:0:0:0:0:0:1,172.,10.,192.168.}") String trustedProxiesCsv,
+            @Value("${app.rate-limit.client-ip-header:}") String clientIpHeader) {
+        this.clientIpHeader = clientIpHeader == null ? "" : clientIpHeader.trim();
         this.rateLimitService = rateLimitService;
         this.enabled = enabled;
         this.trustedProxyPrefixes = java.util.Arrays.stream(
@@ -143,6 +146,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     String resolveClientIp(HttpServletRequest request) {
+        // Written by the edge in front of the live server, which refuses requests that bring their own. X-Forwarded-For
+        // may start with an address the visitor made up, and a new one for every try would dodge every limit.
+        if (!clientIpHeader.isEmpty()) {
+            String fromEdge = request.getHeader(clientIpHeader);
+            if (fromEdge != null && isValidIpLiteral(fromEdge.trim())) {
+                return fromEdge.trim();
+            }
+        }
         String remoteAddr = request.getRemoteAddr();
         if (remoteAddr == null || remoteAddr.isBlank()) {
             return "unknown";
