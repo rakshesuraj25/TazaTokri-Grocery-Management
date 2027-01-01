@@ -1,5 +1,6 @@
 package com.tazatokri.delivery;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -120,6 +121,12 @@ public class DeliveryService {
 		this.codes = new DeliveryCodes(access, attempts, users, otpRepo, passwordEncoder, whatsappProvider,
 				otpTtlMinutes, otpMaxAttempts);
 		this.photos = new DeliveryPhotos(access, attempts, orders, evidenceRepo, storageProvider);
+	}
+
+	/** The customer's codes come from the same secret as the logins, mixed with their own words. */
+	@Autowired(required = false)
+	public void setCodeKey(@Value("${app.jwt.secret:}") String secret) {
+		if (secret != null && !secret.isBlank()) codes.setKey(secret.getBytes(StandardCharsets.UTF_8));
 	}
 
 	/** Tests only: reads a new code, which is never in a log or an answer. */
@@ -351,12 +358,12 @@ public class DeliveryService {
 	// ---------- Task 2: Delivery OTP Generation, Verification & Manual Override ----------
 
 	/**
-	 * Issues a fresh delivery code to the customer who owns the order, shown in their order screen.
-	 * Only a hash is stored, so each request replaces any earlier active code for the order.
+	 * The delivery code for the customer who owns the order, shown on their order page. The same code comes back until it
+	 * runs out, unless the customer asks for a {@code fresh} one.
 	 */
 	@Transactional
-	public DeliveryDtos.CustomerDeliveryOtpResponse issueCustomerOtp(Long orderId, String customerPhone) {
-		return codes.issueCustomerOtp(orderId, customerPhone);
+	public DeliveryDtos.CustomerDeliveryOtpResponse issueCustomerOtp(Long orderId, String customerPhone, boolean fresh) {
+		return codes.issueCustomerOtp(orderId, customerPhone, fresh);
 	}
 
 	@Transactional

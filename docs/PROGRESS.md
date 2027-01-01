@@ -41,6 +41,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 25 | Easy orders: one steady order, days, "To confirm" and sorting; better real photos of dishes, vegetables and the empty cart | ✅ Live |
 | 26 | Your own photos: camera or gallery for every vegetable and dish, in the shop at once | ✅ Live |
 | 27 | End-to-end review: safer payments, cancels and login limits; server messages in three languages; clear words without internet; ten more dish photos | ✅ Live |
+| 28 | Delivery code made easy: it shows by itself and stays the same, clear steps for the rider, the shop approves with one tap on a reason | 🟡 In `main`, not live yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -646,6 +647,20 @@ Asked for by the owner on 1 January 2027. No price, cash, refund or stock rule c
   sales and the rider's page keep their own offline way.
 - **Ten more dishes have a real photo** (71 of 88). For the other 17 no free photo was found that surely shows the dish; the
   basket stands there until the owner takes one. The list is in `frontend/docs/IMAGES.md`.
+
+## Phase 28 — Delivery code made easy 🟡 in `main`
+
+Riders waited for a code that was never sent: there is no paid SMS, and the customer had to find a button.
+
+- **Customer**: once the rider starts, the code stands on the order page by itself in big numbers. Opening the page again,
+  or on a second phone, shows the same code until it runs out (30 minutes); "Get a new code" makes another. The phone
+  alert, the WhatsApp text and the strip at the top of the shop say where the code is.
+- **Rider**: the "Send 6-Digit OTP" button is gone, as it sent nothing. Two steps say what to tell the customer, the
+  sixth digit checks the code, and one button calls the shop.
+- **Shop**: "Approve without code" is also on the order in the order list, with four ready reasons to tap. An order the
+  rider has not started says so.
+- The rule is the same: a delivery needs the customer's code or the shop's approval, and riders cannot approve their own.
+- Only the hash of a code is stored. The server works the customer's code out again from its secret. No migration.
 
 ## Small helps for customers ✅
 
