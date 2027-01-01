@@ -49,7 +49,7 @@ public final class OrderMessageTemplates {
             case OUT_FOR_DELIVERY ->
                 (name.isEmpty() ? "" : "Hi " + name + ", ")
                         + "Your TazaTokri order #" + orderId + billSuffix
-                        + " is out for delivery. Thank you for shopping with TazaTokri!";
+                        + " is out for delivery. Your delivery code is in the app under My Orders. Thank you for shopping with TazaTokri!";
             case DELIVERED ->
                 (name.isEmpty() ? "" : "Hi " + name + ", ")
                         + "Your TazaTokri order #" + orderId + billSuffix
@@ -80,7 +80,7 @@ public final class OrderMessageTemplates {
                         + " पॅक झाली असून डिलिव्हरीसाठी तयार आहे.";
             case OUT_FOR_DELIVERY ->
                 prefix + " तुमची ताजा टोकरी ऑर्डर #" + orderId + billSuffix
-                        + " डिलिव्हरीसाठी निघाली आहे. ताजा टोकरी निवडल्याबद्दल धन्यवाद!";
+                        + " डिलिव्हरीसाठी निघाली आहे. तुमचा डिलिव्हरी कोड ॲपमध्ये ‘माझे ऑर्डर’ मध्ये आहे. ताजा टोकरी निवडल्याबद्दल धन्यवाद!";
             case DELIVERED ->
                 prefix + " तुमची ताजा टोकरी ऑर्डर #" + orderId + billSuffix
                         + " पोहोचवण्यात आली आहे. ताजा टोकरी निवडल्याबद्दल धन्यवाद!";
@@ -109,7 +109,7 @@ public final class OrderMessageTemplates {
                         + " पैक हो चुका है और डिलीवरी के लिए तैयार है।";
             case OUT_FOR_DELIVERY ->
                 prefix + " आपका ताज़ा टोकरी ऑर्डर #" + orderId + billSuffix
-                        + " डिलीवरी के लिए निकल चुका है। ताज़ा टोकरी से खरीदारी के लिए धन्यवाद!";
+                        + " डिलीवरी के लिए निकल चुका है। आपका डिलीवरी कोड ऐप में ‘मेरे ऑर्डर’ में है। ताज़ा टोकरी से खरीदारी के लिए धन्यवाद!";
             case DELIVERED ->
                 prefix + " आपका ताज़ा टोकरी ऑर्डर #" + orderId + billSuffix
                         + " डिलीवर हो गया है। ताज़ा टोकरी चुनने के लिए धन्यवाद!";

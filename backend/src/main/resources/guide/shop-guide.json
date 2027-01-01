@@ -960,7 +960,7 @@
         "mr": "ग्राहकाकडे डिलिव्हरी कोड नाही",
         "hi": "ग्राहक के पास डिलीवरी कोड नहीं है"
       },
-      "text": "The code is on the customer's own order page in the app, so first ask them to open it. If they still cannot, the shop can allow the delivery: on the delivery board choose 'Approve without code' and write a reason of at least 10 characters. Call the customer to be sure before you do.",
+      "text": "The code is not sent by SMS. It stands by itself on the customer's order page in the app once the rider taps 'Start Delivery', so first ask them to open My Orders and tap the order. If they still cannot, the shop can allow the delivery: on the order in Orders, or on the delivery board, tap 'Approve without code' and choose the reason. Call the customer to be sure before you do. Then the rider taps 'Mark Delivered'.",
       "words": "otp code missing without code phone customer cannot कोड ओटीपी नाही मिळत कोड ओटीपी नहीं मिला",
       "buttons": [
         {

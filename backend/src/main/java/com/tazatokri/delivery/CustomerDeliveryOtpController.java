@@ -4,6 +4,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.tazatokri.delivery.DeliveryDtos.CustomerDeliveryOtpResponse;
@@ -20,7 +21,8 @@ public class CustomerDeliveryOtpController {
 	}
 
 	@PostMapping("/api/customer/orders/{orderId}/delivery-otp")
-	public CustomerDeliveryOtpResponse issue(@PathVariable Long orderId, Authentication auth) {
-		return service.issueCustomerOtp(orderId, auth.getName());
+	public CustomerDeliveryOtpResponse issue(@PathVariable Long orderId,
+			@RequestParam(defaultValue = "false") boolean fresh, Authentication auth) {
+		return service.issueCustomerOtp(orderId, auth.getName(), fresh);
 	}
 }

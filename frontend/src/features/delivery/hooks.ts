@@ -128,16 +128,6 @@ export function useStartDelivery() {
   })
 }
 
-export function useIssueDeliveryOtp() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (orderId: number | string) => deliveryApi.issueOtp(orderId),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: deliveryKeys.all })
-    },
-  })
-}
-
 export function useVerifyDeliveryOtp() {
   const qc = useQueryClient()
   return useMutation({

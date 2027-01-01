@@ -1786,13 +1786,16 @@ class TazatokriBackendApplicationTests {
                 deliveryService.deliver(900L, new CollectionRequest(PaymentMethod.CASH, new BigDecimal("230.00"), null), "9222222222"));
 
         // 3b. The order's customer can reveal a delivery code in their app; nobody else can.
-        var customerCode = deliveryService.issueCustomerOtp(900L, "9888888888");
+        var customerCode = deliveryService.issueCustomerOtp(900L, "9888888888", false);
         assertTrue(customerCode.otp().matches("^[0-9]{6}$"));
         assertEquals("CUSTOMER_APP", otpStore.get(0).getDeliveryChannel());
         assertTrue(new BCryptPasswordEncoder().matches(customerCode.otp(), otpStore.get(0).getOtpHash()),
                 "customer code must be stored only as a hash");
-        assertThrows(ResourceNotFoundException.class, () -> deliveryService.issueCustomerOtp(900L, "9777777777"));
-        assertThrows(ResourceNotFoundException.class, () -> deliveryService.issueCustomerOtp(900L, "9222222222"));
+        assertThrows(ResourceNotFoundException.class, () -> deliveryService.issueCustomerOtp(900L, "9777777777", false));
+        assertThrows(ResourceNotFoundException.class, () -> deliveryService.issueCustomerOtp(900L, "9222222222", false));
+        // Looking again shows the same code; the rider may be typing it.
+        assertEquals(customerCode, deliveryService.issueCustomerOtp(900L, "9888888888", false));
+        assertEquals(1, otpStore.size());
         // Riders cannot approve their own OTP exception: the endpoint is restricted to the shop.
         var overrideRule = com.tazatokri.delivery.DeliveryController.class
                 .getMethod("manualOtpOverride", Long.class,
@@ -1808,13 +1811,21 @@ class TazatokriBackendApplicationTests {
         assertEquals(1, otpStore.size());
         // Once the customer's code has expired, the rider can issue a new one.
         otpStore.get(0).setExpiresAt(java.time.LocalDateTime.now().minusMinutes(1));
+        // The customer's page then brings a new code by itself, and another one when asked for.
+        deliveryService.issueCustomerOtp(900L, "9888888888", false);
+        assertEquals(2, otpStore.size());
+        assertEquals("INVALIDATED", otpStore.get(0).getStatus());
+        deliveryService.issueCustomerOtp(900L, "9888888888", true);
+        assertEquals(3, otpStore.size());
+        assertEquals("INVALIDATED", otpStore.get(1).getStatus());
+        otpStore.get(2).setExpiresAt(java.time.LocalDateTime.now().minusMinutes(1));
         int base = otpStore.size();
 
         // 4. Issue OTP -> verify OTP is hashed (not plaintext) and masked in response
         var otpResp = deliveryService.issueOtp(900L, "9222222222");
         assertEquals("******8888", otpResp.maskedCustomerPhone());
         assertNotNull(capturedOtp.get());
-        assertEquals("INVALIDATED", otpStore.get(0).getStatus(), "issuing a new code replaces the customer's");
+        assertEquals("INVALIDATED", otpStore.get(base - 1).getStatus(), "issuing a new code replaces the customer's");
         assertFalse(otpStore.get(base).getOtpHash().equals(capturedOtp.get()), "OTP must be BCrypt-hashed");
 
         // 5. Wrong OTP increments failed attempts & locks after maxAttempts=3

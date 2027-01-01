@@ -6,13 +6,9 @@ import { StaffDeliveryBoardPanel } from '@/features/delivery/components/StaffDel
 import { DeliveryOrderCard } from '@/features/delivery/components/DeliveryOrderCard'
 import { DeliverOrderDialog } from '@/features/delivery/components/DeliveryModals'
 import { OperationalHealthCard } from '@/features/report/components/OperationalHealthCard'
-import {
-  captureFrontendError,
-  scrubSensitiveFrontendText,
-} from '@/lib/sentry'
+import { captureFrontendError, scrubSensitiveFrontendText } from '@/lib/sentry'
 import type { DeliveryOrder } from '@/features/delivery/types'
 
-const mockIssueOtp = vi.fn()
 const mockVerifyOtp = vi.fn()
 const mockManualOverride = vi.fn()
 const mockReturnToStore = vi.fn()
@@ -105,24 +101,6 @@ vi.mock('@/features/delivery/hooks', () => ({
     isSuccess: false,
     isError: false,
     mutate: vi.fn(),
-  }),
-  useIssueDeliveryOtp: () => ({
-    isPending: false,
-    mutate: (
-      orderId: unknown,
-      opts?: { onSuccess?: (res: unknown) => void; onError?: (err: unknown) => void },
-    ) => {
-      mockIssueOtp(orderId)
-      opts?.onSuccess?.({
-        orderId,
-        deliveryAttemptId: 10,
-        expiresAt: '2026-11-18T12:00:00',
-        maxAttempts: 5,
-        deliveryChannel: 'CUSTOMER_FALLBACK',
-        maskedCustomerPhone: '******8888',
-        message: '6-digit OTP generated for order #901 (******8888).',
-      })
-    },
   }),
   useVerifyDeliveryOtp: () => ({
     isPending: false,
@@ -264,14 +242,10 @@ describe('Phase 4 — Delivery Dispatch, OTP, Proof of Delivery, Health & Sentry
     )
 
     const otpSection = screen.getByTestId('delivery-otp-section')
-    expect(otpSection).toBeTruthy()
+    expect(otpSection.textContent).toContain('tap this order')
 
-    fireEvent.click(screen.getByRole('button', { name: /Send 6-Digit OTP/i }))
-    expect(mockIssueOtp).toHaveBeenCalledWith(901)
-
-    const otpInput = screen.getByPlaceholderText('6-digit OTP')
+    const otpInput = screen.getByPlaceholderText('6-digit code')
     fireEvent.change(otpInput, { target: { value: '654321' } })
-    fireEvent.click(screen.getByRole('button', { name: /Verify OTP/i }))
 
     await waitFor(() => {
       expect(mockVerifyOtp).toHaveBeenCalledWith({ orderId: 901, otp: '654321' })

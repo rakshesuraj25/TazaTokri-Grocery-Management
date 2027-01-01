@@ -61,10 +61,10 @@ export const ordersApi = {
       body,
     ),
 
-  /** Issues a fresh delivery code for the customer to read out to the rider. */
-  issueDeliveryCode: (orderId: number | string) =>
+  /** The code the customer reads out to the rider: the same one until it runs out, or a `fresh` one. */
+  deliveryCode: (orderId: number | string, fresh = false) =>
     api.post<{ orderId: number; otp: string; expiresAt: string; maxAttempts: number }>(
-      `/api/customer/orders/${orderId}/delivery-otp`,
+      `/api/customer/orders/${orderId}/delivery-otp${fresh ? '?fresh=true' : ''}`,
     ),
 
   /** Staff / Owner order endpoints */

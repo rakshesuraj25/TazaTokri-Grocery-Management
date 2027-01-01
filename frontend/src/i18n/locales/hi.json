@@ -322,7 +322,7 @@
     "deliveryPrefix": "डिलीवरी:",
     "tokenPrefix": "टोकन #{{token}}",
     "deliveryCodeTitle": "डिलीवरी कोड",
-    "deliveryCodeHint": "ऑर्डर आप तक पहुँचने पर ही यह कोड डिलीवरी पार्टनर को बताएं।",
+    "deliveryCodeHint": "सब्ज़ी हाथ में आने पर यह कोड राइडर को बताएँ। पहले नहीं।",
     "deliveryCodeShow": "डिलीवरी कोड दिखाएं",
     "deliveryCodeRefresh": "नया कोड लें",
     "deliveryCodeExpires": "{{time}} तक मान्य",
@@ -333,7 +333,9 @@
     "thanksPay": "नीचे भुगतान करें, फिर हम पैकिंग शुरू करेंगे.",
     "running": "आपका ऑर्डर #{{id}}",
     "runningMore": "+{{count}} और",
-    "deliveryDateAt": "{{date}} को {{hours}} डिलीवरी"
+    "deliveryDateAt": "{{date}} को {{hours}} डिलीवरी",
+    "deliveryCodeChecked": "कोड जाँच लिया गया। अब कुछ नहीं करना है।",
+    "runningCode": "डिलीवरी कोड देखने के लिए टैप करें"
   },
   "errors": {
     "generic": "कुछ गलत हुआ। कृपया फिर कोशिश करें।",
@@ -880,7 +882,7 @@
       "FAILED": "असफल",
       "UNASSIGNED": "नहीं सौंपा गया"
     },
-    "otpSixDigitsRequired": "ग्राहक द्वारा दिया गया 6-अंकीय डिलीवरी OTP दर्ज करें।",
+    "otpSixDigitsRequired": "ग्राहक का 6 अंकों का कोड डालें।",
     "manualVerifiedBadge": "दुकान की मंज़ूरी",
     "otpVerifiedBadge": "OTP जाँचा गया",
     "podUploadedBadge": "फोटो प्रमाण",
@@ -915,9 +917,8 @@
     "approveWithoutCode": "कोड के बिना मंज़ूरी दें",
     "approveReason": "कारण (कम से कम 10 अक्षर)",
     "approveConfirm": "मंज़ूर करें",
-    "approved": "कोड के बिना डिलीवरी मंज़ूर",
+    "approved": "मंज़ूरी दी गई। अब राइडर डिलीवरी पूरी कर सकता है।",
     "codeTitle": "ग्राहक का डिलीवरी कोड",
-    "codeHelp": "ग्राहक से उनके ऑर्डर में दिख रहा कोड पूछें। कोड न मिले तो दुकान से मंज़ूरी लें।",
     "board": {
       "manualOverride": "कोड के बिना मंज़ूर",
       "unassignedToast": "डिलीवरी हटा दी गई",
@@ -944,9 +945,8 @@
       "typeName": "या नाम लिखें"
     },
     "codeChecked": "जाँचा गया",
-    "sendOtp": "6 अंकों का OTP भेजें",
-    "otpPlaceholder": "6 अंकों का OTP",
-    "verifyOtp": "OTP जाँचें",
+    "otpPlaceholder": "6 अंकों का कोड",
+    "verifyOtp": "कोड जाँचें",
     "unableTitle": "डिलीवरी नहीं हुई — #{{id}}",
     "unableToast": "डिलीवरी नहीं हुई, दर्ज किया गया",
     "failNoteNeeded": "कारण थोड़े शब्दों में लिखें।",
@@ -971,7 +971,23 @@
     "bagPhotoOf": "थैले की फ़ोटो, ऑर्डर #{{id}}",
     "groupByHours": "डिलीवरी के समय के अनुसार",
     "newForYou": "आपके लिए नई डिलीवरी: #{{id}}",
-    "dayPageHint": "आज की नकद राशि और पूरी हुई डिलीवरी।"
+    "dayPageHint": "आज की नकद राशि और पूरी हुई डिलीवरी।",
+    "codeStepOpen": "ग्राहक से कहें कि ऐप में ‘मेरे ऑर्डर’ खोलकर इस ऑर्डर पर टैप करें।",
+    "codeStepType": "वहाँ बड़े अंकों में कोड दिखता है। उसे यहाँ डालें।",
+    "codeNone": "कोड नहीं है? दुकान को फ़ोन करें। वे बिना कोड मंज़ूरी दे सकते हैं।",
+    "callShop": "दुकान को फ़ोन करें",
+    "codeRight": "कोड सही है",
+    "approveTitle": "ऑर्डर #{{id}}: कोड के बिना मंज़ूरी",
+    "approveHint": "पहले ग्राहक को फ़ोन करके पक्का करें कि सब्ज़ी मिल गई है। आपका नाम और कारण दर्ज होता है।",
+    "approveWhy": "कोड क्यों नहीं है?",
+    "approveReasons": {
+      "noPhone": "ग्राहक के पास फ़ोन नहीं है",
+      "noInternet": "ग्राहक के पास इंटरनेट नहीं है",
+      "family": "घर के किसी सदस्य ने थैला लिया",
+      "neighbour": "पड़ोसी या सिक्योरिटी को दिया",
+      "other": "कोई और कारण"
+    },
+    "waitingForStart": "राइडर के ‘शुरू करें’ पर टैप करने का इंतज़ार है। उसके बाद कोड के बिना मंज़ूरी दे सकते हैं।"
   },
   "pricing": {
     "priceSet": "दाम तय",

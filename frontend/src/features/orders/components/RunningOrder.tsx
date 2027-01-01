@@ -40,6 +40,11 @@ export function RunningOrder({ orders }: { orders: OrderResponse[] }) {
             </span>
           )}
         </span>
+        {order.status === 'OUT_FOR_DELIVERY' && (
+          <span className="text-primary block text-sm font-semibold">
+            {t('orders.runningCode')}
+          </span>
+        )}
         <span className="flex max-w-md gap-1" aria-hidden>
           {[1, 2, 3, 4, 5].map((n) => (
             <span

@@ -78,16 +78,6 @@ export interface DeliverCollectionInput {
   deliveryNote?: string
 }
 
-export interface OtpIssueResponse {
-  orderId: number | string
-  deliveryAttemptId: number | string
-  expiresAt: string
-  maxAttempts: number
-  deliveryChannel: string
-  maskedCustomerPhone: string
-  message: string
-}
-
 export interface OtpVerifyResponse {
   verified: boolean
   verifiedAt: string

@@ -4,7 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 1 January 2027
-**Live:** `qa-tidb` at `484c77d` (release PR #111, 30 December 2026, 16:18). Everything up to phase 26 is live.
+**Live:** `qa-tidb` at `02d340c` (release PR #114, 1 January 2027, 19:38). Everything up to phase 27 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V36` live (`V35` own photos of vegetables and `V36` own photos of dishes, released 30 Dec 2026; `V34` city prices and delivery hours, released 29 Dec 2026; `V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -40,7 +40,8 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 24 | No order gets lost: payments found by the server, one to-do list for staff, a bar at the bottom for every role, "Buy again" | ✅ Live |
 | 25 | Easy orders: one steady order, days, "To confirm" and sorting; better real photos of dishes, vegetables and the empty cart | ✅ Live |
 | 26 | Your own photos: camera or gallery for every vegetable and dish, in the shop at once | ✅ Live |
-| 27 | End-to-end review: safer payments, cancels and login limits; server messages in three languages; clear words without internet; ten more dish photos | 🟡 In `main`, not live yet |
+| 27 | End-to-end review: safer payments, cancels and login limits; server messages in three languages; clear words without internet; ten more dish photos | ✅ Live |
+| 28 | Delivery code made easy: it shows by itself and stays the same, clear steps for the rider, the shop approves with one tap on a reason | 🟡 In `main`, not live yet |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -624,7 +625,7 @@ Asked for by the owner on 30 December 2026. New tables `vegetable_photos` (`V35`
   photos of dishes. An own photo shows on the card, in the window of the dish and in the recipe.
 - **All present photos stay** until the owner changes one (owner's decision, 30 December 2026).
 
-## Phase 27 — End-to-end review 🟡 in `main`, not live yet
+## Phase 27 — End-to-end review ✅ live
 
 Asked for by the owner on 1 January 2027. No price, cash, refund or stock rule changed; no database change.
 
@@ -647,6 +648,20 @@ Asked for by the owner on 1 January 2027. No price, cash, refund or stock rule c
 - **Ten more dishes have a real photo** (71 of 88). For the other 17 no free photo was found that surely shows the dish; the
   basket stands there until the owner takes one. The list is in `frontend/docs/IMAGES.md`.
 
+## Phase 28 — Delivery code made easy 🟡 in `main`
+
+Riders waited for a code that was never sent: there is no paid SMS, and the customer had to find a button.
+
+- **Customer**: once the rider starts, the code stands on the order page by itself in big numbers. Opening the page again,
+  or on a second phone, shows the same code until it runs out (30 minutes); "Get a new code" makes another. The phone
+  alert, the WhatsApp text and the strip at the top of the shop say where the code is.
+- **Rider**: the "Send 6-Digit OTP" button is gone, as it sent nothing. Two steps say what to tell the customer, the
+  sixth digit checks the code, and one button calls the shop.
+- **Shop**: "Approve without code" is also on the order in the order list, with four ready reasons to tap. An order the
+  rider has not started says so.
+- The rule is the same: a delivery needs the customer's code or the shop's approval, and riders cannot approve their own.
+- Only the hash of a code is stored. The server works the customer's code out again from its secret. No migration.
+
 ## Small helps for customers ✅
 
 Two wishes after phase 13. No price, cash, refund or stock rule changed; no database change.
@@ -664,6 +679,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #114 | `02d340c` | Phase 27: an order is paid once, safer cancels and login limits, server messages in three languages, clear words without internet, ten more dish photos (#113); documents (#112); no migration |
 | #107 | `be2b883` | Phase 25: orders in one steady order, by day, next step and sorting; better real photos (#106); documents (#105); no migration |
 | #111 | `484c77d` | Phase 26: the owner's own photos of vegetables (#109) and dishes (#110), from the camera or the gallery; documents (#108); migrations `V35`, `V36` |
 | #104 | `9f3d2b7` | Phase 24: paid orders reach staff and riders at once, "To do" lists, a bottom bar for every role, "Buy again" (#103); documents (#102); no migration |

@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Banknote, CheckCircle2, KeyRound, QrCode, ShieldCheck, UserCheck } from 'lucide-react'
+import {
+  Banknote,
+  CheckCircle2,
+  KeyRound,
+  Phone,
+  QrCode,
+  ShieldCheck,
+  UserCheck,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
@@ -10,13 +18,9 @@ import { Field } from '@/components/Field'
 import { FormMessage } from '@/components/FormMessage'
 import { dec, formatMoney, toApiMoney } from '@/lib/money'
 import { toApiError } from '@/lib/api'
-import {
-  useIssueDeliveryOtp,
-  useMarkDelivered,
-  useMarkFailed,
-  useVerifyDeliveryOtp,
-} from '../hooks'
-import type { DeliveryOrder, OtpIssueResponse } from '../types'
+import { useShopContact } from '@/features/shop-contact/hooks'
+import { useMarkDelivered, useMarkFailed, useVerifyDeliveryOtp } from '../hooks'
+import type { DeliveryOrder } from '../types'
 import { TakeBagPhoto } from './BagPhoto'
 
 interface DeliverOrderDialogProps {
@@ -41,7 +45,7 @@ const CHIP = 'h-auto min-h-9 rounded-full py-1.5 whitespace-normal pointer-coars
 export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) {
   const { t } = useTranslation()
   const markDelivered = useMarkDelivered()
-  const issueOtp = useIssueDeliveryOtp()
+  const shopPhone = useShopContact().data?.phone
   const verifyOtp = useVerifyDeliveryOtp()
 
   const [recipientName, setRecipientName] = useState('Customer')
@@ -51,7 +55,6 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
   const [dialogError, setDialogError] = useState<string | null>(null)
 
   const [otpVerifiedLocal, setOtpVerifiedLocal] = useState(false)
-  const [otpIssuedInfo, setOtpIssuedInfo] = useState<OtpIssueResponse | null>(null)
   const [otpInput, setOtpInput] = useState('')
 
   useEffect(() => {
@@ -61,27 +64,14 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
     setUpiRef('')
     setDialogError(null)
     setOtpVerifiedLocal(Boolean(order?.otpVerified))
-    setOtpIssuedInfo(null)
     setOtpInput('')
   }, [order])
 
   const isVerified = Boolean(order?.otpVerified) || otpVerifiedLocal
 
-  const handleIssueOtp = () => {
-    if (!order) return
-    setDialogError(null)
-    issueOtp.mutate(order.orderId, {
-      onSuccess: (res) => {
-        setOtpIssuedInfo(res)
-        toast.success(res.message)
-      },
-      onError: (err) => setDialogError(toApiError(err).message),
-    })
-  }
-
-  const handleVerifyOtp = () => {
-    if (!order) return
-    const cleaned = otpInput.trim()
+  const handleVerifyOtp = (typed: string) => {
+    if (!order || verifyOtp.isPending) return
+    const cleaned = typed.trim()
     if (!/^[0-9]{6}$/.test(cleaned)) {
       setDialogError(t('delivery.otpSixDigitsRequired'))
       return
@@ -90,9 +80,9 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
     verifyOtp.mutate(
       { orderId: order.orderId, otp: cleaned },
       {
-        onSuccess: (res) => {
+        onSuccess: () => {
           setOtpVerifiedLocal(true)
-          toast.success(res.message)
+          toast.success(t('delivery.codeRight'))
         },
         onError: (err) => setDialogError(toApiError(err).message),
       },
@@ -248,7 +238,10 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                 </p>
                 {!isVerified && (
                   <>
-                    <p className="text-muted-foreground text-sm">{t('delivery.codeHelp')}</p>
+                    <ol className="text-muted-foreground list-decimal space-y-1 pl-5 text-sm">
+                      <li>{t('delivery.codeStepOpen')}</li>
+                      <li>{t('delivery.codeStepType')}</li>
+                    </ol>
                     <div className="flex items-center gap-2">
                       <Input
                         aria-label={t('delivery.codeTitle')}
@@ -257,28 +250,31 @@ export function DeliverOrderDialog({ order, onClose }: DeliverOrderDialogProps) 
                         maxLength={6}
                         placeholder={t('delivery.otpPlaceholder')}
                         value={otpInput}
-                        onChange={(e) => setOtpInput(e.target.value)}
+                        onChange={(e) => {
+                          const typed = e.target.value.replace(/\D/g, '')
+                          setOtpInput(typed)
+                          // The sixth digit checks the code, so the rider has one tap less.
+                          if (typed.length === 6) handleVerifyOtp(typed)
+                        }}
                         className="money-num min-w-0 flex-1 tracking-widest placeholder:tracking-normal"
                       />
-                      <Button type="button" loading={verifyOtp.isPending} onClick={handleVerifyOtp}>
+                      <Button
+                        type="button"
+                        loading={verifyOtp.isPending}
+                        onClick={() => handleVerifyOtp(otpInput)}
+                      >
                         {t('delivery.verifyOtp')}
                       </Button>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="pointer-coarse:h-11"
-                        loading={issueOtp.isPending}
-                        onClick={handleIssueOtp}
-                      >
-                        {t('delivery.sendOtp')}
-                      </Button>
-                      {otpIssuedInfo && (
-                        <span className="text-muted-foreground text-xs">
-                          {otpIssuedInfo.maskedCustomerPhone}
-                        </span>
+                    <div className="border-border/70 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5">
+                      <p className="min-w-0 flex-1 basis-48 text-sm">{t('delivery.codeNone')}</p>
+                      {shopPhone && (
+                        <Button asChild size="sm" variant="outline" className="pointer-coarse:h-11">
+                          <a href={`tel:+91${shopPhone}`}>
+                            <Phone aria-hidden />
+                            {t('delivery.callShop')}
+                          </a>
+                        </Button>
                       )}
                     </div>
                   </>

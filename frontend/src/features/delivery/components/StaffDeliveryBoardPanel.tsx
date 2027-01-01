@@ -357,6 +357,11 @@ function BoardCard({
             ? t('delivery.board.assignedTo', { name: item.assignedDeliveryUserName })
             : t('delivery.status.UNASSIGNED')}
         </span>
+        {item.deliveryStage === 'ASSIGNED' && (
+          <p className="text-muted-foreground order-last basis-full text-sm">
+            {t('delivery.waitingForStart')}
+          </p>
+        )}
         {canUnassign && (
           <Button
             type="button"
