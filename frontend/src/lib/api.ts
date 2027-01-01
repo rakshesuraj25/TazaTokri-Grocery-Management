@@ -6,9 +6,15 @@
  * - On 401: triggers auth logout via event
  */
 
+import i18n from 'i18next'
+import { serverWords } from './serverWords'
+
 export interface ApiError {
   status: number
+  /** In the reader's language where the app has its own text for it (serverWords.ts). */
   message: string
+  /** What the server said, word for word: for code that looks for a certain answer. */
+  said?: string
   /** Set by the server when the app has its own translated text for this error. */
   code?: string
   fieldErrors?: Record<string, string>
@@ -46,8 +52,21 @@ async function parseErrorBody(res: Response): Promise<ApiError> {
     // ignore JSON parse errors
   }
 
-  return { status: res.status, message, code, fieldErrors }
+  return { status: res.status, message: inOurWords(message), said: message, code, fieldErrors }
 }
+
+function inOurWords(sentence: string): string {
+  return serverWords(sentence, (key, values) => i18n.t(key, values)) ?? sentence
+}
+
+/**
+ * A phone that changes from Wi-Fi to mobile data can wait for minutes on a dead line. The free server needs up to a
+ * minute to wake up, so reading gives up after a minute and a half. Saving has no limit here: it may still arrive.
+ */
+const READING_MS = 90_000
+
+const noConnection = () =>
+  new ApiRequestError({ status: 0, message: inOurWords('Network error') })
 
 interface RequestOptions {
   public?: boolean
@@ -74,6 +93,7 @@ async function request<T>(
     if (token) headers['Authorization'] = `Bearer ${token}`
   }
 
+  const timeoutMs = options.timeoutMs ?? (method === 'GET' ? READING_MS : undefined)
   let timer: number | undefined
   let res: Response
   try {
@@ -82,17 +102,17 @@ async function request<T>(
       headers,
       body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
     })
-    res = options.timeoutMs
+    res = timeoutMs
       ? await Promise.race([
           answer,
           new Promise<never>((_, giveUp) => {
-            timer = window.setTimeout(() => giveUp(new Error('timeout')), options.timeoutMs)
+            timer = window.setTimeout(() => giveUp(new Error('timeout')), timeoutMs)
           }),
         ])
       : await answer
   } catch {
     // Network failure / server down / CORS: status 0 lets the UI show "no connection"
-    throw new ApiRequestError({ status: 0, message: 'Network error' })
+    throw noConnection()
   } finally {
     window.clearTimeout(timer)
   }
@@ -111,7 +131,10 @@ async function request<T>(
 
   if (res.status === 204) return undefined as T
 
-  const text = await res.text()
+  // The line can also break in the middle of the answer.
+  const text = await res.text().catch(() => {
+    throw noConnection()
+  })
   return (text ? JSON.parse(text) : undefined) as T
 }
 

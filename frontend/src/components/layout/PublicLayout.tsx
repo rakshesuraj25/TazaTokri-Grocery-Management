@@ -1,4 +1,5 @@
 import { Outlet, Link } from 'react-router-dom'
+import { OfflineStrip } from '@/components/layout/OfflineStrip'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
@@ -27,6 +28,7 @@ export function PublicLayout() {
         </div>
       </header>
       <main>
+        <OfflineStrip />
         <Outlet />
       </main>
       {/* Room for the tomato, so that it never covers the last links. */}

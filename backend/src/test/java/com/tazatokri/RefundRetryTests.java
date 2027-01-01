@@ -72,6 +72,11 @@ class RefundRetryTests {
                             .filter(p -> p.getOrderId().equals(a[0]) && p.getMethod() == a[1]
                                     && p.getKind() == a[2] && p.getStatus() == a[3])
                             .findFirst();
+                    case "findByOrderIdAndMethodAndKindAndStatusInOrderByIdAsc" -> store.values().stream()
+                            .filter(p -> p.getOrderId().equals(a[0]) && p.getMethod() == a[1]
+                                    && p.getKind() == a[2] && ((java.util.Collection<?>) a[3]).contains(p.getStatus()))
+                            .sorted(java.util.Comparator.comparing(Payment::getId))
+                            .toList();
                     case "netPaid" -> store.values().stream()
                             .filter(p -> p.getStatus() == PaymentStatus.SUCCESS
                                     || (p.getKind() == PaymentKind.REFUND && p.getStatus() == PaymentStatus.PENDING))
@@ -161,5 +166,28 @@ class RefundRetryTests {
         store.put(3L, payment(3L, PaymentKind.REFUND, PaymentStatus.SUCCESS, null));
         assertThrows(BadRequestException.class, () -> service.retry(2L));
         assertEquals(PaymentStatus.FAILED, store.get(2L).getStatus());
+    }
+
+    @Test
+    void anOrderPaidTwiceIsRefundedFromThePaymentThatStillHasEnough() throws Exception {
+        Map<Long, Payment> store = storeWithPendingRefund();
+        store.put(3L, payment(3L, PaymentKind.COLLECTION, PaymentStatus.SUCCESS, "pay_second"));
+        List<String> refunded = new ArrayList<>();
+        RazorpayGateway gateway = new RazorpayGateway("", "", "") {
+            @Override public boolean isConfigured() { return true; }
+            @Override public Optional<String> findRefundIdByReceipt(String paymentId, String receipt) {
+                return Optional.empty();
+            }
+            @Override public long refundablePaise(String paymentId) {
+                return "pay_123".equals(paymentId) ? 500 : 4000;
+            }
+            @Override public String refund(String paymentId, long amountPaise, String receipt) {
+                refunded.add(paymentId + ":" + amountPaise);
+                return "rfnd_new";
+            }
+        };
+
+        assertEquals(1, new RefundService(repo(store), gateway, inlineTx()).processPending());
+        assertEquals(List.of("pay_second:4000"), refunded);
     }
 }

@@ -219,7 +219,7 @@ class SupplierPurchaseTests {
                                 }
                             }).toList();
                 }
-                case "findById" -> Optional.ofNullable(purchaseStore.get((Long) a[0]));
+                case "findById", "findByIdForUpdate" -> Optional.ofNullable(purchaseStore.get((Long) a[0]));
                 case "findFilteredIdsOrderByPurchaseDateDescIdDesc" -> {
                     Long supId = (Long) a[0];
                     LocalDate fromDate = (LocalDate) a[1];

@@ -17,6 +17,8 @@ const queryClient = new QueryClient({
       },
     },
     mutations: {
+      // Without internet "Save" says so at once. Otherwise it would wait silently, and send the tap much later.
+      networkMode: 'always',
       onError: (error) => {
         // Global mutation error logging (UI shows errors from hooks)
         console.error('[mutation error]', error)

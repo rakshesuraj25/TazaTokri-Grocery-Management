@@ -73,7 +73,7 @@ describe('LoginPage validation & server error display', () => {
     await user.click(screen.getByRole('button', { name: /log in/i }))
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('Invalid Phone or password')
+    expect(alert).toHaveTextContent('The phone number or the password is wrong.')
   })
 
   it('renders SignupPage Full name field empty with generic placeholder and no demo name', () => {

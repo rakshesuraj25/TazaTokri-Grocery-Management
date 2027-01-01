@@ -398,7 +398,7 @@ test.describe('TazaTokri Phase 4 End-to-End Workflows (Customer, Staff, Delivery
     const otpInput = page.getByPlaceholder('6-digit OTP')
     await otpInput.fill('111111')
     await page.getByRole('button', { name: /Verify OTP/i }).click()
-    await expect(page.getByText(/Incorrect delivery OTP/i)).toBeVisible()
+    await expect(page.getByText('This code is not right. You can try 4 more times.')).toBeVisible()
 
     // Enter correct OTP and verify success
     await otpInput.fill('654321')

@@ -194,7 +194,7 @@ export function StockListView({
                 <span className="text-muted-foreground -mt-1.5 -mr-2 print:hidden">{history}</span>
               </div>
               {subtitle(item) && (
-                <p className="text-muted-foreground line-clamp-1 text-xs break-words">
+                <p className="text-muted-foreground line-clamp-2 text-xs break-words">
                   {subtitle(item)}
                 </p>
               )}

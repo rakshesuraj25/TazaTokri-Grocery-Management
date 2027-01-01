@@ -239,7 +239,9 @@ function PriceCard({ item, onSetPrice, onHistory }: { item: StaffCatalogItem } &
         <div className="min-w-0 flex-1">
           <h2 className="line-clamp-2 text-base leading-snug font-semibold break-words">{label}</h2>
           {subtitle(item) && (
-            <p className="text-muted-foreground truncate text-xs">{subtitle(item)}</p>
+            <p className="text-muted-foreground line-clamp-2 text-xs break-words">
+              {subtitle(item)}
+            </p>
           )}
           <div className="mt-0.5">
             <PriceLine

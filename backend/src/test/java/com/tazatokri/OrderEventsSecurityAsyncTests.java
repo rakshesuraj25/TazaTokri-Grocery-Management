@@ -138,7 +138,7 @@ class OrderEventsSecurityAsyncTests {
 
         @Bean
         RateLimitFilter rateLimitFilter(RateLimitService rateLimitService) {
-            return new RateLimitFilter(rateLimitService, false, "127.0.0.1");
+            return new RateLimitFilter(rateLimitService, false, "127.0.0.1", "");
         }
 
         @Bean

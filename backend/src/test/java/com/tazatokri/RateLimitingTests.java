@@ -85,7 +85,7 @@ class RateLimitingTests {
     @Test
     void loginAndSignupEnforce429AndRetryAfterPerIp() throws Exception {
         MutableClock clock = new MutableClock(1_700_000_000_000L);
-        RateLimitFilter filter = new RateLimitFilter(new RateLimitService(clock), true, "127.0.0.1");
+        RateLimitFilter filter = new RateLimitFilter(new RateLimitService(clock), true, "127.0.0.1", "");
 
         // Login allows 10/min, 11th returns 429
         for (int i = 0; i < 10; i++) {
@@ -121,7 +121,7 @@ class RateLimitingTests {
     @Test
     void aiAndPaymentEndpointsKeyByAuthenticatedUserAndWebhookIsUnthrottled() throws Exception {
         MutableClock clock = new MutableClock(1_700_000_000_000L);
-        RateLimitFilter filter = new RateLimitFilter(new RateLimitService(clock), true, "127.0.0.1");
+        RateLimitFilter filter = new RateLimitFilter(new RateLimitService(clock), true, "127.0.0.1", "");
 
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken("9999999999", null,
@@ -168,7 +168,7 @@ class RateLimitingTests {
     @Test
     void spoofedAndMalformedForwardedHeadersFromUntrustedClientsAreIgnored() throws Exception {
         MutableClock clock = new MutableClock(1_700_000_000_000L);
-        RateLimitFilter filter = new RateLimitFilter(new RateLimitService(clock), true, "127.0.0.1,172.");
+        RateLimitFilter filter = new RateLimitFilter(new RateLimitService(clock), true, "127.0.0.1,172.", "");
 
         // Untrusted remote IP trying to spoof X-Forwarded-For cannot bypass 10/min login limit
         for (int i = 0; i < 10; i++) {
@@ -196,5 +196,22 @@ class RateLimitingTests {
         MockHttpServletResponse trustedRes = new MockHttpServletResponse();
         filter.doFilter(trustedReq, trustedRes, new MockFilterChain());
         assertEquals(200, trustedRes.getStatus());
+    }
+
+    @Test
+    void aMadeUpForwardedAddressDoesNotDodgeTheLoginLimitBehindTheEdge() throws Exception {
+        RateLimitFilter filter = new RateLimitFilter(new RateLimitService(new MutableClock(1_700_000_000_000L)), true,
+                "127.0.0.1", "CF-Connecting-IP");
+        int last = 0;
+        for (int i = 0; i <= 10; i++) {
+            MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/auth/login");
+            // What Spring makes of a made-up X-Forwarded-For: the visitor seems to come from there.
+            req.setRemoteAddr("203.0.113." + i);
+            req.addHeader("CF-Connecting-IP", "198.51.100.20");
+            MockHttpServletResponse res = new MockHttpServletResponse();
+            filter.doFilter(req, res, new MockFilterChain());
+            last = res.getStatus();
+        }
+        assertEquals(429, last);
     }
 }

@@ -10,7 +10,7 @@ Everyone follows them ([AGENTS.md](../AGENTS.md) points here).
 | Never push straight to `qa-tidb` | Every push to `qa-tidb` goes live in a few minutes |
 | Release only through a pull request `main` → `qa-tidb`, after its checks pass, with the owner's yes | Releases restart the backend; the counter is offline for about 5 minutes |
 | Release after the shop closes, unless the owner says otherwise | Same reason |
-| Never edit a Flyway migration that already ran (`V1` … `V34` on the live database) | TiDB refuses to start if a ran migration changes; add a new one with the next free number instead |
+| Never edit a Flyway migration that already ran (`V1` … `V36` on the live database) | TiDB refuses to start if a ran migration changes; add a new one with the next free number instead |
 | No destructive database commands (`DROP`, `TRUNCATE`, mass `DELETE`) | There is one copy of the live data; backups are a last resort |
 | Never commit secrets (`.env`, passwords, API keys, tokens) | The repository is on GitHub |
 | Never print secrets in logs, screenshots or reports | Logs are kept on Render |
@@ -93,6 +93,7 @@ Commit messages use the [Conventional Commits](https://www.conventionalcommits.o
 - Lists that can grow long never draw everything at once: `useShowMore` or `useInfiniteQuery` + `nextPageOf`,
   with `<LoadMore>` at the end.
 - Units are translated (`kg`, `जुडी`, `नग`), never raw codes like `BUNCH`.
+- A new message of the server to people also gets a line in `src/lib/serverWords.ts` and its text in all three files.
 
 ## 6. Responsive UI
 

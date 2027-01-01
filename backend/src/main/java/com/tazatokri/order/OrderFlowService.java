@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -17,6 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.tazatokri.delivery.DeliveryAttemptRepository;
+import com.tazatokri.delivery.DeliveryStatus;
+import com.tazatokri.push.PushService;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.InvalidOrderStateException;
 import com.tazatokri.common.ResourceNotFoundException;
@@ -362,7 +366,7 @@ public class OrderFlowService {
         paymentService.queueRefund(o.getId(), o.getFinalTotal());
 
         if (orderEventsService != null) {
-            orderEventsService.publishAfterCommit(o, "ORDER_CONFIRMED");
+            orderEventsService.publishAfterCommit(o, "ORDER_PACKED");
         }
         return OrderResponse.from(o, true);
     }
@@ -474,6 +478,7 @@ public class OrderFlowService {
             }
         }
 
+        takeFromRider(o);
         // Queue the refund for the cancelled order.
         paymentService.queueRefund(o.getId(), BigDecimal.ZERO);
 
@@ -486,12 +491,43 @@ public class OrderFlowService {
         }
 
         if (orderEventsService != null) {
-            orderEventsService.publishAfterCommit(o, "ORDER_CONFIRMED");
+            orderEventsService.publishAfterCommit(o, "ORDER_CANCELLED");
         }
         return OrderResponse.from(o, true);
     }
 
     // ---------- helpers ----------
+
+    private DeliveryAttemptRepository deliveries;
+    private PushService push;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setDeliveries(DeliveryAttemptRepository deliveries) {
+        this.deliveries = deliveries;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPush(PushService push) {
+        this.push = push;
+    }
+
+    /** A packed order may already be with a rider. It leaves their list, and their phone says so. */
+    private void takeFromRider(CustomerOrder o) {
+        if (deliveries == null) {
+            return;
+        }
+        deliveries.findFirstByOrderIdAndStatusIn(o.getId(),
+                EnumSet.of(DeliveryStatus.ASSIGNED, DeliveryStatus.OUT_FOR_DELIVERY)).ifPresent(a -> {
+            a.setStatus(DeliveryStatus.UNASSIGNED);
+            a.setFinishedAt(LocalDateTime.now());
+            a.setDeliveryNote("Order cancelled");
+            o.setDeliveryStatus(OrderDeliveryStatus.PENDING);
+            if (push != null) {
+                push.riderDelivery(a.getDeliveryUserId(), o.getId(), false);
+            }
+        });
+    }
+
 
     private CustomerOrder lock(Long id) {
 
