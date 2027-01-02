@@ -26,12 +26,12 @@ export function DeliveryLayout() {
   const openStops = useNewDeliveryAlert()
 
   return (
-    <div className="delivery-theme bg-background text-foreground min-h-dvh [--tabbar:calc(3.5rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]">
-      <header className="bg-card border-border sticky top-0 z-40 border-b">
+    <div className="delivery-theme bg-background text-foreground min-h-dvh [--tabbar:calc(4rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]">
+      <header className="dark on-green bg-background sticky top-0 z-40">
         <div className="mx-auto flex h-14 max-w-[120rem] items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 2xl:px-6">
           <Link to="/delivery" className="touch-target flex shrink-0 items-center">
-            <Logo size="sm" className="sm:hidden" wordmarkClassName="sr-only" />
-            <Logo size="sm" className="hidden sm:inline-flex" />
+            <Logo size="sm" className="min-[360px]:hidden" wordmarkClassName="sr-only" />
+            <Logo size="sm" className="hidden min-[360px]:inline-flex" />
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-2">

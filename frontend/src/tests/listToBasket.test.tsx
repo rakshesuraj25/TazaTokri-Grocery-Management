@@ -208,9 +208,10 @@ describe('List to cart dialog (4.4)', () => {
     expect(within(kanda).getByRole('button', { name: /Tomato/ })).toBeDisabled() // sold out
     // No near word: choose from the list instead. Only what can be bought is in it.
     const choose = within(shepu).getByRole('combobox', { name: /shepu/ })
-    expect(within(choose).queryByRole('option', { name: 'Tomato' })).toBeNull()
     fireEvent.click(within(paneer).getByRole('button', { name: 'Skip' }))
-    fireEvent.change(choose, { target: { value: '4' } })
+    fireEvent.click(choose)
+    expect(screen.queryByRole('option', { name: 'Tomato' })).toBeNull()
+    fireEvent.click(screen.getByRole('option', { name: /Coriander/ }))
     fireEvent.click(within(kanda).getByRole('button', { name: /Onion/ }))
     expect(screen.queryByTestId('list-unclear')).toBeNull()
 

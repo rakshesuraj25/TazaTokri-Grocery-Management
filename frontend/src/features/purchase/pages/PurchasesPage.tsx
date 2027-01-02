@@ -11,10 +11,10 @@ import {
   Truck,
   Wallet,
 } from 'lucide-react'
+import { DateRangePicker } from '@/components/DatePicker'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
 import { DataTable } from '@/components/DataTable'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { FilterSelect, SearchBox } from '@/components/Filters'
@@ -154,27 +154,19 @@ export default function PurchasesPage() {
               />
             }
           >
-            <Input
-              type="date"
-              aria-label={t('purchases.fromDate')}
-              title={t('purchases.fromDate')}
-              value={fromDate}
-              max={toDate || todayIST()}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="w-38 shrink-0"
-            />
-            <span className="text-muted-foreground shrink-0 text-sm">
-              {t('reports.toSeparator')}
-            </span>
-            <Input
-              type="date"
-              aria-label={t('purchases.toDate')}
-              title={t('purchases.toDate')}
-              value={toDate}
-              min={fromDate}
+            <DateRangePicker
+              label={t('calendar.chooseDays')}
+              from={fromDate}
+              to={toDate}
               max={todayIST()}
-              onChange={(e) => setToDate(e.target.value)}
-              className="w-38 shrink-0"
+              onChange={(from, to) => {
+                setFromDate(from)
+                setToDate(to)
+              }}
+              onClear={() => {
+                setFromDate('')
+                setToDate('')
+              }}
             />
             <FilterSelect<StatusFilter>
               label={t('purchases.filterStatus')}

@@ -23,7 +23,7 @@ export function ViewSwitch<T extends string>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        'border-border bg-card inline-flex shrink-0 rounded-lg border p-0.5 print:hidden',
+        'border-border bg-card inline-flex shrink-0 rounded-full border p-1 print:hidden',
         className,
       )}
     >
@@ -38,7 +38,7 @@ export function ViewSwitch<T extends string>({
           data-testid={option.testId}
           onClick={() => onChange(option.value)}
           className={cn(
-            'inline-flex size-8 items-center justify-center rounded-md transition-colors pointer-coarse:size-10',
+            'inline-flex size-8 items-center justify-center rounded-full transition-colors pointer-coarse:size-10',
             option.value === value
               ? 'bg-primary text-primary-foreground'
               : 'text-muted-foreground hover:bg-secondary hover:text-foreground',

@@ -16,10 +16,10 @@
   size-adjust: 101%;
 }
 @font-face {
-  font-family: 'Fraunces Stand-in';
-  font-weight: 500 700;
-  src: local('Georgia Bold'), local('Georgia-Bold');
-  size-adjust: 92%;
+  font-family: 'Baloo Stand-in';
+  font-weight: 500 800;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 91%;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -28,204 +28,142 @@
 @custom-variant tall (@media (min-height: 36rem));
 
 /*
- * TazaTokri design tokens (Phase B Brand Palette).
- * Names follow shadcn/ui conventions so UI primitives inherit the palette.
- * Brand accents: leaf green (#2F6B45), deep green (#1F4A30), sage (#E9F1E6),
- * cream (#FBF8F1), turmeric (#E3A21A), tomato (#C8442F), brinjal (#5B3A6B),
- * soil (#7A5A3A), charcoal (#1E2420), muted (#6B746D).
- * All foreground/background text pairs meet WCAG AA (>= 4.5:1).
+ * The colours of TazaTokri, "Fresh Market": white cards on a pale leaf green, a strong fresh green, sun yellow for what
+ * matters most now, and tomato red for what went wrong. Every page takes its colours from here.
+ * The names are those of shadcn/ui. tests/colours.test.ts checks that every text is easy to read (4.5:1).
  */
 :root {
-  --background: #faf8f2; /* cream background */
-  --foreground: #202820; /* main text */
+  --background: #f2f7f0;
+  --foreground: #12231a;
   --card: #ffffff;
-  --card-foreground: #202820;
-  --popover: #ffffff;
-  --popover-foreground: #202820;
-  --surface-subtle: #f3efe4; /* elevated neutral inset surface */
-  --primary: #245c3b; /* primary deep green */
+  --surface-subtle: #edf4ea;
+  --primary: #0a7638;
   --primary-foreground: #ffffff;
-  --deep-green: #36764d; /* secondary green */
-  --sage: #eaf2e7; /* light sage */
-  --cream: #faf8f2; /* cream canvas token */
-  --secondary: #eaf2e7; /* sage surface */
-  --secondary-foreground: #245c3b; /* deep green on sage */
-  --muted: #e9e1d4; /* warm beige */
-  --muted-foreground: #545f57; /* WCAG AA muted copy on cream & warm beige */
-  --brand-muted: #68736a; /* brand muted text token */
-  --accent: #eaf2e7;
-  --accent-foreground: #245c3b;
-  --destructive: #b23925; /* tomato accent */
+  --deep-green: #0a4f28;
+  --sage: #e1f4e5;
+  --cream: #f2f7f0;
+  --secondary: #e6f1e3;
+  --secondary-foreground: #0a4f28;
+  --muted: #e4ece1;
+  --muted-foreground: #4c5d51;
+  --brand-muted: #4c5d51;
+  --accent: #e1f4e5;
+  --accent-foreground: #0a4f28;
+  --destructive: #bd2d17;
   --destructive-foreground: #ffffff;
-  --tomato: #b23925;
-  --tomato-light: #fdece9;
-  --turmeric: #e9a21a; /* turmeric accent */
-  --turmeric-light: #fdf1d1;
-  --turmeric-foreground: #593e00;
-  --brinjal: #5b3a6b;
-  --brinjal-light: #f3ecf6;
-  --brinjal-foreground: #3e244b;
-  --soil: #866344; /* soil brown */
-  --soil-light: #f4ebe2;
-  --soil-foreground: #4b331c;
-  --water: #2f6f86; /* cool blue-green for orders */
-  --water-light: #e3eff3;
-  --water-foreground: #1d4c5e;
+  --tomato: #bd2d17;
+  --tomato-light: #fdeae6;
+  --turmeric: #ffc62e;
+  --turmeric-light: #fff3cf;
+  --turmeric-foreground: #553a00;
+  --brinjal: #74449a;
+  --brinjal-light: #f3ebfa;
+  --brinjal-foreground: #46245e;
+  --soil: #96602f;
+  --soil-light: #f9eee2;
+  --soil-foreground: #553317;
+  --water: #18769c;
+  --water-light: #e0f1f9;
+  --water-foreground: #0f4763;
   --success: #15803d;
-  --warning: #a16207;
-  --border: #e9e1d4; /* warm beige hairline */
-  --input: #d6cebf;
-  --ring: #245c3b;
-  --radius: 0.75rem; /* 12px; page cards use radius-xl (16px), buttons and inputs radius-md (10px) */
-  --chart-1: #2e6f40; /* chart bars; pair checked for colour-blind readers */
-  --chart-2: #c98a3e;
-  --shadow-card: 0 1px 2px rgba(30, 36, 32, 0.04), 0 6px 18px -6px rgba(30, 36, 32, 0.07);
-  --shadow-floating: 0 12px 32px -8px rgba(30, 36, 32, 0.16);
-  --gold: #a9792b;
+  --warning: #8f5706;
+  --border: #dce7d9;
+  --input: #c3d2c0;
+  --ring: #0a7638;
+  --chart-1: #14833f;
+  --chart-2: #d98a1f;
+  --gold: #d39a00;
+  --popover: #ffffff;
+  --card-foreground: #12231a;
+  --popover-foreground: #12231a;
+  --radius: 0.875rem; /* 14px; page cards use radius-xl (18px), buttons and boxes radius-lg */
+  --shadow-card: 0 1px 2px rgb(14 52 28 / 0.05), 0 4px 16px -6px rgb(14 52 28 / 0.1);
+  --shadow-floating: 0 2px 6px rgb(14 52 28 / 0.06), 0 18px 40px -14px rgb(14 52 28 / 0.28);
 }
 
 .dark {
-  --background: #131210;
-  --foreground: #f5efe3;
-  --card: #1f1d19;
-  --card-foreground: #f5efe3;
-  --popover: #24211c;
-  --popover-foreground: #f5efe3;
-  --surface-subtle: #181613;
-  --primary: #6cc08b;
-  --primary-foreground: #0b1a11;
-  --deep-green: #23573a;
-  --sage: #22342a;
-  --cream: #181613;
-  --secondary: #2b2822;
-  --secondary-foreground: #efe4cd;
-  --muted: #302c25;
-  --muted-foreground: #b8ad9b;
-  --brand-muted: #a89d8b;
-  --accent: #24362b;
-  --accent-foreground: #cdebd8;
-  --destructive: #f08a72;
-  --destructive-foreground: #1f0c07;
-  --tomato: #f08a72;
-  --tomato-light: #3a2019;
-  --turmeric: #f0bd4f;
-  --turmeric-light: #372b14;
-  --turmeric-foreground: #f6dfa4;
-  --brinjal: #b99ccc;
-  --brinjal-light: #30253a;
-  --brinjal-foreground: #ebddf2;
-  --soil: #cf9a76;
-  --soil-light: #33271c;
-  --soil-foreground: #f2dfd2;
-  --water: #7cbdd4;
-  --water-light: #1b313a;
-  --water-foreground: #cde9f3;
-  --success: #6fd39a;
-  --warning: #f0c35a;
-  --border: #3a352c;
-  --input: #4d4639;
-  --ring: #e0b04a;
-  --chart-1: #4caf7a;
-  --chart-2: #d0762f;
-  --shadow-card: inset 0 1px 0 rgba(245, 239, 227, 0.05), 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --gold: #d9ae5c;
+  --background: #0a130e;
+  --foreground: #ecf5ee;
+  --card: #13201a;
+  --popover: #18281f;
+  --surface-subtle: #0f1a14;
+  --primary: #5bd68d;
+  --primary-foreground: #05210f;
+  --deep-green: #14532d;
+  --sage: #163325;
+  --cream: #0a130e;
+  --secondary: #1d2f25;
+  --secondary-foreground: #d6eddd;
+  --muted: #21332a;
+  --muted-foreground: #a7bbad;
+  --brand-muted: #a7bbad;
+  --accent: #1a3927;
+  --accent-foreground: #c6f0d4;
+  --destructive: #ff9580;
+  --destructive-foreground: #2b0a04;
+  --tomato: #ff9580;
+  --tomato-light: #3c1d16;
+  --turmeric: #ffcb45;
+  --turmeric-light: #3a2e0f;
+  --turmeric-foreground: #ffe6a3;
+  --brinjal: #cba6e8;
+  --brinjal-light: #2e2140;
+  --brinjal-foreground: #eddcfa;
+  --soil: #e0aa80;
+  --soil-light: #362719;
+  --soil-foreground: #f6e1cf;
+  --water: #7cc8ea;
+  --water-light: #143141;
+  --water-foreground: #cfeafa;
+  --success: #6fdc9c;
+  --warning: #ffcf5c;
+  --border: #24382d;
+  --input: #3b5446;
+  --ring: #ffcb45;
+  --chart-1: #3fb871;
+  --chart-2: #d98a2b;
+  --gold: #ffcb45;
+  --card-foreground: #ecf5ee;
+  --popover-foreground: #ecf5ee;
+  --shadow-card: inset 0 1px 0 rgb(236 245 238 / 0.05), 0 2px 10px rgb(0 0 0 / 0.35);
+  --shadow-floating: 0 16px 36px rgb(0 0 0 / 0.5);
 }
 
-/* Scoped customer storefront, Owner/Admin & Delivery palette & typography (leaves Public UIs untouched) */
-.storefront-theme,
-.admin-theme,
-.delivery-theme,
-/* Pop-ups (dialogs, sheets, menus) are drawn directly in <body>: give them the colours of the page behind. */
-body:has(.storefront-theme, .admin-theme, .delivery-theme) {
-  --background: #f6f0e3; /* one step darker than the white cards, so they stand out while scrolling */
-  --foreground: #231f1a;
-  --card: #fffdf9;
-  --card-foreground: #231f1a;
-  --popover: #fffdf9;
-  --popover-foreground: #231f1a;
-  --surface-subtle: #f1e9d9;
-  --primary: #1f5f3a;
-  --primary-foreground: #ffffff;
-  --deep-green: #17492c;
-  --sage: #e6f0e6;
-  --cream: #f6f0e3;
-  --secondary: #efe6d3;
-  --secondary-foreground: #17492c;
-  --muted: #eae0cc;
-  --muted-foreground: #5c5346;
-  --brand-muted: #5c5346;
-  --accent: #e6f0e6;
-  --accent-foreground: #17492c;
-  --destructive: #a3421a; /* also small text: 4.5:1 or more on every background */
-  --destructive-foreground: #ffffff;
-  --tomato: #a3421a;
-  --tomato-light: #faede5;
-  --turmeric: #d9983f;
-  --turmeric-light: #faeed6;
-  --turmeric-foreground: #4a2c0a;
-  --border: #e0d3ba;
-  --input: #d3c5a9;
-  --ring: #1f5f3a;
-  --shadow-card: 0 1px 2px rgba(60, 42, 14, 0.06), 0 8px 20px -8px rgba(60, 42, 14, 0.12);
-  --shadow-floating: 0 12px 28px -8px rgba(34, 32, 30, 0.14);
-  --font-sans:
-    'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-display:
-    'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-organic: 'Fraunces', 'Fraunces Stand-in', 'Noto Sans Devanagari', Georgia, serif;
-  font-family: var(--font-sans);
-  --gold: #a9792b;
+/*
+ * The deep green bars of the app: the top bar, the side menu. They always carry the class `dark` too, so everything on
+ * them is light on dark; what is chosen or pressed there is sun yellow.
+ */
+.dark.on-green {
+  --background: #0c4526;
+  --foreground: #f3fbf4;
+  --card: #0a3d21;
+  --popover: #0a3d21;
+  --surface-subtle: #0e4c2a;
+  --primary: #ffcb45;
+  --primary-foreground: #2c1f00;
+  --secondary: #17593a;
+  --secondary-foreground: #f3fbf4;
+  --muted: #0f5230;
+  --muted-foreground: #c3dfcc;
+  --accent: #17593a;
+  --accent-foreground: #f3fbf4;
+  --tomato: #ff9f8c;
+  --border: #1f6341;
+  --input: #2b7350;
+  --ring: #ffcb45;
+  color: var(--foreground);
 }
-
-/* Dark mode inside the scoped storefront/admin/delivery themes (their light tokens would otherwise win). */
-.dark .storefront-theme,
-.dark .admin-theme,
-.dark .delivery-theme,
-.dark body:has(.storefront-theme, .admin-theme, .delivery-theme) {
-  --background: #131210;
-  --foreground: #f5efe3;
-  --card: #1f1d19;
-  --card-foreground: #f5efe3;
-  --popover: #24211c;
-  --popover-foreground: #f5efe3;
-  --surface-subtle: #181613;
-  --primary: #6cc08b;
-  --primary-foreground: #0b1a11;
-  --deep-green: #23573a;
-  --sage: #22342a;
-  --cream: #181613;
-  --secondary: #2b2822;
-  --secondary-foreground: #efe4cd;
-  --muted: #302c25;
-  --muted-foreground: #b8ad9b;
-  --brand-muted: #a89d8b;
-  --accent: #24362b;
-  --accent-foreground: #cdebd8;
-  --destructive: #f08a72;
-  --destructive-foreground: #1f0c07;
-  --tomato: #f08a72;
-  --tomato-light: #3a2019;
-  --turmeric: #f0bd4f;
-  --turmeric-light: #372b14;
-  --turmeric-foreground: #f6dfa4;
-  --brinjal: #b99ccc;
-  --brinjal-light: #30253a;
-  --brinjal-foreground: #ebddf2;
-  --soil: #cf9a76;
-  --soil-light: #33271c;
-  --soil-foreground: #f2dfd2;
-  --success: #6fd39a;
-  --warning: #f0c35a;
-  --border: #3a352c;
-  --input: #4d4639;
-  --ring: #e0b04a;
-  --shadow-card: inset 0 1px 0 rgba(245, 239, 227, 0.05), 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --water: #7cbdd4;
-  --water-light: #1b313a;
-  --water-foreground: #cde9f3;
-  --gold: #d9ae5c;
+/* At night the bars are quieter, so they do not outshine the page. */
+.dark .dark.on-green {
+  --background: #0d2a1a;
+  --card: #0b2316;
+  --popover: #0b2316;
+  --surface-subtle: #10301f;
+  --secondary: #1b402c;
+  --muted: #143523;
+  --accent: #1b402c;
+  --border: #1f4430;
+  --input: #2f5a42;
 }
 
 /*
@@ -247,7 +185,7 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
 [data-tone='tomato'] {
   --tone: var(--tomato);
   --tone-light: var(--tomato-light);
-  --tone-ink: #7d3a15;
+  --tone-ink: #7c1f0f;
 }
 [data-tone='brinjal'] {
   --tone: var(--brinjal);
@@ -321,12 +259,10 @@ body:has(.storefront-theme, .admin-theme, .delivery-theme) {
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Only these fonts are loaded (index.html); Inter/Nunito were never loaded and fell back to system fonts. */
+  /* Only these fonts are loaded (index.html). Baloo draws Latin and Devanagari in one hand. */
   --font-sans:
     'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-display:
-    'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-organic: 'Fraunces', 'Fraunces Stand-in', 'Noto Sans Devanagari', Georgia, serif;
+  --font-display: 'Baloo 2', 'Baloo Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
 
   --animate-bump: bump 0.45s ease-out;
   --animate-shimmer: shimmer 1.5s infinite linear;
@@ -983,10 +919,11 @@ html [data-sonner-toaster][data-theme] {
   }
 }
 
-/* A thin golden line that fades out, below titles. */
+/* A short yellow stroke below a title. */
 @utility gold-rule {
-  height: 1px;
-  background: linear-gradient(to right, var(--gold), transparent);
+  height: 4px;
+  border-radius: 999px;
+  background: var(--turmeric);
 }
 
 @utility price-tag {
@@ -1022,9 +959,9 @@ html [data-sonner-toaster][data-theme] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Utility: calm editorial serif display headings for Modern Organic customer views */
+/* Utility: round, friendly headings. The same letters for English, Marathi and Hindi. */
 @utility font-organic {
-  font-family: var(--font-organic);
+  font-family: var(--font-display);
 }
 
 /*

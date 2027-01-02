@@ -114,7 +114,7 @@ export function StaffLayout() {
           onClick={onClick}
           aria-label={label}
           className={cn(
-            'text-muted-foreground size-9 shrink-0 rounded-lg pointer-coarse:size-11',
+            'text-muted-foreground size-9 shrink-0 rounded-full pointer-coarse:size-11',
             hover,
           )}
         >
@@ -154,19 +154,19 @@ export function StaffLayout() {
   )
 
   return (
-    <div className="admin-theme bg-background text-foreground flex min-h-dvh [--tabbar:calc(3.5rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]">
+    <div className="admin-theme bg-background text-foreground flex min-h-dvh [--tabbar:calc(4rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]">
       {/* Side menu from tablets up. It stays on screen; only its own list scrolls. */}
       <aside
         data-testid="staff-sidebar"
         data-collapsed={collapsed ? 'true' : 'false'}
         className={cn(
-          'bg-card border-border sticky top-0 hidden h-dvh shrink-0 flex-col border-r md:flex',
+          'dark on-green bg-background sticky top-0 hidden h-dvh shrink-0 flex-col md:flex',
           collapsed ? 'w-16' : 'w-60',
         )}
       >
         <div
           className={cn(
-            'border-border flex h-14 shrink-0 items-center border-b',
+            'flex h-14 shrink-0 items-center',
             collapsed ? 'justify-center px-1' : 'justify-between pr-2 pl-3',
           )}
         >
@@ -186,7 +186,7 @@ export function StaffLayout() {
                   size="icon"
                   onClick={() => setCollapsed(true)}
                   aria-label={t('staff.sidebar.collapse')}
-                  className="text-muted-foreground hover:text-primary size-9 rounded-lg pointer-coarse:size-11"
+                  className="text-muted-foreground hover:text-primary size-9 rounded-full pointer-coarse:size-11"
                 >
                   <PanelLeftClose aria-hidden />
                 </Button>
@@ -220,7 +220,7 @@ export function StaffLayout() {
                   size="icon"
                   onClick={() => setCollapsed(false)}
                   aria-label={t('staff.sidebar.expand')}
-                  className="text-muted-foreground hover:text-primary size-9 rounded-lg pointer-coarse:size-11"
+                  className="text-muted-foreground hover:text-primary size-9 rounded-full pointer-coarse:size-11"
                 >
                   <PanelLeftOpen aria-hidden />
                 </Button>
@@ -235,7 +235,13 @@ export function StaffLayout() {
 
       {/* The window is the only thing that scrolls, so the bar below can stay at the top of the screen. */}
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-        <header className="bg-card border-border sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b px-3 sm:px-4 lg:px-5 2xl:px-6">
+        <header
+          className={cn(
+            'dark on-green bg-background sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 2xl:px-6',
+            // The round corner where the page meets the side menu.
+            'md:after:pointer-events-none md:after:absolute md:after:top-full md:after:left-0 md:after:size-5 md:after:bg-[radial-gradient(circle_at_100%_100%,transparent_1.2rem,var(--background)_1.25rem)]',
+          )}
+        >
           <div className="flex min-w-0 items-center gap-2">
             <Link
               to="/staff"
@@ -243,13 +249,13 @@ export function StaffLayout() {
               aria-label={t('app.name')}
             >
               <LogoMark size="sm" decorative />
+              <span className="font-display text-primary text-2xl leading-none font-extrabold max-[359px]:sr-only">
+                TazaTokri
+              </span>
             </Link>
 
             <div className="flex min-w-0 items-center gap-1.5">
-              <span
-                data-tone={section?.tone ?? 'leaf'}
-                className="bg-tone-light text-tone-ink hidden min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold sm:inline-flex"
-              >
+              <span className="bg-secondary text-foreground hidden min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold sm:inline-flex">
                 {SectionIcon && <SectionIcon className="size-3.5 shrink-0" aria-hidden />}
                 <span className="truncate">{section?.heading ?? t('app.staffArea')}</span>
               </span>
@@ -304,7 +310,10 @@ export function StaffLayout() {
 
       {/* Phone menu */}
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="left" className="admin-theme flex w-[86vw] max-w-xs flex-col gap-0 p-0">
+        <SheetContent
+          side="left"
+          className="dark on-green bg-background flex w-[86vw] max-w-xs flex-col gap-0 rounded-r-3xl p-0"
+        >
           <SheetHeader className="border-border shrink-0 border-b px-4 py-3">
             <SheetTitle>
               <Logo size="sm" showDevanagari />

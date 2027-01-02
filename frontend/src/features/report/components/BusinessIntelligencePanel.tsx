@@ -1,9 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Clock, Coins, Layers, Leaf, Scale, Tag, TrendingUp } from 'lucide-react'
+import { DateRangePicker } from '@/components/DatePicker'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { DataTable } from '@/components/DataTable'
 import { ErrorState } from '@/components/EmptyState'
 import { FilterChips, SearchBox } from '@/components/Filters'
@@ -77,26 +77,16 @@ export function BusinessIntelligencePanel() {
           ]}
         />
         {preset === 'CUSTOM' && (
-          <div className="flex items-center gap-2">
-            <Input
-              type="date"
-              aria-label={t('bi.fromDate')}
-              value={fromDate}
-              max={toDate}
-              onChange={(e) => e.target.value && setFromDate(e.target.value)}
-              className="h-9 w-38 pointer-coarse:h-11"
-            />
-            <span className="text-muted-foreground text-sm">{t('reports.toSeparator')}</span>
-            <Input
-              type="date"
-              aria-label={t('bi.toDate')}
-              value={toDate}
-              min={fromDate}
-              max={today}
-              onChange={(e) => e.target.value && setToDate(e.target.value)}
-              className="h-9 w-38 pointer-coarse:h-11"
-            />
-          </div>
+          <DateRangePicker
+            label={t('reports.period')}
+            from={fromDate}
+            to={toDate}
+            max={today}
+            onChange={(from, to) => {
+              setFromDate(from)
+              setToDate(to)
+            }}
+          />
         )}
       </div>
 

@@ -15,7 +15,7 @@ const SheetOverlay = React.forwardRef<
   <SheetPrimitive.Overlay
     ref={ref}
     className={cn(
-      'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]',
+      'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out fixed inset-0 z-50 bg-[#06180d]/55 backdrop-blur-[2px]',
       className,
     )}
     {...props}
@@ -30,7 +30,7 @@ const sheetVariants = cva(
       side: {
         top: '[--from-y:-100%] inset-x-0 top-0 border-b rounded-b-2xl max-h-[85vh] overflow-y-auto',
         bottom:
-          '[--from-y:100%] inset-x-0 bottom-0 border-t rounded-t-2xl max-h-[85vh] overflow-y-auto',
+          '[--from-y:100%] inset-x-0 bottom-0 border-t rounded-t-3xl max-h-[85vh] overflow-y-auto',
         left: '[--from-x:-100%] inset-y-0 left-0 h-full w-4/5 max-w-sm border-r overflow-y-auto',
         right: '[--from-x:100%] inset-y-0 right-0 h-full w-4/5 max-w-md border-l overflow-y-auto',
       },
@@ -62,7 +62,7 @@ const SheetContent = React.forwardRef<
         )}
         <SheetPrimitive.Close
           aria-label={t('common.close')}
-          className="touch-target text-muted-foreground hover:text-foreground absolute top-2 right-2 inline-flex items-center justify-center rounded-lg"
+          className="touch-target text-muted-foreground hover:text-foreground hover:bg-muted absolute top-2 right-2 inline-flex items-center justify-center rounded-full transition-colors"
         >
           <X className="size-4" />
         </SheetPrimitive.Close>
@@ -101,10 +101,4 @@ const SheetDescription = React.forwardRef<
 ))
 SheetDescription.displayName = SheetPrimitive.Description.displayName
 
-export {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-}
+export { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription }

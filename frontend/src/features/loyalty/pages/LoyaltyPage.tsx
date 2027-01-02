@@ -40,7 +40,7 @@ export default function LoyaltyPage() {
 
   return (
     <PageShell>
-      <PageHeader backTo="/shop/account" title={t('loyalty.pageTitle')} serif />
+      <PageHeader backTo="/shop/account" title={t('loyalty.pageTitle')} />
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <Card className="bg-primary text-primary-foreground space-y-3 p-5 lg:sticky lg:top-18">

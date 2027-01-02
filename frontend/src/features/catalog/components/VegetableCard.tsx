@@ -113,9 +113,9 @@ export const VegetableCard = memo(function VegetableCard({
   return (
     <Card
       ref={card}
-      className="group card-press hover:border-gold/70 rise-on-scroll @container relative flex h-full flex-col overflow-hidden"
+      className="group card-press rise-on-scroll @container relative flex h-full flex-col overflow-hidden hover:shadow-[var(--shadow-floating)]"
     >
-      <div className="relative overflow-hidden">
+      <div className="relative m-1.5 mb-0 overflow-hidden rounded-lg">
         <VegetableImage
           {...photo}
           size="card"
@@ -124,17 +124,13 @@ export const VegetableCard = memo(function VegetableCard({
             !vegetable.inStock && 'opacity-60',
           )}
         />
-        <span
-          aria-hidden
-          className="ring-gold/50 pointer-events-none absolute inset-1.5 rounded-lg ring-1 ring-inset"
-        />
         <PhotoSigns vegetable={vegetable} />
       </div>
       <FavouriteButton vegetable={vegetable} />
 
       <div className="flex flex-1 flex-col gap-2 p-2.5 @min-[13rem]:p-3">
         <div className="mb-auto">
-          <h3 className="font-organic text-foreground line-clamp-2 text-base leading-tight font-semibold break-words @min-[13rem]:text-lg">
+          <h3 className="text-foreground line-clamp-2 text-[15px] leading-snug font-bold break-words @min-[13rem]:text-base">
             {title}
           </h3>
           {subtitle(vegetable) && (
@@ -150,7 +146,7 @@ export const VegetableCard = memo(function VegetableCard({
             <PriceTag
               price={price.price}
               before={price.before}
-              className="flex-nowrap gap-1.5 whitespace-nowrap [&>span:first-child]:text-xl [&>span:first-child]:leading-tight"
+              className="flex-nowrap gap-1.5 whitespace-nowrap [&>span:first-child]:text-2xl [&>span:first-child]:leading-none"
             />
             <p className="text-muted-foreground money-num text-xs leading-tight tracking-tight">
               {price.price != null && `/ ${price.unitLabel}`}

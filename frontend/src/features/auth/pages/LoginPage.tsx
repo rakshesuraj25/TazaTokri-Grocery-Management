@@ -66,12 +66,12 @@ export default function LoginPage() {
             </div>
           )}
 
-          <Card className="p-1 sm:p-2">
+          <Card className="p-1 shadow-[var(--shadow-floating)] sm:p-3">
             <CardHeader className="items-center text-center">
-              <div className="bg-secondary mb-1 flex size-14 items-center justify-center rounded-full">
-                <LogoMark size="md" decorative />
+              <div className="bg-accent mb-1 flex size-18 items-center justify-center rounded-full">
+                <LogoMark size="lg" decorative />
               </div>
-              <CardTitle as="h1" className="font-organic text-2xl">
+              <CardTitle as="h1" className="text-3xl font-extrabold">
                 {t('auth.login')}
               </CardTitle>
               <CardDescription>{t('auth.loginSubtitle')}</CardDescription>

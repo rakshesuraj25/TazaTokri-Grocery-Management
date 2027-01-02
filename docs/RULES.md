@@ -117,6 +117,9 @@ Every screen must work on all of these, in English, Marathi and Hindi:
   to a few letters.
 - Buttons and links people tap are at least 44 × 44 px (`touch-target`).
 - Dark mode works on every screen (`ThemeSwitcher`).
+- All colours, shadows and letters come from `globals.css`; never write a colour in a page. The yellow button
+  (`variant="sun"`) is for the one step that matters most.
+- To choose a vegetable use `VegetableSelect`, for a day `DatePicker`, for a period `DateRangePicker`.
 - Each part of the staff menu has one colour (`staffNav.ts`, `data-tone`). Use `bg-tone`, `bg-tone-light` and
   `text-tone-ink` instead of picking a new colour, so a page always matches its part of the menu.
 - Movement is short, helps to understand what happened, and stops for `prefers-reduced-motion`.

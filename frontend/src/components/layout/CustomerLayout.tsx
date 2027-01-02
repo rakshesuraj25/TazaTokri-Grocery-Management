@@ -30,7 +30,7 @@ interface NavEntry {
 }
 
 const CART_BUTTON =
-  'touch-target bg-card border-border text-primary hover:border-primary/40 hover:bg-secondary flex shrink-0 items-center gap-1.5 rounded-[10px] border px-2.5 text-sm font-semibold transition-colors min-[390px]:px-3'
+  'touch-target bg-primary text-primary-foreground flex shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-[filter] hover:brightness-95 sm:px-4'
 
 export function CustomerLayout() {
   const { t } = useTranslation()
@@ -91,7 +91,7 @@ export function CustomerLayout() {
       {cartCount > 0 && (
         <span
           key={cartCount}
-          className="animate-bump bg-primary text-primary-foreground money-num flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
+          className="animate-bump bg-primary-foreground text-primary money-num flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
         >
           {cartCount > 99 ? '99+' : cartCount}
         </span>
@@ -101,12 +101,12 @@ export function CustomerLayout() {
 
   return (
     <div className="group/page storefront-theme bg-background text-foreground flex min-h-dvh flex-col">
-      <header className="bg-card border-border sticky top-0 z-40 border-b">
+      <header className="dark on-green bg-background sticky top-0 z-40">
         <div className="mx-auto flex h-14 max-w-[120rem] items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 2xl:px-6">
           <Link to="/shop" className="touch-target flex shrink-0 items-center">
-            {/* Small phones: basket mark only, so the dark mode button fits; the name stays for screen readers. */}
-            <Logo size="sm" className="min-[400px]:hidden" wordmarkClassName="sr-only" />
-            <Logo size="sm" className="hidden min-[400px]:inline-flex" />
+            {/* Very small phones: basket mark only, so the buttons fit; the name stays for screen readers. */}
+            <Logo size="sm" className="min-[360px]:hidden" wordmarkClassName="sr-only" />
+            <Logo size="sm" className="hidden min-[360px]:inline-flex" />
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label={t('nav.shop')}>
@@ -117,10 +117,8 @@ export function CustomerLayout() {
                   to={to}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'touch-target inline-flex items-center gap-2 rounded-[10px] px-4 text-sm font-semibold whitespace-nowrap transition-colors',
-                    active
-                      ? 'bg-secondary text-primary'
-                      : 'text-muted-foreground hover:bg-secondary/60 hover:text-primary',
+                    'touch-target inline-flex items-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap transition-colors',
+                    active ? 'bg-foreground text-background' : 'text-foreground hover:bg-secondary',
                   )}
                 >
                   {icon}

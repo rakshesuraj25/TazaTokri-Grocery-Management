@@ -328,7 +328,6 @@ export default function CustomerOrderDetailPage() {
       <PageHeader
         backTo="/shop/orders"
         title={`#${order.id}`}
-        serif
         subtitle={deliveryOnText(order, t)}
         actions={
           <>

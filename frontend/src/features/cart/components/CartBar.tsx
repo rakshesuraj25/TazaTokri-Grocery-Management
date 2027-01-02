@@ -39,14 +39,16 @@ export function CartBar({
     <div
       ref={dockBottom}
       data-cart-bar
-      className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-3 pb-2 lg:right-5 lg:bottom-5 lg:left-auto lg:w-96 lg:p-0 2xl:right-6"
+      className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-3 pb-2 lg:right-5 lg:bottom-5 lg:left-auto lg:w-96 lg:p-0 2xl:right-6"
     >
       <button
         type="button"
         onClick={onOpen}
-        className="bg-primary text-primary-foreground hover:bg-deep-green relative flex min-h-14 w-full items-center gap-3 overflow-hidden rounded-xl px-4 py-2.5 text-left shadow-[var(--shadow-floating)] transition-colors"
+        className="dark on-green bg-background hover:bg-secondary ring-border relative flex min-h-14 w-full items-center gap-3 overflow-hidden rounded-2xl px-4 py-2.5 text-left shadow-[var(--shadow-floating)] ring-1 transition-colors"
       >
-        <ShoppingBag className="size-5 shrink-0" aria-hidden />
+        <span className="bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-full">
+          <ShoppingBag className="size-5" aria-hidden />
+        </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold">
             {t('shop.viewCart')} ({count})
@@ -60,7 +62,7 @@ export function CartBar({
         <EstimatedAmount
           trimZeroPaise
           value={subtotal.gt(0) ? total.toFixed(2) : '0.00'}
-          className="font-display shrink-0 text-base font-extrabold [&>span:last-child]:text-current [&>span:last-child]:opacity-90"
+          className="font-display text-primary shrink-0 text-xl font-extrabold [&>span:last-child]:text-current [&>span:last-child]:opacity-90"
         />
         {/* How far it is to the smallest order, and then to free delivery. */}
         {subtotal.gt(0) && (

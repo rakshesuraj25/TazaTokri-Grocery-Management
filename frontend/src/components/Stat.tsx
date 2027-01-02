@@ -33,7 +33,7 @@ export interface StatProps {
 }
 
 /**
- * One key number: a low coloured card with the icon beside it. All cards in a StatGrid have the same
+ * One key number: a low white card with its icon in the colour of its meaning. All cards in a StatGrid have the same
  * height, and the number shrinks with the card so large amounts stay on one line. Only cards that can
  * be pressed react to the pointer.
  */
@@ -52,7 +52,7 @@ export function Stat({
   const hue = tone === 'neutral' ? plainHue : MEANING[tone]
   const pressable = Boolean(onClick || to)
   const frame = cn(
-    'bg-tone-light text-tone-ink border-tone/30 @container relative flex h-full w-full overflow-hidden rounded-xl border text-left',
+    'bg-card text-card-foreground dark:border-border @container relative flex h-full w-full overflow-hidden rounded-xl border border-transparent text-left shadow-[var(--shadow-card)]',
     pressable && 'card-press',
     active && 'border-tone ring-tone/40 ring-2',
     className,
@@ -60,21 +60,21 @@ export function Stat({
 
   const several = Array.isArray(value)
   const content = (
-    <div className="flex w-full min-w-0 items-center gap-3 px-3 py-2.5">
+    <div className="flex w-full min-w-0 items-center gap-3 px-3.5 py-3">
       {icon && (
         <span
           aria-hidden
-          className="bg-card text-tone hidden size-9 shrink-0 items-center justify-center rounded-lg @[12.5rem]:flex [&_svg]:size-4.5"
+          className="bg-tone-light text-tone-ink hidden size-11 shrink-0 items-center justify-center rounded-full @[12.5rem]:flex [&_svg]:size-5"
         >
           {icon}
         </span>
       )}
       <div className={cn('min-w-0 flex-1', to && 'pr-4')}>
-        <p className="line-clamp-2 text-xs leading-snug font-semibold break-words">
+        <p className="text-muted-foreground line-clamp-2 text-xs leading-snug font-semibold break-words">
           {icon && (
             <span
               aria-hidden
-              className="text-tone mr-1.5 inline-block align-[-0.15em] @[12.5rem]:hidden [&_svg]:size-3.5"
+              className="text-tone-ink mr-1.5 inline-block align-[-0.15em] @[12.5rem]:hidden [&_svg]:size-3.5"
             >
               {icon}
             </span>
@@ -88,14 +88,19 @@ export function Stat({
             ))}
           </ul>
         ) : (
-          <p className="money-num font-display text-foreground text-base leading-tight font-extrabold break-words @[10rem]:text-lg @[13rem]:text-xl">
+          <p className="money-num font-display text-foreground text-[clamp(1rem,11.5cqi,1.5rem)] leading-tight font-bold break-words @[12.5rem]:text-[clamp(1rem,8cqi,1.625rem)]">
             {value}
           </p>
         )}
-        {hint && <div className="mt-0.5 text-xs leading-snug break-words">{hint}</div>}
+        {hint && (
+          <div className="text-tone-ink text-xs leading-snug font-medium break-words">{hint}</div>
+        )}
       </div>
       {to && (
-        <ChevronRight className="absolute top-1/2 right-2 size-4 -translate-y-1/2" aria-hidden />
+        <ChevronRight
+          className="text-muted-foreground absolute top-1/2 right-2.5 size-4 -translate-y-1/2"
+          aria-hidden
+        />
       )}
     </div>
   )

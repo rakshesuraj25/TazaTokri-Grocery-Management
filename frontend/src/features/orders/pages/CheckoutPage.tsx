@@ -214,7 +214,7 @@ export default function CheckoutPage() {
 
   return (
     <PageShell>
-      <PageHeader serif backTo="/shop" title={t('checkout.title')} />
+      <PageHeader backTo="/shop" title={t('checkout.title')} />
 
       {!settings.storeOpen && (
         <p

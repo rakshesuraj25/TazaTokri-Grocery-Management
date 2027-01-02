@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { AlertTriangle, HelpCircle, X } from 'lucide-react'
-import { SELECT_CLASS, TEXTAREA_CLASS } from '@/components/formStyles'
+import { VegetableSelect } from '@/components/VegetableSelect'
+import { TEXTAREA_CLASS } from '@/components/formStyles'
 import { Stepper } from '@/components/Stepper'
 import { VegetableImage } from '@/components/VegetableImage'
 import { Button } from '@/components/ui/button'
@@ -303,21 +304,14 @@ export function ListToBasketDialog({ open, onOpenChange, catalog, initialLines }
                               </span>
                             </button>
                           ))}
-                          <select
-                            className={`${SELECT_CLASS} w-auto min-w-44 flex-1`}
-                            aria-label={t('shopList.pickFor', { text: line.text })}
-                            value=""
-                            onChange={(e) => pick(index, Number(e.target.value))}
-                          >
-                            <option value="" disabled>
-                              {t('shopList.pickOther')}
-                            </option>
-                            {choices.map((veg) => (
-                              <option key={veg.id} value={veg.id}>
-                                {name(veg)}
-                              </option>
-                            ))}
-                          </select>
+                          <VegetableSelect
+                            label={t('shopList.pickFor', { text: line.text })}
+                            placeholder={t('shopList.pickOther')}
+                            vegetables={choices}
+                            value={null}
+                            onChange={(id) => pick(index, Number(id))}
+                            className="w-auto min-w-44 flex-1"
+                          />
                         </div>
                       </li>
                     )

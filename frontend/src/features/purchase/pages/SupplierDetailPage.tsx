@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@/lib/zod'
 import {
@@ -15,6 +15,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { DatePicker } from '@/components/DatePicker'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -86,6 +87,7 @@ export default function SupplierDetailPage() {
     handleSubmit,
     reset,
     formState: { errors },
+    control,
   } = useForm<PaymentFormValues>({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
@@ -309,7 +311,20 @@ export default function SupplierDetailPage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="pay-date">{t('suppliers.dateInput')}</Label>
-                <Input id="pay-date" type="date" max={todayIST()} {...register('paymentDate')} />
+                <Controller
+                  control={control}
+                  name="paymentDate"
+                  render={({ field }) => (
+                    <DatePicker
+                      id="pay-date"
+                      label={t('suppliers.dateInput')}
+                      value={field.value}
+                      onChange={field.onChange}
+                      max={todayIST()}
+                      className="w-full"
+                    />
+                  )}
+                />
               </div>
             </div>
             <div className="space-y-1">

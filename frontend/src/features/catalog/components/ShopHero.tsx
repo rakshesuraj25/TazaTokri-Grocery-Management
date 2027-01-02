@@ -36,18 +36,18 @@ export function ShopHero({
   return (
     <section
       data-eyes-follow
-      className="relative isolate grid grid-cols-[minmax(0,1fr)_7rem] overflow-hidden rounded-2xl bg-linear-to-br from-[#1b5535] via-[#123f27] to-[#0b2817] shadow-[var(--shadow-floating)] sm:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.85fr)_minmax(17rem,0.95fr)]"
+      className="relative isolate grid grid-cols-[minmax(0,1fr)_7rem] overflow-hidden rounded-3xl bg-linear-to-br from-[#0f7c3e] via-[#0b5f30] to-[#074322] shadow-[var(--shadow-floating)] sm:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.85fr)_minmax(17rem,0.95fr)] dark:from-[#12502d] dark:via-[#0d3a21] dark:to-[#092716]"
     >
       {/* `dark`: light words on the green card, also when the rest of the page is light. */}
       <div className="dark text-foreground min-w-0 space-y-2 p-4 sm:p-6 lg:self-center lg:py-7">
         <GreetingLine className="[&_span_span]:text-foreground/80">
           {t(part === 'morning' && !isSameDay ? 'greeting.cook.tomorrow' : `greeting.cook.${part}`)}
         </GreetingLine>
-        <h1 className="font-organic text-[1.75rem] leading-[1.1] font-semibold text-balance sm:text-4xl xl:text-5xl">
+        <h1 className="font-display text-[2rem] leading-[1.02] font-extrabold text-balance sm:text-5xl xl:text-[3.5rem]">
           {title}
         </h1>
-        <div aria-hidden className="gold-rule w-24" />
-        <p className="text-foreground/85 text-sm sm:text-base">{t('shop.hero.subtitle')}</p>
+        <div aria-hidden className="gold-rule w-14" />
+        <p className="text-foreground/85 text-sm max-sm:sr-only sm:text-base">{t('shop.hero.subtitle')}</p>
         <p className="text-turmeric flex items-start gap-1.5 text-xs font-semibold sm:text-sm">
           <Sprout className="mt-px size-4 shrink-0" aria-hidden />
           <span>{t('shop.pickedFresh', { date: fmtDate(todayIST()) })}</span>
@@ -66,7 +66,7 @@ export function ShopHero({
               type="button"
               onClick={onOpenList}
               data-testid="shop-list-open"
-              className="border-turmeric/50 hover:border-turmeric flex min-h-12 w-full items-center gap-3 rounded-lg border bg-white/8 px-3 py-2 text-left transition-colors hover:bg-white/14"
+              className="flex min-h-14 w-full items-center gap-3 rounded-full bg-white/14 px-4 py-2 text-left ring-1 ring-white/25 transition-colors ring-inset hover:bg-white/22"
             >
               <ClipboardList className="text-turmeric size-5 shrink-0" aria-hidden />
               <span className="min-w-0 flex-1">

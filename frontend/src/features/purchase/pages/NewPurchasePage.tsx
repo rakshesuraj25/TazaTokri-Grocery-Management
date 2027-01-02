@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useFieldArray, useForm } from 'react-hook-form'
+import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '@/lib/zod'
 import { useTranslation } from 'react-i18next'
 import { Plus, ReceiptText, ShoppingBag, Trash2, Truck } from 'lucide-react'
 import { toast } from 'sonner'
+import { DatePicker } from '@/components/DatePicker'
+import { VegetableSelect } from '@/components/VegetableSelect'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -203,10 +205,7 @@ export default function NewPurchasePage() {
 
   // Sorted by the name on screen, so a vegetable is found by its first letter in every language.
   const choices = useMemo(
-    () =>
-      (vegetables.data ?? [])
-        .map((v) => ({ id: v.id, unit: v.baseUnit, label: name(v) }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
+    () => (vegetables.data ?? []).slice().sort((a, b) => name(a).localeCompare(name(b))),
     [vegetables.data, name],
   )
   const filledRows = itemsWatch.filter(
@@ -255,12 +254,19 @@ export default function NewPurchasePage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="pur-date">{t('staff.purchase.purchaseDate')}</Label>
-                <Input
-                  id="pur-date"
-                  type="date"
-                  max={todayIST()}
-                  aria-invalid={!!errors.purchaseDate}
-                  {...register('purchaseDate')}
+                <Controller
+                  control={control}
+                  name="purchaseDate"
+                  render={({ field }) => (
+                    <DatePicker
+                      id="pur-date"
+                      label={t('staff.purchase.purchaseDate')}
+                      value={field.value}
+                      onChange={field.onChange}
+                      max={todayIST()}
+                      className="w-full"
+                    />
+                  )}
                 />
                 <FieldError message={errors.purchaseDate?.message} />
               </div>
@@ -320,7 +326,7 @@ export default function NewPurchasePage() {
                 const landedCost =
                   qtyOk && rateOk ? lineSub.plus(shareTransport).div(dec(row.quantity)) : null
                 const rowErrors = errors.items?.[idx]
-                const unit = chosen ? translateUnit(chosen.unit, t) : ''
+                const unit = chosen ? translateUnit(chosen.baseUnit, t) : ''
 
                 return (
                   <div
@@ -328,19 +334,22 @@ export default function NewPurchasePage() {
                     className="hover:border-primary/30 rounded-lg border p-2.5 transition-colors"
                   >
                     <div className="grid grid-cols-2 items-center gap-2 md:grid-cols-[minmax(0,1fr)_7.5rem_8rem_6rem_2.75rem] 2xl:grid-cols-[minmax(0,1fr)_9rem_9rem_8rem_2.75rem]">
-                      <select
-                        aria-label={t('staff.purchase.vegetable')}
-                        aria-invalid={!!rowErrors?.vegetableId}
-                        className={`${SELECT} max-md:col-span-2`}
-                        {...register(`items.${idx}.vegetableId`)}
-                      >
-                        <option value={0}>{t('purchases.chooseVegetable')}</option>
-                        {choices.map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {v.label} ({translateUnit(v.unit, t)})
-                          </option>
-                        ))}
-                      </select>
+                      <Controller
+                        control={control}
+                        name={`items.${idx}.vegetableId`}
+                        render={({ field: box }) => (
+                          <VegetableSelect
+                            label={t('staff.purchase.vegetable')}
+                            placeholder={t('purchases.chooseVegetable')}
+                            vegetables={choices}
+                            value={box.value as string | number}
+                            onChange={box.onChange}
+                            hint={(v) => translateUnit(v.baseUnit, t)}
+                            invalid={!!rowErrors?.vegetableId}
+                            className="max-md:col-span-2"
+                          />
+                        )}
+                      />
 
                       <Input
                         type="number"

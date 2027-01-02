@@ -109,9 +109,8 @@ describe("Tomorrow's buy list (4.1)", () => {
     await screen.findByRole('option', { name: 'Ramesh Mandi' })
     await waitFor(() => expect(supplier.value).toBe('1'))
 
-    await screen.findAllByRole('option', { name: /onion/i })
-    const vegSelects = screen.getAllByLabelText(/vegetable/i) as HTMLSelectElement[]
-    expect(vegSelects.map((s) => s.value)).toEqual(['10', '11'])
+    expect(await screen.findByRole('combobox', { name: 'Vegetable: Tomato' })).toBeVisible()
+    expect(screen.getByRole('combobox', { name: 'Vegetable: Onion' })).toBeVisible()
     const qty = screen.getAllByLabelText(/quantity/i) as HTMLInputElement[]
     expect(qty.map((q) => q.value)).toEqual(['6', '2'])
     const rate = screen.getAllByLabelText(/rate/i) as HTMLInputElement[]
