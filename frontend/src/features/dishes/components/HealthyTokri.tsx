@@ -69,7 +69,7 @@ export function HealthyTokri({
 
   return (
     <section data-testid="healthy-tokri" className="@container">
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#d3ebc8] via-[#e8f4d8] to-[#fdf2c9] p-3 pt-4 shadow-[var(--shadow-card)] @2xl:p-5 @4xl:grid @4xl:grid-cols-[15.5rem_minmax(0,1fr)] @4xl:gap-6 dark:from-[#14361e] dark:via-[#1b3d22] dark:to-[#33380f]">
+      <div className="from-accent via-accent to-turmeric-light relative overflow-hidden rounded-3xl bg-linear-to-br p-3 pt-4 shadow-[var(--shadow-card)] @2xl:p-5 @4xl:grid @4xl:grid-cols-[15.5rem_minmax(0,1fr)] @4xl:gap-6">
         <div className="mb-1 min-w-0 @4xl:mb-0 @4xl:flex @4xl:flex-col @4xl:justify-center @4xl:gap-4">
           <div className="flex items-center justify-between gap-2 @4xl:flex-col-reverse @4xl:items-start @4xl:gap-3">
             <div className="min-w-0">

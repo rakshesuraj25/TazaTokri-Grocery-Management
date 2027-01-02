@@ -42,6 +42,7 @@ interface Message extends AssistantTurn {
   forms?: AssistantPurchaseForm[] | null
   prices?: AssistantPriceLine[] | null
   sources?: string[]
+  next?: string[]
   failed?: boolean
 }
 
@@ -140,6 +141,7 @@ export function AssistantPanel({
               forms: a.forms,
               prices: a.prices,
               sources: a.sources,
+              next: a.next,
             },
           ]),
         onError: (err) => {
@@ -213,6 +215,16 @@ export function AssistantPanel({
   }
 
   const remaining = ask.data?.remainingToday ?? status.data.remainingToday
+  const last = messages.at(-1)
+  // The AI's own ideas for what to ask now; without them, the usual questions that were not asked yet.
+  const asked = new Set(messages.map((m) => m.text))
+  const usual = SUGGESTIONS[role].map((key) => t(key)).filter((question) => !asked.has(question))
+  const nextQuestions =
+    last?.role === 'model' && !last.failed && !ask.isPending && remaining > 0
+      ? last.next?.length
+        ? last.next
+        : usual.slice(0, 2)
+      : []
 
   return (
     <>
@@ -248,14 +260,7 @@ export function AssistantPanel({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {SUGGESTIONS[role].map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => send(t(key))}
-                      className="border-border bg-card hover:border-primary/50 hover:bg-secondary min-h-11 rounded-2xl border px-3.5 py-2 text-left text-sm font-medium transition-colors"
-                    >
-                      {t(key)}
-                    </button>
+                    <QuestionButton key={key} question={t(key)} onAsk={send} />
                   ))}
                 </div>
               </div>
@@ -334,6 +339,18 @@ export function AssistantPanel({
                 </div>
               </div>
             ))}
+            {nextQuestions.length > 0 && (
+              <div className="space-y-2 pl-9" data-testid="assistant-next">
+                <p className="text-muted-foreground text-xs font-semibold">
+                  {t('assistant.askNext')}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {nextQuestions.map((question) => (
+                    <QuestionButton key={question} question={question} onAsk={send} />
+                  ))}
+                </div>
+              </div>
+            )}
             {ask.isPending && (
               <p
                 className="text-muted-foreground flex items-center gap-2 text-sm"
@@ -444,6 +461,25 @@ export function AssistantPanel({
         />
       )}
     </>
+  )
+}
+
+/** A question that is asked with one tap. */
+function QuestionButton({
+  question,
+  onAsk,
+}: {
+  question: string
+  onAsk: (question: string) => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onAsk(question)}
+      className="border-border bg-card hover:border-primary/50 hover:bg-secondary min-h-11 rounded-2xl border px-3.5 py-2 text-left text-sm font-medium transition-colors"
+    >
+      {question}
+    </button>
   )
 }
 

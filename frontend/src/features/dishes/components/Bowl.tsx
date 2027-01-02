@@ -66,7 +66,7 @@ export function Bowl({
             {isHot && <Steam className="absolute top-[6%] left-[18%] h-[50%] w-[64%]" />}
           </span>
         </span>
-        <span className="price-tag absolute -bottom-2 left-1/2 -translate-x-1/2 bg-amber-300 py-1.5 pr-2.5 pl-4.5 leading-none text-[#2a1a0e] shadow-md">
+        <span className="price-tag bg-tag text-tag-ink absolute -bottom-2 left-1/2 -translate-x-1/2 py-1.5 pr-2.5 pl-4.5 leading-none shadow-md">
           <MoneyDisplay
             trimZeroPaise
             value={price}

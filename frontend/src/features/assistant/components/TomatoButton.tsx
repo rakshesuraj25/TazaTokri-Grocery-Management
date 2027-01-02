@@ -161,11 +161,11 @@ interface TomatoProps extends Omit<ComponentProps<'button'>, 'children'> {
   isFresh?: boolean
   /** The label is a clock that runs. */
   isCounting?: boolean
-  /** Only the tomato, for pages where every bit of room counts. It gets small by itself when somebody reads on. */
+  /** Only peeps in from the side, for pages where every bit of room counts. It does so by itself when somebody reads on. */
   isSmall?: boolean
 }
 
-/** A living tomato that stands on its name, above every bar at the bottom of the screen. */
+/** A living tomato that stands on its name, above every bar at the bottom of the screen. While somebody reads on it steps aside. */
 function Tomato({
   label,
   title,
@@ -178,7 +178,7 @@ function Tomato({
 }: TomatoProps) {
   const greeting = useGreeting()
   const isReading = useReadingDown()
-  const hasLabel = isCounting || !(isSmall || isReading)
+  const isAside = !isCounting && (isSmall || isReading)
   return (
     <button
       type="button"
@@ -186,7 +186,11 @@ function Tomato({
       title={title}
       {...button}
       className={cn(
-        'group/tomato animate-grow-in fixed right-1.5 bottom-[calc(max(var(--dock,0px),env(safe-area-inset-bottom))+0.375rem)] z-30 flex origin-bottom-right flex-col items-center transition-[bottom] duration-300 outline-none sm:right-3.5 print:hidden',
+        'group/tomato animate-grow-in fixed right-1.5 bottom-[calc(max(var(--dock,0px),env(safe-area-inset-bottom))+0.375rem)] z-30 flex origin-bottom-right flex-col items-center transition-[bottom,translate,right] duration-300 outline-none print:hidden',
+        // Half behind the edge of the screen it covers no button and no price. It comes out for a mouse or the keyboard.
+        isAside
+          ? 'right-0 translate-x-[55%] hover:translate-x-0 focus-visible:translate-x-0'
+          : 'sm:right-3.5',
         // While somebody makes a bill at the counter, nothing may stand in front of a price.
         'in-[:has([data-making-bill])]:hidden',
         className,
@@ -198,13 +202,13 @@ function Tomato({
         gesture={isCounting ? 'stir' : greeting}
         className={cn(
           'drop-shadow-md transition-[height] duration-300 group-hover/tomato:scale-108 group-active/tomato:scale-95',
-          hasLabel ? 'h-16 lg:h-22' : 'h-14 lg:h-16',
+          isAside ? 'h-14 lg:h-16' : 'h-16 lg:h-22',
         )}
       />
       <span
         className={cn(
           'relative isolate -mt-1.5 block max-w-40 overflow-hidden rounded-full p-0.5 shadow-lg transition-[max-width,opacity] duration-300 group-focus-visible/tomato:ring-3',
-          !hasLabel && 'max-w-0 p-0 opacity-0',
+          isAside && 'max-w-0 p-0 opacity-0',
         )}
       >
         {isFresh && (
@@ -217,7 +221,7 @@ function Tomato({
         <span
           className={cn(
             'flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap lg:px-3 lg:text-sm',
-            isChef ? 'bg-[#a5281b] text-white' : 'bg-primary text-primary-foreground',
+            isChef ? 'bg-rani-strong text-white' : 'bg-primary text-primary-foreground',
           )}
         >
           {isCounting ? (

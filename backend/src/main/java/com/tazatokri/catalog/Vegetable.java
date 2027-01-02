@@ -1,5 +1,6 @@
 package com.tazatokri.catalog;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,6 +61,22 @@ public class Vegetable {
 
 	@OneToMany(mappedBy = "vegetable", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<VegetableUnit> units = new ArrayList<>();
+
+	/** The village or farmer it came from, in the shop's own words. */
+	@Column(name = "came_from", length = 60)
+	private String cameFrom;
+
+	/** The day somebody wrote that. */
+	@Column(name = "came_from_on")
+	private LocalDate cameFromOn;
+
+	/** How long customers see where it came from. After that the next load may have come from somewhere else. */
+	public static final int ORIGIN_DAYS = 7;
+
+	/** Where it came from, or nothing once that was written too long ago to be sure. */
+	public String knownOrigin(LocalDate today) {
+		return cameFrom != null && cameFromOn != null && cameFromOn.plusDays(ORIGIN_DAYS).isAfter(today) ? cameFrom : null;
+	}
 
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt = LocalDateTime.now();

@@ -24,8 +24,20 @@ const CATALOG: PublicVegetable[] = [
     availableStock: '25.000',
     imageUrl: '/vegetables/tomato.jpg',
     options: [
-      { unitId: 1, label: '500 g', quantityInBaseUnit: '0.500', price: '20.00', defaultOption: true },
-      { unitId: 2, label: '1 kg', quantityInBaseUnit: '1.000', price: '40.00', defaultOption: false },
+      {
+        unitId: 1,
+        label: '500 g',
+        quantityInBaseUnit: '0.500',
+        price: '20.00',
+        defaultOption: true,
+      },
+      {
+        unitId: 2,
+        label: '1 kg',
+        quantityInBaseUnit: '1.000',
+        price: '40.00',
+        defaultOption: false,
+      },
     ],
   },
   {
@@ -40,7 +52,13 @@ const CATALOG: PublicVegetable[] = [
     availableStock: '15.000',
     imageUrl: '/vegetables/spinach.jpg',
     options: [
-      { unitId: 3, label: '1 bunch', quantityInBaseUnit: '1.000', price: '20.00', defaultOption: true },
+      {
+        unitId: 3,
+        label: '1 bunch',
+        quantityInBaseUnit: '1.000',
+        price: '20.00',
+        defaultOption: true,
+      },
     ],
   },
   {
@@ -55,8 +73,20 @@ const CATALOG: PublicVegetable[] = [
     availableStock: '40.000',
     imageUrl: '/vegetables/onion.jpg',
     options: [
-      { unitId: 4, label: '1 kg', quantityInBaseUnit: '1.000', price: '120.00', defaultOption: true },
-      { unitId: 5, label: '2 kg', quantityInBaseUnit: '2.000', price: '240.00', defaultOption: false },
+      {
+        unitId: 4,
+        label: '1 kg',
+        quantityInBaseUnit: '1.000',
+        price: '120.00',
+        defaultOption: true,
+      },
+      {
+        unitId: 5,
+        label: '2 kg',
+        quantityInBaseUnit: '2.000',
+        price: '240.00',
+        defaultOption: false,
+      },
     ],
   },
   {
@@ -71,7 +101,13 @@ const CATALOG: PublicVegetable[] = [
     availableStock: '10.000',
     imageUrl: '/vegetables/capsicum.jpg',
     options: [
-      { unitId: 6, label: '500 g', quantityInBaseUnit: '0.500', price: '35.00', defaultOption: true },
+      {
+        unitId: 6,
+        label: '500 g',
+        quantityInBaseUnit: '0.500',
+        price: '35.00',
+        defaultOption: true,
+      },
     ],
   },
   {
@@ -86,7 +122,13 @@ const CATALOG: PublicVegetable[] = [
     availableStock: '0.000',
     imageUrl: '/vegetables/fresh-coriander.jpg',
     options: [
-      { unitId: 7, label: '1 bunch', quantityInBaseUnit: '1.000', price: '15.00', defaultOption: true },
+      {
+        unitId: 7,
+        label: '1 bunch',
+        quantityInBaseUnit: '1.000',
+        price: '15.00',
+        defaultOption: true,
+      },
     ],
   },
 ]
@@ -143,8 +185,12 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
     expect(within(catalogEl).getAllByText('₹20').length).toBeGreaterThanOrEqual(2)
 
     // Categories display
-    expect(screen.getAllByRole('button', { name: /everyday vegetables/i }).length).toBeGreaterThanOrEqual(1)
-    expect(screen.getAllByRole('button', { name: /leafy greens/i }).length).toBeGreaterThanOrEqual(1)
+    expect(
+      screen.getAllByRole('button', { name: /everyday vegetables/i }).length,
+    ).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByRole('button', { name: /leafy greens/i }).length).toBeGreaterThanOrEqual(
+      1,
+    )
   })
 
   it('supports exact, partial, case-insensitive, Marathi/Hindi search, category filters, and empty state clear', async () => {
@@ -199,7 +245,9 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
     const catalogEl = document.getElementById('shop-catalog')!
 
     // Add Tomato (500 g -> ₹20)
-    const tomatoCard = within(catalogEl).getByText('Tomato').closest('div[class*="rounded-"]')! as HTMLElement
+    const tomatoCard = within(catalogEl)
+      .getByText('Tomato')
+      .closest('div[class*="rounded-"]')! as HTMLElement
     await user.click(within(tomatoCard).getByRole('button', { name: /^add$/i }))
     expect(useCartStore.getState().items).toHaveLength(1)
     expect(useCartStore.getState().items[0]?.pricePerUnit).toBe('20.00')
@@ -221,7 +269,7 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
 
     // Header cart badge shows 1; open CartDrawer from header button
     const headerEl = document.querySelector('header')!
-    const cartHeaderBtn = within(headerEl).getByRole('link', { name: /cart \(1\)/i })
+    const cartHeaderBtn = within(headerEl).getByRole('link', { name: /tokri \(1\)/i })
     await user.click(cartHeaderBtn)
 
     const drawer = await screen.findByRole('dialog')
@@ -233,11 +281,13 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
     await user.keyboard('{Escape}')
 
     // Add Onion 1 kg (₹120) + 1 kg again -> subtotal = 20 + 240 = ₹260 (>= ₹150 min, < ₹300 free threshold -> ₹30 delivery, ₹290 total)
-    const onionCard = within(catalogEl).getByText('Onion (Kanda)').closest('div[class*="rounded-"]')!
+    const onionCard = within(catalogEl)
+      .getByText('Onion (Kanda)')
+      .closest('div[class*="rounded-"]')!
     await user.click(within(onionCard as HTMLElement).getByRole('button', { name: /^add$/i }))
     await user.click(within(onionCard as HTMLElement).getByRole('button', { name: /increase/i }))
 
-    await user.click(within(headerEl).getByRole('link', { name: /cart \(3\)/i }))
+    await user.click(within(headerEl).getByRole('link', { name: /tokri \(3\)/i }))
     const drawerMid = await screen.findByRole('dialog')
     expect(within(drawerMid).getByText('₹260')).toBeInTheDocument()
     expect(within(drawerMid).getByText('₹30')).toBeInTheDocument()
@@ -248,7 +298,7 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
 
     // Increase Onion once more -> subtotal = 20 + 360 = ₹380 (>= ₹300 free delivery -> ₹0 delivery, ₹380 total)
     await user.click(within(onionCard as HTMLElement).getByRole('button', { name: /increase/i }))
-    await user.click(within(headerEl).getByRole('link', { name: /cart \(4\)/i }))
+    await user.click(within(headerEl).getByRole('link', { name: /tokri \(4\)/i }))
     const drawerFree = await screen.findByRole('dialog')
     expect(within(drawerFree).getAllByText('₹380').length).toBeGreaterThanOrEqual(2)
     expect(within(drawerFree).getByText('₹0')).toBeInTheDocument()
@@ -260,6 +310,8 @@ describe('Customer Shopping Journey QA (Stage 1)', () => {
 
     renderStorefront()
     await waitFor(() => expect(document.getElementById('shop-catalog')).toBeInTheDocument())
-    expect(within(document.querySelector('header')!).getByRole('link', { name: /cart \(4\)/i })).toBeInTheDocument()
+    expect(
+      within(document.querySelector('header')!).getByRole('link', { name: /tokri \(4\)/i }),
+    ).toBeInTheDocument()
   })
 })

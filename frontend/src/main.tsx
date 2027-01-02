@@ -7,10 +7,12 @@ import { queryClient } from './app/providers'
 import { i18nReady } from './i18n/index'
 import './styles/globals.css'
 import { initFrontendMonitoring } from './lib/sentry'
+import { initTextSize } from './lib/textSize'
 import { initTheme } from './lib/theme'
 
 // Apply light/dark before the first render (follows the device unless the user chose).
 initTheme()
+initTextSize()
 initFrontendMonitoring()
 
 /** Global 401 handler: the API client dispatches `auth:unauthorized`. */

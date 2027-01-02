@@ -283,7 +283,7 @@ export default function StockPage() {
       />
 
       {rawItems.length > 0 && (
-        <StatGrid className="print:hidden">
+        <StatGrid isSlim className="print:hidden">
           <Stat
             label={t('staff.stock.totalProducts')}
             value={summary.total}

@@ -60,7 +60,7 @@ export function CookMode({
               key={i}
               className={cn(
                 'h-2 flex-1 rounded-full transition-colors duration-500',
-                i < at ? 'bg-primary' : i === at ? 'bg-amber-400' : 'bg-muted',
+                i < at ? 'bg-primary' : i === at ? 'bg-tag' : 'bg-muted',
               )}
             />
           ))}
@@ -68,7 +68,7 @@ export function CookMode({
 
         {isDone ? (
           <div data-testid="cook-done" className="space-y-3 text-center">
-            <div className="relative isolate overflow-hidden rounded-2xl bg-[#26180d]">
+            <div className="bg-shade relative isolate overflow-hidden rounded-2xl">
               <span aria-hidden className="block aspect-[4/3]">
                 <DishPhoto
                   big

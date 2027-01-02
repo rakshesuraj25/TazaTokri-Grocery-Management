@@ -22,7 +22,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     return (
       <span className={cn('relative inline-flex shrink-0', className)}>
         <Languages
-          className="text-foreground pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2"
+          className="text-foreground pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 max-[399px]:hidden"
           aria-hidden
         />
         <select
@@ -30,7 +30,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           data-testid="language-switcher"
           value={current}
           onChange={(event) => void i18n.changeLanguage(event.target.value)}
-          className="bg-muted text-foreground field-sizing-content h-11 appearance-none rounded-full pr-3.5 pl-9 text-base font-bold"
+          className="bg-muted text-foreground field-sizing-content h-11 appearance-none rounded-full pr-3.5 pl-9 text-base font-bold max-[399px]:px-3"
         >
           {LANGUAGES.map((lang) => (
             <option

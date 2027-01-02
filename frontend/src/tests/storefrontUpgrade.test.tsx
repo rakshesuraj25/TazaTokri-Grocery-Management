@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -50,14 +50,13 @@ describe('Premium Customer Storefront UI', () => {
     expect(container.querySelector('.storefront-theme')).toBeInTheDocument()
   })
 
-  it('renders ShopHero with dedicated hero produce photography and fallback on error', () => {
+  it('welcomes with our own painting of the way from the field to the home, not with a bought photo', () => {
     renderWithProviders(<ShopHero />)
-    const heroImg = screen.getByRole('img', { name: /freshness for every home/i })
-    expect(heroImg).toHaveAttribute('src', '/hero-produce.jpg')
-
-    // Triggers graceful fallback if hero image fails to load
-    fireEvent.error(heroImg)
-    expect(screen.queryByRole('img', { name: /freshness for every home/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'What goes in your tokri today?',
+    )
+    expect(screen.getByTestId('warli-scene')).toBeInTheDocument()
+    expect(screen.queryByTestId('toran')).not.toBeInTheDocument()
   })
 
   it('supports unit selection, add-to-cart, and quantity stepper on VegetableCard', async () => {

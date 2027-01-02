@@ -15,6 +15,8 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'Mobile Chrome', use: { ...devices['Pixel 5'] } },
+    // Safari, as on an iPhone. The journeys of the counter were written for a computer.
+    { name: 'iPhone', use: { ...devices['iPhone 13'] }, testMatch: 'critical-flows.spec.ts' },
   ],
   webServer: {
     command: 'npm run dev',

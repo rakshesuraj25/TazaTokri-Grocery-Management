@@ -1,8 +1,9 @@
 import { deliveryDayText } from '@/features/settings/deliveryDay'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Banknote, Clock, Scale, Sprout, Truck } from 'lucide-react'
+import { Banknote, Clock, Scale, Truck } from 'lucide-react'
 import { Logo } from '@/components/Logo'
+import { TextSizeSwitch } from '@/components/TextSizeSwitch'
 import { useAuthStore } from '@/features/auth/store'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { formatPrice } from '@/lib/money'
@@ -14,7 +15,6 @@ export function ShopTrustFooter() {
   const isLoggedIn = useAuthStore((s) => Boolean(s.user))
 
   const promises = [
-    { icon: Sprout, title: t('shop.trustPickedTitle'), body: t('shop.trustPickedBody') },
     { icon: Scale, title: t('shop.trustWeightTitle'), body: t('shop.trustWeightBody') },
     { icon: Banknote, title: t('shop.trustPaymentTitle'), body: t('shop.trustPaymentBody') },
   ]
@@ -27,7 +27,7 @@ export function ShopTrustFooter() {
 
   return (
     <footer className="bg-card border-border/80 mt-4 rounded-xl border shadow-[var(--shadow-card)]">
-      <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-3 lg:px-6">
+      <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:px-6">
         {promises.map(({ icon: Icon, title, body }) => (
           <div key={title} className="flex items-start gap-3">
             <span className="bg-sage text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
@@ -79,6 +79,7 @@ export function ShopTrustFooter() {
               </li>
             ))}
           </ul>
+          <TextSizeSwitch className="max-w-60" />
         </nav>
       </div>
     </footer>

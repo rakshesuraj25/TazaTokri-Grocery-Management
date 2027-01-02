@@ -36,7 +36,7 @@ export function BoardList({
       onClick={() => setCategory(value)}
       className={cn(
         'touch-target inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 px-3.5 text-sm font-semibold transition-colors hover:bg-white/15',
-        category === value && 'border-amber-300 bg-amber-300 text-[#122017] hover:bg-amber-300',
+        category === value && 'border-tag bg-tag text-tag-ink hover:bg-tag',
       )}
     >
       {value && <span aria-hidden className={`size-2.5 rounded-full ${boardColour(value)}`} />}
@@ -47,7 +47,7 @@ export function BoardList({
 
   return (
     <div className="space-y-5" style={{ '--u': '0.0385rem' } as CSSProperties}>
-      <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-2.5 bg-[#122017]/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:flex-row sm:items-center sm:px-8">
+      <div className="bg-board/95 sticky top-0 z-10 -mx-4 flex flex-col gap-2.5 px-4 py-3 backdrop-blur sm:-mx-8 sm:flex-row sm:items-center sm:px-8">
         <div className="relative shrink-0 sm:w-56 lg:w-80">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/70"
@@ -59,7 +59,7 @@ export function BoardList({
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('shop.search')}
             aria-label={t('shop.search')}
-            className="h-11 w-full rounded-lg border border-white/25 bg-white/10 pr-3 pl-9 text-base text-white placeholder:text-white/65 focus-visible:border-amber-300 focus-visible:ring-3 focus-visible:ring-amber-300/30 focus-visible:outline-none"
+            className="focus-visible:border-tag focus-visible:ring-tag/30 h-11 w-full rounded-lg border border-white/25 bg-white/10 pr-3 pl-9 text-base text-white placeholder:text-white/65 focus-visible:ring-3 focus-visible:outline-none"
           />
         </div>
         <div className="no-scrollbar -mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 sm:-mr-8 sm:ml-0 sm:flex-1 sm:pr-8 sm:pl-0">
@@ -79,7 +79,7 @@ export function BoardList({
       )}
       {shown.map(([name, list]) => (
         <section key={name} className="space-y-3">
-          <h2 className="font-display flex items-center gap-2.5 text-xl font-extrabold text-amber-300">
+          <h2 className="font-display text-tag flex items-center gap-2.5 text-xl font-extrabold">
             <span aria-hidden className={`size-3 rounded-full ${boardColour(name)}`} />
             {translateCategory(name, t)}
           </h2>

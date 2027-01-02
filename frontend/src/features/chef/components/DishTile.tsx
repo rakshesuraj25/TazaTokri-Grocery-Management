@@ -31,7 +31,7 @@ export function DishTile({
       data-testid={`menu-${dish.id}`}
       className="group/dish border-border bg-card hover:border-primary/60 flex flex-col overflow-hidden rounded-2xl border text-left shadow-[var(--shadow-card)] transition-colors"
     >
-      <span aria-hidden className="block aspect-[4/3] w-full overflow-hidden bg-[#26180d]">
+      <span aria-hidden className="bg-shade block aspect-[4/3] w-full overflow-hidden">
         <DishPhoto
           dish={dish}
           slugs={lines.map((line) => line.slug)}

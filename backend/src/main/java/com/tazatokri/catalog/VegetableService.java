@@ -1,5 +1,6 @@
 package com.tazatokri.catalog;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.tazatokri.common.BadRequestException;
 import com.tazatokri.common.DuplicateResourceException;
 import com.tazatokri.common.ResourceNotFoundException;
+import com.tazatokri.delivery.DeliveryRules;
 
 @Service
 public class VegetableService {
@@ -84,6 +86,10 @@ public class VegetableService {
             v.setImageUrl(optional(req.imageUrl()));
         }
         v.setCategory(findActiveCategory(req.categoryId()));
+        if (req.cameFrom() != null) {
+            v.setCameFrom(optional(req.cameFrom()));
+            v.setCameFromOn(v.getCameFrom() == null ? null : LocalDate.now(DeliveryRules.IST));
+        }
         catalogChanged();
         return VegetableResponse.from(v);
     }

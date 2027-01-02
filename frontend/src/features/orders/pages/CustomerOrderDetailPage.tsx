@@ -346,7 +346,7 @@ export default function CustomerOrderDetailPage() {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
         <div className="min-w-0 space-y-4">
           {justPlaced && ['PENDING_PAYMENT', 'PLACED'].includes(order.status) && (
-            <OrderPlacedNote paid={order.status !== 'PENDING_PAYMENT'} />
+            <OrderPlacedNote order={order} paid={order.status !== 'PENDING_PAYMENT'} />
           )}
           <Card className="p-4">
             <OrderStatusStepper status={order.status} />

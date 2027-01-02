@@ -117,8 +117,12 @@ Every screen must work on all of these, in English, Marathi and Hindi:
   to a few letters.
 - Buttons and links people tap are at least 44 × 44 px (`touch-target`).
 - Dark mode works on every screen (`ThemeSwitcher`).
-- All colours, shadows and letters come from `globals.css`; never write a colour in a page. The yellow button
-  (`variant="sun"`) is for the one step that matters most.
+- All colours, shadows and letters come from `globals.css`; never write a colour in a page. Peacock is the brand,
+  gold is for prices, and rani pink (`variant="rani"`) is only for the one step that matters most.
+- Our own signs: the woven border (`Zari`), the Warli drawings (`WarliScene`, `WarliStep`) and the tokri. Customers read
+  "tokri", never "cart".
+- Say only what the shop can prove. No "picked this morning", no "directly from farmers", no invented village, farmer or
+  family story. Where a vegetable came from is shown only when the shop wrote it down.
 - To choose a vegetable use `VegetableSelect`, for a day `DatePicker`, for a period `DateRangePicker`.
 - Each part of the staff menu has one colour (`staffNav.ts`, `data-tone`). Use `bg-tone`, `bg-tone-light` and
   `text-tone-ink` instead of picking a new colour, so a page always matches its part of the menu.

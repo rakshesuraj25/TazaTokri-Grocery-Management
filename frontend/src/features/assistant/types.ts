@@ -34,6 +34,8 @@ export interface AssistantAnswer {
   prices?: AssistantPriceLine[] | null
   /** titles of the guide parts the answer came from */
   sources?: string[]
+  /** questions that follow from this answer */
+  next?: string[]
   remainingToday: number
 }
 

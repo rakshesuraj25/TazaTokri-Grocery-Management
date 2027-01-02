@@ -19,6 +19,16 @@ function intlLocaleTag(lang: 'mr' | 'hi'): string {
   return lang === 'mr' ? 'mr-IN-u-nu-latn' : 'hi-IN'
 }
 
+/**
+ * The server writes the shop's time without a zone ("2027-01-02T21:14:00"). Read as Indian time, it is also right on a
+ * phone that is set to another country.
+ */
+function toMoment(date: string | Date): Date {
+  if (typeof date !== 'string') return date
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return parseISO(`${date}T00:00:00+05:30`)
+  return parseISO(/(Z|[+-]\d{2}:?\d{2})$/i.test(date) ? date : `${date}+05:30`)
+}
+
 /** Get today's date string in YYYY-MM-DD format (IST). */
 export function todayIST(): string {
   return formatInTimeZone(new Date(), IST, 'yyyy-MM-dd')
@@ -37,7 +47,7 @@ export function addDaysIST(isoDate: string, days: number): string {
 
 /** Format a date string or Date to a human-readable IST date. */
 export function fmtDate(date: string | Date): string {
-  const d = typeof date === 'string' ? parseISO(date) : date
+  const d = toMoment(date)
   const lang = activeLang()
   if (lang === 'en') {
     return formatInTimeZone(d, IST, 'dd MMM yyyy')
@@ -52,7 +62,7 @@ export function fmtDate(date: string | Date): string {
 
 /** Day and month only ("24 Dec"), for a chart or a list where the year is clear. */
 export function fmtDayMonth(date: string | Date): string {
-  const d = typeof date === 'string' ? parseISO(date) : date
+  const d = toMoment(date)
   const lang = activeLang()
   return new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : intlLocaleTag(lang), {
     timeZone: IST,
@@ -100,7 +110,7 @@ export function weekdayNames(): string[] {
 
 /** Format an ISO datetime to IST time. */
 export function fmtTime(date: string | Date): string {
-  const d = typeof date === 'string' ? parseISO(date) : date
+  const d = toMoment(date)
   const lang = activeLang()
   if (lang === 'en') {
     return formatInTimeZone(d, IST, 'h:mm a')
@@ -115,7 +125,7 @@ export function fmtTime(date: string | Date): string {
 
 /** Format an ISO datetime to full IST datetime. */
 export function fmtDateTime(date: string | Date): string {
-  const d = typeof date === 'string' ? parseISO(date) : date
+  const d = toMoment(date)
   const lang = activeLang()
   if (lang === 'en') {
     return formatInTimeZone(d, IST, 'dd MMM yyyy, h:mm a')

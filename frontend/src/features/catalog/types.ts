@@ -23,6 +23,8 @@ export interface PublicVegetable {
   arrivedToday?: boolean
   /** The price per unit a day ago, only when that was clearly more than now. */
   priceBefore?: string | number | null
+  /** The village or farmer it came from, when the shop wrote that in the last days. */
+  cameFrom?: string | null
   options: PublicUnitOption[]
 }
 
@@ -51,6 +53,8 @@ export interface VegetableResponse {
   active: boolean
   available: boolean
   units: VegetableUnit[]
+  /** The village or farmer it came from, when the shop wrote that in the last days. */
+  cameFrom?: string | null
 }
 
 export interface CreateVegetableUnitInput {
@@ -75,6 +79,8 @@ export interface UpdateVegetableRequest {
   nameHi?: string
   imageUrl?: string
   categoryId: number
+  /** Left out: stays as it is. Empty: nobody knows. */
+  cameFrom?: string
 }
 
 /**

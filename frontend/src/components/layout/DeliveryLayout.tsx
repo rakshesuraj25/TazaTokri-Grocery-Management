@@ -1,10 +1,12 @@
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Bike, LogOut, User, Wallet } from 'lucide-react'
+import { FirstDayGuide } from '@/components/FirstDayGuide'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { Logo } from '@/components/Logo'
+import { BarLogo } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
+import { Zari } from '@/components/brand/Zari'
 import { Button } from '@/components/ui/button'
 import { AssistantHost } from '@/features/assistant/components/AssistantHost'
 import { StaffTomato } from '@/features/assistant/components/TomatoButton'
@@ -28,10 +30,9 @@ export function DeliveryLayout() {
   return (
     <div className="delivery-theme bg-background text-foreground min-h-dvh [--tabbar:calc(4rem+env(safe-area-inset-bottom))] md:[--tabbar:0px]">
       <header className="dark on-green bg-background sticky top-0 z-40">
-        <div className="mx-auto flex h-14 max-w-[120rem] items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 2xl:px-6">
+        <div className="mx-auto flex h-14 max-w-[120rem] items-center justify-between gap-2 px-3 pb-2 sm:px-4 lg:px-5 2xl:px-6">
           <Link to="/delivery" className="touch-target flex shrink-0 items-center">
-            <Logo size="sm" className="min-[360px]:hidden" wordmarkClassName="sr-only" />
-            <Logo size="sm" className="hidden min-[360px]:inline-flex" />
+            <BarLogo />
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-2">
@@ -67,6 +68,7 @@ export function DeliveryLayout() {
             </Button>
           </div>
         </div>
+        <Zari />
       </header>
 
       {user && user.roles.length > 1 && (
@@ -76,6 +78,7 @@ export function DeliveryLayout() {
       )}
 
       <main className="max-md:pb-24">
+        <FirstDayGuide />
         <Outlet />
       </main>
       <AssistantHost />

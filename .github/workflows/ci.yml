@@ -43,10 +43,10 @@ jobs:
         run: npm run build
 
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Run Playwright E2E tests
-        run: npx playwright test --project=chromium
+        run: npx playwright test --project=chromium --project=iPhone
 
   backend:
     name: Backend Maven Compile & JUnit Suite

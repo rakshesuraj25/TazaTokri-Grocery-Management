@@ -21,6 +21,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Panel, Tile } from '@/components/Panel'
 import { SectionHeader } from '@/components/SectionHeader'
 import { ListSkeleton } from '@/components/Skeletons'
+import { TextSizeSwitch } from '@/components/TextSizeSwitch'
 import { StatusBadge } from '@/components/StatusBadge'
 import { AccountSecuritySection } from '@/features/auth/components/AccountSecuritySection'
 import { ChangePasswordForm } from '@/features/auth/components/ChangePasswordForm'
@@ -224,6 +225,7 @@ export default function AccountPage() {
             title={t('account.securityTitle')}
             icon={<ShieldCheck className="text-primary" aria-hidden />}
           >
+            <TextSizeSwitch />
             <div className="-my-1">
               <Disclosure icon={<KeyRound />} title={t('auth.changePasswordTitle')}>
                 <ChangePasswordForm />

@@ -94,7 +94,7 @@ describe('Customer Journey — Store Settings & Checkout Validation', () => {
       />,
     )
 
-    expect(screen.getByRole('status')).toHaveTextContent(/paused/i)
+    expect(screen.getByRole('status')).toHaveTextContent(/not taking new online orders/i)
     expect(screen.getByRole('button', { name: /proceed to checkout/i })).toBeDisabled()
   })
 
@@ -112,7 +112,7 @@ describe('Customer Journey — Store Settings & Checkout Validation', () => {
     renderWithQuery(<CheckoutPage />)
 
     await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent(/paused for new online orders/i),
+      expect(screen.getByRole('alert')).toHaveTextContent(/not taking new online orders/i),
     )
     expect(screen.getByRole('button', { name: /place order/i })).toBeDisabled()
   })

@@ -28,9 +28,7 @@ export function StepTimer({
       className={cn(
         'flex w-fit items-center gap-2 rounded-full border font-semibold transition-colors',
         isBig ? 'min-h-12 px-5 text-base' : 'mt-2 min-h-11 px-3.5 text-sm',
-        timer
-          ? 'border-amber-500 bg-amber-300 text-[#2a1a0e]'
-          : 'border-border bg-card hover:border-primary/50',
+        timer ? 'border-tag bg-tag text-tag-ink' : 'border-border bg-card hover:border-primary/50',
       )}
     >
       {timer ? (

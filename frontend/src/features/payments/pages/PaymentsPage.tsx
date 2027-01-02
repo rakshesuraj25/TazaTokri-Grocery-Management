@@ -114,7 +114,7 @@ export default function PaymentsPage() {
       {pendingCash.isLoading || todayOrders.isLoading ? (
         <StatGridSkeleton count={4} />
       ) : (
-        <StatGrid>
+        <StatGrid isSlim>
           <Stat
             label={t('staff.dashboard.cashHeld')}
             value={formatMoney(summary.cashHeld)}

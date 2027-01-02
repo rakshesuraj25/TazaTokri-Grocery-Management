@@ -115,6 +115,16 @@ export function LogoMark({
   )
 }
 
+/** Our name in two colours: what is fresh, and what it comes in. */
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={cn('font-display text-foreground leading-none whitespace-nowrap', className)}>
+      Taza
+      <span className="text-rani in-[.on-green]:text-primary in-data-board:text-tag">Tokri</span>
+    </span>
+  )
+}
+
 export interface LogoProps {
   size?: 'sm' | 'md' | 'lg'
   /** Shows Devanagari wordmark "ताजा टोकरी" alongside or below "TazaTokri" */
@@ -158,15 +168,7 @@ export function Logo({
           layout === 'inline' ? 'items-start' : 'items-center',
         )}
       >
-        <span
-          className={cn(
-            'font-display text-primary leading-none font-extrabold tracking-tight',
-            WORDMARK_SIZE[size],
-            wordmarkClassName,
-          )}
-        >
-          TazaTokri
-        </span>
+        <Wordmark className={cn(WORDMARK_SIZE[size], wordmarkClassName)} />
         {showDevanagari && (
           <span
             lang="mr"
@@ -181,5 +183,15 @@ export function Logo({
         )}
       </span>
     </span>
+  )
+}
+
+/** The logo of a top bar. On a phone too small for it, or with larger text, only the basket is seen. */
+export function BarLogo() {
+  return (
+    <Logo
+      size="sm"
+      wordmarkClassName="max-[399px]:text-xl max-[359px]:sr-only in-[.large-text]:max-[449px]:sr-only"
+    />
   )
 }

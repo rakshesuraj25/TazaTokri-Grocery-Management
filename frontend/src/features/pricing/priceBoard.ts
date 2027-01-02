@@ -6,9 +6,9 @@ import { formatMoney } from '@/lib/money'
 
 /** Category colours that stay clear on the dark board. */
 const BOARD_COLOUR: Record<CategoryTone, string> = {
-  leafy: 'bg-emerald-400',
-  everyday: 'bg-amber-400',
-  roots: 'bg-orange-400',
+  leafy: 'bg-leaf',
+  everyday: 'bg-tag',
+  roots: 'bg-soil',
   neutral: 'bg-white/60',
 }
 export const boardColour = (category: string) => BOARD_COLOUR[resolveCategoryTone(category)]

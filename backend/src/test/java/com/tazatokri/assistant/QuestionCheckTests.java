@@ -35,7 +35,7 @@ class QuestionCheckTests {
 	private final QuestionCheckService checks = new QuestionCheckService(assistant, guide, JSON);
 
 	private Problem judge(String id, String text, List<String> tools, List<String> sources) {
-		when(assistant.ask(eq(OWNER), any(), any(), any())).thenReturn(new Answer(text, tools, null, null, null, sources, 100));
+		when(assistant.ask(eq(OWNER), any(), any(), any())).thenReturn(new Answer(text, tools, null, null, null, sources, List.of(), 100));
 		return checks.run(id, OWNER).problem();
 	}
 

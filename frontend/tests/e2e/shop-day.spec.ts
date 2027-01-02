@@ -262,9 +262,9 @@ test('a guest fills the cart from a dish, and "back" on the phone closes what is
   await expect(page).toHaveURL(/\/shop$/)
 
   await page.getByTestId('dish-pohe').click()
-  await panel.getByRole('button', { name: /^Add 2 to cart/ }).dblclick()
+  await panel.getByRole('button', { name: /^Add 2 to tokri/ }).dblclick()
   await expect(panel).toBeHidden()
-  await page.getByRole('button', { name: /^View cart \(2\)/ }).click()
+  await page.getByRole('button', { name: /^See my tokri \(2\)/ }).click()
   await expect(panel.getByText('Potato', { exact: true })).toBeVisible()
   await page.goBack()
   await expect(panel).toBeHidden()

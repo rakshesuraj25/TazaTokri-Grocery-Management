@@ -7,7 +7,7 @@ import { Stepper } from '@/components/Stepper'
 import { PriceLine } from '@/features/catalog/components/PriceLine'
 import { vegetableImageSizes } from '@/features/catalog/vegetableImages'
 import i18n from '@/i18n'
-import { fmtDate, fmtDateTime } from '@/lib/dates'
+import { fmtDate, fmtDateTime, fmtDayMonth, fmtTime } from '@/lib/dates'
 import { formatClock } from '@/lib/i18nFormatters'
 
 describe('Shared screen pieces', () => {
@@ -92,5 +92,21 @@ describe('Shared screen pieces', () => {
     expect(vegetableImageSizes('/vegetables/tomato.jpg')).toContain(
       '/vegetables/small/tomato.jpg 400w',
     )
+  })
+})
+
+describe('times of the shop', () => {
+  it.each([
+    ['the server, which leaves the zone out', '2027-01-02T21:14:00.123456'],
+    ['world time', '2027-01-02T15:44:00Z'],
+    ['a time with its zone', '2027-01-02T21:14:00+05:30'],
+  ])('are Indian times on every phone: %s', (_, time) => {
+    expect(fmtDateTime(time)).toBe('02 Jan 2027, 9:14 PM')
+    expect(fmtTime(time)).toBe('9:14 PM')
+  })
+
+  it('keep a day as it is', () => {
+    expect(fmtDate('2027-01-02')).toBe('02 Jan 2027')
+    expect(fmtDayMonth('2027-01-02')).toBe('2 Jan')
   })
 })

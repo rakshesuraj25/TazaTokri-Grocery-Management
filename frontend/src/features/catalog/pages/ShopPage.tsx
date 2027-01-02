@@ -34,6 +34,8 @@ import {
 import { RunningOrder } from '@/features/orders/components/RunningOrder'
 import { useCustomerOrders } from '@/features/orders/hooks'
 import { buildUsualVegetables } from '@/features/orders/orderAgain'
+import { SeasonShelf } from '@/features/story/components/SeasonShelf'
+import { ShetiToGhar } from '@/features/story/components/ShetiToGhar'
 import { useShowMore } from '@/hooks/useShowMore'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
@@ -390,6 +392,8 @@ export default function ShopPage() {
 
                 {!combosBeside && comboPacks}
 
+                <SeasonShelf vegetables={bySlugNow} />
+
                 <HealthyTokri
                   vegetables={bySlugNow}
                   onOpenDish={openDish}
@@ -512,6 +516,9 @@ export default function ShopPage() {
           </>
         )}
 
+        {!onlyResults && !isOpening && (
+          <ShetiToGhar vegetables={vegetables} onOpenVegetable={openVegetable} />
+        )}
         <ShopTrustFooter />
 
         <CartBar onOpen={() => openPanel('cart')} hasNews={prunedNames.length > 0} />

@@ -1,11 +1,12 @@
 import type { MouseEventHandler, ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { OfflineStrip } from '@/components/layout/OfflineStrip'
-import { LayoutDashboard, Package, RotateCcw, ShoppingBag, Store, User } from 'lucide-react'
+import { LayoutDashboard, Package, RotateCcw, ShoppingBasket, Store, User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
-import { Logo } from '@/components/Logo'
+import { Zari } from '@/components/brand/Zari'
+import { BarLogo } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
 import { AssistantHost } from '@/features/assistant/components/AssistantHost'
 import { ShopTomato } from '@/features/assistant/components/TomatoButton'
@@ -14,6 +15,7 @@ import { WorkHomeLink } from '@/features/auth/components/WorkHomeLink'
 import { useAuthStore } from '@/features/auth/store'
 import { canOrderOnline, workHomeOf } from '@/features/auth/workHome'
 import { LegalFooter } from '@/features/legal/components/LegalFooter'
+import { CartTokri } from '@/features/cart/components/CartTokri'
 import { FlyToCart } from '@/features/cart/components/FlyToCart'
 import { useCartStore } from '@/features/cart/store'
 import { BUY_AGAIN, cartLink } from '@/features/catalog/useShopPanel'
@@ -30,7 +32,7 @@ interface NavEntry {
 }
 
 const CART_BUTTON =
-  'touch-target bg-primary text-primary-foreground flex shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-[filter] hover:brightness-95 sm:px-4'
+  'touch-target bg-primary text-primary-foreground flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-bold transition-[filter] hover:brightness-95 sm:px-4'
 
 export function CustomerLayout() {
   const { t } = useTranslation()
@@ -86,7 +88,7 @@ export function CustomerLayout() {
   const cartLabel = `${t('nav.cart')} (${cartCount})`
   const cartContents = (
     <>
-      <ShoppingBag className="size-4.5" aria-hidden data-cart-target />
+      <ShoppingBasket className="size-4.5" aria-hidden data-cart-target />
       <span className="hidden sm:inline">{t('nav.cart')}</span>
       {cartCount > 0 && (
         <span
@@ -102,11 +104,10 @@ export function CustomerLayout() {
   return (
     <div className="group/page storefront-theme bg-background text-foreground flex min-h-dvh flex-col">
       <header className="dark on-green bg-background sticky top-0 z-40">
-        <div className="mx-auto flex h-14 max-w-[120rem] items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 2xl:px-6">
+        <div className="mx-auto flex h-14 max-w-[120rem] items-center justify-between gap-2 px-3 pb-2 sm:px-4 lg:px-5 2xl:px-6">
           <Link to="/shop" className="touch-target flex shrink-0 items-center">
             {/* Very small phones: basket mark only, so the buttons fit; the name stays for screen readers. */}
-            <Logo size="sm" className="min-[360px]:hidden" wordmarkClassName="sr-only" />
-            <Logo size="sm" className="hidden min-[360px]:inline-flex" />
+            <BarLogo />
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label={t('nav.shop')}>
@@ -117,7 +118,7 @@ export function CustomerLayout() {
                   to={to}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'touch-target inline-flex items-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap transition-colors',
+                    'touch-target inline-flex items-center gap-2 rounded-lg px-5 text-sm font-semibold whitespace-nowrap transition-colors',
                     active ? 'bg-foreground text-background' : 'text-foreground hover:bg-secondary',
                   )}
                 >
@@ -146,6 +147,7 @@ export function CustomerLayout() {
             </Link>
           </div>
         </div>
+        <Zari />
       </header>
 
       {/* Scrolls away on phones, so the search bar can stay right under the header. */}
@@ -172,7 +174,7 @@ export function CustomerLayout() {
         items={[
           { ...shop, icon: <Store aria-hidden /> },
           ...(user && hasOrders ? [{ ...buyAgain, icon: <RotateCcw aria-hidden /> }] : []),
-          { ...cart, icon: <ShoppingBag aria-hidden />, count: cartCount, isCart: true },
+          { ...cart, icon: <CartTokri className="w-15" />, count: cartCount, isCart: true },
           !hasOrders && workHome
             ? {
                 to: workHome.to,

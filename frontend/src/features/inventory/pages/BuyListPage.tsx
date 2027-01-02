@@ -111,7 +111,7 @@ export default function BuyListPage() {
       ) : (
         <>
           <div data-testid="buy-list-summary">
-            <StatGrid>
+            <StatGrid isSlim>
               <Stat label={t('buyList.items')} value={data.itemCount} icon={<ClipboardList />} />
               <Stat
                 label={t('buyList.urgent')}

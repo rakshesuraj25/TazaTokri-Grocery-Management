@@ -232,7 +232,7 @@ describe('Visual Redesign v2 — Helpers, Shared Primitives & Filters', () => {
     const mobileNav = within(screen.getByTestId('customer-mobile-nav'))
     expect(mobileNav.getByRole('link', { name: /Shop/i })).toBeInTheDocument()
     expect(mobileNav.getByRole('link', { name: /My Orders/i })).toBeInTheDocument()
-    expect(mobileNav.getByRole('link', { name: /Cart/i })).toBeInTheDocument()
+    expect(mobileNav.getByRole('link', { name: /Tokri/i })).toBeInTheDocument()
     expect(mobileNav.getByRole('link', { name: /Log in|Account/i })).toBeInTheDocument()
   })
 

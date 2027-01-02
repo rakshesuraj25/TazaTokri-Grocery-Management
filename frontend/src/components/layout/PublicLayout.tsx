@@ -3,7 +3,8 @@ import { OfflineStrip } from '@/components/layout/OfflineStrip'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
-import { Logo } from '@/components/Logo'
+import { BarLogo } from '@/components/Logo'
+import { Zari } from '@/components/brand/Zari'
 import { Button } from '@/components/ui/button'
 import { LegalFooter } from '@/features/legal/components/LegalFooter'
 
@@ -12,20 +13,20 @@ export function PublicLayout() {
   return (
     <div className="storefront-theme bg-background text-foreground min-h-screen">
       <header className="dark on-green bg-background sticky top-0 z-40">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 pb-2 sm:gap-3 sm:px-4">
           <Link to="/" className="touch-target flex shrink-0 items-center">
-            {/* Phones: basket mark only, so the theme, language and log-in buttons fit; the name stays for screen readers. */}
-            <Logo size="sm" className="min-[360px]:hidden" wordmarkClassName="sr-only" />
-            <Logo size="sm" className="hidden min-[360px]:inline-flex" />
+            {/* Very small phones: basket mark only, so the theme, language and log-in buttons fit; the name stays for screen readers. */}
+            <BarLogo />
           </Link>
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <ThemeSwitcher />
             <LanguageSwitcher />
-            <Button asChild size="sm" className="touch-target px-4">
+            <Button asChild size="sm" className="touch-target px-3 sm:px-4">
               <Link to="/login">{t('auth.login')}</Link>
             </Button>
           </div>
         </div>
+        <Zari />
       </header>
       <main>
         <OfflineStrip />

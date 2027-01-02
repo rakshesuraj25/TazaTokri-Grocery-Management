@@ -362,7 +362,7 @@ describe('the window of a dish', () => {
     expect(panel.getByRole('checkbox', { name: /Potato/ })).toBeChecked()
     expect(panel.queryByRole('checkbox', { name: /Green Chilli/ })).toBeNull()
 
-    fireEvent.click(panel.getByRole('button', { name: 'Add 2 to cart · ₹30' }))
+    fireEvent.click(panel.getByRole('button', { name: 'Add 2 to tokri · ₹30' }))
     expect(inCart()).toEqual([
       ['Potato', '500g', 1, '20.00'],
       ['Onion', '250g', 1, '10.00'],
@@ -373,9 +373,9 @@ describe('the window of a dish', () => {
   it('follows the number of people and how much they eat, and remembers it', () => {
     const { panel } = open('batata-bhaji')
     for (let i = 0; i < 4; i += 1) fireEvent.click(panel.getByRole('button', { name: 'Increase' }))
-    expect(panel.getByRole('button', { name: 'Add 2 to cart · ₹60' })).toBeInTheDocument()
+    expect(panel.getByRole('button', { name: 'Add 2 to tokri · ₹60' })).toBeInTheDocument()
     fireEvent.click(panel.getByRole('button', { name: 'Less' }))
-    expect(panel.getByRole('button', { name: 'Add 2 to cart · ₹50' })).toBeInTheDocument()
+    expect(panel.getByRole('button', { name: 'Add 2 to tokri · ₹50' })).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem('tazatokri-people')!).state).toMatchObject({
       people: 8,
       portion: 'LIGHT',
@@ -385,13 +385,13 @@ describe('the window of a dish', () => {
   it('takes more or less of one vegetable, and less than one pack takes it out', () => {
     const { panel } = open('batata-bhaji')
     fireEvent.click(panel.getByRole('button', { name: 'Increase: Onion' }))
-    expect(panel.getByRole('button', { name: 'Add 2 to cart · ₹40' })).toBeInTheDocument()
+    expect(panel.getByRole('button', { name: 'Add 2 to tokri · ₹40' })).toBeInTheDocument()
     fireEvent.click(panel.getByRole('button', { name: 'Decrease: Onion' }))
     fireEvent.click(panel.getByRole('button', { name: 'Decrease: Onion' }))
-    expect(panel.getByRole('button', { name: 'Add 1 to cart · ₹20' })).toBeInTheDocument()
+    expect(panel.getByRole('button', { name: 'Add 1 to tokri · ₹20' })).toBeInTheDocument()
     // It waits with the others, one tap away.
     fireEvent.click(panel.getByRole('button', { name: 'Add Onion, 250g, ₹10' }))
-    expect(panel.getByRole('button', { name: 'Add 2 to cart · ₹30' })).toBeInTheDocument()
+    expect(panel.getByRole('button', { name: 'Add 2 to tokri · ₹30' })).toBeInTheDocument()
   })
 
   it('forgets what was set by hand when other people come to eat', () => {
@@ -399,7 +399,7 @@ describe('the window of a dish', () => {
     fireEvent.click(panel.getByRole('button', { name: 'Increase: Onion' }))
     fireEvent.click(panel.getByRole('button', { name: 'Increase' }))
     fireEvent.click(panel.getByRole('button', { name: 'Decrease' }))
-    expect(panel.getByRole('button', { name: 'Add 2 to cart · ₹30' })).toBeInTheDocument()
+    expect(panel.getByRole('button', { name: 'Add 2 to tokri · ₹30' })).toBeInTheDocument()
   })
 
   it('does not take again what is in the cart, unless it is tapped', () => {
@@ -413,9 +413,9 @@ describe('the window of a dish', () => {
       quantityInBaseUnit: '0.25',
     })
     const { panel } = open('batata-bhaji')
-    expect(panel.getByRole('button', { name: 'Add 1 to cart · ₹20' })).toBeInTheDocument()
-    fireEvent.click(panel.getByRole('button', { name: 'Add Onion, 250g, ₹10 (In your cart)' }))
-    expect(panel.getByRole('button', { name: 'Add 2 to cart · ₹30' })).toBeInTheDocument()
+    expect(panel.getByRole('button', { name: 'Add 1 to tokri · ₹20' })).toBeInTheDocument()
+    fireEvent.click(panel.getByRole('button', { name: 'Add Onion, 250g, ₹10 (In your tokri)' }))
+    expect(panel.getByRole('button', { name: 'Add 2 to tokri · ₹30' })).toBeInTheDocument()
   })
 
   it('takes any other vegetable of the shop into the same dish', () => {
@@ -425,14 +425,14 @@ describe('the window of a dish', () => {
     fireEvent.change(panel.getByRole('searchbox'), { target: { value: 'gajar' } })
     expect(panel.queryByRole('button', { name: /^Add Tomato/ })).toBeNull()
     fireEvent.click(panel.getByRole('button', { name: 'Add Carrot, 500g, ₹20' }))
-    fireEvent.click(panel.getByRole('button', { name: 'Add 3 to cart · ₹50' }))
+    fireEvent.click(panel.getByRole('button', { name: 'Add 3 to tokri · ₹50' }))
     expect(inCart().map(([name]) => name)).toEqual(['Potato', 'Onion', 'Carrot'])
   })
 
   it('leaves out onion and garlic with one tap', () => {
     const { panel } = open('batata-bhaji')
     fireEvent.click(panel.getByRole('button', { name: 'No onion or garlic' }))
-    expect(panel.getByRole('button', { name: 'Add 1 to cart · ₹20' })).toBeInTheDocument()
+    expect(panel.getByRole('button', { name: 'Add 1 to tokri · ₹20' })).toBeInTheDocument()
     expect(panel.queryByText('Onion')).toBeNull()
   })
 

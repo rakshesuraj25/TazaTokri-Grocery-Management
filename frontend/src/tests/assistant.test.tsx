@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '@/i18n'
@@ -84,6 +84,33 @@ describe('Assistant (5.7–5.11)', () => {
     expect(await screen.findByTestId('assistant-answer')).toHaveTextContent('Sales today are ₹4,200.')
     expect(ask).toHaveBeenCalledWith({ question: 'आज विक्री?', lang: 'mr', role: 'OWNER', history: [] })
     expect(screen.getByTestId('assistant-remaining')).toHaveTextContent('199')
+  })
+
+  it('offers the next questions after every answer, and asks one with a tap', async () => {
+    signIn('OWNER')
+    vi.spyOn(assistantApi, 'status').mockResolvedValue({ enabled: true, role: 'OWNER', remainingToday: 200 })
+    const answer = { text: 'Good.', tools: [], basket: null, remainingToday: 199 }
+    const ask = vi
+      .spyOn(assistantApi, 'ask')
+      .mockResolvedValueOnce({ ...answer, next: ['How was yesterday?', 'What sold most?'] })
+      .mockResolvedValueOnce(answer)
+    renderWithClient(
+      <>
+        <StaffTomato />
+        <AssistantPanel />
+      </>,
+    )
+    fireEvent.click(await screen.findByTestId('assistant-open'))
+    fireEvent.click(await screen.findByRole('button', { name: 'How are sales today?' }))
+    expect(within(await screen.findByTestId('assistant-next')).getAllByRole('button')).toHaveLength(2)
+
+    fireEvent.click(screen.getByRole('button', { name: 'How was yesterday?' }))
+    await waitFor(() => expect(screen.getAllByTestId('assistant-answer')).toHaveLength(2))
+    expect(ask).toHaveBeenLastCalledWith(expect.objectContaining({ question: 'How was yesterday?' }))
+    // The AI gave no ideas this time: the usual questions, without the one that was asked already.
+    const next = screen.getByTestId('assistant-next')
+    expect(next).toHaveTextContent('Make all leafy vegetables ₹2 dearer')
+    expect(next).not.toHaveTextContent('How are sales today?')
   })
 
   it('offers to check a shopping list and add it to the basket', async () => {

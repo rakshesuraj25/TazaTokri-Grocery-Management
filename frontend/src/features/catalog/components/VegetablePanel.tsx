@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Refrigerator } from 'lucide-react'
+import { MapPin, Refrigerator } from 'lucide-react'
 import { PriceTag } from '@/components/PriceTag'
 import { SidePanel, SidePanelBody, SidePanelFooter } from '@/components/SidePanel'
 import { VegetableImage } from '@/components/VegetableImage'
@@ -94,6 +94,15 @@ function VegetableDetails({
           <ShareButton title={name(vegetable)} search={`?veg=${vegetable.id}`} />
           <PhotoSigns vegetable={vegetable} />
         </div>
+
+        {vegetable.cameFrom && (
+          <p className="flex items-start gap-2 text-sm font-semibold">
+            <MapPin className="text-rani-ink mt-0.5 size-4 shrink-0" aria-hidden />
+            <span className="min-w-0 break-words">
+              {t('story.cameFrom', { place: vegetable.cameFrom })}
+            </span>
+          </p>
+        )}
 
         <SizeChoice buy={buy} withPrices />
 

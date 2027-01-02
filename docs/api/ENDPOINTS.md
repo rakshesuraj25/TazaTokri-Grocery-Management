@@ -451,6 +451,12 @@ customer still gets only their own things; the code behind the address checks th
 | GET | `/api/pricing/seen` | OWNER |
 | POST | `/api/pricing/seen` | OWNER |
 
+## setting history
+
+| Method | Address | Who |
+| --- | --- | --- |
+| GET | `/api/owner/setting-changes` | OWNER |
+
 ## shop contact
 
 | Method | Address | Who |

@@ -43,6 +43,7 @@ const createVegSchema = z
     nameEn: z.string().trim().min(2, 'common.required').max(80),
     nameMr: z.string().trim().max(80).optional(),
     nameHi: z.string().trim().max(80).optional(),
+    cameFrom: z.string().trim().max(60).optional(),
     imageUrl: z.string().trim().max(500).optional(),
     categoryId: z.coerce.number().int().positive('common.required'),
     baseUnit: z.enum(['KG', 'PIECE', 'BUNCH']),
@@ -76,13 +77,14 @@ export default function VegetableFormPage() {
     reset,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, dirtyFields },
   } = useForm<VegFormInput, unknown, VegFormValues>({
     resolver: zodResolver(createVegSchema),
     defaultValues: {
       nameEn: '',
       nameMr: '',
       nameHi: '',
+      cameFrom: '',
       imageUrl: '',
       categoryId: 0,
       baseUnit: 'KG',
@@ -105,6 +107,7 @@ export default function VegetableFormPage() {
         nameEn: v.nameEn,
         nameMr: v.nameMr ?? '',
         nameHi: v.nameHi ?? '',
+        cameFrom: v.cameFrom ?? '',
         imageUrl: v.imageUrl ?? '',
         categoryId: v.categoryId,
         baseUnit: v.baseUnit,
@@ -142,7 +145,9 @@ export default function VegetableFormPage() {
       onError: (err: unknown) => setServerError(toApiError(err).message),
     }
     if (isEdit) {
-      updateVeg.mutate(details, callbacks)
+      // Only what somebody typed just now: saving another name must not make an old village look new.
+      const cameFrom = dirtyFields.cameFrom ? (values.cameFrom?.trim() ?? '') : undefined
+      updateVeg.mutate({ ...details, cameFrom }, callbacks)
       return
     }
     createVeg.mutate(
@@ -202,6 +207,20 @@ export default function VegetableFormPage() {
                   <Input id="veg-hi" {...register('nameHi')} />
                 </Field>
               </div>
+              {isEdit && (
+                <Field
+                  id="veg-from"
+                  label={t('story.fromLabel')}
+                  hint={t('story.fromHint')}
+                  error={errors.cameFrom && t('story.fromTooLong')}
+                >
+                  <Input
+                    id="veg-from"
+                    placeholder={t('story.fromExample')}
+                    {...register('cameFrom')}
+                  />
+                </Field>
+              )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field
                   id="veg-cat"

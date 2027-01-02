@@ -5,15 +5,15 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-bold transition-[color,background-color,border-color,box-shadow,transform] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-bold transition-[color,background-color,border-color,box-shadow,transform] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         default:
           'bg-primary text-primary-foreground shadow-[0_6px_14px_-8px_var(--primary)] hover:bg-primary/90',
         destructive: 'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
-        /** Sun yellow: the one step that matters most on a page, such as the checkout. */
-        sun: 'bg-turmeric text-[#2c1f00] shadow-[0_6px_14px_-8px_var(--turmeric)] hover:brightness-95',
+        /** Rani pink: the one step that matters most on a page, such as the checkout. */
+        rani: 'bg-rani text-rani-foreground shadow-[0_6px_14px_-8px_var(--rani)] hover:brightness-110',
         outline:
           'border border-input bg-card hover:border-primary/50 hover:bg-accent hover:text-accent-foreground',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',

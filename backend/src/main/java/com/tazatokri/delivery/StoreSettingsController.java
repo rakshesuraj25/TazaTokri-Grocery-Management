@@ -2,7 +2,9 @@ package com.tazatokri.delivery;
 
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.tazatokri.payment.RazorpayGateway;
+import com.tazatokri.shop.SettingHistoryService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
@@ -100,6 +103,33 @@ public class StoreSettingsController {
         this.hours = hours;
     }
 
+    /** Optional, so tests without it need no history. */
+    private SettingHistoryService history;
+
+    @Autowired(required = false)
+    public void setHistory(SettingHistoryService history) {
+        this.history = history;
+    }
+
+    /** The settings as the history names them. */
+    private static Map<String, Object> named(DeliveryRules.Snapshot s) {
+        Map<String, Object> all = new LinkedHashMap<>();
+        all.put("storeOpen", s.storeOpen());
+        all.put("cutoffTime", s.cutoff().format(TIME_FMT));
+        all.put("minOrder", s.minOrder());
+        all.put("deliveryFee", s.fee());
+        all.put("freeDeliveryAbove", s.freeAbove());
+        return all;
+    }
+
+    private static Map<String, Object> named(DeliveryHoursService.Hours h) {
+        Map<String, Object> all = new LinkedHashMap<>();
+        all.put("deliveryHoursShown", h.shown());
+        all.put("morningRound", h.morningFrom() + " - " + h.morningTo());
+        all.put("eveningRound", h.eveningFrom() + " - " + h.eveningTo());
+        return all;
+    }
+
     private StoreSettingsDto answer(DeliveryRules.Snapshot snapshot) {
         return StoreSettingsDto.from(snapshot, isOnlinePaymentAvailable(), hours == null ? null : hours.current());
     }
@@ -117,6 +147,7 @@ public class StoreSettingsController {
     @PutMapping("/api/owner/settings")
     @PreAuthorize("hasRole('OWNER')")
     public StoreSettingsDto updateOwnerSettings(@Valid @RequestBody UpdateStoreSettingsRequest req) {
+        Map<String, Object> before = named(rules.getSnapshot());
         DeliveryRules.Snapshot updated = rules.updateSettings(
                 req.pincodes(),
                 req.minOrder(),
@@ -124,13 +155,16 @@ public class StoreSettingsController {
                 req.freeDeliveryAbove(),
                 req.cutoffTime(),
                 req.storeOpen());
+        if (history != null) history.record(before, named(updated));
         return answer(updated);
     }
 
     @PutMapping("/api/owner/settings/delivery-hours")
     @PreAuthorize("hasRole('OWNER')")
     public StoreSettingsDto updateDeliveryHours(@RequestBody DeliveryHoursService.Hours wanted) {
-        hours.save(wanted);
+        Map<String, Object> before = named(hours.current());
+        DeliveryHoursService.Hours saved = hours.save(wanted);
+        if (history != null) history.record(before, named(saved));
         return answer(rules.getSnapshot());
     }
 

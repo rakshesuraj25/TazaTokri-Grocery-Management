@@ -2,9 +2,10 @@
 
 ## Database
 
-The private repository `tazatokri-backups` copies the database every night at about 02:00 India time. It
-encrypts the copy, keeps it for 30 days, and restores it into an empty database to prove that it works. Its
-README explains the settings and how to download a backup.
+The private repository `tazatokri-backups` copies the database three times a day, at about 02:00, 13:40 and 21:40
+India time. So if the database is ever lost, at most about half a day of work is gone. It encrypts each copy and
+restores it into an empty database to prove that it works. The night's copy is kept for 30 days, the two others for 7.
+Its README explains the settings and how to download a backup.
 
 The passphrase is kept outside GitHub. Without it, no backup can be opened.
 
@@ -21,14 +22,15 @@ mysql -h HOST -P 4000 -u USER -p --ssl-mode=VERIFY_IDENTITY NEW_EMPTY_DATABASE <
 
 ## Delivery and complaint photos
 
-Own profile photos are small and in the nightly backup.
+Own profile photos, and the photos of vegetables and dishes, are in every backup.
 
 Photos of a problem and of the delivered bag are kept in the database too, in the table `stored_photos`. They
 survive every restart and cost nothing. The website makes each one smaller than 0.5 MB before it is sent; the
 server takes at most 2 MB.
 
-**These photos are not in the nightly backup.** GitHub keeps only 500 MB for free, and 30 copies of all photos
-would fill that. The orders, complaints and refunds they belong to are in the backup.
+**These photos have their own backup**, every Sunday night, kept for 15 days. GitHub keeps only 500 MB for free, and
+many copies of all photos would fill that. If the photos grow above 140 MB, this backup fails on purpose and GitHub
+sends a mail: then it is time for a bucket, below. The orders, complaints and refunds are in the daily backups.
 
 With very many photos, use a private S3-compatible bucket instead and set these in Render. Photos that are in
 the database already still open.

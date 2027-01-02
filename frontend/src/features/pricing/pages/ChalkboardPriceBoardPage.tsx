@@ -82,8 +82,9 @@ export default function ChalkboardPriceBoardPage() {
 
   return (
     <div
+      data-board
       style={showTv ? ({ '--u': `${showTv.unit}px` } as CSSProperties) : undefined}
-      className={`bg-[#122017] bg-[radial-gradient(circle_at_top_left,#1f3a29,transparent_55%)] text-[#faf9f6] ${
+      className={`bg-board text-chalk bg-[radial-gradient(circle_at_top_left,#1f3a29,transparent_55%)] ${
         showTv
           ? 'flex h-dvh flex-col gap-[calc(var(--u)*18)] overflow-hidden p-[calc(var(--u)*32)]'
           : 'min-h-screen space-y-4 p-4 sm:p-8'
@@ -91,9 +92,9 @@ export default function ChalkboardPriceBoardPage() {
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Logo size="lg" showDevanagari className="shrink-0" wordmarkClassName="text-[#faf9f6]" />
+          <Logo size="lg" showDevanagari className="shrink-0" wordmarkClassName="text-chalk" />
           <div className="min-w-0">
-            <h1 className="font-display text-lg leading-tight font-extrabold text-amber-200 sm:text-xl">
+            <h1 className="font-display text-tag text-lg leading-tight font-extrabold sm:text-xl">
               {t('staff.pricing.todaysRates', { defaultValue: "Today's Fresh Rates" })}
             </h1>
             <p className="text-sm text-white/80">
@@ -105,7 +106,7 @@ export default function ChalkboardPriceBoardPage() {
           {age === 'old' && (
             <span
               role="status"
-              className="rounded-full bg-amber-300 px-3 py-1 text-sm font-bold text-[#122017]"
+              className="bg-tag text-tag-ink rounded-full px-3 py-1 text-sm font-bold"
             >
               {t('staff.pricing.boardPricesAsOf', { time: updatedAt })}
             </span>
@@ -161,7 +162,7 @@ export default function ChalkboardPriceBoardPage() {
         }`}
       >
         <span className="inline-flex items-center gap-2">
-          <ShoppingBasket className="size-[1.1em] text-amber-300" aria-hidden />
+          <ShoppingBasket className="text-tag size-[1.1em]" aria-hidden />
           {t('pricePoster.orderAt', { site: window.location.host })}
         </span>
         {contactLine && <span>{contactLine}</span>}

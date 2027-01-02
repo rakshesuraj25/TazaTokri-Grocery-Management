@@ -51,7 +51,7 @@ export function DishPage({
   return (
     <>
       <SidePanelBody>
-        <div data-dish className="relative isolate overflow-hidden rounded-2xl bg-[#26180d]">
+        <div data-dish className="bg-shade relative isolate overflow-hidden rounded-2xl">
           <span aria-hidden className="block aspect-[16/11] sm:aspect-[2/1]">
             <DishPhoto
               big
@@ -63,7 +63,7 @@ export function DishPage({
           {!dish.cold && <Steam className="absolute top-[2%] left-[24%] h-[42%] w-[52%]" />}
           <span
             aria-hidden
-            className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[#1c1008]/85 to-transparent"
+            className="from-shade/85 absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t to-transparent"
           />
           <CookingFriends
             slugs={chosen.map((line) => line.slug).slice(0, MOST_FRIENDS)}
@@ -81,7 +81,7 @@ export function DishPage({
           type="button"
           onClick={onCook}
           data-testid="chef-cook"
-          className="group/chef relative isolate flex min-h-21 w-full items-center gap-2 overflow-hidden rounded-2xl bg-linear-to-r from-[#8c1d13] to-[#d1521b] py-2.5 pr-3 pl-25 text-left text-white shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-floating)]"
+          className="group/chef from-rani-deep to-rani-strong relative isolate flex min-h-21 w-full items-center gap-2 overflow-hidden rounded-2xl bg-linear-to-r py-2.5 pr-3 pl-25 text-left text-white shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-floating)]"
         >
           <VegetableFriend
             slug="tomato"

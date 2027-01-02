@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { reportOverviewApi, type BusinessOverviewResponse } from '@/features/report/overviewApi'
+import { useAuthStore } from '@/features/auth/store'
 import DashboardPage from '@/features/report/pages/DashboardPage'
 
 function renderDashboard() {
@@ -21,6 +22,7 @@ function renderDashboard() {
 describe('Business Overview Dashboard', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    useAuthStore.setState({ user: { userId: 1, fullName: 'Sample Owner', roles: ['OWNER'] } })
   })
 
   it('renders KPIs, order status, financials, inventory alerts, top products, quick actions, and recent activity', async () => {
@@ -129,7 +131,7 @@ describe('Business Overview Dashboard', () => {
       'href',
       '/staff/catalog/new',
     )
-    expect(screen.getByRole('link', { name: /create purchase/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /record purchase/i })).toHaveAttribute(
       'href',
       '/staff/purchases/new',
     )
@@ -137,10 +139,7 @@ describe('Business Overview Dashboard', () => {
     for (const link of screen.getAllByRole('link', { name: /suppliers/i })) {
       expect(link).toHaveAttribute('href', '/staff/suppliers')
     }
-    expect(screen.getByRole('link', { name: /customer management/i })).toHaveAttribute(
-      'href',
-      '/staff/users',
-    )
+    expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('href', '/staff/users')
 
     // Recent activity
     expect(screen.getByText('Order #105')).toBeInTheDocument()

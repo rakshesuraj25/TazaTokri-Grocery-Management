@@ -123,7 +123,7 @@ export default function SuppliersPage() {
 
         <TabsContent value="list" className="mt-0 space-y-4">
           {d ? (
-            <StatGrid>
+            <StatGrid isSlim>
               <Stat
                 label={t('suppliers.activeSuppliers')}
                 value={d.activeSuppliers}
