@@ -119,7 +119,7 @@ export function TvPricePages({ items, layout, trending }: TvPricePagesProps) {
       className="flex min-h-0 flex-1 flex-col gap-[calc(var(--u)*16)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display flex items-center gap-[calc(var(--u)*16)] text-[length:calc(var(--u)*46)] leading-tight font-extrabold text-amber-300">
+        <h2 className="font-display text-tag flex items-center gap-[calc(var(--u)*16)] text-[length:calc(var(--u)*46)] leading-tight font-extrabold">
           <span
             aria-hidden
             className={`size-[calc(var(--u)*22)] rounded-full ${boardColour(page.category)}`}
@@ -143,7 +143,7 @@ export function TvPricePages({ items, layout, trending }: TvPricePagesProps) {
                   className={cn(
                     CONTROL,
                     'gap-2 px-3.5 text-sm font-semibold',
-                    first.category === page.category && 'border-amber-300 bg-amber-300/20',
+                    first.category === page.category && 'border-tag bg-tag/20',
                   )}
                 >
                   <span
@@ -229,7 +229,7 @@ export function TvPricePages({ items, layout, trending }: TvPricePagesProps) {
                 <span
                   key={`${current}-${stay.turn}`}
                   className={cn(
-                    'block h-full rounded-full bg-amber-300',
+                    'bg-tag block h-full rounded-full',
                     i === current && 'board-progress',
                   )}
                   style={

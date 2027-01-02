@@ -43,6 +43,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 27 | End-to-end review: safer payments, cancels and login limits; server messages in three languages; clear words without internet; ten more dish photos | ✅ Live |
 | 28 | Delivery code made easy: it shows by itself and stays the same, clear steps for the rider, the shop approves with one tap on a reason | ✅ Live |
 | 29 | A new look for the whole app, "Fresh Market"; vegetables are found by typing; our own calendar; Undo in the cart | ✅ Live |
+| 30 | Our own brand, "Sheti to ghar": Paithani colours and border, Warli drawings, the tokri; villages, seasons, festivals; larger text; who changed which setting | ✅ On `main`, waits for a release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -681,6 +682,32 @@ internet and look like three apps, so their best ideas are built in our own styl
   a period in two taps.
 - **Undo** in the cart after a vegetable was taken out.
 - Prices, orders, money rules and the server are the same. No migration.
+
+## Phase 30 — Our own brand, "Sheti to ghar"
+
+The owner wants an app that looks like no other: one that reminds people of their village, their fields and their
+childhood. Prices, orders, cash and stock rules are the same. Migration `V37`.
+
+- **The brand**: peacock blue, rani pink and zari gold, as in a Paithani sari, with its woven border on every top bar.
+  Warli drawings tell the way from the field (*sheti*) to the home (*ghar*). Headings in Rozha One, which draws English,
+  Marathi and Hindi like an old shop board. New app icon and a new picture for shared links.
+- **The tokri** instead of a cart: a cane basket that fills with the vegetables the customer chose. Prices stand on gold
+  tags, and the vegetables lie as on a stall.
+- **Sheti to ghar** in the shop: five steps from the field to the home. The owner can write down the village or market a
+  vegetable came from (*Catalog → Edit*). Customers see it for 7 days, and only when it was written down.
+- **Season and festivals**: a shelf with what grows now in Maharashtra and is in stock; on a festival the shop
+  gets flowers and a greeting. The dates are those of the server's calendar; a test compares them.
+- **Easier for everybody**: larger text with one switch, three tips on the first day for staff and riders, the owner's
+  own quick buttons on the dashboard, and the day and time in big letters after ordering.
+- **The assistant suggests what to ask next**: two or three questions under every answer, each one tap. The AI writes them
+  in the same call as the answer, so they cost nothing of the free limit.
+- **Who changed what**: *Store Settings* shows the last changes of the shop's settings: who, when, from what to what.
+- **Honest words**: nothing the shop cannot prove. "Picked this morning", "directly from farmers" are gone.
+- **Safety**: the database is copied three times a day instead of once, photos of deliveries and complaints once a week
+  ([BACKUPS.md](BACKUPS.md)); the journeys of customer, counter and rider are also tried in Safari, as on an iPhone. Nine
+  parts of Radix UI that nothing used are gone.
+- Not built: swiping order cards. One wrong swipe could change a real order, and the cards already have one button for
+  the next step.
 
 ## Small helps for customers ✅
 

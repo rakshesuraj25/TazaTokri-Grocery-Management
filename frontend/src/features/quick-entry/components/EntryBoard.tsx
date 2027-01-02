@@ -10,7 +10,7 @@ import { translateCategory } from '@/lib/i18nFormatters'
 import { cn } from '@/lib/utils'
 
 export const ON_DARK =
-  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-300'
+  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tag'
 
 /** What a tile shows: the tag on the photo and a line below the name. */
 export interface TileText {
@@ -80,10 +80,10 @@ export function EntryBoard({
     <section
       aria-label={title}
       data-testid="entry-board"
-      className="wood-frame overflow-hidden bg-[#122017] text-white"
+      className="wood-frame bg-board overflow-hidden text-white"
     >
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 border-b border-white/12 px-3 py-1.5">
-        <h2 className="font-display text-base font-extrabold text-amber-300">{title}</h2>
+        <h2 className="font-display text-tag text-base font-extrabold">{title}</h2>
         {found && onShowAll ? (
           <button
             type="button"
@@ -166,9 +166,7 @@ function Tile({
         data-new={text.isNew || undefined}
         className={cn(
           'flex size-full flex-col overflow-hidden rounded-xl border text-left transition-colors',
-          text.isNew
-            ? 'border-amber-300 bg-white/15'
-            : 'border-white/12 bg-white/7 hover:bg-white/15',
+          text.isNew ? 'border-tag bg-white/15' : 'border-white/12 bg-white/7 hover:bg-white/15',
           ON_DARK,
         )}
       >
@@ -185,8 +183,8 @@ function Tile({
           <span
             key={String(text.isNew)}
             className={cn(
-              'price-tag money-num font-display absolute right-0 bottom-1 max-w-full py-1 pr-1.5 pl-3.5 text-sm leading-none font-extrabold text-[#122017]',
-              text.isNew ? 'animate-bump bg-amber-300 motion-reduce:animate-none' : 'bg-white/90',
+              'price-tag money-num font-display text-tag-ink absolute right-0 bottom-1 max-w-full py-1 pr-1.5 pl-3.5 text-sm leading-none font-extrabold',
+              text.isNew ? 'animate-bump bg-tag motion-reduce:animate-none' : 'bg-white/90',
             )}
           >
             {text.tag}
@@ -198,7 +196,7 @@ function Tile({
             <span
               className={cn(
                 'money-num mt-auto text-xs font-semibold',
-                text.isNew ? 'text-amber-300' : 'text-white/75',
+                text.isNew ? 'text-tag' : 'text-white/75',
               )}
             >
               {text.line}

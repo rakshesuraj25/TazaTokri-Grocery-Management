@@ -33,7 +33,7 @@ export function DishPhoto({
     return (
       <span
         className={cn(
-          'flex size-full items-start justify-center bg-linear-to-b from-[#5d7c3f] to-[#22331a]',
+          'from-peacock to-shade flex size-full items-start justify-center bg-linear-to-b',
           className,
         )}
       >

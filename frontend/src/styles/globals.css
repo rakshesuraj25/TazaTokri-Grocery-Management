@@ -16,10 +16,10 @@
   size-adjust: 101%;
 }
 @font-face {
-  font-family: 'Baloo Stand-in';
-  font-weight: 500 800;
-  src: local('Arial Bold'), local('Arial-BoldMT');
-  size-adjust: 91%;
+  font-family: 'Rozha Stand-in';
+  font-weight: 400 800;
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  size-adjust: 92%;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -28,142 +28,156 @@
 @custom-variant tall (@media (min-height: 36rem));
 
 /*
- * The colours of TazaTokri, "Fresh Market": white cards on a pale leaf green, a strong fresh green, sun yellow for what
- * matters most now, and tomato red for what went wrong. Every page takes its colours from here.
+ * The colours of TazaTokri are those of a Paithani sari: peacock blue-green for the bars and the buttons, rani pink
+ * for the one step that matters most, zari gold for prices, and the brown of a woven cane tokri. Tomato red only ever
+ * means that something went wrong. Every page takes its colours from here.
  * The names are those of shadcn/ui. tests/colours.test.ts checks that every text is easy to read (4.5:1).
  */
 :root {
-  --background: #f2f7f0;
-  --foreground: #12231a;
+  --background: #f3f8f7;
+  --foreground: #0b2f34;
   --card: #ffffff;
-  --surface-subtle: #edf4ea;
-  --primary: #0a7638;
+  --surface-subtle: #eaf3f1;
+  --primary: #0b5a61;
   --primary-foreground: #ffffff;
-  --deep-green: #0a4f28;
-  --sage: #e1f4e5;
-  --cream: #f2f7f0;
-  --secondary: #e6f1e3;
-  --secondary-foreground: #0a4f28;
-  --muted: #e4ece1;
-  --muted-foreground: #4c5d51;
-  --brand-muted: #4c5d51;
-  --accent: #e1f4e5;
-  --accent-foreground: #0a4f28;
-  --destructive: #bd2d17;
+  --deep-green: #0c4a50;
+  --sage: #dcefec;
+  --cream: #f3f8f7;
+  --secondary: #e1eeec;
+  --secondary-foreground: #0c4a50;
+  --muted: #dfeae8;
+  --muted-foreground: #46616a;
+  --brand-muted: #46616a;
+  --accent: #dcefec;
+  --accent-foreground: #0c4a50;
+  --destructive: #b3261e;
   --destructive-foreground: #ffffff;
-  --tomato: #bd2d17;
-  --tomato-light: #fdeae6;
-  --turmeric: #ffc62e;
-  --turmeric-light: #fff3cf;
-  --turmeric-foreground: #553a00;
+  --tomato: #b3261e;
+  --tomato-light: #fce9e6;
+  --turmeric: #f0b63a;
+  --turmeric-light: #fdf1d3;
+  --turmeric-foreground: #4f3400;
   --brinjal: #74449a;
   --brinjal-light: #f3ebfa;
   --brinjal-foreground: #46245e;
-  --soil: #96602f;
-  --soil-light: #f9eee2;
-  --soil-foreground: #553317;
-  --water: #18769c;
-  --water-light: #e0f1f9;
-  --water-foreground: #0f4763;
-  --success: #15803d;
+  --soil: #a8692a;
+  --soil-light: #faeedd;
+  --soil-foreground: #593615;
+  --water: #2a6c9c;
+  --water-light: #e3eff8;
+  --water-foreground: #164564;
+  --success: #1f7a45;
   --warning: #8f5706;
-  --border: #dce7d9;
-  --input: #c3d2c0;
-  --ring: #0a7638;
-  --chart-1: #14833f;
-  --chart-2: #d98a1f;
-  --gold: #d39a00;
+  --border: #d5e4e1;
+  --input: #b4ccc8;
+  --ring: #a3195b;
+  --chart-1: #0f7f88;
+  --chart-2: #c9791a;
+  --gold: #c98d2d;
   --popover: #ffffff;
-  --card-foreground: #12231a;
-  --popover-foreground: #12231a;
-  --radius: 0.875rem; /* 14px; page cards use radius-xl (18px), buttons and boxes radius-lg */
-  --shadow-card: 0 1px 2px rgb(14 52 28 / 0.05), 0 4px 16px -6px rgb(14 52 28 / 0.1);
-  --shadow-floating: 0 2px 6px rgb(14 52 28 / 0.06), 0 18px 40px -14px rgb(14 52 28 / 0.28);
+  --card-foreground: #0b2f34;
+  --popover-foreground: #0b2f34;
+  --radius: 0.625rem; /* 14px; page cards use radius-xl (18px), buttons and boxes radius-lg */
+  --shadow-card: 0 1px 2px rgb(8 54 60 / 0.06), 0 4px 14px -6px rgb(8 54 60 / 0.12);
+  --shadow-floating: 0 2px 6px rgb(8 54 60 / 0.08), 0 18px 40px -14px rgb(8 54 60 / 0.32);
+  --rani: #a3195b;
+  --rani-foreground: #ffffff;
+  --rani-light: #fbe7f0;
+  --rani-ink: #7a0f42;
+  --cane: #f2c76a;
+  --cane-dark: #b8801f;
 }
 
 .dark {
-  --background: #0a130e;
-  --foreground: #ecf5ee;
-  --card: #13201a;
-  --popover: #18281f;
-  --surface-subtle: #0f1a14;
-  --primary: #5bd68d;
-  --primary-foreground: #05210f;
-  --deep-green: #14532d;
-  --sage: #163325;
-  --cream: #0a130e;
-  --secondary: #1d2f25;
-  --secondary-foreground: #d6eddd;
-  --muted: #21332a;
-  --muted-foreground: #a7bbad;
-  --brand-muted: #a7bbad;
-  --accent: #1a3927;
-  --accent-foreground: #c6f0d4;
-  --destructive: #ff9580;
+  --background: #071517;
+  --foreground: #e9f5f4;
+  --card: #0f2327;
+  --popover: #132b30;
+  --surface-subtle: #0b1c1f;
+  --primary: #67cdd0;
+  --primary-foreground: #03201f;
+  --deep-green: #0f4a50;
+  --sage: #123a3e;
+  --cream: #071517;
+  --secondary: #17343a;
+  --secondary-foreground: #d3edec;
+  --muted: #1a383d;
+  --muted-foreground: #a5bfc1;
+  --brand-muted: #a5bfc1;
+  --accent: #143f44;
+  --accent-foreground: #c4ecec;
+  --destructive: #ff9a88;
   --destructive-foreground: #2b0a04;
-  --tomato: #ff9580;
+  --tomato: #ff9a88;
   --tomato-light: #3c1d16;
-  --turmeric: #ffcb45;
-  --turmeric-light: #3a2e0f;
-  --turmeric-foreground: #ffe6a3;
+  --turmeric: #f2be4c;
+  --turmeric-light: #3a2d0f;
+  --turmeric-foreground: #ffe5a6;
   --brinjal: #cba6e8;
   --brinjal-light: #2e2140;
   --brinjal-foreground: #eddcfa;
   --soil: #e0aa80;
   --soil-light: #362719;
   --soil-foreground: #f6e1cf;
-  --water: #7cc8ea;
-  --water-light: #143141;
-  --water-foreground: #cfeafa;
-  --success: #6fdc9c;
+  --water: #8cc3ee;
+  --water-light: #16324a;
+  --water-foreground: #d3e8fa;
+  --success: #74d99c;
   --warning: #ffcf5c;
-  --border: #24382d;
-  --input: #3b5446;
-  --ring: #ffcb45;
-  --chart-1: #3fb871;
+  --border: #1f4046;
+  --input: #355b62;
+  --ring: #f59ac2;
+  --chart-1: #2fa3ab;
   --chart-2: #d98a2b;
-  --gold: #ffcb45;
-  --card-foreground: #ecf5ee;
-  --popover-foreground: #ecf5ee;
-  --shadow-card: inset 0 1px 0 rgb(236 245 238 / 0.05), 0 2px 10px rgb(0 0 0 / 0.35);
+  --gold: #f2be4c;
+  --card-foreground: #e9f5f4;
+  --popover-foreground: #e9f5f4;
+  --shadow-card: inset 0 1px 0 rgb(233 245 244 / 0.05), 0 2px 10px rgb(0 0 0 / 0.35);
   --shadow-floating: 0 16px 36px rgb(0 0 0 / 0.5);
+  --rani: #f48fbb;
+  --rani-foreground: #36041d;
+  --rani-light: #43142b;
+  --rani-ink: #ffd0e3;
+  --cane: #dfb05a;
+  --cane-dark: #8d6219;
 }
 
 /*
- * The deep green bars of the app: the top bar, the side menu. They always carry the class `dark` too, so everything on
- * them is light on dark; what is chosen or pressed there is sun yellow.
+ * The peacock bars of the app: the top bar, the side menu. They always carry the class `dark` too, so everything on
+ * them is light on dark; what is chosen or pressed there is zari gold.
  */
 .dark.on-green {
-  --background: #0c4526;
-  --foreground: #f3fbf4;
-  --card: #0a3d21;
-  --popover: #0a3d21;
-  --surface-subtle: #0e4c2a;
-  --primary: #ffcb45;
+  --background: #0c4a50;
+  --foreground: #f4fbfa;
+  --card: #0a4046;
+  --popover: #0a4046;
+  --surface-subtle: #0e5259;
+  --primary: #f2be4c;
   --primary-foreground: #2c1f00;
-  --secondary: #17593a;
-  --secondary-foreground: #f3fbf4;
-  --muted: #0f5230;
-  --muted-foreground: #c3dfcc;
-  --accent: #17593a;
-  --accent-foreground: #f3fbf4;
-  --tomato: #ff9f8c;
-  --border: #1f6341;
-  --input: #2b7350;
-  --ring: #ffcb45;
+  --secondary: #17626a;
+  --secondary-foreground: #f4fbfa;
+  --muted: #11565d;
+  --muted-foreground: #c2dfdf;
+  --accent: #17626a;
+  --accent-foreground: #f4fbfa;
+  --tomato: #ffae9e;
+  --destructive: #ffae9e;
+  --border: #236c74;
+  --input: #2f7b83;
+  --ring: #f2be4c;
   color: var(--foreground);
 }
 /* At night the bars are quieter, so they do not outshine the page. */
 .dark .dark.on-green {
-  --background: #0d2a1a;
-  --card: #0b2316;
-  --popover: #0b2316;
-  --surface-subtle: #10301f;
-  --secondary: #1b402c;
-  --muted: #143523;
-  --accent: #1b402c;
-  --border: #1f4430;
-  --input: #2f5a42;
+  --background: #0a2f34;
+  --card: #09282c;
+  --popover: #09282c;
+  --surface-subtle: #0c363b;
+  --secondary: #15444a;
+  --muted: #0f3a40;
+  --accent: #15444a;
+  --border: #1b4a51;
+  --input: #2b6068;
 }
 
 /*
@@ -176,6 +190,11 @@
   --tone: var(--primary);
   --tone-light: var(--sage);
   --tone-ink: var(--accent-foreground);
+}
+[data-tone='rani'] {
+  --tone: var(--rani);
+  --tone-light: var(--rani-light);
+  --tone-ink: var(--rani-ink);
 }
 [data-tone='turmeric'] {
   --tone: var(--turmeric);
@@ -253,18 +272,38 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-rani: var(--rani);
+  --color-rani-foreground: var(--rani-foreground);
+  --color-rani-light: var(--rani-light);
+  --color-rani-ink: var(--rani-ink);
+  --color-cane: var(--cane);
+  /* The same by day and by night: the slate of the rate board, its chalk, the gold tag, and the shade over a photo. */
+  --color-marigold: #e8821e;
+  --color-tag: #f0b63a;
+  --color-tag-ink: #2c1f00;
+  --color-board: #0a2b30;
+  --color-chalk: #faf6ea;
+  --color-leaf: #58b07d;
+  --color-shade: #061b1e;
+  --color-peacock: #17777f;
+  --color-peacock-deep: #0c4a50;
+  --color-rani-strong: #a3195b;
+  --color-rani-deep: #6d0f3b;
+  --color-cane-dark: var(--cane-dark);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Only these fonts are loaded (index.html). Baloo draws Latin and Devanagari in one hand. */
+  /* Only these fonts are loaded (index.html). Rozha One draws Latin and Devanagari like an old shop board. */
   --font-sans:
     'Plus Jakarta Sans', 'Jakarta Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-display: 'Baloo 2', 'Baloo Stand-in', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-display: 'Rozha One', 'Rozha Stand-in', 'Noto Sans Devanagari', system-ui, serif;
 
   --animate-bump: bump 0.45s ease-out;
+  --animate-walk-on: walk-on 26s linear infinite;
+  --animate-drop-in: drop-in 0.55s cubic-bezier(0.3, 0.8, 0.4, 1.3) backwards;
   --animate-shimmer: shimmer 1.5s infinite linear;
   --animate-pop: pop 0.55s ease-out;
   --animate-throw-x: throw-x 0.75s linear both;
@@ -272,9 +311,6 @@
   --animate-throw-down: throw-down 0.75s both;
   --animate-throw-spin: throw-spin 0.75s ease-in both;
   --animate-settle: settle 6s ease-out both;
-  --animate-leaf-fall: leaf-fall 7s linear both;
-  --animate-leaf-sway: leaf-sway 1.5s infinite alternate;
-  --animate-leaf-turn: leaf-turn 3.8s linear infinite;
   --animate-pass: pass 12s linear infinite;
   --animate-wheel: wheel 0.7s linear infinite;
   --animate-bob: bob 0.42s ease-in-out infinite alternate;
@@ -308,6 +344,28 @@
   --animate-peek: peek 3.2s ease-in-out both;
   --animate-friend-stir: friend-stir 1.5s ease-in-out infinite;
 
+  /* The carriers of the Warli painting walk from the tree to the house, and the next ones come. */
+  @keyframes walk-on {
+    from {
+      transform: translateX(-40px);
+      opacity: 0;
+    }
+    8%,
+    88% {
+      opacity: 1;
+    }
+    to {
+      transform: translateX(62px);
+      opacity: 0;
+    }
+  }
+  /* A vegetable falls into the tokri. */
+  @keyframes drop-in {
+    from {
+      transform: translateY(-70%);
+      opacity: 0;
+    }
+  }
   /* Like something soft that was hit: a big swing, a smaller one, and rest. */
   @keyframes bump {
     25% {
@@ -390,39 +448,6 @@
   @keyframes settle {
     from {
       transform: scale(1.1);
-    }
-  }
-  /* A leaf sinks slowly, swings from side to side like a pendulum and shows both its sides. */
-  @keyframes leaf-fall {
-    0% {
-      transform: translateY(-2rem);
-      opacity: 0;
-    }
-    10%,
-    82% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(14rem);
-      opacity: 0;
-    }
-  }
-  @keyframes leaf-sway {
-    from {
-      transform: translate(-1.1rem, -0.35rem) rotate(-38deg);
-      animation-timing-function: ease-in;
-    }
-    50% {
-      transform: translate(0, 0.35rem) rotate(0deg);
-      animation-timing-function: ease-out;
-    }
-    to {
-      transform: translate(1.1rem, -0.35rem) rotate(38deg);
-    }
-  }
-  @keyframes leaf-turn {
-    to {
-      transform: rotate3d(1, 0.6, 0, 360deg);
     }
   }
   /* The road and the houses pass by; every strip holds its picture twice, so the loop has no jump. */
@@ -767,6 +792,11 @@
 }
 
 @layer base {
+  /* Chosen by the customer or a worker; every size follows it. */
+  html.large-text {
+    font-size: 118%;
+  }
+
   * {
     border-color: var(--color-border);
   }
@@ -784,10 +814,13 @@
     text-rendering: optimizeLegibility;
   }
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-synthesis: none;
+  }
   h3,
   h4 {
-    font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.01em;
   }
@@ -926,9 +959,12 @@ html [data-sonner-toaster][data-theme] {
   background: var(--turmeric);
 }
 
+/* The pointed gold tag that stands on a stall. Dark letters in both themes. */
 @utility price-tag {
-  clip-path: polygon(0 50%, 14% 0, 100% 0, 100% 100%, 14% 100%);
-  border-radius: 0 0.4em 0.4em 0;
+  clip-path: polygon(0.6rem 0, 100% 0, 100% 100%, 0.6rem 100%, 0 50%);
+  background: var(--tag, #f0b63a);
+  color: #2c1f00;
+  padding: 0.2rem 0.6rem 0.2rem 1rem;
 }
 
 /*
@@ -954,14 +990,108 @@ html [data-sonner-toaster][data-theme] {
   }
 }
 
+/*
+ * Lists to choose from stay the browser's own, so a phone shows its own big list and a keyboard works as always. Where
+ * the browser lets us, the open list looks like ours.
+ */
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    select,
+    select::picker(select) {
+      appearance: base-select;
+    }
+    select {
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    select.appearance-none::picker-icon {
+      display: none;
+    }
+    select::picker-icon {
+      color: var(--muted-foreground);
+    }
+    select::picker(select) {
+      margin-block: 0.25rem;
+      padding: 0.3rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: var(--shadow-floating);
+    }
+    option {
+      min-height: 2.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: calc(var(--radius) - 4px);
+      font-weight: 500;
+      align-items: center;
+    }
+    option:is(:hover, :focus-visible) {
+      background: var(--accent);
+      color: var(--accent-foreground);
+      outline: none;
+    }
+    option:checked {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    option::checkmark {
+      color: var(--rani);
+    }
+  }
+}
+
 /* Utility: tabular numerals for currency & quantities */
 @utility money-num {
   font-variant-numeric: tabular-nums;
 }
 
-/* Utility: round, friendly headings. The same letters for English, Marathi and Hindi. */
+/* Utility: headings like a painted shop board. The same letters for English, Marathi and Hindi. */
 @utility font-organic {
   font-family: var(--font-display);
+}
+
+/* Rozha One has one weight, and its thin lines are hard to read in figures: numbers keep the plain letters. */
+.font-display,
+.font-organic {
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+.money-num.font-display,
+.font-display .money-num {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+}
+/* Small headings too, such as the name on a card. */
+:is(h1, h2, .font-display, .font-organic):is(.text-xs, .text-sm, .text-base),
+:is(.font-display, .font-organic) :is(.text-xs, .text-sm) {
+  font-family: var(--font-sans);
+}
+
+/* The woven edge of a Paithani: a rani pink band with two gold threads, and teeth that hang over what comes below. */
+@utility zari {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='18' viewBox='0 0 20 18'%3E%3Cpath fill='%23a3195b' d='M0 0h20v8H0z'/%3E%3Cpath stroke='%23f0b63a' stroke-width='1.3' d='M0 1.4h20M0 7h20'/%3E%3Cpath fill='%23f0b63a' d='m10 2.700 1.700 1.500-1.700 1.500-1.700-1.500zM0 2.700l1.700 1.500L0 5.700zM20 2.700v3l-1.700-1.500z'/%3E%3Cpath fill='%230c4a50' d='M.5 7.700h19L10 18z'/%3E%3Cpath fill='none' stroke='%23f0b63a' stroke-width='1.100' d='M5 9.300h10l-5 5.300z'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 20px 18px;
+  height: 18px;
+}
+
+/* The same edge without its teeth, for a thin line. */
+@utility zari-thin {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8' viewBox='0 0 20 8'%3E%3Cpath fill='%23a3195b' d='M0 0h20v8H0z'/%3E%3Cpath stroke='%23f0b63a' stroke-width='1.300' d='M0 1.200h20M0 6.800h20'/%3E%3Cpath fill='%23f0b63a' d='m10 2.500 1.700 1.500L10 5.500 8.300 4zM0 2.500 1.700 4 0 5.500zM20 2.500v3L18.300 4z'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 20px 8px;
+  height: 8px;
+}
+
+/* The rim of a round cane tokri, seen from above: two strands that go over and under each other. */
+@utility tokri-ring {
+  border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'%3E%3Ccircle cx='50' cy='50' r='45.500' stroke='%238f5f17' stroke-width='8.500'/%3E%3Ccircle cx='50' cy='50' r='47.300' stroke='%23f2c76a' stroke-width='3.600' stroke-dasharray='5.570 2.690'/%3E%3Ccircle cx='50' cy='50' r='43.500' stroke='%23dba945' stroke-width='3.600' stroke-dasharray='5.120 2.470' stroke-dashoffset='3.800'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  padding: 8.6%;
 }
 
 /*

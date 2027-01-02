@@ -85,7 +85,10 @@
     "hours": "{{from}} to {{to}}",
     "andBoth": "{{first}} and {{second}}",
     "lateSince": "Late: {{day}}",
-    "offlineStrip": "No internet. What you see may be old."
+    "offlineStrip": "No internet. What you see may be old.",
+    "largeText": "Larger text",
+    "on": "On",
+    "off": "Off"
   },
   "auth": {
     "login": "Log in",
@@ -158,7 +161,7 @@
   },
   "nav": {
     "shop": "Shop",
-    "cart": "Cart",
+    "cart": "Tokri",
     "orders": "My Orders",
     "account": "Account",
     "dashboard": "Dashboard",
@@ -209,10 +212,9 @@
     "freeDeliveryHint": "Add {{amount}} more for free delivery",
     "freeDeliveryMet": "Free delivery!",
     "cutoffBefore": "Order before {{time}} for delivery today",
-    "cartEmpty": "Your cart is empty",
+    "cartEmpty": "Your tokri is empty",
     "cartEmptyHint": "Pick fresh vegetables in the shop. They wait here for you.",
-    "viewCart": "View cart",
-    "pickedFresh": "Picked fresh today, {{date}}",
+    "viewCart": "See my tokri",
     "emptyCatalog": "No vegetables available right now. Please check back soon.",
     "noSearchMatchHint": "Try a different English, Marathi, or Hindi spelling.",
     "clearFilters": "Clear filters",
@@ -225,12 +227,10 @@
     },
     "favouriteToggle": "Favourite {{name}}",
     "noSearchMatch": "No matching vegetables",
-    "editorialHeroTitle": "Freshness for every home",
+    "editorialHeroTitle": "What goes in your tokri today?",
     "sortName": "Name A-Z",
     "sortPriceAsc": "Price: Low to high",
     "sortPriceDesc": "Price: High to low",
-    "trustPickedTitle": "Picked fresh",
-    "trustPickedBody": "Hand-sorted every morning for your kitchen.",
     "trustWeightTitle": "Pay for actual weight",
     "trustWeightBody": "Final bill is based on the exact weight packed.",
     "trustPaymentTitle": "Cash or UPI on delivery",
@@ -241,11 +241,11 @@
     "categoryCount": "{{count}} items",
     "footerDeliveryTitle": "Delivery Info",
     "footerLinksTitle": "Quick Links",
-    "storePausedNotice": "Store is currently paused for new online orders.",
-    "storePausedBanner": "Store is currently paused for new online orders. You can still browse items; existing orders are unaffected.",
+    "storePausedNotice": "We are not taking new online orders right now.",
+    "storePausedBanner": "We are not taking new online orders right now. You can still look at the vegetables, and orders you already placed will come.",
     "deliveryStripSummary": "Minimum order {{min}} · Delivery {{fee}}, free from {{free}}",
     "addAllUsuals": "Add all usuals",
-    "catalogHeading": "Fresh Vegetables",
+    "catalogHeading": "Today's stall",
     "viewLabel": "View",
     "viewCards": "Cards",
     "viewList": "List",
@@ -256,7 +256,7 @@
     "cheaperNow": "Cheaper now",
     "priceBefore": "Before:",
     "perKilo": "{{price}}/kg",
-    "inCart": "In your cart",
+    "inCart": "In your tokri",
     "share": "Share {{name}}",
     "linkCopied": "Link copied. Paste it in a message.",
     "keepIt": "How to keep it fresh",
@@ -278,7 +278,7 @@
   },
   "cart": {
     "removed": "{{name}} removed",
-    "title": "Your Cart",
+    "title": "Your tokri",
     "subtotal": "Subtotal",
     "deliveryFee": "Delivery fee",
     "estimatedTotal": "Estimated total",
@@ -304,7 +304,7 @@
     "onlineUnavailableNow": "Online payment is not available right now",
     "gatewaySdkLoadError": "The payment page did not open. Check your internet and try again.",
     "onlineUnavailableOrderNotice": "Online payment is not available right now. You can cancel this order and place a Cash on Delivery (COD) order instead.",
-    "invalidGatewayResponse": "Incomplete payment response received. Please try again.",
+    "invalidGatewayResponse": "The answer from the payment page was not complete. Please try again.",
     "paymentVerified": "Payment verified and order placed!",
     "paymentFailed": "Payment failed. You can try paying again.",
     "address": "Delivery Address",
@@ -358,7 +358,7 @@
     "deliveryDate": "Delivery on {{date}}",
     "items": "Items",
     "orderAgain": "Order again",
-    "orderAgainAdded": "Added items to your cart",
+    "orderAgainAdded": "Added items to your tokri",
     "orderAgainPartial": "Added available items. Skipped unavailable: {{items}}",
     "searchHint": "Vegetable or order number",
     "filterActive": "Active",
@@ -401,7 +401,9 @@
     "runningMore": "+{{count}} more",
     "deliveryDateAt": "Delivery on {{date}}, {{hours}}",
     "deliveryCodeChecked": "The code is checked. Nothing more to do.",
-    "runningCode": "Tap to see your delivery code"
+    "runningCode": "Tap to see your delivery code",
+    "comesToday": "Coming today",
+    "comesTomorrow": "Tomorrow, {{day}}"
   },
   "addresses": {
     "title": "My Addresses",
@@ -901,7 +903,7 @@
     "callCustomer": "Call",
     "amountMismatch": "Amount due is ₹{{amount}}",
     "deliveredSuccess": "Delivery marked as done",
-    "prepaidCollectNothing": "Prepaid, collect nothing",
+    "prepaidCollectNothing": "Already paid, collect nothing",
     "upiReferenceRequired": "Enter the UPI transaction reference (at least 4 characters).",
     "pullToRefreshHint": "Pull down or tap refresh for new drops",
     "refresh": "Refresh deliveries",
@@ -1055,15 +1057,15 @@
     "goHome": "Go to home"
   },
   "landing": {
-    "badge": "Daily fresh from local farmers",
-    "title": "Farm-fresh vegetables, right to your kitchen",
-    "subtitle": "Hand-picked every morning at our shop. Order online for home delivery or visit us in person.",
+    "badge": "A family vegetable shop",
+    "title": "From the sheti to your ghar",
+    "subtitle": "Order online and we bring your vegetables home, or visit us at the shop.",
     "browseCta": "Browse today's vegetables",
     "features": {
-      "freshTitle": "Picked this morning",
-      "freshBody": "Sourced directly from farmers and the wholesale market at dawn.",
+      "freshTitle": "You see what came today",
+      "freshBody": "Vegetables we bought today carry the sign “Arrived today”.",
       "honestTitle": "Pay for actual weight",
-      "honestBody": "Your final bill is calculated from the exact weight we pack — never an overcharge.",
+      "honestBody": "Your final bill is calculated from the exact weight we pack.",
       "fastTitle": "Home delivery",
       "fastBody": "The shop shows which day your order comes. Pay with cash or UPI at the door."
     }
@@ -1204,20 +1206,20 @@
     "savedWithSchedule": "Saved basket and recurring reminder schedule!",
     "reminderBannerTitle": "Scheduled basket reminder",
     "reminderReadyTitle": "Recurring basket ready: \"{{name}}\"",
-    "reminderSafetyNote": "Load into your cart to review today's prices and confirm checkout. Never auto-charged.",
-    "loadAndReview": "Load into cart",
+    "reminderSafetyNote": "Load into your tokri to review today's prices and confirm checkout. Never auto-charged.",
+    "loadAndReview": "Load into tokri",
     "emptyTitle": "No saved baskets yet",
-    "emptyHint": "Fill your cart and tap \"Save as recurring basket\". Next time you order it with one tap.",
+    "emptyHint": "Fill your tokri and tap \"Save as recurring basket\". Next time you order it with one tap.",
     "nextReminder": "Next reminder: {{date}}",
     "unavailableWarning": "Unavailable today: {{items}}",
-    "addToCartBtn": "Add basket to cart",
+    "addToCartBtn": "Add basket to tokri",
     "scheduleBtn": "Schedule",
     "pauseSchedule": "Pause schedule",
     "resumeSchedule": "Resume schedule",
     "cancelSchedule": "Cancel schedule",
     "scheduleModalTitle": "Recurring Basket Reminder",
     "frequencyLabel": "Frequency",
-    "loadedIntoCart": "Loaded \"{{name}}\" into your cart",
+    "loadedIntoCart": "Loaded \"{{name}}\" into your tokri",
     "noneAvailableError": "None of the items in this basket are available in stock today.",
     "minOneItem": "Keep at least 1 item in the basket",
     "updatedSuccess": "Basket updated",
@@ -1483,7 +1485,10 @@
     "attnRiderCash": "Collect {{amount}} cash from riders",
     "attnSupplierDue": "{{amount}} to pay suppliers",
     "attnAllClear": "All clear. Nothing needs you right now.",
-    "showAll": "Show all numbers"
+    "showAll": "Show all numbers",
+    "chooseButtons": "Choose buttons",
+    "chooseButtonsHint": "Up to {{most}} pages that you open often",
+    "usualButtons": "Back to the usual ones"
   },
   "reports": {
     "moneyBreadcrumb": "Money",
@@ -1724,6 +1729,26 @@
       "wrong": "Fill in all four times. The morning round must end before the evening round starts.",
       "customerReads": "A customer who orders now reads:",
       "lateCutoff": "Your last order time is {{time}}. An order placed just before it must still arrive by {{end}}. A last order time before {{start}} leaves time to pack."
+    },
+    "history": {
+      "title": "Who changed what",
+      "description": "Changes of these settings, the newest first.",
+      "empty": "No changes yet. From now on every change is written down here.",
+      "names": {
+        "storeOpen": "Taking online orders",
+        "cutoffTime": "Last order time",
+        "minOrder": "Smallest order",
+        "deliveryFee": "Delivery charge",
+        "freeDeliveryAbove": "Free delivery from",
+        "deliveryHoursShown": "Show delivery hours",
+        "morningRound": "Morning round",
+        "eveningRound": "Evening round",
+        "keepKg": "Kept for the counter (kg)",
+        "keepBunch": "Kept for the counter (bunches)",
+        "keepPiece": "Kept for the counter (pieces)",
+        "useRealWastage": "Prices use real wastage",
+        "firstCashLimit": "Cash limit for first orders"
+      }
     }
   },
   "loyalty": {
@@ -2217,11 +2242,11 @@
   },
   "shopList": {
     "open": "Have a shopping list? Paste it here",
-    "openHint": "We fill your cart from it, and you check everything first.",
+    "openHint": "We fill your tokri from it, and you check everything first.",
     "title": "Your shopping list",
     "hint": "Write it the way you speak, one item on a line. Or just tap the vegetables.",
     "placeholder": "2 kg onion\npaav kilo ginger\n1 bunch coriander\nआधा किलो टमाटर",
-    "privacy": "Your list is only used to fill the cart. It is not saved.",
+    "privacy": "Your list is only used to fill the tokri. It is not saved.",
     "read": "Read my list",
     "reading": "Reading…",
     "readFailed": "Could not read the list. Please try again.",
@@ -2236,7 +2261,7 @@
     "nothingFound": "We could not find any items in the list.",
     "edit": "Edit list",
     "add": "Add {{count}} items · {{total}}",
-    "added": "Added {{count}} items to your cart",
+    "added": "Added {{count}} items to your tokri",
     "boardTitle": "Today's rates",
     "boardHint": "Tap to add",
     "less": "Less {{name}}",
@@ -2361,6 +2386,7 @@
     "short": "Ask AI",
     "title": "TazaTokri AI",
     "subtitle": "Answers from the shop's own data and guide. It cannot change prices, stock, cash or orders, and it never saves anything.",
+    "askNext": "Ask next",
     "tryAsking": "Try asking:",
     "placeholder": "Type your question…",
     "send": "Send",
@@ -2562,7 +2588,7 @@
     "photoText": "Some photos of vegetables and dishes were taken by these people, who let everybody use them. Thank you! We cropped the photos and made some brighter, and some got a new background.",
     "photoOriginal": "Original",
     "rounds": "We deliver twice a day: {{hours}}.",
-    "photoBasket": "Basket of vegetables (empty cart)",
+    "photoBasket": "Basket of vegetables (empty tokri)",
     "photoBag": "Bag of vegetables (no orders yet)"
   },
   "stockCount": {
@@ -2635,7 +2661,7 @@
     "replacedBy": "Replaced by {{name}}, {{qty}}",
     "undo": "Undo",
     "inPlaceOf": "In place of {{name}}",
-    "intro": "Vegetables come fresh every day, so one can run out before we pack. What should we do then?",
+    "intro": "A vegetable can run out before we pack your order. What should we do then?",
     "change": "Change"
   },
   "alerts": {
@@ -2760,7 +2786,7 @@
   "dishes": {
     "today": "What are you cooking today?",
     "tomorrow": "What will you cook tomorrow?",
-    "hint": "Pick a dish and we put its vegetables in your cart.",
+    "hint": "Pick a dish and we put its vegetables in your tokri.",
     "found": "Dishes",
     "cookWithIt": "What to cook with it",
     "vegetables": "{{count}} vegetables",
@@ -2770,10 +2796,10 @@
     "people": "For how many people?",
     "usualAmounts": "Usual amounts for {{people}}. Change them with − and +, or tap a vegetable you already have.",
     "alsoNeeded": "Do you need these too?",
-    "add": "Add {{count}} to cart · {{total}}",
-    "added": "{{dish}}: {{count}} vegetables are in your cart",
-    "added_one": "{{dish}}: {{count}} vegetable is in your cart",
-    "added_other": "{{dish}}: {{count}} vegetables are in your cart",
+    "add": "Add {{count}} to tokri · {{total}}",
+    "added": "{{dish}}: {{count}} vegetables are in your tokri",
+    "added_one": "{{dish}}: {{count}} vegetable is in your tokri",
+    "added_other": "{{dish}}: {{count}} vegetables are in your tokri",
     "sign": {
       "STAR": "Dish of the day",
       "FESTIVAL": "Festival special",
@@ -2951,7 +2977,7 @@
     "surprise": "Surprise me",
     "noDish": "I can't cook this today. Try another dish.",
     "group": {
-      "CART": "From my cart",
+      "CART": "From my tokri",
       "BHAJI": "Bhaji & usal",
       "RICE": "Rice & dal",
       "SNACK": "Snacks & sweets",
@@ -3092,7 +3118,7 @@
     "shopPaused": "The shop is not taking online orders right now.",
     "addressGone": "This address was not found. Choose or add an address.",
     "pinCode": "Enter a right PIN code with 6 digits.",
-    "emptyOrder": "Your cart is empty. Add a vegetable first.",
+    "emptyOrder": "Your tokri is empty. Add a vegetable first.",
     "minimumOrder": "The smallest order is ₹{{amount}}.",
     "firstCashLimit": "Until your first delivery, a cash order can be up to ₹{{amount}}. Pay online or order less.",
     "noteTooLate": "Your order is being packed, so the note cannot be changed.",
@@ -3145,5 +3171,66 @@
     "typeDelete": "Type DELETE to close your account.",
     "wrongLogin": "The phone number or the password is wrong.",
     "badForm": "Something in this form is not right. Check it and try again."
+  },
+  "story": {
+    "title": "Sheti to Ghar",
+    "intro": "From the farm to your home. This is how a vegetable gets into your tokri.",
+    "sheti": {
+      "title": "The farmer grows it",
+      "text": "Sun, soil, water and a lot of patience."
+    },
+    "market": {
+      "title": "It comes to the market",
+      "text": "There we buy it for the shop."
+    },
+    "shop": {
+      "title": "We weigh and pack it",
+      "text": "You pay for the real weight, not a guess."
+    },
+    "ghar": {
+      "title": "It reaches your door",
+      "text": "Look at it first. Something not right? Tell us in the app."
+    },
+    "knownTitle": "Where today’s vegetables come from",
+    "cameFrom": "From {{place}}",
+    "fromLabel": "Where does it come from?",
+    "fromHint": "The village or farmer. Customers see it for 7 days; then write it again. Leave it empty if you do not know.",
+    "fromExample": "For example Manchar",
+    "fromTooLong": "Use at most 60 letters",
+    "season": {
+      "winter": {
+        "title": "Winter from the sheti",
+        "memory": "Remember hurda by the fire and Bhogi’s bhaji with bajri bhakri?"
+      },
+      "summer": {
+        "title": "Summer from the sheti",
+        "memory": "Remember raw mango with salt and chilli in the May holidays?"
+      },
+      "rainy": {
+        "title": "Monsoon from the sheti",
+        "memory": "Remember roasted corn in the first rain?"
+      }
+    },
+    "festival": {
+      "sankranti": "Tilgul ghya, god god bola",
+      "gudiPadwa": "Happy Gudi Padwa",
+      "ganpati": "Ganpati Bappa Morya",
+      "dasara": "Happy Dasara",
+      "diwali": "Happy Diwali"
+    }
+  },
+  "firstDay": {
+    "title": "Welcome to the team! Three things to know",
+    "read": "Got it",
+    "staff": {
+      "one": "New orders come by themselves. The big button on an order always does the next step.",
+      "two": "Weigh while you pack. The customer pays for the real weight.",
+      "three": "Letters too small? Turn on larger text on your account page."
+    },
+    "rider": {
+      "one": "Press “Start Delivery” when you leave. Only then the customer sees the code.",
+      "two": "At the door, ask for the 6-digit code, then hand over the vegetables.",
+      "three": "Count the cash at the door. The app shows how much to collect."
+    }
   }
 }

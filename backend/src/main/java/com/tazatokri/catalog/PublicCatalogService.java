@@ -132,6 +132,6 @@ public class PublicCatalogService {
         String category = v.getCategory().getName();
         return new PublicVegetableResponse(v.getId(), v.getNameEn(), v.getNameMr(), v.getNameHi(),
                 v.getImageUrl(), category, v.getBaseUnit(), price, inStock, availableStock, inStock && arrived,
-                priceBefore, options);
+                priceBefore, options, v.knownOrigin(LocalDate.now(clock.withZone(DeliveryRules.IST))));
     }
 }

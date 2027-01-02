@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ShoppingBag } from 'lucide-react'
+import { ShoppingBasket } from 'lucide-react'
 import { EstimatedAmount } from '@/components/MoneyDisplay'
 import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { estimateDeliveryFee } from '@/lib/businessRules'
@@ -44,10 +44,10 @@ export function CartBar({
       <button
         type="button"
         onClick={onOpen}
-        className="dark on-green bg-background hover:bg-secondary ring-border relative flex min-h-14 w-full items-center gap-3 overflow-hidden rounded-2xl px-4 py-2.5 text-left shadow-[var(--shadow-floating)] ring-1 transition-colors"
+        className="dark on-green bg-background hover:bg-secondary ring-border relative flex min-h-14 w-full items-center gap-3 overflow-hidden rounded-xl px-4 py-2.5 text-left shadow-[var(--shadow-floating)] ring-1 transition-colors"
       >
-        <span className="bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-full">
-          <ShoppingBag className="size-5" aria-hidden />
+        <span className="bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
+          <ShoppingBasket className="size-5" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold">
@@ -69,7 +69,7 @@ export function CartBar({
           <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-black/20">
             <span
               data-testid="cart-bar-progress"
-              className="bg-turmeric block h-full transition-[width] duration-500"
+              className="bg-cane block h-full transition-[width] duration-500"
               style={{ width: `${goal ? goal.percent : 100}%` }}
             />
           </span>

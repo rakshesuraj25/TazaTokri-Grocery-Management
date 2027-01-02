@@ -116,7 +116,7 @@ export default function PurchasesPage() {
       ) : (
         <>
           {totals ? (
-            <StatGrid>
+            <StatGrid isSlim>
               <Stat
                 label={t('suppliers.purchaseCount')}
                 value={purchaseCount}

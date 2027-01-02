@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, Banknote, Scale, Sprout } from 'lucide-react'
+import { WarliScene } from '@/components/brand/WarliScene'
 import { Logo } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
 import { PassingVegetables } from '@/features/catalog/components/PassingVegetables'
@@ -27,16 +28,7 @@ export function AuthBrandPanel() {
   ]
 
   return (
-    <aside className="dark on-green relative hidden flex-col justify-between overflow-hidden rounded-3xl bg-linear-to-br from-[#0f7c3e] to-[#074322] p-8 lg:flex">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -bottom-16 size-64 rounded-full bg-white/5"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-20 -left-12 size-48 rounded-full bg-white/5"
-      />
-
+    <aside className="dark on-green bg-background relative hidden flex-col justify-between overflow-hidden rounded-2xl p-8 lg:flex">
       <div className="relative space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Logo size="md" showDevanagari className="[&_.text-muted-foreground]:text-white/75" />
@@ -54,6 +46,7 @@ export function AuthBrandPanel() {
         </div>
 
         <PassingVegetables />
+        <WarliScene className="text-foreground/85" />
       </div>
 
       <div className="relative mt-6 space-y-4">
@@ -69,7 +62,7 @@ export function AuthBrandPanel() {
           ))}
         </div>
 
-        <Button asChild variant="sun" size="lg" className="w-full">
+        <Button asChild variant="rani" size="lg" className="w-full">
           <Link to="/shop">
             {t('landing.browseCta')}
             <ArrowRight className="size-4" aria-hidden />

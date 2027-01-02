@@ -4,7 +4,7 @@ import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { formatPrice } from '@/lib/money'
 
 /**
- * A yellow shop sign: from which amount the delivery is free. Our scooter comes in on the left, rides along the road
+ * A shop sign in the colour of cane: from which amount the delivery is free. Our scooter comes in on the left, rides along the road
  * below the words and leaves on the right. Without movement it stands at the right end.
  */
 export function FreeDeliverySign() {
@@ -16,20 +16,22 @@ export function FreeDeliverySign() {
 
   return (
     <div data-testid="shop-delivery-strip" className="min-w-0">
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-b from-[#ffdb6b] to-[#ffc62e] px-4 pt-2.5 pb-15 text-[#2a1a0e] shadow-[0_8px_20px_-8px_rgb(0_0_0/0.6)]">
-        <p className="text-sm leading-tight font-bold">{t('shop.freeSign.title')}</p>
-        <p className="font-display money-num text-[2rem] leading-tight font-bold break-words">
-          {isAlways ? t('shop.freeSign.always') : t('shop.freeSign.from', { amount: free })}
+      <div className="bg-cane text-tag-ink relative overflow-hidden rounded-lg px-3.5 pt-1.5 pb-9 sm:pb-12 lg:pb-14">
+        <p className="flex flex-wrap items-baseline gap-x-2 leading-tight font-bold">
+          <span className="text-sm">{t('shop.freeSign.title')}</span>
+          <span className="money-num text-xl font-extrabold break-words lg:text-3xl">
+            {isAlways ? t('shop.freeSign.always') : t('shop.freeSign.from', { amount: free })}
+          </span>
         </p>
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-3.5 bg-[#33433a]">
-          <span className="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-[#ffe08a]/80" />
+        <span aria-hidden className="bg-tag-ink absolute inset-x-0 bottom-0 h-3">
+          <span className="border-cane absolute inset-x-0 top-1/2 border-t-2 border-dashed" />
         </span>
         <span
           aria-hidden
           data-testid="free-delivery-ride"
           className="animate-ride pointer-events-none absolute inset-x-0 bottom-1 block h-12 [transform:translateX(calc(100%-5.5rem))]"
         >
-          <span className="absolute bottom-0 left-0 block h-12 w-16.5">
+          <span className="absolute bottom-0 left-0 block h-12 w-16.5 origin-bottom-left max-sm:scale-75">
             <span className="absolute inset-x-1.5 bottom-0 h-1 rounded-[50%] bg-black/35 blur-[1px]" />
             <Dust className="left-0" />
             <Dust className="left-1 [animation-delay:0.45s]" />

@@ -121,8 +121,8 @@ export default defineConfig({
         name: 'TazaTokri',
         short_name: 'TazaTokri',
         description: 'Fresh vegetables delivered to your door',
-        theme_color: '#0c4526',
-        background_color: '#f2f7f0',
+        theme_color: '#0c4a50',
+        background_color: '#f3f8f7',
         display: 'standalone',
         // The counter tablet is often held sideways.
         orientation: 'any',
@@ -130,7 +130,7 @@ export default defineConfig({
         // Press the app's icon for long: straight to these pages.
         shortcuts: [
           { name: 'My orders', url: '/shop/orders' },
-          { name: 'Cart', url: '/shop?cart=1' },
+          { name: 'My tokri', url: '/shop?cart=1' },
         ],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },

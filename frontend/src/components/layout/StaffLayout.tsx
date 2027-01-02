@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
+import { FirstDayGuide } from '@/components/FirstDayGuide'
 import { OfflineStrip } from '@/components/layout/OfflineStrip'
 import { useTranslation } from 'react-i18next'
 import {
@@ -16,7 +17,8 @@ import { AssistantHost } from '@/features/assistant/components/AssistantHost'
 import { TalkingVegetableHost } from '@/features/assistant/components/TalkingVegetableHost'
 import { StaffTomato } from '@/features/assistant/components/TomatoButton'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
-import { Logo, LogoMark } from '@/components/Logo'
+import { Zari } from '@/components/brand/Zari'
+import { Logo, LogoMark, Wordmark } from '@/components/Logo'
 import { RoleSwitcher } from '@/components/RoleSwitcher'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -237,9 +239,7 @@ export function StaffLayout() {
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         <header
           className={cn(
-            'dark on-green bg-background sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 2xl:px-6',
-            // The round corner where the page meets the side menu.
-            'md:after:pointer-events-none md:after:absolute md:after:top-full md:after:left-0 md:after:size-5 md:after:bg-[radial-gradient(circle_at_100%_100%,transparent_1.2rem,var(--background)_1.25rem)]',
+            'dark on-green bg-background sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 px-3 pb-2 sm:px-4 lg:px-5 2xl:px-6',
           )}
         >
           <div className="flex min-w-0 items-center gap-2">
@@ -249,9 +249,7 @@ export function StaffLayout() {
               aria-label={t('app.name')}
             >
               <LogoMark size="sm" decorative />
-              <span className="font-display text-primary text-2xl leading-none font-extrabold max-[359px]:sr-only">
-                TazaTokri
-              </span>
+              <Wordmark className="text-2xl max-[359px]:sr-only" />
             </Link>
 
             <div className="flex min-w-0 items-center gap-1.5">
@@ -293,11 +291,13 @@ export function StaffLayout() {
             <ThemeSwitcher />
             <LanguageSwitcher />
           </div>
+          <Zari />
         </header>
 
         <main data-tone={section?.tone ?? 'leaf'} className="flex-1 pb-40 md:pb-28 print:pb-0">
           <StaffChromeContext.Provider value={{ icon: SectionIcon }}>
             <OfflineStrip />
+            <FirstDayGuide />
             <Outlet />
             <AssistantHost />
             <TalkingVegetableHost />

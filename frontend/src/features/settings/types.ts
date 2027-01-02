@@ -16,3 +16,13 @@ export type UpdateStoreSettingsRequest = Omit<
   StoreSettings,
   'onlinePaymentAvailable' | 'deliveryHours'
 >
+
+/** One setting that somebody changed. */
+export interface SettingChange {
+  at: string
+  /** Empty when the person is not known any more. */
+  by: string
+  setting: string
+  from: string
+  to: string
+}

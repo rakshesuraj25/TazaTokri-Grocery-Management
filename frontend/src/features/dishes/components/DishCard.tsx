@@ -60,7 +60,7 @@ export function DishCard({
       onClick={() => onOpen(dish.id)}
       data-testid={`dish-${dish.id}`}
       className={cn(
-        'group/dish relative isolate flex aspect-[4/5] w-full flex-col justify-end overflow-hidden rounded-2xl bg-[#26180d] text-left text-white shadow-[var(--shadow-card)] transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-floating)]',
+        'group/dish bg-shade relative isolate flex aspect-[4/5] w-full flex-col justify-end overflow-hidden rounded-2xl text-left text-white shadow-[var(--shadow-card)] transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-floating)]',
         isStar && '@2xl:col-span-2 @2xl:aspect-auto @2xl:h-full',
       )}
     >
@@ -72,11 +72,11 @@ export function DishCard({
           className="animate-simmer transition-[scale] duration-700 group-hover/dish:scale-108"
         />
         {!dish.cold && <Steam className="absolute top-[4%] left-[22%] h-[38%] w-[56%]" />}
-        <span className="absolute inset-0 bg-linear-to-t from-[#1c1008] from-12% via-[#1c1008]/55 via-38% to-transparent to-64%" />
+        <span className="from-shade via-shade/55 absolute inset-0 bg-linear-to-t from-12% via-38% to-transparent to-64%" />
       </span>
 
       {SignIcon && (
-        <span className="absolute top-2.5 left-0 z-10 flex items-center gap-1.5 rounded-r-full bg-amber-300 py-1 pr-3 pl-2.5 text-xs font-extrabold text-[#2a1a0e] shadow-md">
+        <span className="bg-tag text-tag-ink absolute top-2.5 left-0 z-10 flex items-center gap-1.5 rounded-r-full py-1 pr-3 pl-2.5 text-xs font-extrabold shadow-md">
           <SignIcon className="size-3.5 shrink-0" aria-hidden />
           {t(`dishes.sign.${sign}`)}
         </span>
@@ -103,7 +103,7 @@ export function DishCard({
           {t('dishes.vegetables', { count: lines.length })} · {t('dishes.forPeople', { people })}
         </span>
         <span className="mt-2 flex items-center justify-between gap-2">
-          <span className="price-tag bg-amber-300 py-1.5 pr-2.5 pl-4.5 leading-none text-[#2a1a0e]">
+          <span className="price-tag text-tag-ink py-1.5 pr-2.5 pl-4.5 leading-none">
             <MoneyDisplay
               trimZeroPaise
               value={totalOf(lines).toFixed(2)}

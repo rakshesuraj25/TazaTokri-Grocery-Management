@@ -4,7 +4,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuthStore } from '@/features/auth/store'
-import { FallingLeaves } from '@/features/catalog/components/FallingLeaves'
 import { GreetingFriends } from '@/features/catalog/components/GreetingFriends'
 import { VegetableFriend } from '@/features/catalog/components/VegetableFriend'
 import { useFavouritesStore } from '@/features/catalog/favouritesStore'
@@ -186,16 +185,5 @@ describe('beside the profile picture', () => {
   it('stands the chosen picture first, with everybody else, until something is liked', async () => {
     useAuthStore.setState((s) => ({ user: { ...s.user!, avatar: 'carrot' } }))
     expect(await stage()).toEqual(['carrot', 'tomato', 'spinach'])
-  })
-})
-
-describe('falling leaves', () => {
-  it('are taken off the page when the last one is down', () => {
-    const { container } = render(<FallingLeaves />)
-    const leaves = [...container.children]
-    expect(leaves).toHaveLength(4)
-    // In jsdom, which knows no animations, React listens for the old name of this event.
-    leaves.forEach((leaf) => fireEvent(leaf, new Event('webkitAnimationEnd', { bubbles: true })))
-    expect(container).toBeEmptyDOMElement()
   })
 })

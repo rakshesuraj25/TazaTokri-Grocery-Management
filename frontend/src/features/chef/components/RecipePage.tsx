@@ -135,7 +135,7 @@ function Written({
   return (
     <>
       <SidePanelBody>
-        <div className="relative isolate overflow-hidden rounded-2xl bg-[#26180d] text-white">
+        <div className="bg-shade relative isolate overflow-hidden rounded-2xl text-white">
           <span aria-hidden className="block aspect-[16/9]">
             <DishPhoto
               big
@@ -147,7 +147,7 @@ function Written({
           {!dish.cold && <Steam className="absolute top-[4%] left-[24%] h-[46%] w-[52%]" />}
           <span
             aria-hidden
-            className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[#1c1008]/90 to-transparent"
+            className="from-shade/90 absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t to-transparent"
           />
           <p className="absolute inset-x-3 bottom-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold">
             <span className="flex items-center gap-1.5">

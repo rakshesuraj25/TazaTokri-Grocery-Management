@@ -56,7 +56,7 @@ overwrites a new one that has tables, and compares every row afterwards. The ste
 
 **At night, shop closed, with the owner's yes**
 
-1. Run *Nightly backup* once more. If a release is waiting, release it first and check it.
+1. Run *Database backup* once more. If a release is waiting, release it first and check it.
 2. Render → Settings: suspend the service, so nobody can write.
 3. Run *Move the database* with `real`. It must end with "Old and new are the same". It fails if somebody still writes.
 4. While it runs, prepare Render → Environment: the host in `SPRING_DATASOURCE_URL`, both user names, and the new password
@@ -67,7 +67,7 @@ overwrites a new one that has tables, and compares every row afterwards. The ste
    answers 429 for a while.
 6. The log must name the new host in the line `FlywayExecutor … Database:`. Then check the live app as after a release.
 7. `tazatokri-backups` → Secrets: put the new host and the new `.backup` user in `BACKUP_DB_HOST` and `BACKUP_DB_USER`, and
-   run *Nightly backup* once.
+   run *Database backup* once.
 
 **Way back:** put the old host and user names back in Render, with a new password made in TiDB for the old database, and
 deploy. That is safe only until the first new bill or order; after that they would be missing in the old database. The old

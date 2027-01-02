@@ -73,14 +73,10 @@ export function BoardItem({
         {!soldOut && (veg.arrivedToday || trending || cheaper) && (
           <p className="mt-[calc(var(--u)*4)] leading-none">
             {cheaper && (
-              <span className={cn(TAG, 'bg-amber-300/20 text-amber-200')}>
-                {t('shop.cheaperNow')}
-              </span>
+              <span className={cn(TAG, 'bg-tag/20 text-tag')}>{t('shop.cheaperNow')}</span>
             )}
             {veg.arrivedToday && (
-              <span className={cn(TAG, 'bg-emerald-300/20 text-emerald-200')}>
-                {t('shop.arrivedToday')}
-              </span>
+              <span className={cn(TAG, 'bg-leaf/25 text-chalk')}>{t('shop.arrivedToday')}</span>
             )}
             {/* There is room for two signs. */}
             {trending && !(cheaper && veg.arrivedToday) && (
@@ -99,7 +95,7 @@ export function BoardItem({
           {t('staff.pricing.boardSoldOut')}
         </p>
       ) : (
-        <p className="price-tag money-num font-display shrink-0 bg-amber-300 py-[calc(var(--u)*8)] pr-[calc(var(--u)*16)] pl-[calc(var(--u)*34)] text-right text-[length:calc(var(--u)*42)] leading-none font-extrabold text-[#122017]">
+        <p className="price-tag money-num font-display bg-tag text-tag-ink shrink-0 py-[calc(var(--u)*8)] pr-[calc(var(--u)*16)] pl-[calc(var(--u)*34)] text-right text-[length:calc(var(--u)*42)] leading-none font-extrabold">
           {formatBoardPrice(veg.pricePerUnit!)}
           <span className="mt-[calc(var(--u)*5)] block text-[length:calc(var(--u)*21)] font-semibold">
             / {t(`units.${veg.baseUnit}`, { defaultValue: veg.baseUnit })}

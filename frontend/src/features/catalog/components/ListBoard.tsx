@@ -28,8 +28,7 @@ interface ListBoardProps {
   className?: string
 }
 
-const ON_DARK =
-  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-300'
+const ON_DARK = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tag'
 
 /**
  * Today's rates beside the shopping list. A tap writes a vegetable in the list, the next tap adds a pack, and the
@@ -89,10 +88,10 @@ export function ListBoard({ choices, text, cursor, onWrite, className }: ListBoa
     <section
       aria-labelledby={titleId}
       data-testid="list-board"
-      className={cn('wood-frame flex flex-col overflow-hidden bg-[#122017] text-white', className)}
+      className={cn('wood-frame bg-board flex flex-col overflow-hidden text-white', className)}
     >
       <div className="flex min-h-12 items-center justify-between gap-3 border-b border-white/12 px-3">
-        <h3 id={titleId} className="font-display text-base font-extrabold text-amber-300">
+        <h3 id={titleId} className="font-display text-tag text-base font-extrabold">
           {t('shopList.boardTitle')}
         </h3>
         {typed.word ? (
@@ -159,7 +158,7 @@ function Tile({
         data-testid={`list-tile-${veg.id}`}
         className={cn(
           'flex size-full flex-col overflow-hidden rounded-xl border text-left transition-colors',
-          mine ? 'border-amber-300 bg-white/15' : 'border-white/12 bg-white/7 hover:bg-white/15',
+          mine ? 'border-tag bg-white/15' : 'border-white/12 bg-white/7 hover:bg-white/15',
           ON_DARK,
         )}
       >
@@ -173,7 +172,7 @@ function Tile({
             shownWidth="7rem"
             className="rounded-none! border-0!"
           />
-          <span className="price-tag money-num font-display absolute right-0 bottom-1 bg-amber-300 py-1 pr-1.5 pl-3.5 text-sm leading-none font-extrabold text-[#122017]">
+          <span className="price-tag money-num font-display bg-tag text-tag-ink absolute right-0 bottom-1 py-1 pr-1.5 pl-3.5 text-sm leading-none font-extrabold">
             {formatBoardPrice(veg.pricePerUnit!)}
             <span className="text-xs font-semibold">
               /{t(`units.${veg.baseUnit}`, { defaultValue: veg.baseUnit })}
@@ -183,7 +182,7 @@ function Tile({
         <span className="flex flex-1 flex-col gap-0.5 p-1.5 text-[0.8125rem] leading-tight font-semibold">
           <span className="break-words">{name(veg)}</span>
           {mine && (
-            <span className="mt-auto flex items-center gap-1 text-amber-300">
+            <span className="text-tag mt-auto flex items-center gap-1">
               <Check className="size-3.5 shrink-0" aria-hidden />
               <span className="sr-only">
                 {t('shopList.inList', { amount: amountText(veg, mine.count, t) })}
@@ -204,7 +203,7 @@ function Tile({
             ON_DARK,
           )}
         >
-          <span className="flex size-7 items-center justify-center rounded-full bg-[#122017] text-white shadow-md">
+          <span className="bg-board flex size-7 items-center justify-center rounded-full text-white shadow-md">
             <Minus className="size-4" aria-hidden />
           </span>
         </button>

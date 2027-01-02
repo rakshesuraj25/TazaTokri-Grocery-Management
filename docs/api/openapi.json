@@ -133,6 +133,12 @@
             },
             "type" : "array"
           },
+          "next" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "prices" : {
             "items" : {
               "$ref" : "#/components/schemas/PriceLine"
@@ -820,6 +826,27 @@
             "type" : "integer"
           },
           "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Change" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "type" : "string"
+          },
+          "from" : {
+            "type" : "string"
+          },
+          "setting" : {
+            "type" : "string"
+          },
+          "to" : {
             "type" : "string"
           }
         },
@@ -4040,6 +4067,9 @@
             "enum" : [ "KG", "PIECE", "BUNCH" ],
             "type" : "string"
           },
+          "cameFrom" : {
+            "type" : "string"
+          },
           "category" : {
             "type" : "string"
           },
@@ -6509,6 +6539,9 @@
             "enum" : [ "KG", "PIECE", "BUNCH" ],
             "type" : "string"
           },
+          "cameFrom" : {
+            "type" : "string"
+          },
           "categoryId" : {
             "format" : "int64",
             "type" : "integer"
@@ -6543,6 +6576,11 @@
       },
       "VegetableUpdateRequest" : {
         "properties" : {
+          "cameFrom" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "categoryId" : {
             "format" : "int64",
             "type" : "integer"
@@ -11040,6 +11078,28 @@
           }
         },
         "tags" : [ "retention-promo-controller" ],
+        "x-roles" : "OWNER"
+      }
+    },
+    "/api/owner/setting-changes" : {
+      "get" : {
+        "operationId" : "latest",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Change"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "setting-history-controller" ],
         "x-roles" : "OWNER"
       }
     },

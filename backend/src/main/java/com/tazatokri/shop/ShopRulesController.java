@@ -3,6 +3,8 @@ package com.tazatokri.shop;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -56,6 +58,25 @@ public class ShopRulesController {
 		this.catalogCache = catalogCache;
 	}
 
+	/** Optional, so tests without it need no history. */
+	private SettingHistoryService history;
+
+	@Autowired(required = false)
+	public void setHistory(SettingHistoryService history) {
+		this.history = history;
+	}
+
+	/** The limits as the history names them. */
+	private static Map<String, Object> named(ShopRules r) {
+		Map<String, Object> all = new LinkedHashMap<>();
+		all.put("keepKg", r.getKeepKg());
+		all.put("keepBunch", r.getKeepBunch());
+		all.put("keepPiece", r.getKeepPiece());
+		all.put("useRealWastage", r.isUseRealWastage());
+		all.put("firstCashLimit", r.getFirstCashLimit());
+		return all;
+	}
+
 	@GetMapping
 	public ShopRulesDto get() {
 		return ShopRulesDto.from(service.current());
@@ -64,6 +85,7 @@ public class ShopRulesController {
 	@PutMapping
 	public ShopRulesDto save(@Valid @RequestBody ShopRulesDto body) {
 		ShopRules r = service.current();
+		Map<String, Object> before = named(r);
 		r.setKeepKg(body.keepKg());
 		r.setKeepBunch(body.keepBunch());
 		r.setKeepPiece(body.keepPiece());
@@ -71,6 +93,7 @@ public class ShopRulesController {
 		if (body.firstCashLimit() != null) r.setFirstCashLimit(body.firstCashLimit());
 		r.setUpdatedAt(LocalDateTime.now(clock));
 		ShopRules saved = rules.save(r);
+		if (history != null) history.record(before, named(saved));
 		if (catalogCache != null) catalogCache.changed();
 		return ShopRulesDto.from(saved);
 	}

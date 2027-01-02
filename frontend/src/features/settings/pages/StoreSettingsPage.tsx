@@ -17,6 +17,7 @@ import { formatClock } from '@/lib/i18nFormatters'
 import { formatPrice } from '@/lib/money'
 import { isAlwaysNextDay } from '../deliveryDay'
 import { DeliveryHoursCard } from '../components/DeliveryHoursCard'
+import { SettingHistoryCard } from '../components/SettingHistoryCard'
 import { useStoreSettings, useUpdateStoreSettings } from '../hooks'
 import { ShopRulesCard } from '@/features/shop-rules/components/ShopRulesCard'
 import { ShopContactCard } from '@/features/shop-contact/components/ShopContactCard'
@@ -244,6 +245,7 @@ export default function StoreSettingsPage() {
           <ShopContactCard />
           <LoyaltySettingsCard />
           <QuestionCheckCard />
+          <SettingHistoryCard />
         </div>
       </div>
     </PageShell>

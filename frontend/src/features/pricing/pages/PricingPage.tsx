@@ -119,7 +119,7 @@ export default function PricingPage() {
         <StatGridSkeleton count={3} />
       ) : (
         items.length > 0 && (
-          <StatGrid>
+          <StatGrid isSlim>
             <Stat
               label={t('staff.stock.totalProducts')}
               value={items.length}

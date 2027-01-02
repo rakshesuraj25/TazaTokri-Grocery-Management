@@ -11,7 +11,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
+import { WovenProgress } from '@/components/brand/WovenProgress'
 import { EmptyState } from '@/components/EmptyState'
 import { MoneyDisplay } from '@/components/MoneyDisplay'
 import { Stepper } from '@/components/Stepper'
@@ -21,6 +21,7 @@ import { useCartStore } from '@/features/cart/store'
 import { IfUnavailableChoice } from '@/features/orders/components/IfUnavailableChoice'
 import { nextGoal } from '../nextGoal'
 import { CartIdeas } from './CartIdeas'
+import { CartTokri } from './CartTokri'
 import {
   MAX_ITEM_COUNT,
   estimateDeliveryFee,
@@ -147,15 +148,13 @@ export function CartContents({
           </>
         ) : (
           <>
-            <div className="bg-accent text-accent-foreground space-y-1.5 rounded-xl p-3.5 text-sm">
-              {goal ? (
-                <>
-                  <p className="font-semibold">{goal.text}</p>
-                  <Progress value={goal.percent} aria-label={goal.text} />
-                </>
-              ) : (
-                <p className="text-primary font-bold">{t('shop.freeDeliveryMet')}</p>
-              )}
+            {items.length > 0 && <CartTokri places={5} className="tall:w-52 mx-auto w-44" />}
+            <div className="bg-accent text-accent-foreground space-y-2 rounded-xl p-3.5 text-sm">
+              <WovenProgress
+                value={goal ? goal.percent : 100}
+                label={goal ? goal.text : t('shop.freeDeliveryMet')}
+              />
+              <p className="font-semibold">{goal ? goal.text : t('shop.freeDeliveryMet')}</p>
               {/* When it comes, before the customer goes to checkout. */}
               {rules.storeOpen && (
                 <p className="flex items-start gap-2" data-testid="cart-delivery-day">
@@ -165,7 +164,7 @@ export function CartContents({
               )}
             </div>
 
-            <ul className="divide-border/70 divide-y">
+            <ul className="divide-input divide-y divide-dashed">
               {combos.map((combo) => {
                 const cap =
                   combo.maxAvailableCombos && combo.maxAvailableCombos > 0
@@ -256,7 +255,7 @@ export function CartContents({
       </div>
 
       {!isEmpty && (
-        <div className="border-border space-y-3 border-t px-4 pt-3 pb-4">
+        <div className="border-input space-y-3 border-t border-dashed px-4 pt-3 pb-4">
           <div className="space-y-1 text-sm" aria-live="polite">
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">{t('cart.subtotal')}</span>
@@ -286,7 +285,7 @@ export function CartContents({
           )}
           <Button
             size="lg"
-            variant="sun"
+            variant="rani"
             className="w-full"
             disabled={!rules.storeOpen || !isMinimumOrderMet(subtotal, rules)}
             onClick={onCheckout}

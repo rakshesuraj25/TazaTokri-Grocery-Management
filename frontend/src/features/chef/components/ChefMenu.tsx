@@ -60,7 +60,7 @@ export function ChefMenu({
 
   return (
     <SidePanelBody>
-      <div className="relative isolate flex min-h-40 flex-col items-start justify-center overflow-hidden rounded-2xl bg-linear-to-br from-[#8c1d13] to-[#d1521b] p-4 text-white">
+      <div className="from-rani-deep to-rani-strong relative isolate flex min-h-40 flex-col items-start justify-center overflow-hidden rounded-2xl bg-linear-to-br p-4 text-white">
         <VegetableFriend
           slug="tomato"
           isChef
@@ -72,7 +72,7 @@ export function ChefMenu({
           type="button"
           onClick={surprise}
           disabled={open.length === 0}
-          className="mt-4 bg-amber-300 text-[#2a1a0e] hover:bg-amber-200"
+          className="bg-tag text-tag-ink hover:bg-tag mt-4"
         >
           <Dices aria-hidden />
           {t('chef.surprise')}

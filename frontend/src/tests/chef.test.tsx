@@ -259,7 +259,7 @@ describe('the menu of the Chef', () => {
       quantityInBaseUnit: '1',
     })
     const { panel, onOpenDish } = open('menu')
-    expect(panel.getByRole('button', { name: 'From my cart' })).toHaveAttribute(
+    expect(panel.getByRole('button', { name: 'From my tokri' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )

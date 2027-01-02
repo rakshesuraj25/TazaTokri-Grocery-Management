@@ -5,17 +5,10 @@ import {
   AlertTriangle,
   Calculator,
   ChevronDown,
-  ClipboardList,
   History,
-  Mic,
   Package,
-  Plus,
   RefreshCw,
-  ShoppingBag,
   TrendingUp,
-  Truck,
-  Users,
-  Warehouse,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -31,6 +24,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { translateUnit, formatDays } from '@/lib/i18nFormatters'
 import { formatMoney, formatQty } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { QuickActions } from '../components/QuickActions'
 import { DayPlan } from '../components/DayPlan'
 import { DashboardGlance, NeedsAttentionPanel } from '../components/DashboardGlance'
 import { DaySummaryCard } from '../components/DaySummaryCard'
@@ -349,43 +343,5 @@ function PanelLink({ to, children }: { to: string; children: string }) {
     <Button asChild variant="ghost" size="sm" className="-my-1 -mr-2">
       <Link to={to}>{children}</Link>
     </Button>
-  )
-}
-
-function QuickActions() {
-  const { t } = useTranslation()
-  const actions = [
-    { to: '/staff/quick-entry', icon: Mic, label: t('quickEntry.title') },
-    { to: '/staff/catalog/new', icon: Plus, label: t('overview.addVegetable') },
-    { to: '/staff/purchases/new', icon: ShoppingBag, label: t('overview.createPurchase') },
-    { to: '/staff/orders', icon: ClipboardList, label: t('overview.viewOrders') },
-    { to: '/staff/stock', icon: Warehouse, label: t('overview.manageInventory') },
-    { to: '/staff/cash-closing', icon: Calculator, label: t('nav.cashClosing') },
-    { to: '/staff/suppliers', icon: Truck, label: t('nav.suppliers') },
-    { to: '/staff/users', icon: Users, label: t('overview.customerManagement') },
-  ]
-  return (
-    <section
-      aria-labelledby="quick-actions"
-      className="no-scrollbar -mx-3 flex items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0"
-    >
-      <h2 id="quick-actions" className="text-muted-foreground shrink-0 pr-1 text-sm font-semibold">
-        {t('overview.quickActions')}
-      </h2>
-      {actions.map(({ to, icon: Icon, label }) => (
-        <Button
-          key={to}
-          asChild
-          size="sm"
-          variant="outline"
-          className="shrink-0 pointer-coarse:h-11"
-        >
-          <Link to={to}>
-            <Icon aria-hidden />
-            {label}
-          </Link>
-        </Button>
-      ))}
-    </section>
   )
 }

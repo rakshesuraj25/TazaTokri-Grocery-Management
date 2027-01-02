@@ -33,6 +33,8 @@ public class AssistantService {
 	public static final int MAX_QUESTION = 500;
 	public static final int MAX_HISTORY = 6;
 	public static final int MAX_TOOL_ROUNDS = 4;
+	private static final int MAX_NEXT = 3;
+	private static final int LONGEST_NEXT = 90;
 	/** After this long the person has waited enough: no second start with the backup model. */
 	private static final long BACKUP_WITHIN_MS = 45_000;
 
@@ -42,16 +44,20 @@ public class AssistantService {
 	/**
 	 * {@code forms} are purchase forms and {@code prices} new prices, filled in for a person to check and save.
 	 * {@code sources} are the titles of the guide parts the answer came from, in the reader's language.
+	 * {@code next} are questions that follow from this answer; the app shows them as buttons.
 	 */
 	public record Answer(String text, List<String> tools, List<CustomerListService.Line> basket,
 			List<AssistantTools.PurchaseForm> forms, List<AssistantForms.PriceLine> prices, List<String> sources,
-			long remainingToday) {}
+			List<String> next, long remainingToday) {}
 
 	private record Reply(String text, List<CustomerListService.Line> basket, List<AssistantTools.PurchaseForm> forms,
-			List<AssistantForms.PriceLine> prices, List<String> sources) {}
+			List<AssistantForms.PriceLine> prices, List<String> sources, List<String> next) {}
 
 	/** The AI ends a guide answer with this line; it is taken off and turned into the titles shown below the answer. */
 	private static final Pattern SOURCES = Pattern.compile("(?im)^[\\s*_]*SOURCES[\\s*_]*:(.*)$");
+
+	/** And its last words are the questions that may come next. Everything after the sign belongs to them. */
+	private static final Pattern NEXT = Pattern.compile("(?ims)^[\\s*_]*NEXT[\\s*_]*:(.*)\\z");
 
 	public record Status(boolean enabled, Role role, long remainingToday) {}
 
@@ -137,7 +143,7 @@ public class AssistantService {
 		}
 		log(caller, q, used, true, null, started);
 		return new Answer(reply.text(), List.copyOf(used), reply.basket(), reply.forms(), reply.prices(), reply.sources(),
-				Math.max(0, left - 1));
+				reply.next(), Math.max(0, left - 1));
 	}
 
 	/**
@@ -213,7 +219,26 @@ public class AssistantService {
 		}
 		List<String> sources = sources(text, guide, lang);
 		if (text != null) text = SOURCES.matcher(text).replaceAll("").trim();
-		return new Reply(text == null || text.isEmpty() ? fallback(lang) : text, basket, forms, prices, sources);
+		List<String> next = nextQuestions(text, q);
+		if (text != null) text = NEXT.matcher(text).replaceAll("").trim();
+		return new Reply(text == null || text.isEmpty() ? fallback(lang) : text, basket, forms, prices, sources, next);
+	}
+
+	/** The questions the AI offers after its answer: short ones, and not the one that was just asked. */
+	public static List<String> nextQuestions(String text, String asked) {
+		if (text == null) return List.of();
+		var m = NEXT.matcher(text);
+		if (!m.find()) return List.of();
+		List<String> out = new ArrayList<>();
+		for (String part : m.group(1).split("[|\\n]")) {
+			// Lists come with bullets, numbers, stars or quotation marks.
+			String question = part.replaceAll("^[\\s\\-*•\"“”_]*(\\d+[.)]\\s+)?", "").replaceAll("[\\s*\"“”_]+$", "");
+			if (question.length() < 4 || question.length() > LONGEST_NEXT) continue;
+			if (question.equalsIgnoreCase(asked) || question.contains("hidden]") || out.contains(question)) continue;
+			out.add(question);
+			if (out.size() == MAX_NEXT) break;
+		}
+		return List.copyOf(out);
 	}
 
 	/** Titles of the guide parts the AI says it used. Only parts it was really given count. */
@@ -292,7 +317,10 @@ public class AssistantService {
 				+ (shop
 						? "- When the person tells you what stock came, or asks for a purchase or buying list, call prepare_purchase, sum "
 								+ "it up and say to open the form with the button, check it and press Save. Never say it is saved or ordered.\n"
-						: "");
+						: "")
+				+ "- End every answer with one last line 'NEXT: ' and 2 or 3 short questions this person would ask now, in the reply "
+				+ "language, with ' | ' between them. They follow from this answer, your tools can answer or prepare them, and "
+				+ "nobody asked them yet. Write each as the person would say it, in under 12 words.\n";
 	}
 
 	/** Hides phone numbers, long digit runs and e-mail addresses. Used before sending to the AI and before logging. */

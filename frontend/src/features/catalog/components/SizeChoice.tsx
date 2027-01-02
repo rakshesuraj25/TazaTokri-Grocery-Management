@@ -35,7 +35,7 @@ export function SizeChoice({
               'relative inline-flex items-center justify-center border font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45',
               withPrices
                 ? 'min-h-14 flex-col gap-0.5 rounded-lg px-1 text-sm'
-                : 'min-h-8 rounded-full px-2.5 text-xs pointer-coarse:min-h-10',
+                : 'min-h-8 rounded-md px-2.5 text-xs pointer-coarse:min-h-10',
               // Three sizes share the line of a narrow card.
               !withPrices && buy.sizes.length > 2 && 'grow px-1',
               active

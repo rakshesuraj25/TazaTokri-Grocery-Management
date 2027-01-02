@@ -282,23 +282,21 @@ describe('Phase 2 — WhatsApp Communication, Combo Packs, Recurring Baskets & R
         },
       ]
 
-      server.use(
-        http.get('*/api/my/baskets', () => HttpResponse.json(mockBaskets)),
-      )
+      server.use(http.get('*/api/my/baskets', () => HttpResponse.json(mockBaskets)))
 
       renderWithProviders(<SavedBasketsSection />)
 
       await waitFor(() => {
-        expect(
-          screen.getByTestId('recurring-basket-reminder-banner'),
-        ).toHaveTextContent('Weekly Vegetable Basket')
+        expect(screen.getByTestId('recurring-basket-reminder-banner')).toHaveTextContent(
+          'Weekly Vegetable Basket',
+        )
       })
 
       expect(screen.getByTestId('saved-basket-card-901')).toHaveTextContent(
         /unavailable today: spinach/i,
       )
 
-      const loadBtn = screen.getByRole('button', { name: /load into cart/i })
+      const loadBtn = screen.getByRole('button', { name: /load into tokri/i })
       fireEvent.click(loadBtn)
 
       // Only the available item (Onion) is added to cart; Spinach (unavailable) is skipped
@@ -318,7 +316,13 @@ describe('Phase 2 — WhatsApp Communication, Combo Packs, Recurring Baskets & R
           pricePerUnit: '40.00',
           inStock: true,
           options: [
-            { unitId: 10, label: '500g', quantityInBaseUnit: '0.500', price: '20.00', defaultOption: true },
+            {
+              unitId: 10,
+              label: '500g',
+              quantityInBaseUnit: '0.500',
+              price: '20.00',
+              defaultOption: true,
+            },
           ],
         },
       ]

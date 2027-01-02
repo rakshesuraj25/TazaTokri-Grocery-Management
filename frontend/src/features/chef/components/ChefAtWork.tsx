@@ -43,7 +43,7 @@ function Kitchen({ slugs }: { slugs: string[] }) {
   return (
     <span
       aria-hidden
-      className="relative mx-auto block h-52 w-72 max-w-full overflow-hidden rounded-2xl bg-linear-to-b from-[#1d4a2f] to-[#3b7a4c]"
+      className="from-peacock-deep to-peacock relative mx-auto block h-52 w-72 max-w-full overflow-hidden rounded-2xl bg-linear-to-b"
     >
       {/* Steam comes from behind the spoon, and the spoon goes behind the edge of the pot. */}
       <Steam className="absolute right-3 bottom-21 h-24 w-30" />

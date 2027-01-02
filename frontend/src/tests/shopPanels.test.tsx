@@ -156,7 +156,7 @@ describe('the card of a vegetable', () => {
     show(<VegetableCard vegetable={veg(1, 'Tomato')} />)
     fireEvent.click(screen.getByRole('button', { name: /^Add/ }))
     fireEvent.click(screen.getByRole('radio', { name: '1kg' }))
-    expect(screen.getByRole('radio', { name: '500g, In your cart' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: '500g, In your tokri' })).toBeInTheDocument()
   })
 })
 
@@ -164,37 +164,37 @@ describe('the cart', () => {
   it('opens for a guest without a login, also from another page', async () => {
     openShop('/shop/orders')
     const menu = within(screen.getByTestId('customer-mobile-nav'))
-    fireEvent.click(menu.getByRole('link', { name: 'Cart' }))
-    expect(await screen.findByRole('dialog', { name: 'Your Cart' })).toBeInTheDocument()
+    fireEvent.click(menu.getByRole('link', { name: 'Tokri' }))
+    expect(await screen.findByRole('dialog', { name: 'Your tokri' })).toBeInTheDocument()
     expect(where()).toBe('/shop?cart=1')
   })
 
   it('helps when it is empty: what others buy, and the shopping list', async () => {
     openShop('/shop?cart=1')
-    const panel = within(await screen.findByRole('dialog', { name: 'Your Cart' }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Your tokri' }))
     expect(await panel.findByRole('button', { name: /shopping list/i })).toBeInTheDocument()
     fireEvent.click(await panel.findByTestId('cart-trending-add-2'))
     expect(cart()).toEqual([['Onion', '500g', 1]])
-    expect(panel.queryByText('Your cart is empty')).not.toBeInTheDocument()
+    expect(panel.queryByText('Your tokri is empty')).not.toBeInTheDocument()
   })
 
   it('shows the dishes of the day when it is empty, and "back" leads from a dish to the shop', async () => {
     openShop()
     await screen.findAllByText('Tomato')
     const menu = within(screen.getByTestId('customer-mobile-nav'))
-    fireEvent.click(menu.getByRole('link', { name: 'Cart' }))
-    const panel = within(await screen.findByRole('dialog', { name: 'Your Cart' }))
+    fireEvent.click(menu.getByRole('link', { name: 'Tokri' }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Your tokri' }))
     fireEvent.click(await panel.findByTestId('dish-batata-bhaji'))
 
     const dish = await screen.findByRole('dialog', { name: 'Batata bhaji' })
     expect(where()).toBe('/shop?dish=batata-bhaji')
-    expect(screen.queryByRole('dialog', { name: 'Your Cart' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Your tokri' })).not.toBeInTheDocument()
     fireEvent.click(within(dish).getByRole('button', { name: /^Add \d/ }))
     expect(cart().length).toBeGreaterThan(0)
     await waitFor(() => expect(where()).toBe('/shop'))
 
-    fireEvent.click(menu.getByRole('link', { name: /Cart$/ }))
-    const full = within(await screen.findByRole('dialog', { name: 'Your Cart' }))
+    fireEvent.click(menu.getByRole('link', { name: /Tokri$/ }))
+    const full = within(await screen.findByRole('dialog', { name: 'Your tokri' }))
     expect(full.queryByTestId('dish-shelf')).not.toBeInTheDocument()
   })
 
@@ -226,7 +226,7 @@ describe('the cart', () => {
       quantityInBaseUnit: '0.5',
     })
     openShop('/shop?cart=1')
-    const panel = within(await screen.findByRole('dialog', { name: 'Your Cart' }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Your tokri' }))
     expect(await panel.findByText('You usually take these too')).toBeInTheDocument()
     expect(await panel.findByTestId('together-add-3')).toBeInTheDocument()
     expect(panel.getByTestId('cart-usual-add-2')).toBeInTheDocument()
@@ -241,7 +241,7 @@ describe('the cart', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: /^Add/ })[0])
     const bar = document.querySelector<HTMLElement>('[data-cart-bar]')!
-    expect(bar).toHaveTextContent('View cart (1)')
+    expect(bar).toHaveTextContent('See my tokri (1)')
     expect(bar).toHaveTextContent('Add ₹80 more')
     expect(within(bar).getByTestId('cart-bar-progress')).toHaveStyle({ width: '20%' })
 

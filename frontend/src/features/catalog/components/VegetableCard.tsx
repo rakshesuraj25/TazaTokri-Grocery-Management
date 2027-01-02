@@ -2,6 +2,7 @@ import { memo, useContext, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/card'
 import { PriceTag } from '@/components/PriceTag'
+import { TokriRing } from '@/components/brand/TokriRing'
 import { VegetableImage } from '@/components/VegetableImage'
 import { useVegetableName } from '@/hooks/useVegetableName'
 import { flyToCart } from '@/features/cart/flights'
@@ -115,15 +116,14 @@ export const VegetableCard = memo(function VegetableCard({
       ref={card}
       className="group card-press rise-on-scroll @container relative flex h-full flex-col overflow-hidden hover:shadow-[var(--shadow-floating)]"
     >
-      <div className="relative m-1.5 mb-0 overflow-hidden rounded-lg">
-        <VegetableImage
-          {...photo}
-          size="card"
-          className={cn(
-            '!aspect-[6/5] !rounded-none !border-0 transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100',
-            !vegetable.inStock && 'opacity-60',
-          )}
-        />
+      <div className="relative mx-auto mt-2.5 w-[88%] max-w-48">
+        <TokriRing className="transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+          <VegetableImage
+            {...photo}
+            size="card"
+            className={cn('!rounded-none !border-0', !vegetable.inStock && 'opacity-60')}
+          />
+        </TokriRing>
         <PhotoSigns vegetable={vegetable} />
       </div>
       <FavouriteButton vegetable={vegetable} />
@@ -133,9 +133,11 @@ export const VegetableCard = memo(function VegetableCard({
           <h3 className="text-foreground line-clamp-2 text-[15px] leading-snug font-bold break-words @min-[13rem]:text-base">
             {title}
           </h3>
-          {subtitle(vegetable) && (
+          {(vegetable.cameFrom || subtitle(vegetable)) && (
             <p className="text-muted-foreground line-clamp-1 text-xs break-words">
-              {subtitle(vegetable)}
+              {vegetable.cameFrom
+                ? t('story.cameFrom', { place: vegetable.cameFrom })
+                : subtitle(vegetable)}
             </p>
           )}
         </div>
@@ -146,7 +148,8 @@ export const VegetableCard = memo(function VegetableCard({
             <PriceTag
               price={price.price}
               before={price.before}
-              className="flex-nowrap gap-1.5 whitespace-nowrap [&>span:first-child]:text-2xl [&>span:first-child]:leading-none"
+              isOnStall
+              className="flex-nowrap gap-1.5 whitespace-nowrap [&>span:first-child]:text-xl [&>span:first-child]:leading-tight"
             />
             <p className="text-muted-foreground money-num text-xs leading-tight tracking-tight">
               {price.price != null && `/ ${price.unitLabel}`}

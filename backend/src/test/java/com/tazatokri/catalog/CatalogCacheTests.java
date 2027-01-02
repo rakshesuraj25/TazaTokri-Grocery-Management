@@ -21,7 +21,7 @@ class CatalogCacheTests {
 
 	private static PublicVegetableResponse priced(int price) {
 		return new PublicVegetableResponse(1L, "Tomato", null, null, null, "Everyday", UnitType.KG,
-				BigDecimal.valueOf(price), true, BigDecimal.TEN, false, null, List.of());
+				BigDecimal.valueOf(price), true, BigDecimal.TEN, false, null, List.of(), null);
 	}
 
 	private int priceShown() {

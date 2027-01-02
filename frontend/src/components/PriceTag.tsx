@@ -12,6 +12,8 @@ export interface PriceTagProps {
   kiloPrice?: string | number | null
   estimated?: boolean
   size?: 'sm' | 'md' | 'lg'
+  /** On a pointed gold tag, as on a market stall. */
+  isOnStall?: boolean
   className?: string
 }
 
@@ -28,6 +30,7 @@ export function PriceTag({
   kiloPrice,
   estimated = false,
   size = 'md',
+  isOnStall = false,
   className,
 }: PriceTagProps) {
   const { t } = useTranslation()
@@ -57,7 +60,13 @@ export function PriceTag({
       data-testid="price-tag"
       className={cn('inline-flex flex-wrap items-baseline gap-1', className)}
     >
-      <span className={cn('money-num font-display text-foreground font-extrabold', SIZE_STYLES[size])}>
+      <span
+        className={cn(
+          'money-num font-extrabold',
+          isOnStall ? 'price-tag' : 'text-foreground',
+          SIZE_STYLES[size],
+        )}
+      >
         {formatPrice(price)}
       </span>
       {unitLabel && (

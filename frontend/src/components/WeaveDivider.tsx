@@ -20,15 +20,12 @@ export function WeaveDivider({ variant = 'subtle', className }: WeaveDividerProp
       <div
         className={cn(
           'h-px flex-1',
-          isChalk ? 'border-t border-dashed border-amber-300/35' : 'bg-border/80',
+          isChalk ? 'border-tag/35 border-t border-dashed' : 'bg-border/80',
         )}
       />
       <svg
         viewBox="0 0 64 12"
-        className={cn(
-          'h-3 w-16 shrink-0',
-          isChalk ? 'text-amber-300/65' : 'text-gold',
-        )}
+        className={cn('h-3 w-16 shrink-0', isChalk ? 'text-tag/65' : 'text-gold')}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -51,7 +48,7 @@ export function WeaveDivider({ variant = 'subtle', className }: WeaveDividerProp
       <div
         className={cn(
           'h-px flex-1',
-          isChalk ? 'border-t border-dashed border-amber-300/35' : 'bg-border/80',
+          isChalk ? 'border-tag/35 border-t border-dashed' : 'bg-border/80',
         )}
       />
     </div>

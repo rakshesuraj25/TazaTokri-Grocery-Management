@@ -141,10 +141,10 @@ function Bubble({
       style={{ transformOrigin: `${((place + 0.5) / places) * 100}% 100%` }}
     >
       <span
-        className="border-t-card absolute -bottom-1.5 size-0 -translate-x-1/2 border-x-7 border-t-8 border-x-transparent"
+        className="border-t-card in-[.on-green]:border-t-foreground absolute -bottom-1.5 size-0 -translate-x-1/2 border-x-7 border-t-8 border-x-transparent"
         style={{ left: `${((place + 0.5) / places) * 100}%` }}
       />
-      <p className="bg-card text-foreground min-w-0 rounded-xl px-3 py-1.5 text-center text-xs leading-snug font-bold shadow-md lg:text-sm">
+      <p className="bg-card text-foreground in-[.on-green]:bg-foreground in-[.on-green]:text-background min-w-0 rounded-xl px-3 py-1.5 text-center text-xs leading-snug font-bold shadow-md lg:text-sm">
         {children}
       </p>
     </div>
@@ -170,12 +170,9 @@ function About({ vegetable, withPrice }: { vegetable: PublicVegetable; withPrice
       )}
       {name(vegetable)}
       {withPrice && pack?.price != null && (
-        <span className="text-primary ms-1.5 inline-block font-extrabold">
+        <span className="text-primary in-[.on-green]:text-background ms-1.5 inline-block font-extrabold">
           <MoneyDisplay trimZeroPaise value={pack.price} />
-          <span className="text-muted-foreground font-medium">
-            {' '}
-            / {translatePackLabel(pack.label, t)}
-          </span>
+          <span className="font-medium opacity-80"> / {translatePackLabel(pack.label, t)}</span>
         </span>
       )}
     </>

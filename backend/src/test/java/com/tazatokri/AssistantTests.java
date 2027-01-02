@@ -218,6 +218,21 @@ class AssistantTests {
 	}
 
 	@Test
+	void everyAnswerBringsTheNextQuestionsAsButtons() {
+		Setup s = setup(true, 0, text("Sales are ₹4,200.\\nSOURCES: none\\nNEXT: How was yesterday? | Which vegetable sold most?"));
+		AssistantService.Answer a = s.service().ask(OWNER, "Sales today?", List.of(), "en");
+		assertEquals("Sales are ₹4,200.", a.text());
+		assertEquals(List.of("How was yesterday?", "Which vegetable sold most?"), a.next());
+		assertTrue(s.requests().get(0).toString().contains("NEXT: "));
+
+		// Written as a list, with a question that was just asked, one too long and more than three.
+		assertEquals(List.of("काल कशी होती?", "What to buy?", "Any loss?"), AssistantService.nextQuestions(
+				"Fine.\n**NEXT:**\n1. काल कशी होती?\n- sales today?\n* \"What to buy?\"\n- " + "long ".repeat(30)
+						+ "\n- Any loss?\n- One more?", "Sales today?"));
+		assertEquals(List.of(), AssistantService.nextQuestions("The next: nothing.", "x"));
+	}
+
+	@Test
 	void preparingAPurchaseOnlyFillsFormsPerSupplier() {
 		BuyListService buyList = mock(BuyListService.class);
 		var line = new BuyListService.BuyListLine(1L, "Onion", null, null, "KG", BigDecimal.ONE, BigDecimal.TEN, new BigDecimal("9"),
