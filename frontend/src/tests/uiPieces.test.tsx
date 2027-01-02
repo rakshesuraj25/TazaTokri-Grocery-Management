@@ -44,10 +44,10 @@ describe('Shared screen pieces', () => {
     expect(onChange).toHaveBeenCalledWith('DONE')
   })
 
-  it('the language choice is one short list on a very small screen', async () => {
+  it('the language choice is one short list on a phone', async () => {
     const user = userEvent.setup()
     vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query === '(max-width: 359px)',
+      matches: query === '(max-width: 639px)',
       addEventListener: () => {},
       removeEventListener: () => {},
     }))

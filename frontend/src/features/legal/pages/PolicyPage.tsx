@@ -27,11 +27,7 @@ export default function PolicyPage({ id }: { id: PolicyId }) {
 
   return (
     <PageShell className="max-w-3xl">
-      <PageHeader
-        title={t(`legal.${id}`)}
-        subtitle={t('legal.updated', { date: POLICY_DATE })}
-        serif
-      />
+      <PageHeader title={t(`legal.${id}`)} subtitle={t('legal.updated', { date: POLICY_DATE })} />
       <Card className="space-y-5 p-4 sm:p-6">
         {POLICIES[lang][id].map((section) => (
           <section key={section.title} className="space-y-1.5">

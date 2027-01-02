@@ -15,7 +15,7 @@ export default function PhotoCreditsPage() {
   const { name } = useVegetableName()
   return (
     <PageShell className="max-w-3xl">
-      <PageHeader title={t('legal.photoTitle')} subtitle={t('legal.photoText')} serif />
+      <PageHeader title={t('legal.photoTitle')} subtitle={t('legal.photoText')} />
       <Card className="p-0">
         <ul className="divide-border/70 divide-y">
           {PHOTO_CREDITS.map(({ nameEn, ...photo }) => (

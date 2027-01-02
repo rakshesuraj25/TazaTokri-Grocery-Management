@@ -26,10 +26,13 @@ export function Panel({
   'data-testid': testId,
 }: PanelProps) {
   return (
-    <Card className={cn('flex min-w-0 flex-col gap-3 p-4', className)} data-testid={testId}>
+    <Card
+      className={cn('flex min-w-0 flex-col gap-3.5 p-4 sm:p-5', className)}
+      data-testid={testId}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="font-organic flex min-w-0 items-center gap-2 text-lg leading-tight font-semibold [&_svg]:size-4.5 [&_svg]:shrink-0">
+          <h2 className="font-display flex min-w-0 items-center gap-2 text-xl leading-tight font-bold [&_svg]:size-4.5 [&_svg]:shrink-0">
             {icon}
             <span className="min-w-0 break-words">{title}</span>
           </h2>
@@ -74,7 +77,8 @@ export function Tile({
       </span>
     </>
   )
-  const box = '@container flex flex-col justify-between gap-1 rounded-lg border p-2.5'
+  const box =
+    '@container flex flex-col bg-surface-subtle justify-between gap-1 rounded-lg border border-transparent p-3'
   return to ? (
     <Link
       to={to}

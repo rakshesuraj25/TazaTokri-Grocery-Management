@@ -32,7 +32,7 @@ interface BottomBarProps {
 }
 
 /**
- * The main pages within reach of the thumb. The same bar for customers, staff, the owner and riders.
+ * The main pages within reach of the thumb, in a bar that floats above the page. The same bar for customers, staff, the owner and riders.
  * Other bars stand on it with `bottom: var(--tabbar)`, which the layout sets.
  */
 export function BottomBar({ label, items, className, testId }: BottomBarProps) {
@@ -42,11 +42,11 @@ export function BottomBar({ label, items, className, testId }: BottomBarProps) {
       data-testid={testId}
       aria-label={label}
       className={cn(
-        'bg-card border-border fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-8px_rgb(0_0_0/0.18)] print:hidden',
+        'from-background via-background/90 pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-t to-transparent px-2.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] print:hidden',
         className,
       )}
     >
-      <div className="mx-auto grid max-w-3xl auto-cols-fr grid-flow-col">
+      <div className="bg-card dark:border-border pointer-events-auto mx-auto grid max-w-xl auto-cols-fr grid-flow-col rounded-full border border-transparent px-2 shadow-[var(--shadow-floating)]">
         {items.map((item) => (
           <BarItem key={item.label} {...item} />
         ))}
@@ -80,9 +80,9 @@ function BarItem({
         className={cn(
           'relative flex items-center justify-center transition-[background-color,transform] duration-200',
           main
-            ? 'bg-primary text-primary-foreground ring-card -mt-6 size-12 rounded-full shadow-md ring-4 group-active/item:scale-95 [&_svg]:size-6'
-            : 'h-7 w-12 rounded-full',
-          !main && active && 'bg-secondary',
+            ? 'bg-turmeric ring-background -mt-7 size-13 rounded-full text-[#2c1f00] shadow-md ring-4 group-active/item:scale-95 [&_svg]:size-6'
+            : 'h-7 w-13 rounded-full',
+          !main && active && 'bg-primary text-primary-foreground',
         )}
       >
         {icon}

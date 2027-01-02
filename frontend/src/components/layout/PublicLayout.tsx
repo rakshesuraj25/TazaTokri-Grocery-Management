@@ -11,12 +11,12 @@ export function PublicLayout() {
   const { t } = useTranslation()
   return (
     <div className="storefront-theme bg-background text-foreground min-h-screen">
-      <header className="bg-card/90 border-border sticky top-0 z-40 border-b backdrop-blur-md">
+      <header className="dark on-green bg-background sticky top-0 z-40">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
           <Link to="/" className="touch-target flex shrink-0 items-center">
             {/* Phones: basket mark only, so the theme, language and log-in buttons fit; the name stays for screen readers. */}
-            <Logo size="sm" className="sm:hidden" wordmarkClassName="sr-only" />
-            <Logo size="md" showDevanagari className="hidden sm:inline-flex" />
+            <Logo size="sm" className="min-[360px]:hidden" wordmarkClassName="sr-only" />
+            <Logo size="sm" className="hidden min-[360px]:inline-flex" />
           </Link>
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <ThemeSwitcher />

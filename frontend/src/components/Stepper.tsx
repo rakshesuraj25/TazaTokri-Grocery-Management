@@ -22,7 +22,7 @@ export function Stepper({
     <div
       aria-live="polite"
       className={cn(
-        'border-primary bg-primary/10 flex h-9 shrink-0 items-center justify-between overflow-hidden rounded-lg border pointer-coarse:h-11',
+        'bg-primary text-primary-foreground flex h-9 shrink-0 items-center justify-between overflow-hidden rounded-full shadow-[0_6px_14px_-8px_var(--primary)] pointer-coarse:h-11',
         className,
       )}
     >
@@ -30,13 +30,11 @@ export function Stepper({
         type="button"
         onClick={() => onChange(count - 1)}
         aria-label={t('common.decrease')}
-        className={cn(BUTTON, 'text-primary hover:bg-primary/15')}
+        className={cn(BUTTON, 'hover:bg-black/10')}
       >
         <Minus className="size-4" aria-hidden />
       </button>
-      <span className="money-num text-foreground min-w-7 text-center text-sm font-bold">
-        {count}
-      </span>
+      <span className="money-num min-w-7 text-center text-sm font-bold">{count}</span>
       <button
         type="button"
         disabled={!canIncrease}
@@ -44,7 +42,7 @@ export function Stepper({
           if (canIncrease) onChange(count + 1)
         }}
         aria-label={t('common.increase')}
-        className={cn(BUTTON, 'bg-primary text-primary-foreground hover:bg-primary/90')}
+        className={cn(BUTTON, 'hover:bg-black/10')}
       >
         <Plus className="size-4" aria-hidden />
       </button>

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Languages } from 'lucide-react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
 
@@ -14,24 +15,34 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   const { i18n, t } = useTranslation()
   const raw = (i18n.language || 'en').split('-')[0]
   const current: LanguageCode = raw === 'mr' || raw === 'hi' ? raw : 'en'
-  // Three buttons would push the rest of the top bar off a very small screen.
-  const tiny = useMediaQuery('(max-width: 359px)')
+  // On a phone three buttons would fill half of the top bar: there it is the phone's own list.
+  const isPhone = useMediaQuery('(max-width: 639px)')
 
-  if (tiny) {
+  if (isPhone) {
     return (
-      <select
-        aria-label={t('common.language')}
-        data-testid="language-switcher"
-        value={current}
-        onChange={(event) => void i18n.changeLanguage(event.target.value)}
-        className={cn('bg-muted border-border h-11 rounded-lg border px-1 text-base', className)}
-      >
-        {LANGUAGES.map((lang) => (
-          <option key={lang.code} value={lang.code}>
-            {lang.shortLabel}
-          </option>
-        ))}
-      </select>
+      <span className={cn('relative inline-flex shrink-0', className)}>
+        <Languages
+          className="text-foreground pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2"
+          aria-hidden
+        />
+        <select
+          aria-label={t('common.language')}
+          data-testid="language-switcher"
+          value={current}
+          onChange={(event) => void i18n.changeLanguage(event.target.value)}
+          className="bg-muted text-foreground field-sizing-content h-11 appearance-none rounded-full pr-3.5 pl-9 text-base font-bold"
+        >
+          {LANGUAGES.map((lang) => (
+            <option
+              key={lang.code}
+              value={lang.code}
+              className="bg-popover text-popover-foreground"
+            >
+              {lang.shortLabel}
+            </option>
+          ))}
+        </select>
+      </span>
     )
   }
 
@@ -40,34 +51,27 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       role="radiogroup"
       aria-label={t('common.language')}
       data-testid="language-switcher"
-      className={cn(
-        'bg-muted border-border inline-flex items-center rounded-lg border p-0.5',
-        className
-      )}
+      className={cn('bg-muted inline-flex items-center rounded-full p-0.5', className)}
     >
-      {LANGUAGES.map((lang, idx) => {
+      {LANGUAGES.map((lang) => {
         const active = current === lang.code
         return (
-          <div key={lang.code} className="inline-flex items-center">
-            {idx > 0 && (
-              <span aria-hidden className="bg-border mx-0.5 h-3.5 w-px shrink-0" />
+          <button
+            key={lang.code}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            aria-label={lang.ariaName}
+            onClick={() => void i18n.changeLanguage(lang.code)}
+            className={cn(
+              'inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-3 text-xs transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:px-1.5',
+              active
+                ? 'bg-primary text-primary-foreground font-bold shadow-xs'
+                : 'text-muted-foreground hover:text-foreground font-medium',
             )}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={active}
-              aria-label={lang.ariaName}
-              onClick={() => void i18n.changeLanguage(lang.code)}
-              className={cn(
-                'inline-flex min-h-9 min-w-9 items-center justify-center rounded-md px-2.5 text-xs transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:px-1.5',
-                active
-                  ? 'bg-card text-primary font-bold shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground font-medium'
-              )}
-            >
-              {lang.shortLabel}
-            </button>
-          </div>
+          >
+            {lang.shortLabel}
+          </button>
         )
       })}
     </div>

@@ -231,7 +231,6 @@ export default function CustomerOrdersPage() {
     <PageShell>
       <PageHeader
         title={t('orders.title')}
-        serif
         actions={
           <Button asChild variant="outline" size="sm" className="pointer-coarse:h-11">
             <Link to="/shop">

@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { PackageCheck, ShoppingBag, Truck } from 'lucide-react'
 import { toast } from 'sonner'
+import { DatePicker } from '@/components/DatePicker'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { FilterChips, FilterSelect, SearchBox } from '@/components/Filters'
@@ -191,12 +191,12 @@ export default function StaffOrdersPage() {
                 : [{ value: view, label: fmtDate(view) }]),
             ]}
           />
-          <Input
-            type="date"
+          <DatePicker
+            label={t('staff.orders.otherDay')}
             value={isToDo ? '' : view}
-            onChange={(e) => setView(e.target.value || TO_DO)}
-            aria-label={t('staff.orders.otherDay')}
-            className="h-10 min-w-0 px-2 md:w-40 pointer-coarse:h-11"
+            onChange={setView}
+            onClear={() => setView(TO_DO)}
+            className="rounded-full"
           />
           {tab === 'orders' && (
             <FilterSelect

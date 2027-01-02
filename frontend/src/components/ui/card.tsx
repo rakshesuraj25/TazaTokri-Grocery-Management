@@ -13,7 +13,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <Comp
         ref={ref}
         className={cn(
-          'bg-card text-card-foreground border-border/80 rounded-xl border shadow-[var(--shadow-card)] transition-shadow duration-200',
+          'bg-card text-card-foreground dark:border-border rounded-xl border border-transparent shadow-[var(--shadow-card)] transition-shadow duration-200',
           className,
         )}
         {...props}
@@ -36,7 +36,7 @@ const CardTitle = React.forwardRef<
 >(({ className, as: Heading = 'h2', ...props }, ref) => (
   <Heading
     ref={ref}
-    className={cn('font-organic text-xl leading-tight font-semibold', className)}
+    className={cn('font-display text-xl leading-tight font-bold', className)}
     {...props}
   />
 ))

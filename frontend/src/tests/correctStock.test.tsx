@@ -249,8 +249,9 @@ describe('a vegetable that is not there', () => {
     expect(screen.getByText('If something is missing: something similar is fine')).toBeVisible()
     await user.click(screen.getAllByRole('button', { name: 'Replace' })[0])
     const select = screen.getByRole('combobox', { name: 'Choose a vegetable' })
-    await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(2))
-    await user.selectOptions(select, '3')
+    await user.click(select)
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1))
+    await user.click(screen.getByRole('option', { name: /Okra/ }))
     // The form's own button comes first; the second one belongs to the other item.
     await user.click(screen.getAllByRole('button', { name: 'Replace' })[0])
     await waitFor(() =>

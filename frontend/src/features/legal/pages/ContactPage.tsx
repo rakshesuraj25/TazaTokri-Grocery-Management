@@ -16,7 +16,7 @@ export default function ContactPage() {
 
   return (
     <PageShell className="max-w-3xl">
-      <PageHeader title={t('legal.contact')} serif />
+      <PageHeader title={t('legal.contact')} />
       {isPending ? (
         <ListSkeleton rows={4} />
       ) : isError ? (

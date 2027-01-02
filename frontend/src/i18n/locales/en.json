@@ -1,4 +1,18 @@
 {
+  "calendar": {
+    "choose": "Choose a day",
+    "chooseDays": "Choose the days",
+    "first": "Tap the first day",
+    "last": "Now tap the last day",
+    "previousMonth": "Month before",
+    "nextMonth": "Month after",
+    "previousDay": "Day before",
+    "nextDay": "Day after",
+    "clear": "Clear"
+  },
+  "vegetableSelect": {
+    "search": "Type a name…"
+  },
   "common": {
     "loading": "Loading...",
     "error": "Something went wrong",
@@ -263,6 +277,7 @@
     "photoOfToday": "Today's photo"
   },
   "cart": {
+    "removed": "{{name}} removed",
     "title": "Your Cart",
     "subtotal": "Subtotal",
     "deliveryFee": "Delivery fee",

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   AlertCircle,
@@ -8,6 +8,7 @@ import {
   ShoppingBasket,
   Trash2,
   Truck,
+  Undo2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
@@ -60,8 +61,10 @@ export function CartContents({
   const items = useCartStore((s) => s.items)
   const combos = useCartStore((s) => s.combos)
   const updateCount = useCartStore((s) => s.updateCount)
+  const addItem = useCartStore((s) => s.addItem)
   const removeItem = useCartStore((s) => s.removeItem)
   const updateComboCount = useCartStore((s) => s.updateComboCount)
+  const addCombo = useCartStore((s) => s.addCombo)
   const removeCombo = useCartStore((s) => s.removeCombo)
   const ifUnavailable = useCartStore((s) => s.ifUnavailable)
   const setIfUnavailable = useCartStore((s) => s.setIfUnavailable)
@@ -75,9 +78,36 @@ export function CartContents({
 
   const goal = nextGoal(subtotal, rules, t)
 
+  /** What was just taken out: on a phone the bin is quickly touched by mistake. */
+  const [removed, setRemoved] = useState<{ title: string; putBack: () => void } | null>(null)
+  const remove = (title: string, take: () => void, putBack: () => void) => {
+    take()
+    setRemoved({ title, putBack })
+  }
+
   return (
     <div className="flex min-h-0 flex-auto flex-col">
       <div className="min-h-0 flex-auto space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
+        {removed && (
+          <div
+            role="status"
+            className="bg-muted flex items-center justify-between gap-2 rounded-xl py-1 pr-1 pl-3.5 text-sm font-medium"
+          >
+            {t('cart.removed', { name: removed.title })}
+            <Button
+              type="button"
+              variant="ghost"
+              className="text-primary shrink-0"
+              onClick={() => {
+                removed.putBack()
+                setRemoved(null)
+              }}
+            >
+              <Undo2 aria-hidden />
+              {t('common.undo')}
+            </Button>
+          </div>
+        )}
         {prunedNames.length > 0 && (
           <div
             role="status"
@@ -117,7 +147,7 @@ export function CartContents({
           </>
         ) : (
           <>
-            <div className="bg-secondary/60 space-y-1.5 rounded-lg p-3 text-sm">
+            <div className="bg-accent text-accent-foreground space-y-1.5 rounded-xl p-3.5 text-sm">
               {goal ? (
                 <>
                   <p className="font-semibold">{goal.text}</p>
@@ -145,7 +175,7 @@ export function CartContents({
                   <CartLine
                     key={`combo-${combo.comboId}`}
                     picture={
-                      <span className="bg-sage text-primary flex size-11 shrink-0 items-center justify-center rounded-lg">
+                      <span className="bg-sage text-primary flex size-14 shrink-0 items-center justify-center rounded-lg">
                         <Package className="size-5" aria-hidden />
                       </span>
                     }
@@ -160,7 +190,13 @@ export function CartContents({
                     count={combo.count}
                     canIncrease={combo.count < cap}
                     onCount={(count) => updateComboCount(combo.comboId, count)}
-                    onRemove={() => removeCombo(combo.comboId)}
+                    onRemove={() =>
+                      remove(
+                        name(combo),
+                        () => removeCombo(combo.comboId),
+                        () => addCombo(combo),
+                      )
+                    }
                   />
                 )
               })}
@@ -182,7 +218,7 @@ export function CartContents({
                         nameEn={item.nameEn}
                         alt=""
                         size="xs"
-                        className="!size-11 !rounded-lg"
+                        className="!size-14 !rounded-lg"
                       />
                     }
                     title={name(item)}
@@ -196,7 +232,13 @@ export function CartContents({
                     count={item.count}
                     canIncrease={item.count < MAX_ITEM_COUNT && !hasMaxStock}
                     onCount={(count) => updateCount(item.vegetableId, item.unitId, count)}
-                    onRemove={() => removeItem(item.vegetableId, item.unitId)}
+                    onRemove={() =>
+                      remove(
+                        name(item),
+                        () => removeItem(item.vegetableId, item.unitId),
+                        () => addItem(item),
+                      )
+                    }
                   />
                 )
               })}
@@ -229,7 +271,7 @@ export function CartContents({
               <MoneyDisplay
                 trimZeroPaise
                 value={estimatedTotal.toFixed(2)}
-                className="font-display text-lg font-extrabold"
+                className="font-display text-2xl leading-none font-extrabold"
               />
             </div>
           </div>
@@ -244,6 +286,7 @@ export function CartContents({
           )}
           <Button
             size="lg"
+            variant="sun"
             className="w-full"
             disabled={!rules.storeOpen || !isMinimumOrderMet(subtotal, rules)}
             onClick={onCheckout}
@@ -307,7 +350,7 @@ function CartLine({
               onClick={onRemove}
               aria-label={t('common.delete')}
               title={t('common.delete')}
-              className="text-muted-foreground hover:text-destructive hover:bg-secondary inline-flex size-9 items-center justify-center rounded-lg transition-colors pointer-coarse:size-11"
+              className="text-muted-foreground hover:text-destructive hover:bg-secondary inline-flex size-9 items-center justify-center rounded-full transition-colors pointer-coarse:size-11"
             >
               <Trash2 className="size-4" aria-hidden />
             </button>

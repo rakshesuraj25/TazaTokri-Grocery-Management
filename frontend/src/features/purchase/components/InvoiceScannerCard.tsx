@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, CheckCircle2, ScanText, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { VegetableSelect } from '@/components/VegetableSelect'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -13,7 +14,6 @@ import { useAiStatus, useExtractPurchaseInvoice } from '@/features/ai/hooks'
 import { assistantErrorText } from '@/features/assistant/errorText'
 import type { PurchaseInvoiceDraftDto, PurchaseInvoiceDraftLineDto } from '@/features/ai/types'
 import type { VegetableResponse } from '@/features/catalog/types'
-import { useVegetableName } from '@/hooks/useVegetableName'
 import { cropPhoto, type CropBox } from '@/lib/cropPhoto'
 import { fmtDate } from '@/lib/dates'
 import { translateUnit } from '@/lib/i18nFormatters'
@@ -46,7 +46,6 @@ interface InvoiceScannerCardProps {
 
 export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScannerCardProps) {
   const { t } = useTranslation()
-  const { name } = useVegetableName()
   const aiStatus = useAiStatus()
   const extractInvoice = useExtractPurchaseInvoice()
 
@@ -350,19 +349,15 @@ export function InvoiceScannerCard({ vegetables, onApplyToForm }: InvoiceScanner
                       )}
                     </div>
 
-                    <select
-                      aria-label={t('ai.mapVegetable', { name: line.rawItemName })}
-                      value={line.vegetableId ?? 0}
-                      onChange={(e) => handleLineVegetableChange(idx, e.target.value)}
-                      className="border-input bg-card h-11 w-full min-w-0 rounded-lg border px-3 text-base max-md:col-span-3 sm:text-sm"
-                    >
-                      <option value={0}>{t('purchases.chooseVegetable')}</option>
-                      {vegetables.map((v) => (
-                        <option key={String(v.id)} value={v.id}>
-                          {name(v)} ({translateUnit(v.baseUnit, t)})
-                        </option>
-                      ))}
-                    </select>
+                    <VegetableSelect
+                      label={t('ai.mapVegetable', { name: line.rawItemName })}
+                      placeholder={t('purchases.chooseVegetable')}
+                      vegetables={vegetables}
+                      value={line.vegetableId}
+                      onChange={(id) => handleLineVegetableChange(idx, id)}
+                      hint={(v) => translateUnit(v.baseUnit, t)}
+                      className="max-md:col-span-3"
+                    />
 
                     <Input
                       type="number"

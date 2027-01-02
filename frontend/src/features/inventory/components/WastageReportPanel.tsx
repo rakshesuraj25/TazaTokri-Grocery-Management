@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { ClipboardList, Leaf, Trash2, TrendingDown } from 'lucide-react'
+import { DatePicker } from '@/components/DatePicker'
 import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
 import { BarList } from '@/components/BarList'
 import { DataTable } from '@/components/DataTable'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
@@ -69,13 +69,12 @@ export function WastageReportPanel() {
             { value: 'weekly', label: t('staff.stock.weeklyTab') },
           ]}
         />
-        <Input
-          type="date"
+        <DatePicker
+          withSteps
+          label={t('staff.stock.wastageReportDate')}
           value={date}
+          onChange={setDate}
           max={todayIST()}
-          onChange={(e) => e.target.value && setDate(e.target.value)}
-          aria-label={t('staff.stock.wastageReportDate')}
-          className="h-9 w-38 pointer-coarse:h-11"
         />
       </div>
 

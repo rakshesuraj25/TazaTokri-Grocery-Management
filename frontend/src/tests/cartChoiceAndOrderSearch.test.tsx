@@ -47,6 +47,27 @@ beforeEach(async () => {
   )
 })
 
+it('puts a vegetable back that was taken out of the cart by mistake', async () => {
+  const user = userEvent.setup()
+  useCartStore.getState().clearCart()
+  useCartStore.getState().addItem({
+    vegetableId: '1',
+    unitId: '1',
+    count: 3,
+    nameEn: 'Tomato',
+    unitLabel: '1 kg',
+    pricePerUnit: '100.00',
+    quantityInBaseUnit: '1',
+  })
+  show('/shop')
+  await user.click(screen.getByRole('button', { name: 'Delete' }))
+  expect(useCartStore.getState().items).toEqual([])
+  expect(screen.getByText('Tomato removed')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(useCartStore.getState().items).toMatchObject([{ vegetableId: '1', count: 3 }])
+  expect(screen.queryByText('Tomato removed')).toBeNull()
+})
+
 describe('what to do when a vegetable runs out', () => {
   let sent: PlaceOrderRequest[]
 

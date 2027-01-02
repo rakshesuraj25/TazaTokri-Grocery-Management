@@ -143,7 +143,6 @@ export default function DeliveryOrdersPage() {
         )}
 
         <PageHeader
-          serif
           eyebrow={<GreetingLine>{t('greeting.rider')}</GreetingLine>}
           title={t('delivery.title')}
           subtitle={
@@ -268,7 +267,7 @@ export default function DeliveryOrdersPage() {
         <div
           ref={dockBottom}
           data-testid="delivery-active-thumb-bar"
-          className="bg-card border-border fixed inset-x-0 bottom-[var(--tabbar,0px)] z-30 border-t px-3 py-2.5 sm:hidden"
+          className="bg-card dark:border-border fixed inset-x-2.5 bottom-[calc(var(--tabbar,0px)+0.25rem)] z-30 rounded-full border border-transparent p-1.5 shadow-[var(--shadow-floating)] sm:hidden"
         >
           <div className="flex items-center gap-2">
             {activePhone && (

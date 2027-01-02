@@ -320,8 +320,10 @@ describe('Phase 3 — Thermal Receipt Printing, Operations, Freshness & AI Draft
     expect(onApply).not.toHaveBeenCalled()
 
     // Map the unmatched line to Tomato (id=2)
-    const select = screen.getByLabelText('Map vegetable for Unknown Exotic Herb')
-    fireEvent.change(select, { target: { value: '2' } })
+    fireEvent.click(
+      screen.getByRole('combobox', { name: 'Map vegetable for Unknown Exotic Herb' }),
+    )
+    fireEvent.click(screen.getByRole('option', { name: /Tomato/ }))
 
     fireEvent.click(
       screen.getByRole('button', { name: /Fill the purchase form/i }),

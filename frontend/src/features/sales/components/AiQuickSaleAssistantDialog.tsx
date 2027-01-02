@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, CheckCircle2, ClipboardList, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { VegetableSelect } from '@/components/VegetableSelect'
 import { Field } from '@/components/Field'
 import { FormMessage } from '@/components/FormMessage'
-import { SELECT_CLASS, TEXTAREA_CLASS } from '@/components/formStyles'
+import { TEXTAREA_CLASS } from '@/components/formStyles'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -18,7 +19,6 @@ import { Input } from '@/components/ui/input'
 import { useExtractQuickSaleList } from '@/features/ai/hooks'
 import type { QuickSaleDraftDto, QuickSaleDraftLineDto } from '@/features/ai/types'
 import type { StaffCatalogItem } from '@/features/catalog/types'
-import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { translateUnit } from '@/lib/i18nFormatters'
 import { dec, formatInr, formatQty } from '@/lib/money'
@@ -40,7 +40,6 @@ export function AiQuickSaleAssistantDialog({
   onLoadIntoBill,
 }: AiQuickSaleAssistantDialogProps) {
   const { t } = useTranslation()
-  const { name } = useVegetableName()
   const extractList = useExtractQuickSaleList()
 
   const [rawText, setRawText] = useState('')
@@ -205,19 +204,15 @@ export function AiQuickSaleAssistantDialog({
                       </span>
                       <span className="text-sm font-semibold break-words">{line.rawLineText}</span>
                     </div>
-                    <select
-                      aria-label={t('ai.mapVegetable', { name: line.rawLineText })}
-                      value={line.vegetableId ?? 0}
-                      onChange={(e) => handleVegetableChange(idx, e.target.value)}
-                      className={cn(SELECT_CLASS, 'min-w-0 max-sm:col-span-3')}
-                    >
-                      <option value={0}>{t('ai.notMatched')}</option>
-                      {catalog.map((v) => (
-                        <option key={String(v.id)} value={v.id}>
-                          {name(v)} · {formatQty(v.stock)} {translateUnit(v.baseUnit, t)}
-                        </option>
-                      ))}
-                    </select>
+                    <VegetableSelect
+                      label={t('ai.mapVegetable', { name: line.rawLineText })}
+                      placeholder={t('purchases.chooseVegetable')}
+                      vegetables={catalog}
+                      value={line.vegetableId}
+                      onChange={(id) => handleVegetableChange(idx, id)}
+                      hint={(v) => `${formatQty(v.stock)} ${translateUnit(v.baseUnit, t)}`}
+                      className="max-sm:col-span-3"
+                    />
                     <Input
                       type="number"
                       inputMode="decimal"

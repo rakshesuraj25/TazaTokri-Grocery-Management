@@ -31,7 +31,7 @@ export function SearchBox({
   return (
     <div className={cn('relative min-w-40 xl:max-w-md xl:min-w-60 xl:flex-1', className)}>
       <Search
-        className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+        className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2"
         aria-hidden
       />
       <input
@@ -43,7 +43,7 @@ export function SearchBox({
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="border-input bg-card placeholder:text-muted-foreground hover:border-primary/40 focus-visible:border-primary focus-visible:ring-ring/25 h-10 w-full rounded-lg border pr-10 pl-9 text-base transition-colors focus-visible:ring-3 focus-visible:outline-none sm:text-sm pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
+        className="border-input bg-card placeholder:text-muted-foreground hover:border-primary/40 focus-visible:border-primary focus-visible:ring-ring/20 h-11 w-full rounded-full border pr-11 pl-11 text-base transition-[border-color,box-shadow] focus-visible:ring-4 focus-visible:outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
       />
       {!value && shortcut && (
         <kbd
@@ -58,7 +58,7 @@ export function SearchBox({
           type="button"
           onClick={() => onChange('')}
           aria-label={t('common.clear')}
-          className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-lg"
+          className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-full"
         >
           <X className="size-4" aria-hidden />
         </button>
@@ -89,8 +89,9 @@ interface FilterProps<T extends string> {
 }
 
 const CHIP =
-  'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-colors pointer-coarse:min-h-11 pointer-coarse:px-3.5'
-const CHIP_ON = 'bg-primary text-primary-foreground border-primary'
+  'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors pointer-coarse:min-h-11 pointer-coarse:px-3.5'
+const CHIP_ON =
+  'bg-primary text-primary-foreground border-primary shadow-[0_6px_14px_-8px_var(--primary)]'
 const CHIP_WAITING =
   'border-turmeric bg-turmeric-light text-turmeric-foreground hover:border-turmeric-foreground/50'
 const CHIP_OFF = 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary'
@@ -177,7 +178,7 @@ export function FilterSelect<T extends string>({
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value as T)}
-        className="border-input bg-card hover:border-primary/40 focus-visible:border-primary focus-visible:ring-ring/25 h-10 w-full cursor-pointer appearance-none rounded-lg border pr-8 pl-3 text-base font-medium transition-colors focus-visible:ring-3 focus-visible:outline-none sm:text-sm pointer-coarse:h-11"
+        className="border-input bg-card hover:border-primary/40 focus-visible:border-primary focus-visible:ring-ring/20 h-11 w-full cursor-pointer appearance-none rounded-full border pr-9 pl-4 text-base font-medium transition-colors focus-visible:ring-4 focus-visible:outline-none sm:text-sm"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -186,7 +187,7 @@ export function FilterSelect<T extends string>({
         ))}
       </select>
       <ChevronDown
-        className="text-muted-foreground pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2"
+        className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
         aria-hidden
       />
     </div>

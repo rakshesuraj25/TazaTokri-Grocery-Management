@@ -12,7 +12,7 @@ export default function RiderDayPage() {
   const day = useMyDeliveryDay()
   return (
     <PageShell className="max-w-3xl">
-      <PageHeader serif title={t('bar.myDay')} subtitle={t('delivery.dayPageHint')} />
+      <PageHeader title={t('bar.myDay')} subtitle={t('delivery.dayPageHint')} />
       {day.isPending ? (
         <ListSkeleton rows={3} />
       ) : day.isError ? (

@@ -4,7 +4,7 @@ import { usePublicStoreSettings } from '@/features/settings/hooks'
 import { formatPrice } from '@/lib/money'
 
 /**
- * A golden shop sign: from which amount the delivery is free. Our scooter comes in on the left, rides along the road
+ * A yellow shop sign: from which amount the delivery is free. Our scooter comes in on the left, rides along the road
  * below the words and leaves on the right. Without movement it stands at the right end.
  */
 export function FreeDeliverySign() {
@@ -16,16 +16,12 @@ export function FreeDeliverySign() {
 
   return (
     <div data-testid="shop-delivery-strip" className="min-w-0">
-      <div className="relative overflow-hidden rounded-xl bg-linear-to-b from-[#ffe08a] to-[#f0b63c] px-4 pt-2.5 pb-15 text-[#2a1a0e] shadow-[0_8px_20px_-8px_rgb(0_0_0/0.6)]">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-1 rounded-lg border border-[#8a5a12]/45"
-        />
+      <div className="relative overflow-hidden rounded-2xl bg-linear-to-b from-[#ffdb6b] to-[#ffc62e] px-4 pt-2.5 pb-15 text-[#2a1a0e] shadow-[0_8px_20px_-8px_rgb(0_0_0/0.6)]">
         <p className="text-sm leading-tight font-bold">{t('shop.freeSign.title')}</p>
-        <p className="font-organic money-num text-3xl leading-tight font-bold break-words">
+        <p className="font-display money-num text-[2rem] leading-tight font-bold break-words">
           {isAlways ? t('shop.freeSign.always') : t('shop.freeSign.from', { amount: free })}
         </p>
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-3.5 bg-[#4a3b2a]">
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-3.5 bg-[#33433a]">
           <span className="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-[#ffe08a]/80" />
         </span>
         <span

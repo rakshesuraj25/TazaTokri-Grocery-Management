@@ -1,7 +1,7 @@
 /**
  * Date/time helpers scoped to Asia/Kolkata timezone.
  */
-import { addDays, format, parseISO } from 'date-fns'
+import { addDays, format, getDaysInMonth, parseISO } from 'date-fns'
 import { formatInTimeZone } from 'date-fns-tz'
 import i18n from '@/i18n'
 
@@ -74,6 +74,28 @@ export function addMonths(month: string, delta: number): string {
   const [y, m] = month.split('-').map(Number)
   const total = y * 12 + (m - 1) + delta
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`
+}
+
+/** The days of a "2026-12" month in order; `null` fills the week before the first one. Weeks start on Sunday. */
+export function monthDays(month: string): (string | null)[] {
+  const first = parseISO(`${month}-01`)
+  const empty = Array.from({ length: first.getDay() }, () => null)
+  const days = Array.from(
+    { length: getDaysInMonth(first) },
+    (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`,
+  )
+  return [...empty, ...days]
+}
+
+/** Short names of the days from Sunday to Saturday, in the active language. */
+export function weekdayNames(): string[] {
+  const lang = activeLang()
+  const style = new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : intlLocaleTag(lang), {
+    weekday: 'short',
+    timeZone: 'UTC',
+  })
+  // 1 February 2026 was a Sunday.
+  return Array.from({ length: 7 }, (_, i) => style.format(Date.UTC(2026, 1, 1 + i)))
 }
 
 /** Format an ISO datetime to IST time. */

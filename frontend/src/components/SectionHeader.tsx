@@ -14,7 +14,7 @@ export interface SectionHeaderProps {
 }
 
 /**
- * Category-accented section heading with left colour bar (green, turmeric, soil, or neutral).
+ * The heading of a part of a page. The count beside it takes the colour of the category.
  */
 export function SectionHeader({
   title,
@@ -35,10 +35,9 @@ export function SectionHeader({
     >
       <div className="flex min-h-9 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span aria-hidden className={cn('h-6 w-1 shrink-0 rounded-full', theme.barClass)} />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="font-organic text-foreground min-w-0 text-xl leading-tight font-semibold break-words">
+              <h2 className="font-display text-foreground min-w-0 text-[1.375rem] leading-tight font-bold break-words sm:text-2xl">
                 {title}
               </h2>
               {typeof count === 'number' && (

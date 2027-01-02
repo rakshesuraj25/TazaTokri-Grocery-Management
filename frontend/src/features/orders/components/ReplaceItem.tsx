@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowRightLeft, Phone, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { VegetableSelect } from '@/components/VegetableSelect'
 import { FormMessage } from '@/components/FormMessage'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -121,7 +122,6 @@ function ReplaceForm({
   onChanged: (order: OrderResponse) => void
 }) {
   const { t } = useTranslation()
-  const { name } = useVegetableName()
   const catalog = useStaffCatalog()
   const replace = useReplaceItem()
   const [chosen, setChosen] = useState('')
@@ -161,21 +161,14 @@ function ReplaceForm({
   return (
     <div className="bg-secondary/40 basis-full space-y-2 rounded-lg p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <VegetableSelect
+          label={t('ifUnavailable.chooseVegetable')}
+          vegetables={options.filter((v) => !inOrder.has(String(v.id)))}
           value={chosen}
-          onChange={(e) => setChosen(e.target.value)}
-          aria-label={t('ifUnavailable.chooseVegetable')}
-          className="border-input bg-card h-11 w-full min-w-0 flex-1 basis-44 rounded-lg border px-3 text-base sm:text-sm"
-        >
-          <option value="">{t('ifUnavailable.chooseVegetable')}</option>
-          {options
-            .filter((v) => !inOrder.has(String(v.id)))
-            .map((v) => (
-              <option key={v.id} value={String(v.id)}>
-                {name(v)} · {formatQtyWithUnit(v.stock ?? 0, v.baseUnit, t)}
-              </option>
-            ))}
-        </select>
+          onChange={setChosen}
+          hint={(v) => formatQtyWithUnit(v.stock ?? 0, v.baseUnit, t)}
+          className="flex-1 basis-44"
+        />
         <Input
           type="number"
           inputMode="decimal"
