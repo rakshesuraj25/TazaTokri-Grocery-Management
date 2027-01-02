@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ShoppingBasket } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Stepper } from '@/components/Stepper'
@@ -36,9 +36,9 @@ export function BuyButton({
         buy.add()
         onAdded?.()
       }}
-      className={cn('shrink-0 rounded-lg px-3.5 text-sm pointer-coarse:h-11', className)}
+      className={cn('shrink-0 px-4 text-sm pointer-coarse:h-11', className)}
     >
-      <ShoppingBasket aria-hidden />
+      <Plus strokeWidth={3} aria-hidden />
       {t('shop.addToCart')}
     </Button>
   )

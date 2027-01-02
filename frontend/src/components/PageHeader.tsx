@@ -21,7 +21,6 @@ export interface PageHeaderProps {
   breadcrumbs?: PageBreadcrumb[]
   /** Shows an arrow before the title that leads to this page. */
   backTo?: string
-  serif?: boolean
   weave?: boolean
   /** Links to sister pages: beside the title on a wide screen, below it on smaller ones. */
   tabs?: ReactNode
@@ -39,7 +38,6 @@ export function PageHeader({
   count,
   breadcrumbs,
   backTo,
-  serif = false,
   weave = false,
   tabs,
   actions,
@@ -88,7 +86,7 @@ export function PageHeader({
             {SectionIcon && !backTo && (
               <span
                 aria-hidden
-                className="bg-tone-light text-tone-ink ring-tone/30 flex size-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset print:hidden"
+                className="bg-tone-light text-tone-ink hidden size-11 shrink-0 items-center justify-center rounded-full sm:flex print:hidden"
               >
                 <SectionIcon className="size-5" />
               </span>
@@ -98,7 +96,7 @@ export function PageHeader({
                 to={backTo}
                 aria-label={t('common.back')}
                 title={t('common.back')}
-                className="touch-target text-muted-foreground hover:bg-secondary hover:text-foreground -my-1 -mr-1 -ml-2 inline-flex items-center justify-center rounded-lg transition-colors"
+                className="touch-target text-muted-foreground hover:bg-secondary hover:text-foreground -my-1 -mr-1 -ml-2 inline-flex items-center justify-center rounded-full transition-colors"
               >
                 <ArrowLeft className="size-5" aria-hidden />
               </Link>
@@ -106,12 +104,7 @@ export function PageHeader({
             <h1
               className={cn(
                 'text-foreground leading-tight tracking-tight',
-                inStaff
-                  ? 'font-organic text-2xl font-semibold sm:text-[1.75rem]'
-                  : cn(
-                      'text-2xl',
-                      serif ? 'font-organic font-semibold' : 'font-display font-extrabold',
-                    ),
+                'font-display text-[1.75rem] font-bold sm:text-[2rem]',
               )}
             >
               {title}
@@ -136,7 +129,7 @@ export function PageHeader({
           </div>
         )}
       </div>
-      {weave ? <WeaveDivider /> : inStaff && <div aria-hidden className="gold-rule print:hidden" />}
+      {weave && <WeaveDivider />}
     </header>
   )
 }

@@ -18,9 +18,9 @@ import {
   Wallet,
 } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { DateRangePicker } from '@/components/DatePicker'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { BarList } from '@/components/BarList'
 import { DataTable } from '@/components/DataTable'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
@@ -162,26 +162,16 @@ export default function BusinessReportsPage() {
           options={presets}
         />
         {preset === 'CUSTOM' && (
-          <div className="flex shrink-0 items-center gap-2">
-            <Input
-              type="date"
-              aria-label={t('reports.fromDate')}
-              value={fromDate}
-              max={toDate}
-              onChange={(e) => e.target.value && setFromDate(e.target.value)}
-              className="h-9 w-38 pointer-coarse:h-11"
-            />
-            <span className="text-muted-foreground text-sm">{t('reports.toSeparator')}</span>
-            <Input
-              type="date"
-              aria-label={t('reports.toDate')}
-              value={toDate}
-              min={fromDate}
-              max={today}
-              onChange={(e) => e.target.value && setToDate(e.target.value)}
-              className="h-9 w-38 pointer-coarse:h-11"
-            />
-          </div>
+          <DateRangePicker
+            label={t('reports.period')}
+            from={fromDate}
+            to={toDate}
+            max={today}
+            onChange={(from, to) => {
+              setFromDate(from)
+              setToDate(to)
+            }}
+          />
         )}
       </StickyBar>
 

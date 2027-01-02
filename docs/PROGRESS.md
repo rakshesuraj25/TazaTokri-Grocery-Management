@@ -3,7 +3,7 @@
 What is done, what is live and what is next. Update this file when a task is finished
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
-**Last updated:** 1 January 2027
+**Last updated:** 2 January 2027
 **Live:** `qa-tidb` at `872b646` (release PR #117, 1 January 2027, 23:35). Everything up to phase 28 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V36` live (`V35` own photos of vegetables and `V36` own photos of dishes, released 30 Dec 2026; `V34` city prices and delivery hours, released 29 Dec 2026; `V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
@@ -42,6 +42,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 26 | Your own photos: camera or gallery for every vegetable and dish, in the shop at once | ✅ Live |
 | 27 | End-to-end review: safer payments, cancels and login limits; server messages in three languages; clear words without internet; ten more dish photos | ✅ Live |
 | 28 | Delivery code made easy: it shows by itself and stays the same, clear steps for the rider, the shop approves with one tap on a reason | ✅ Live |
+| 29 | A new look for the whole app, "Fresh Market"; vegetables are found by typing; our own calendar; Undo in the cart | 🟡 In `main`, not live |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -661,6 +662,25 @@ Riders waited for a code that was never sent: there is no paid SMS, and the cust
   rider has not started says so.
 - The rule is the same: a delivery needs the customer's code or the shop's approval, and riders cannot approve their own.
 - Only the hash of a code is stored. The server works the customer's code out again from its secret. No migration.
+
+## Phase 29 — A new look, "Fresh Market" 🟡 in `main`, not live
+
+The owner asked for a completely new look with the best of shadcn/ui, Material UI, HeroUI, Ant Design and Radix UI.
+The app already stands on shadcn/ui and Radix UI. Adding the other three would make every page much heavier on mobile
+internet and look like three apps, so their best ideas are built in our own style. No new library.
+
+- **Colours**: white cards on a pale leaf green, a strong fresh green, sun yellow for the step that matters most, tomato
+  red for what went wrong. Dark mode is deep green instead of brown. All of it stands in `globals.css`.
+- **Letters**: headings in Baloo 2, which draws English, Marathi and Hindi in one hand.
+- **Frame**: deep green top bar and side menu (`dark on-green`), a floating bar at the bottom of every phone, and the
+  language as one short list on a phone.
+- **Parts**: round buttons and chips, cards with a soft shadow instead of a border, bigger numbers, a yellow checkout button.
+- **Vegetables are found by typing** (`VegetableSelect`) in six places where there was a long list: in all three languages,
+  with the photo and the stock.
+- **Our own calendar** (`DatePicker`, `DateRangePicker`) in the chosen language: one tap for the day before or after, and
+  a period in two taps.
+- **Undo** in the cart after a vegetable was taken out.
+- Prices, orders, money rules and the server are the same. No migration.
 
 ## Small helps for customers ✅
 

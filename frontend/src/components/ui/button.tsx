@@ -5,21 +5,25 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-[color,background-color,transform] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-bold transition-[color,background-color,border-color,box-shadow,transform] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90',
+        default:
+          'bg-primary text-primary-foreground shadow-[0_6px_14px_-8px_var(--primary)] hover:bg-primary/90',
         destructive: 'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
-        outline: 'border border-input bg-card hover:bg-accent hover:text-accent-foreground',
+        /** Sun yellow: the one step that matters most on a page, such as the checkout. */
+        sun: 'bg-turmeric text-[#2c1f00] shadow-[0_6px_14px_-8px_var(--turmeric)] hover:brightness-95',
+        outline:
+          'border border-input bg-card hover:border-primary/50 hover:bg-accent hover:text-accent-foreground',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
-        default: 'h-11 px-4',
-        sm: 'h-9 px-3 text-xs pointer-coarse:h-11 pointer-coarse:min-w-11',
-        lg: 'h-12 px-6 text-base',
+        default: 'h-11 px-5',
+        sm: 'h-9 px-3.5 text-xs pointer-coarse:h-11 pointer-coarse:min-w-11',
+        lg: 'h-13 px-7 text-base',
         xl: 'h-14 px-6 text-lg',
         icon: 'size-11',
       },
@@ -29,15 +33,17 @@ const buttonVariants = cva(
 )
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean
   /** Shows a spinner and disables the button (use while a mutation is in flight). */
   loading?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }, ref) => {
+  (
+    { className, variant, size, asChild = false, loading = false, disabled, children, ...props },
+    ref,
+  ) => {
     const Comp = asChild ? Slot : 'button'
     return (
       <Comp

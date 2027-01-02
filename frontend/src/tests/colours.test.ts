@@ -31,9 +31,12 @@ const light = coloursOf(':root {')
 const dark = { ...light, ...coloursOf('.dark {') }
 const THEMES: [string, Colours][] = [
   ['light', light],
-  ['light, shop and work pages', { ...light, ...coloursOf('.storefront-theme,') }],
   ['dark', dark],
-  ['dark, shop and work pages', { ...dark, ...coloursOf('.dark .storefront-theme,') }],
+  ['the green bars', { ...dark, ...coloursOf('.dark.on-green {') }],
+  [
+    'the green bars at night',
+    { ...dark, ...coloursOf('.dark.on-green {'), ...coloursOf('.dark .dark.on-green {') },
+  ],
 ]
 
 /** A text colour and the backgrounds it is used on. */
@@ -67,7 +70,7 @@ describe('text colours', () => {
   })
 
   it.each(THEMES)('are easy to read on the strong yellow sign: %s', (theme, colours) => {
-    const text = theme.startsWith('dark') ? 'turmeric-light' : 'turmeric-foreground'
+    const text = theme === 'light' ? 'turmeric-foreground' : 'turmeric-light'
     expect(contrast(colours[text], colours.turmeric)).toBeGreaterThan(4.5)
   })
 

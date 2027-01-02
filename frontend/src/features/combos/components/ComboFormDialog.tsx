@@ -2,9 +2,9 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { VegetableSelect } from '@/components/VegetableSelect'
 import { Field } from '@/components/Field'
 import { FormMessage } from '@/components/FormMessage'
-import { SELECT_CLASS } from '@/components/formStyles'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -16,7 +16,6 @@ import {
 import { Input } from '@/components/ui/input'
 import { useStaffCatalog } from '@/features/catalog/hooks'
 import type { StaffCatalogItem } from '@/features/catalog/types'
-import { useVegetableName } from '@/hooks/useVegetableName'
 import { toApiError } from '@/lib/api'
 import { translateUnit } from '@/lib/i18nFormatters'
 import { dec, formatMoney, mulMoney, sumMoney, toApiMoney, toApiQty } from '@/lib/money'
@@ -48,7 +47,6 @@ export function ComboFormDialog({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const { name } = useVegetableName()
   const catalog = useStaffCatalog()
   const createCombo = useCreateCombo()
   const updateCombo = useUpdateCombo()
@@ -213,21 +211,16 @@ export function ComboFormDialog({
                     key={idx}
                     className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 rounded-lg border p-2 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
                   >
-                    <select
-                      aria-label={t('combos.rowVegetable', { number: idx + 1 })}
+                    <VegetableSelect
+                      label={t('combos.rowVegetable', { number: idx + 1 })}
+                      vegetables={vegetables}
                       value={row.vegetableId}
-                      onChange={(e) => {
-                        const next = vegById.get(e.target.value)
+                      onChange={(id) => {
+                        const next = vegById.get(id)
                         if (next) changeRow(idx, rowFor(next))
                       }}
-                      className={`${SELECT_CLASS} col-span-3 sm:col-span-1`}
-                    >
-                      {vegetables.map((v) => (
-                        <option key={String(v.id)} value={String(v.id)}>
-                          {name(v)}
-                        </option>
-                      ))}
-                    </select>
+                      className="col-span-3 sm:col-span-1"
+                    />
                     <Input
                       value={row.unitLabel}
                       onChange={(e) => changeRow(idx, { unitLabel: e.target.value })}

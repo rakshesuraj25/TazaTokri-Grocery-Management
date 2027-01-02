@@ -1,4 +1,18 @@
 {
+  "calendar": {
+    "choose": "दिवस निवडा",
+    "chooseDays": "दिवस निवडा",
+    "first": "पहिला दिवस निवडा",
+    "last": "आता शेवटचा दिवस निवडा",
+    "previousMonth": "मागचा महिना",
+    "nextMonth": "पुढचा महिना",
+    "previousDay": "मागचा दिवस",
+    "nextDay": "पुढचा दिवस",
+    "clear": "काढा"
+  },
+  "vegetableSelect": {
+    "search": "नाव लिहा…"
+  },
   "common": {
     "loading": "लोड होत आहे...",
     "error": "काहीतरी चुकलं",
@@ -263,6 +277,7 @@
     "photoOfToday": "आजचा फोटो"
   },
   "cart": {
+    "removed": "{{name}} काढले",
     "title": "तुमची कार्ट",
     "subtotal": "एकूण",
     "deliveryFee": "डिलिव्हरी शुल्क",

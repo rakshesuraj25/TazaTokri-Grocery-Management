@@ -29,8 +29,7 @@ const TOP_BAR = 56
  * STICKY_HEAD in DataTable). Below that the search box is on top and the filters are one line under it
  * that slides sideways, so the bar never takes more than two lines of a phone.
  *
- * While it is held at the top it takes the colour of the section and a shadow, so the cards moving under it
- * are easy to tell apart from it.
+ * While it is held at the top it casts a shadow, so the cards moving under it are easy to tell apart from it.
  *
  * Typing a search or pressing a filter starts the list again, so its first row is brought back into view.
  */
@@ -76,7 +75,7 @@ export function StickyBar({
       data-testid="sticky-bar"
       data-held={isHeld || undefined}
       className={cn(
-        'bg-background data-held:bg-tone-light tall:sticky tall:top-14 tall:z-20 -mx-3 -mt-2 mb-2 flex flex-col gap-2 px-3 py-2 transition-[background-color,box-shadow] duration-200 data-held:shadow-[0_8px_16px_-10px_rgb(0_0_0/0.35)] print:hidden',
+        'bg-background data-held:bg-background/90 tall:sticky tall:top-14 tall:z-20 -mx-3 -mt-2 mb-2 flex flex-col gap-2 px-3 py-2 transition-[background-color,box-shadow] duration-200 data-held:shadow-[0_10px_16px_-14px_rgb(0_0_0/0.45)] data-held:backdrop-blur-md print:hidden',
         'sm:-mx-4 sm:px-4 lg:-mx-5 lg:px-5 xl:h-15 xl:flex-row xl:items-center 2xl:-mx-6 2xl:px-6',
         className,
       )}

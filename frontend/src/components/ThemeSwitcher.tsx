@@ -24,11 +24,11 @@ export function ThemeSwitcher({ className }: { className?: string }) {
       aria-label={label}
       title={label}
       className={cn(
-        'bg-muted border-border text-muted-foreground hover:text-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-md border transition-colors pointer-coarse:size-11',
+        'bg-muted text-foreground hover:text-primary inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors pointer-coarse:size-11',
         className,
       )}
     >
-      <Icon className="size-4" aria-hidden />
+      <Icon className="size-4.5" aria-hidden />
     </button>
   )
 }

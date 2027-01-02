@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import StaffOrdersPage from '@/features/orders/pages/StaffOrdersPage'
-import { addDaysIST, todayIST } from '@/lib/dates'
+import { addDaysIST, addMonths, fmtDate, todayIST } from '@/lib/dates'
 
 const useStaffOrders = vi.hoisted(() => vi.fn())
 
@@ -61,11 +61,11 @@ it('always asks for the date shown, with one tap for today and tomorrow', () => 
   show()
   const today = todayIST()
   const tomorrow = addDaysIST(today, 1)
-  const dateBox = screen.getByLabelText('Another day')
+  const other = `${addMonths(today.slice(0, 7), -1)}-05`
   const day = (name: RegExp) => screen.getByRole('button', { name })
   /** The box, the chip and the question to the server must agree. */
   const expectDay = (date: string, chip: RegExp) => {
-    expect(dateBox).toHaveValue(date)
+    expect(screen.getByRole('button', { name: `Another day: ${fmtDate(date)}` })).toBeVisible()
     expect(day(chip)).toHaveAttribute('aria-pressed', 'true')
     expect(useStaffOrders.mock.calls.slice(-2)).toEqual([[{ open: true }], [{ date }]])
   }
@@ -74,9 +74,13 @@ it('always asks for the date shown, with one tap for today and tomorrow', () => 
   expectDay(today, /^Today/)
   fireEvent.click(day(/^Tomorrow/))
   expectDay(tomorrow, /^Tomorrow/)
-  fireEvent.change(dateBox, { target: { value: '2026-01-05' } })
-  expectDay('2026-01-05', /5 Jan/)
+  fireEvent.click(day(/^Today/))
+  fireEvent.click(day(/^Another day/))
+  fireEvent.click(day(/^Month before/))
+  fireEvent.click(day(new RegExp(`^${fmtDate(other)}$`)))
+  expectDay(other, new RegExp(`^${fmtDate(other)}`))
 
-  fireEvent.change(dateBox, { target: { value: '' } })
+  fireEvent.click(day(/^Another day/))
+  fireEvent.click(day(/^Clear/))
   expect(day(/^To do/)).toHaveAttribute('aria-pressed', 'true')
 })

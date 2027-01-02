@@ -163,11 +163,11 @@ export default function QuickSalePage() {
         <div
           ref={dockBottom}
           data-making-bill
-          className="bg-card fixed inset-x-0 bottom-[var(--tabbar,0px)] z-30 border-t p-3 shadow-lg md:pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+          className="fixed inset-x-2.5 bottom-[calc(var(--tabbar,0px)+1.5rem)] z-30 mx-auto max-w-xl lg:hidden"
         >
           <Button
             size="xl"
-            className="flex w-full items-center justify-between rounded-2xl"
+            className="flex w-full items-center justify-between shadow-[var(--shadow-floating)]"
             onClick={() => ctrl.setMobileSheetOpen(true)}
           >
             <span className="inline-flex items-center gap-2">

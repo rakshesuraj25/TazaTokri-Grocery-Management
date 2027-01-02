@@ -91,7 +91,6 @@ export default function AccountPage() {
     <PageShell>
       <PageHeader
         title={t('account.profileTitle')}
-        serif
         actions={
           <Button variant="outline" size="sm" onClick={logout}>
             <LogOut className="size-4" aria-hidden />

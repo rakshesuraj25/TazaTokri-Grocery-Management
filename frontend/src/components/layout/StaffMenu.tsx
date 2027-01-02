@@ -145,8 +145,8 @@ export function StaffMenu({
           ROW,
           collapsed ? 'relative justify-center' : 'gap-3 px-3',
           isOpen
-            ? 'bg-tone-ink text-card dark:bg-tone/20 dark:text-tone-ink dark:ring-tone/50 font-bold dark:ring-1 dark:ring-inset'
-            : 'text-foreground/80 hover:bg-tone-light hover:text-tone-ink',
+            ? 'bg-primary text-primary-foreground font-bold'
+            : 'text-foreground/90 hover:bg-secondary hover:text-foreground',
         )}
       >
         <Icon className="size-4.5 shrink-0" aria-hidden />
@@ -204,7 +204,7 @@ export function StaffMenu({
               placeholder={t('staff.menu.search')}
               aria-label={t('staff.menu.search')}
               data-testid="menu-search"
-              className="border-input bg-background placeholder:text-muted-foreground hover:border-primary/40 focus-visible:border-primary focus-visible:ring-ring/25 h-10 w-full rounded-lg border pr-9 pl-9 text-base transition-colors focus-visible:ring-3 focus-visible:outline-none sm:text-sm pointer-coarse:h-11"
+              className="border-input bg-card placeholder:text-muted-foreground hover:border-primary/40 focus-visible:border-primary focus-visible:ring-ring/25 h-10 w-full rounded-full border pr-9 pl-9 text-base transition-colors focus-visible:ring-3 focus-visible:outline-none sm:text-sm pointer-coarse:h-11"
             />
             {query ? (
               <button
@@ -284,13 +284,12 @@ export function StaffMenu({
           </div>
         ) : (
           groups.map((group) => {
-            const Icon = group.icon
             if (collapsed)
               return (
                 <div
                   key={group.id}
                   data-tone={group.tone}
-                  className="bg-tone-light/60 mt-1.5 space-y-0.5 rounded-lg first:mt-0"
+                  className="border-border mt-1.5 space-y-0.5 border-t pt-1.5 first:mt-0 first:border-t-0 first:pt-0"
                 >
                   {group.pages.map(renderLine)}
                 </div>
@@ -301,17 +300,14 @@ export function StaffMenu({
               ? group.pages.filter((page) => page.to === openLine)
               : group.pages
             return (
-              <div key={group.id} data-tone={group.tone} className="mt-2 first:mt-0">
+              <div key={group.id} data-tone={group.tone} className="mt-3 first:mt-0">
                 <button
                   type="button"
                   onClick={() => toggleFold(group.id)}
                   aria-expanded={!isFolded}
                   // The heading stays at the top of the menu while its own pages scroll past.
-                  className="bg-tone-light text-tone-ink sticky top-0 z-10 flex min-h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-bold outline-offset-[-2px] pointer-coarse:min-h-11"
+                  className="bg-background text-muted-foreground hover:text-foreground sticky top-0 z-10 flex min-h-8 w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-bold outline-offset-[-2px] pointer-coarse:min-h-11"
                 >
-                  <span className="bg-tone-ink text-card flex size-5 shrink-0 items-center justify-center rounded-md">
-                    <Icon className="size-3" aria-hidden />
-                  </span>
                   <span className="min-w-0 flex-1 truncate">{group.heading}</span>
                   {isFolded && <WaitingCount count={waitingAt(group.pages)} />}
                   <ChevronDown

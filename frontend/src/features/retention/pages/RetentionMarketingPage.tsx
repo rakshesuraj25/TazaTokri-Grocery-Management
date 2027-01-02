@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { DateRangePicker } from '@/components/DatePicker'
 import { FilterSelect } from '@/components/Filters'
 import { PageShell } from '@/components/layout/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { addDaysIST, todayIST } from '@/lib/dates'
 import { useOwnerPromos, type PromoOffer } from '../api'
@@ -59,25 +59,16 @@ export default function RetentionMarketingPage() {
               {tab === 'customers' && (
                 <>
                   {preset === 'CUSTOM' && (
-                    <>
-                      <Input
-                        type="date"
-                        aria-label={t('reports.fromDate')}
-                        value={fromDate}
-                        max={toDate}
-                        onChange={(e) => e.target.value && setFromDate(e.target.value)}
-                        className="h-10 w-38 pointer-coarse:h-11"
-                      />
-                      <Input
-                        type="date"
-                        aria-label={t('reports.toDate')}
-                        value={toDate}
-                        min={fromDate}
-                        max={today}
-                        onChange={(e) => e.target.value && setToDate(e.target.value)}
-                        className="h-10 w-38 pointer-coarse:h-11"
-                      />
-                    </>
+                    <DateRangePicker
+                      label={t('reports.period')}
+                      from={fromDate}
+                      to={toDate}
+                      max={today}
+                      onChange={(from, to) => {
+                        setFromDate(from)
+                        setToDate(to)
+                      }}
+                    />
                   )}
                   <FilterSelect
                     label={t('reports.period')}

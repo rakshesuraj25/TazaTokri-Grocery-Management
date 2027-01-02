@@ -15,7 +15,7 @@ export function WorkHomeLink({ className }: { className?: string }) {
       to={home.to}
       data-testid="work-home-link"
       className={cn(
-        'touch-target bg-primary text-primary-foreground hover:bg-deep-green inline-flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold whitespace-nowrap transition-colors',
+        'touch-target bg-secondary text-secondary-foreground hover:bg-accent inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors',
         className,
       )}
     >

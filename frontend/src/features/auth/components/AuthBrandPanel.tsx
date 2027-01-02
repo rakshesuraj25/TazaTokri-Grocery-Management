@@ -27,7 +27,7 @@ export function AuthBrandPanel() {
   ]
 
   return (
-    <aside className="bg-primary text-primary-foreground dark:bg-deep-green relative hidden flex-col justify-between overflow-hidden rounded-2xl p-8 lg:flex dark:text-white">
+    <aside className="dark on-green relative hidden flex-col justify-between overflow-hidden rounded-3xl bg-linear-to-br from-[#0f7c3e] to-[#074322] p-8 lg:flex">
       <div
         aria-hidden
         className="pointer-events-none absolute -right-16 -bottom-16 size-64 rounded-full bg-white/5"
@@ -39,11 +39,7 @@ export function AuthBrandPanel() {
 
       <div className="relative space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Logo
-            size="md"
-            showDevanagari
-            className="[&_.text-muted-foreground]:text-white/75 [&_span]:text-white"
-          />
+          <Logo size="md" showDevanagari className="[&_.text-muted-foreground]:text-white/75" />
           <p className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
             <Sprout className="text-turmeric mr-1.5 size-3.5" aria-hidden />
             {t('landing.badge')}
@@ -51,7 +47,7 @@ export function AuthBrandPanel() {
         </div>
 
         <div className="space-y-2">
-          <h2 className="font-organic text-3xl leading-snug font-bold text-white">
+          <h2 className="font-display text-5xl leading-[1.02] font-extrabold text-white">
             {t('landing.title')}
           </h2>
           <p className="text-sm leading-relaxed text-white/80">{t('landing.subtitle')}</p>
@@ -73,7 +69,7 @@ export function AuthBrandPanel() {
           ))}
         </div>
 
-        <Button asChild variant="secondary" className="w-full font-bold">
+        <Button asChild variant="sun" size="lg" className="w-full">
           <Link to="/shop">
             {t('landing.browseCta')}
             <ArrowRight className="size-4" aria-hidden />

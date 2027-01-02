@@ -11,6 +11,7 @@ import {
   Truck,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { DatePicker } from '@/components/DatePicker'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -179,18 +180,12 @@ export default function CashClosingPage() {
                 {closed ? t('cashClosing.closed') : t('cashClosing.open')}
               </Badge>
             )}
-            <Label htmlFor="closing-date" className="text-sm">
-              {t('cashClosing.businessDate')}
-            </Label>
-            <Input
-              id="closing-date"
-              type="date"
-              max={today}
+            <DatePicker
+              withSteps
+              label={t('cashClosing.businessDate')}
               value={businessDate}
-              onChange={(e) => {
-                if (e.target.value) setBusinessDate(e.target.value)
-              }}
-              className="h-9 w-40 pointer-coarse:h-11"
+              onChange={setBusinessDate}
+              max={today}
             />
           </>
         }

@@ -250,9 +250,8 @@ describe('Supplier Management & Purchase Tracking', () => {
     await user.selectOptions(supSelect, '1')
     await user.type(screen.getByLabelText(/invoice/i), 'INV-99')
 
-    await screen.findByRole('option', { name: /tomato/i })
-    const vegSelect = screen.getByLabelText(/vegetable/i)
-    await user.selectOptions(vegSelect, '10')
+    await user.click(screen.getByRole('combobox', { name: /vegetable/i }))
+    await user.click(await screen.findByRole('option', { name: /tomato/i }))
 
     const qtyInput = screen.getByLabelText(/quantity/i)
     await user.type(qtyInput, '10')

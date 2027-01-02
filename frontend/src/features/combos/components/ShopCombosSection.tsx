@@ -154,7 +154,7 @@ export function ShopCombosSection({ combos, usualVegetables = [] }: ShopCombosSe
                       contentsSummary,
                     })
                   }
-                  className="shrink-0 rounded-lg px-3.5 text-sm pointer-coarse:h-11"
+                  className="shrink-0 px-4 text-sm pointer-coarse:h-11"
                 >
                   <ShoppingBasket aria-hidden />
                   {t('combos.addCombo')}

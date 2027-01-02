@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Ban, RotateCcw } from 'lucide-react'
-import { Input } from '@/components/ui/input'
+import { DatePicker } from '@/components/DatePicker'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -35,13 +35,12 @@ export function RecentSalesTab({ onSelectSale, onRepeatSale }: RecentSalesTabPro
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <Input
-          type="date"
+        <DatePicker
+          withSteps
+          label={t('staff.sale.saleDate', { defaultValue: 'Sale date' })}
           value={date}
+          onChange={setDate}
           max={todayIST()}
-          onChange={(e) => setDate(e.target.value)}
-          aria-label={t('staff.sale.saleDate', { defaultValue: 'Sale date' })}
-          className="w-44"
         />
       </div>
 

@@ -95,7 +95,7 @@ export function ShopFeaturedCategories({
             key={category}
             type="button"
             onClick={() => onSelectCategory(category)}
-            className="card-press bg-card border-border/80 flex min-w-0 flex-col gap-2 rounded-xl border p-2 text-left shadow-[var(--shadow-card)] lg:flex-row-reverse lg:items-center"
+            className="card-press bg-card dark:border-border flex min-w-0 flex-col gap-2 rounded-xl border border-transparent p-2 text-left shadow-[var(--shadow-card)] lg:flex-row-reverse lg:items-center"
           >
             <PassingPhotos
               vegetables={shown}
