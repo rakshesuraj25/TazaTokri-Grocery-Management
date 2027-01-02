@@ -4,7 +4,7 @@ What is done, what is live and what is next. Update this file when a task is fin
 (see [RULES.md §7](RULES.md#7-definition-of-done)).
 
 **Last updated:** 2 January 2027
-**Live:** `qa-tidb` at `872b646` (release PR #117, 1 January 2027, 23:35). Everything up to phase 28 is live.
+**Live:** `qa-tidb` at `b90ec04` (release PR #120, 2 January 2027, 23:20). Everything up to phase 29 is live.
 **Database:** in Singapore since 27 December 2026, next to the server (before: Tokyo). Flyway at `V36` live (`V35` own photos of vegetables and `V36` own photos of dishes, released 30 Dec 2026; `V34` city prices and delivery hours, released 29 Dec 2026; `V33` recipes of TazaTokri Chef, released 28 Dec 2026; `V32` new phone number and stored photos, released 27 Dec 2026; `V31` own profile photos and `V30` profile picture, released 26 Dec 2026; `V25`–`V29` phases 7 to 11, and before that `V24` price suggestions and `V23` morning messages, released 25 Dec 2026; `V20` availability history, `V21` mandi prices, `V22` assistant log and monthly notes, released 23 Dec 2026).
 
 We work in phases, not dates. A phase moves on when its work is done and checked.
@@ -42,7 +42,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 26 | Your own photos: camera or gallery for every vegetable and dish, in the shop at once | ✅ Live |
 | 27 | End-to-end review: safer payments, cancels and login limits; server messages in three languages; clear words without internet; ten more dish photos | ✅ Live |
 | 28 | Delivery code made easy: it shows by itself and stays the same, clear steps for the rider, the shop approves with one tap on a reason | ✅ Live |
-| 29 | A new look for the whole app, "Fresh Market"; vegetables are found by typing; our own calendar; Undo in the cart | 🟡 In `main`, not live |
+| 29 | A new look for the whole app, "Fresh Market"; vegetables are found by typing; our own calendar; Undo in the cart | ✅ Live |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -663,7 +663,7 @@ Riders waited for a code that was never sent: there is no paid SMS, and the cust
 - The rule is the same: a delivery needs the customer's code or the shop's approval, and riders cannot approve their own.
 - Only the hash of a code is stored. The server works the customer's code out again from its secret. No migration.
 
-## Phase 29 — A new look, "Fresh Market" 🟡 in `main`, not live
+## Phase 29 — A new look, "Fresh Market" ✅ live
 
 The owner asked for a completely new look with the best of shadcn/ui, Material UI, HeroUI, Ant Design and Radix UI.
 The app already stands on shadcn/ui and Radix UI. Adding the other three would make every page much heavier on mobile
@@ -699,6 +699,7 @@ Two wishes after phase 13. No price, cash, refund or stock rule changed; no data
 
 | Release PR | Live commit | What went out |
 | --- | --- | --- |
+| #120 (2 Jan 2027) | `b90ec04` | Phase 29: the new look "Fresh Market", vegetables found by typing, own calendar, Undo in the cart. Website only, no migration. Backup #42 before it; the vegetable list and prices were the same after it, and the server answered all the time. |
 | #117 | `872b646` | Phase 28: the delivery code shows by itself, clear steps for the rider, one-tap approval for the shop (#116); documents (#115); no migration |
 | #114 | `02d340c` | Phase 27: an order is paid once, safer cancels and login limits, server messages in three languages, clear words without internet, ten more dish photos (#113); documents (#112); no migration |
 | #107 | `be2b883` | Phase 25: orders in one steady order, by day, next step and sorting; better real photos (#106); documents (#105); no migration |
