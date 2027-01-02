@@ -12,7 +12,7 @@ export function PublicLayout() {
   const { t } = useTranslation()
   return (
     <div className="storefront-theme bg-background text-foreground min-h-screen">
-      <header className="dark on-green bg-background sticky top-0 z-40">
+      <header className="on-leaf bg-background sticky top-0 z-40">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 pb-2 sm:gap-3 sm:px-4">
           <Link to="/" className="touch-target flex shrink-0 items-center">
             {/* Very small phones: basket mark only, so the theme, language and log-in buttons fit; the name stays for screen readers. */}

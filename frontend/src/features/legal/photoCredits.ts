@@ -133,10 +133,10 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
   },
   {
     nameEn: 'Double Beans',
-    author: 'Jud McCranie',
+    author: 'দিব্য দত্ত',
     licence: 'CC BY-SA 4.0',
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
-    source: 'https://commons.wikimedia.org/wiki/File:Speckled_butterbeans.jpg',
+    source: 'https://commons.wikimedia.org/wiki/File:Lima_bean_(Assam).jpg',
   },
   {
     nameEn: 'Kohlrabi (Navalkol)',

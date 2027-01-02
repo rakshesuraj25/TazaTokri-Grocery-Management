@@ -14,7 +14,7 @@ export function Toran({ className }: { className?: string }) {
           {[9, 45].map((x) => (
             <g key={x}>
               <path d={`M${x} 3c-7 8-6 20 0 28 6-8 7-20 0-28z`} className="fill-leaf" />
-              <path d={`M${x} 6v22`} className="stroke-peacock-deep" strokeWidth={1} />
+              <path d={`M${x} 6v22`} className="stroke-leaf-deep" strokeWidth={1} />
             </g>
           ))}
           {[27, 63].map((x, i) => (

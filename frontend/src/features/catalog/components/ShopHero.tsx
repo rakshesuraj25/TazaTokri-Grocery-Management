@@ -37,11 +37,10 @@ export function ShopHero({
   const isPc = useMediaQuery('(min-width: 1024px)')
 
   return (
-    // `dark`: light words on the peacock card, also when the rest of the page is light.
     <section
       data-eyes-follow
       className={cn(
-        'dark on-green bg-background relative isolate grid grid-cols-[minmax(0,1fr)_6.5rem] overflow-hidden rounded-2xl shadow-[var(--shadow-floating)] sm:grid-cols-[minmax(0,1fr)_15rem] lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.8fr)_minmax(17rem,0.9fr)]',
+        'on-leaf bg-background relative isolate grid grid-cols-[minmax(0,1fr)_6.5rem] overflow-hidden rounded-2xl shadow-[var(--shadow-floating)] sm:grid-cols-[minmax(0,1fr)_15rem] lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.8fr)_minmax(17rem,0.9fr)]',
         // Room for the flowers over the door.
         festival && 'pt-8',
       )}
@@ -86,7 +85,7 @@ export function ShopHero({
               type="button"
               onClick={onOpenList}
               data-testid="shop-list-open"
-              className="bg-secondary border-input flex min-h-12 w-full items-center gap-3 rounded-lg border px-3.5 py-1.5 text-left transition-[filter] hover:brightness-110"
+              className="bg-secondary border-input flex min-h-12 w-full items-center gap-3 rounded-lg border px-3.5 py-1.5 text-left transition-[filter] hover:brightness-95 dark:hover:brightness-110"
             >
               <ClipboardList className="text-primary size-5 shrink-0" aria-hidden />
               <span className="min-w-0 flex-1">

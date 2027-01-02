@@ -121,8 +121,8 @@ export default defineConfig({
         name: 'TazaTokri',
         short_name: 'TazaTokri',
         description: 'Fresh vegetables delivered to your door',
-        theme_color: '#0c4a50',
-        background_color: '#f3f8f7',
+        theme_color: '#cdee86',
+        background_color: '#fbfdf4',
         display: 'standalone',
         // The counter tablet is often held sideways.
         orientation: 'any',

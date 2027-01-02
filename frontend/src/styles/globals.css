@@ -28,89 +28,89 @@
 @custom-variant tall (@media (min-height: 36rem));
 
 /*
- * The colours of TazaTokri are those of a Paithani sari: peacock blue-green for the bars and the buttons, rani pink
- * for the one step that matters most, zari gold for prices, and the brown of a woven cane tokri. Tomato red only ever
- * means that something went wrong. Every page takes its colours from here.
+ * The colours of TazaTokri are those of a fresh morning in the sheti: the light green of a young leaf for the bars, the
+ * green of methi for the buttons, rani pink for the one step that matters most, haldi yellow for prices, and the brown
+ * of a woven cane tokri. Tomato red only ever means that something went wrong. Every page takes its colours from here.
  * The names are those of shadcn/ui. tests/colours.test.ts checks that every text is easy to read (4.5:1).
  */
 :root {
-  --background: #f3f8f7;
-  --foreground: #0b2f34;
+  --background: #fbfdf4;
+  --foreground: #10301b;
   --card: #ffffff;
-  --surface-subtle: #eaf3f1;
-  --primary: #0b5a61;
+  --surface-subtle: #f1f8e2;
+  --primary: #13773a;
   --primary-foreground: #ffffff;
-  --deep-green: #0c4a50;
-  --sage: #dcefec;
-  --cream: #f3f8f7;
-  --secondary: #e1eeec;
-  --secondary-foreground: #0c4a50;
-  --muted: #dfeae8;
-  --muted-foreground: #46616a;
-  --brand-muted: #46616a;
-  --accent: #dcefec;
-  --accent-foreground: #0c4a50;
-  --destructive: #b3261e;
+  --deep-green: #0f6230;
+  --sage: #e1f4c0;
+  --cream: #fbfdf4;
+  --secondary: #e7f5cf;
+  --secondary-foreground: #0f5a2b;
+  --muted: #e8f1d8;
+  --muted-foreground: #47614a;
+  --brand-muted: #47614a;
+  --accent: #e1f4c0;
+  --accent-foreground: #0f5a2b;
+  --destructive: #bd2519;
   --destructive-foreground: #ffffff;
-  --tomato: #b3261e;
-  --tomato-light: #fce9e6;
-  --turmeric: #f0b63a;
-  --turmeric-light: #fdf1d3;
+  --tomato: #bd2519;
+  --tomato-light: #ffebe6;
+  --turmeric: #ffc72c;
+  --turmeric-light: #fff4cb;
   --turmeric-foreground: #4f3400;
-  --brinjal: #74449a;
-  --brinjal-light: #f3ebfa;
+  --brinjal: #7e3fb0;
+  --brinjal-light: #f5ecfd;
   --brinjal-foreground: #46245e;
   --soil: #a8692a;
   --soil-light: #faeedd;
   --soil-foreground: #593615;
-  --water: #2a6c9c;
-  --water-light: #e3eff8;
+  --water: #1f74ad;
+  --water-light: #e4f3fd;
   --water-foreground: #164564;
-  --success: #1f7a45;
-  --warning: #8f5706;
-  --border: #d5e4e1;
-  --input: #b4ccc8;
-  --ring: #a3195b;
-  --chart-1: #0f7f88;
-  --chart-2: #c9791a;
-  --gold: #c98d2d;
+  --success: #167a3c;
+  --warning: #8a5a00;
+  --border: #dbe9c8;
+  --input: #b3cf9c;
+  --ring: #c2185b;
+  --chart-1: #2c9a4b;
+  --chart-2: #d9730d;
+  --gold: #d99714;
   --popover: #ffffff;
-  --card-foreground: #0b2f34;
-  --popover-foreground: #0b2f34;
+  --card-foreground: #10301b;
+  --popover-foreground: #10301b;
   --radius: 0.625rem; /* 14px; page cards use radius-xl (18px), buttons and boxes radius-lg */
-  --shadow-card: 0 1px 2px rgb(8 54 60 / 0.06), 0 4px 14px -6px rgb(8 54 60 / 0.12);
-  --shadow-floating: 0 2px 6px rgb(8 54 60 / 0.08), 0 18px 40px -14px rgb(8 54 60 / 0.32);
-  --rani: #a3195b;
+  --shadow-card: 0 1px 2px rgb(24 66 30 / 0.06), 0 4px 14px -6px rgb(24 66 30 / 0.12);
+  --shadow-floating: 0 2px 6px rgb(24 66 30 / 0.08), 0 18px 40px -14px rgb(24 66 30 / 0.28);
+  --rani: #c2185b;
   --rani-foreground: #ffffff;
-  --rani-light: #fbe7f0;
-  --rani-ink: #7a0f42;
-  --cane: #f2c76a;
+  --rani-light: #fde6ef;
+  --rani-ink: #860f3f;
+  --cane: #ffd25a;
   --cane-dark: #b8801f;
 }
 
 .dark {
-  --background: #071517;
-  --foreground: #e9f5f4;
-  --card: #0f2327;
-  --popover: #132b30;
-  --surface-subtle: #0b1c1f;
-  --primary: #67cdd0;
-  --primary-foreground: #03201f;
-  --deep-green: #0f4a50;
-  --sage: #123a3e;
-  --cream: #071517;
-  --secondary: #17343a;
-  --secondary-foreground: #d3edec;
-  --muted: #1a383d;
-  --muted-foreground: #a5bfc1;
-  --brand-muted: #a5bfc1;
-  --accent: #143f44;
-  --accent-foreground: #c4ecec;
+  --background: #08130b;
+  --foreground: #eef8e6;
+  --card: #112117;
+  --popover: #16291c;
+  --surface-subtle: #0d1a11;
+  --primary: #a9e05a;
+  --primary-foreground: #0b2408;
+  --deep-green: #1c5a30;
+  --sage: #1b3d22;
+  --cream: #08130b;
+  --secondary: #1b3523;
+  --secondary-foreground: #dcf3c6;
+  --muted: #1d3726;
+  --muted-foreground: #a9c3a8;
+  --brand-muted: #a9c3a8;
+  --accent: #20452a;
+  --accent-foreground: #d2f2b0;
   --destructive: #ff9a88;
   --destructive-foreground: #2b0a04;
   --tomato: #ff9a88;
   --tomato-light: #3c1d16;
-  --turmeric: #f2be4c;
+  --turmeric: #ffcf4a;
   --turmeric-light: #3a2d0f;
   --turmeric-foreground: #ffe5a6;
   --brinjal: #cba6e8;
@@ -124,60 +124,73 @@
   --water-foreground: #d3e8fa;
   --success: #74d99c;
   --warning: #ffcf5c;
-  --border: #1f4046;
-  --input: #355b62;
-  --ring: #f59ac2;
-  --chart-1: #2fa3ab;
+  --border: #264a31;
+  --input: #3d6a49;
+  --ring: #ff9cc6;
+  --chart-1: #4fb567;
   --chart-2: #d98a2b;
-  --gold: #f2be4c;
-  --card-foreground: #e9f5f4;
-  --popover-foreground: #e9f5f4;
-  --shadow-card: inset 0 1px 0 rgb(233 245 244 / 0.05), 0 2px 10px rgb(0 0 0 / 0.35);
+  --gold: #ffcf4a;
+  --card-foreground: #eef8e6;
+  --popover-foreground: #eef8e6;
+  --shadow-card: inset 0 1px 0 rgb(238 248 230 / 0.05), 0 2px 10px rgb(0 0 0 / 0.35);
   --shadow-floating: 0 16px 36px rgb(0 0 0 / 0.5);
-  --rani: #f48fbb;
+  --rani: #ff8fbd;
   --rani-foreground: #36041d;
   --rani-light: #43142b;
   --rani-ink: #ffd0e3;
-  --cane: #dfb05a;
+  --cane: #f0bd4e;
   --cane-dark: #8d6219;
 }
 
 /*
- * The peacock bars of the app: the top bar, the side menu. They always carry the class `dark` too, so everything on
- * them is light on dark; what is chosen or pressed there is zari gold.
+ * The young leaf: the top bar, the side menu, the shop's welcome. Dark green letters on fresh light green; what is
+ * chosen or pressed there is dark green.
  */
-.dark.on-green {
-  --background: #0c4a50;
-  --foreground: #f4fbfa;
-  --card: #0a4046;
-  --popover: #0a4046;
-  --surface-subtle: #0e5259;
-  --primary: #f2be4c;
-  --primary-foreground: #2c1f00;
-  --secondary: #17626a;
-  --secondary-foreground: #f4fbfa;
-  --muted: #11565d;
-  --muted-foreground: #c2dfdf;
-  --accent: #17626a;
-  --accent-foreground: #f4fbfa;
-  --tomato: #ffae9e;
-  --destructive: #ffae9e;
-  --border: #236c74;
-  --input: #2f7b83;
-  --ring: #f2be4c;
+.on-leaf {
+  --background: #cdee86;
+  --foreground: #0e3018;
+  --card: #fcfff3;
+  --card-foreground: #0e3018;
+  --popover: #fcfff3;
+  --surface-subtle: #e2f6b4;
+  --primary: #0f6230;
+  --primary-foreground: #ffffff;
+  --secondary: #ecfacd;
+  --secondary-foreground: #0e3018;
+  --muted: #e2f6b4;
+  --muted-foreground: #2c4f31;
+  --accent: #ecfacd;
+  --accent-foreground: #0e3018;
+  --tomato: #a01a12;
+  --destructive: #a01a12;
+  --border: #acd45c;
+  --input: #8ab53f;
+  --ring: #a3134a;
+  --rani: #ad1250;
   color: var(--foreground);
 }
-/* At night the bars are quieter, so they do not outshine the page. */
-.dark .dark.on-green {
-  --background: #0a2f34;
-  --card: #09282c;
-  --popover: #09282c;
-  --surface-subtle: #0c363b;
-  --secondary: #15444a;
-  --muted: #0f3a40;
-  --accent: #15444a;
-  --border: #1b4a51;
-  --input: #2b6068;
+/* At night it is the deep green of a leaf in the dark, and the young leaf is what is chosen. */
+.dark .on-leaf {
+  --background: #12331d;
+  --foreground: #f3fbe9;
+  --card: #0e2917;
+  --card-foreground: #f3fbe9;
+  --popover: #0e2917;
+  --surface-subtle: #173e24;
+  --primary: #b9e86a;
+  --primary-foreground: #0b2408;
+  --secondary: #215231;
+  --secondary-foreground: #f3fbe9;
+  --muted: #173e24;
+  --muted-foreground: #c3dcbf;
+  --accent: #215231;
+  --accent-foreground: #f3fbe9;
+  --tomato: #ffae9e;
+  --destructive: #ffae9e;
+  --border: #2d6540;
+  --input: #3f7d52;
+  --ring: #ffcf4a;
+  --rani: #ff9fc7;
 }
 
 /*
@@ -279,15 +292,15 @@
   --color-cane: var(--cane);
   /* The same by day and by night: the slate of the rate board, its chalk, the gold tag, and the shade over a photo. */
   --color-marigold: #e8821e;
-  --color-tag: #f0b63a;
+  --color-tag: #ffc72c;
   --color-tag-ink: #2c1f00;
-  --color-board: #0a2b30;
+  --color-board: #0d2b17;
   --color-chalk: #faf6ea;
   --color-leaf: #58b07d;
-  --color-shade: #061b1e;
-  --color-peacock: #17777f;
-  --color-peacock-deep: #0c4a50;
-  --color-rani-strong: #a3195b;
+  --color-shade: #06170b;
+  --color-leaf-bright: #4fae3a;
+  --color-leaf-deep: #13773a;
+  --color-rani-strong: #c2185b;
   --color-rani-deep: #6d0f3b;
   --color-cane-dark: var(--cane-dark);
 
@@ -962,7 +975,7 @@ html [data-sonner-toaster][data-theme] {
 /* The pointed gold tag that stands on a stall. Dark letters in both themes. */
 @utility price-tag {
   clip-path: polygon(0.6rem 0, 100% 0, 100% 100%, 0.6rem 100%, 0 50%);
-  background: var(--tag, #f0b63a);
+  background: var(--tag, #ffc72c);
   color: #2c1f00;
   padding: 0.2rem 0.6rem 0.2rem 1rem;
 }

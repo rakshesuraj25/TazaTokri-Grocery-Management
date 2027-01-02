@@ -1516,6 +1516,136 @@
       ]
     },
     {
+      "id": "larger-text",
+      "owner": false,
+      "title": {
+        "en": "Make the letters larger",
+        "mr": "अक्षरे मोठी करणे",
+        "hi": "अक्षर बड़े करना"
+      },
+      "text": "Tap your own picture or name in the menu to open 'My profile' and switch on 'Larger text'. Every page of the app gets larger letters on this phone or computer. Customers find the same switch on their 'Account' page. Switch it off in the same place.",
+      "words": "larger bigger text letters font size small read eyes glasses मोठी अक्षरे फॉन्ट लहान दिसत नाही चष्मा बड़े अक्षर फ़ॉन्ट छोटे दिखता नहीं चश्मा",
+      "buttons": [
+        {
+          "key": "account.profileTitle",
+          "en": "My profile",
+          "mr": "माझी प्रोफाइल",
+          "hi": "मेरी प्रोफ़ाइल"
+        },
+        {
+          "key": "common.largeText",
+          "en": "Larger text",
+          "mr": "मोठी अक्षरे",
+          "hi": "बड़े अक्षर"
+        },
+        {
+          "key": "nav.account",
+          "en": "Account",
+          "mr": "खाते",
+          "hi": "खाता"
+        }
+      ]
+    },
+    {
+      "id": "came-from",
+      "owner": true,
+      "title": {
+        "en": "Write where a vegetable comes from",
+        "mr": "भाजी कुठून आली ते लिहिणे",
+        "hi": "सब्ज़ी कहाँ से आई, यह लिखना"
+      },
+      "text": "Open 'Catalog', find the vegetable and tap 'Edit'. Write the village or the farmer under 'Where does it come from?', for example Manchar, and save. Customers then read it on the vegetable for 7 days; after that write it again. Write it only when you really know it, and leave it empty when you do not.",
+      "words": "origin village farmer farm from where came source गाव शेतकरी कुठून आली शेत मूळ गाँव किसान कहाँ से आई खेत",
+      "buttons": [
+        {
+          "key": "nav.catalog",
+          "en": "Catalog",
+          "mr": "कॅटलॉग",
+          "hi": "कैटलॉग"
+        },
+        {
+          "key": "common.edit",
+          "en": "Edit",
+          "mr": "संपादित करा",
+          "hi": "संपादित करें"
+        },
+        {
+          "key": "story.fromLabel",
+          "en": "Where does it come from?",
+          "mr": "ही भाजी कुठून आली?",
+          "hi": "यह सब्ज़ी कहाँ से आई?"
+        }
+      ]
+    },
+    {
+      "id": "setting-history",
+      "owner": true,
+      "title": {
+        "en": "See who changed a setting",
+        "mr": "सेटिंग कोणी बदलली ते पाहणे",
+        "hi": "सेटिंग किसने बदली, यह देखना"
+      },
+      "text": "Open 'Store Settings' and go to 'Who changed what'. It lists the last changes of the shop's settings, the newest first: who changed it, when, and from what to what. Examples are the last order time, the delivery charge and the smallest order. Nobody can delete a line there.",
+      "words": "who changed setting history log when delivery charge time कोणी बदलले सेटिंग इतिहास कधी किसने बदला सेटिंग इतिहास कब",
+      "buttons": [
+        {
+          "key": "nav.storeSettings",
+          "en": "Store Settings",
+          "mr": "दुकान सेटिंग्ज",
+          "hi": "स्टोर सेटिंग्स"
+        },
+        {
+          "key": "settings.history.title",
+          "en": "Who changed what",
+          "mr": "कोणी काय बदललं",
+          "hi": "किसने क्या बदला"
+        }
+      ]
+    },
+    {
+      "id": "own-buttons",
+      "owner": true,
+      "title": {
+        "en": "Choose the quick buttons on the dashboard",
+        "mr": "डॅशबोर्डवरची बटणे निवडणे",
+        "hi": "डैशबोर्ड के बटन चुनना"
+      },
+      "text": "On 'Dashboard' find 'Quick Actions' and tap 'Choose buttons'. Tick the pages you open most often and tap 'Done'. They then stand on the dashboard as large buttons. 'Back to the usual ones' brings our own choice back.",
+      "words": "dashboard quick buttons shortcuts choose favourite pages डॅशबोर्ड बटणे निवडा आवडती पाने डैशबोर्ड बटन चुनें पसंदीदा पन्ने",
+      "buttons": [
+        {
+          "key": "nav.dashboard",
+          "en": "Dashboard",
+          "mr": "डॅशबोर्ड",
+          "hi": "डैशबोर्ड"
+        },
+        {
+          "key": "overview.quickActions",
+          "en": "Quick Actions",
+          "mr": "जलद कृती",
+          "hi": "त्वरित कार्रवाइयाँ"
+        },
+        {
+          "key": "overview.chooseButtons",
+          "en": "Choose buttons",
+          "mr": "बटणं निवडा",
+          "hi": "बटन चुनें"
+        },
+        {
+          "key": "overview.usualButtons",
+          "en": "Back to the usual ones",
+          "mr": "पुन्हा नेहमीची ठेवा",
+          "hi": "फिर से पहले वाले रखें"
+        },
+        {
+          "key": "common.done",
+          "en": "Done",
+          "mr": "झाले",
+          "hi": "हो गया"
+        }
+      ]
+    },
+    {
       "id": "waiting-work",
       "owner": false,
       "title": {

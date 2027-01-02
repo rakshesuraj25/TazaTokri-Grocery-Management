@@ -44,6 +44,7 @@ We work in phases, not dates. A phase moves on when its work is done and checked
 | 28 | Delivery code made easy: it shows by itself and stays the same, clear steps for the rider, the shop approves with one tap on a reason | ✅ Live |
 | 29 | A new look for the whole app, "Fresh Market"; vegetables are found by typing; our own calendar; Undo in the cart | ✅ Live |
 | 30 | Our own brand, "Sheti to ghar": Paithani colours and border, Warli drawings, the tokri; villages, seasons, festivals; larger text; who changed which setting | ✅ On `main`, waits for a release |
+| 31 | Very fresh colours, 133 dishes with recipes, better pictures, and a plan for the market on free plans only | ✅ On `main`, waits for a release |
 
 ## Phase 0 — Hosting, backups and safety ✅
 
@@ -203,8 +204,6 @@ each language and one library. Nothing on the screens changed.
 - [x] Front page on GitHub: screens with made-up data, a diagram of how it works, and what each branch is for (29 Dec 2026)
 
 ## Phase 7 — Safety ✅ live
-
-Plan, needs and risks for phases 7 to 12: [PLAN.md](PLAN.md).
 
 - **Password reset that works.** The app said a code was sent, but nothing could send it. Now the request goes to
   the owner's *Customer help* page; the owner makes a one-time code and sends it on WhatsApp to the account's
@@ -708,6 +707,24 @@ childhood. Prices, orders, cash and stock rules are the same. Migration `V37`.
   parts of Radix UI that nothing used are gone.
 - Not built: swiping order cards. One wrong swipe could change a real order, and the cards already have one button for
   the next step.
+
+## Phase 31 — Very fresh colours and many more dishes
+
+The owner asked for a very fresh colour combination, many more dishes, better pictures and a written plan, all on free
+plans. Prices, orders, cash and stock rules are the same. No database change.
+
+- **Colours**: young leaf green on the bars, methi green on the buttons, haldi yellow for prices, rani pink for the one
+  step that matters most. They replace the peacock blue of phase 30; the woven border, the Warli drawings and the tokri
+  stay. Day and night. A test checks that every pair of colours can be read.
+- **45 more dishes, 133 now**, each with our own recipe in English, Marathi and Hindi: paneer dishes, chole, rajma, akkha
+  masoor, undhiyu, samosa, vada pav, pani puri, dosa, paratha, biryani, khichdi, ukadiche modak, raw mango pickle and
+  more. 70 belong to Maharashtra. Modak comes up for Ganesh Chaturthi.
+- **Pictures**: 41 more dishes have a real photo with a free licence, now 112 of 133. For the other 21 no free photo was
+  found that surely shows the dish without meat or egg; they show our own tokri until the shop takes one. The catalog's
+  double beans have a clearer photo. Every photographer is named on `/photo-credits`.
+- **Times are Indian times on every phone.** A phone set to another country showed every order time some hours off, since
+  the server sends Indian time without saying so. Found because GitHub's computers run on world time.
+- **[PLAN.md](PLAN.md)** is new: why people would order from us, what the free plans allow, and the next steps.
 
 ## Small helps for customers ✅
 

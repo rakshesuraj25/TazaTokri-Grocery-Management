@@ -1,97 +1,128 @@
-# Plan: Phases 7 to 12 (free tiers only)
+# Plan: from the app to the market
 
-What we will build, what is needed from the owner, and what can go wrong.
-Finished work moves to [PROGRESS.md](PROGRESS.md). **Last updated:** 25 December 2026
+What we do next, in which order, and who does it. Finished work moves to [PROGRESS.md](PROGRESS.md).
+**Last updated:** 3 January 2027
 
-## 1. What I need from you
+**Owner's decision, 3 January 2027: for now we use free plans only.** Nothing in this plan costs money, except the list at
+the end, which waits for a separate yes.
+
+The plan for phases 7 to 12 is finished. What came out of it is in [PROGRESS.md](PROGRESS.md).
+
+## 1. What we want
+
+> The shop of our own family, on the phone: you see what is fresh, you know who packs it, and it reminds you of the
+> sheti and the ghar.
+
+**Why a customer should order from us**
+
+| Reason | Why it is strong |
+| --- | --- |
+| **Freshness you can see** | Photos of today, "Arrived today", and where a vegetable came from, when we wrote it down. Most people still trust the market more than an app, because there they can look |
+| **People you know** | One family shop, one phone number, three languages. No unknown warehouse |
+| **You pay for the real weight** | The bill follows the scale |
+| **What shall I cook today?** | Dishes of Maharashtra put their vegetables in the tokri; the Chef gives the recipe |
+| **Our own look** | Young leaf green, rani pink, haldi yellow, Warli drawings. No other shop looks like this |
+
+**What we do not fight for:** delivery in 10 minutes and the lowest price. The big companies lose money on both.
+
+**Honest words only.** We never write "from our farmer", "organic" or "picked today" unless it is true that day and
+somebody in the shop wrote it down.
+
+## 2. What is free, and how much of it we use
+
+| Service | Free | We use | If it runs out |
+| --- | --- | --- | --- |
+| Render (server) | 750 hours a month, 512 MB memory | One server that never sleeps: at most 744 hours | The server stops until next month. So never start a second free server in this account |
+| TiDB (database) | 5 GiB and 50 million request units a month | Small; check it once a month | New connections are refused until next month |
+| Cloudflare Pages (website) | 500 builds a month, visitors without limit | A few builds a day at most | New versions wait; the shop stays open |
+| GitHub | Checks of this open project are free; the private backups get about 2,000 minutes a month | Three backups a day: about 550 minutes | Backups stop. Then go back to one a day |
+| Google Gemini (AI) | A number of questions a day, which Google can change | Owner, staff and the Chef | The app says so, and our own recipes and reports go on |
+| Phone notifications | Free | New orders, order steps | |
+
+Free limits were read on 3 January 2027. Google and the others can change them, so look again every three months.
+
+## 3. The steps
+
+### Step 1 — Fresh look and full kitchen (January 2027)
+
+- [x] Our own brand: sheti to ghar, the tokri, Warli drawings (phase 30)
+- [x] Three database backups a day; photos once a week
+- [x] Very fresh colours, day and night
+- [x] 45 more dishes (133 now), each with its own recipe in three languages
+- [x] A real photo for as many dishes and vegetables as we can find with a free licence
+- [ ] Release, after the owner's yes
+
+### Step 2 — Open for real (20 customers)
+
+The app is ready for this. These steps need people, not code.
+
+| # | What | Who |
+| --- | --- | --- |
+| 1 | One complete order on real phones: customer orders, staff pack, rider delivers with the code | Owner, staff, rider |
+| 2 | Practice day at the counter | Staff |
+| 3 | Take photos of 10 vegetables in the morning: *Prices & stock → Photo* | Owner |
+| 4 | Write down the village or market for 5 vegetables: *Catalog → Edit* | Owner |
+| 5 | Set the last order time. Advice: 16:00, so the evening round can still leave | Owner |
+| 6 | Invite 20 customers on WhatsApp | Owner |
+| 7 | Ask each of them after two orders: what was easy, what was not? | Owner |
+
+**Good enough to go on:** 50 online orders and 300 counter bills, and 12 of the 20 customers ordered again.
+
+### Step 3 — A reason to come back (after the pilot)
+
+| What | How | First agree on |
+| --- | --- | --- |
+| **"Not fresh? We take it back"** | One button on the delivered order, with a photo. The complaint page exists already | Until how many hours, for which amount, money or new vegetables |
+| **Weekly tokri** | Already built: a customer can save a tokri and be reminded every day, week or two weeks. Next: offer it right after an order, so that people find it | Nothing is ever ordered without the customer's tap |
+| **Festival tokri** | Haldi-kunku, Ganesh Chaturthi, Diwali: everything for the day in one tap | The list and the price |
+| **Bring a neighbour** | Both get a small discount on the next order | The amount, and how often |
+
+### Step 4 — A better shop behind the counter
+
+| What | Why | First agree on |
+| --- | --- | --- |
+| **Udhaar book** | Regular customers pay later; today this is on paper | The limit per customer, who may allow it, when we remind them |
+| **Expenses** | Rent, petrol and wages, so that the profit is the real profit | Which kinds, who may write them down |
+| **Buying list on WhatsApp** | The app knows what runs low; one tap sends the list to the supplier | Nothing |
+
+### Step 5 — More people find us, without paying
+
+- **Google Business Profile**: free. Photos, opening times, link to the shop. Only the owner can confirm the address.
+- **WhatsApp Status every morning** with the price poster from the app.
+- **A printed sheet with a QR code** at the counter, in the bags and at the gates of housing societies.
+- **WhatsApp groups of housing societies**: one message with today's prices, and only where the group allows it.
+- **Ask for a review** after the third good order.
+
+## 4. What only the owner can give
+
+Nobody can invent these, and the app says nothing about them until they are here.
+
+1. Three or four true sentences about the family and the shop: since when, who, where.
+2. A photo of the shop and of the people who pack, if they agree.
+3. Names and villages of farmers or traders you really buy from, if they agree.
+4. The rules in the column "First agree on".
 
 Never send passwords or keys in chat. You type them into the website yourself.
 
-| # | What | For | Needed by |
-| --- | --- | --- | --- |
-| 1 | Shop's legal name, full address, phone number, email | Contact and policy pages | Before releasing Phase 7 |
-| 2 | Name of the person customers complain to | Contact page | Before releasing Phase 7 |
-| 3 | Read and approve the policy pages | They speak for your shop | Before releasing Phase 7 |
-| 4 | Free Sentry account; put its address in Render as `SENTRY_DSN` | Crash alerts | After releasing Phase 7 |
-| 5 | How much stock to keep back for the counter (for example 1 kg) | Counter reserve | Phase 8 |
-| 6 | Biggest cash order for a new customer, and for how many orders | Cash order limit | Phase 9 |
-| 7 | Free Cloudflare R2 storage (may ask for a card) | Refund and bill photos | Phase 9 |
-| 8 | Daily sales and purchases entered in the app, for 2 to 3 months | Forecast and AI | Phase 11 |
-| 9 | 10 to 15 photos of real supplier bills | Bill photo test | Phase 11 |
+## 5. What can go wrong
 
-## 2. Can it all be done properly?
-
-| Phase | What | Can it be done? |
-| --- | --- | --- |
-| 7 Safety | Password reset, phone check, crash alerts, policy pages, website protection | Yes |
-| 8 Correct stock | Daily count, counter reserve, "if not available", real wastage | Yes. Works only if staff count every day |
-| 9 Trust and orders | Phone alerts, price poster, freshness label, quick refund, cash limit | Yes. iPhones must add the app to the home screen first |
-| 10 Speed and weak internet | Faster list, offline billing | List: yes. Offline billing: possible, but the hardest and riskiest step |
-| 11 Smarter AI | Forecast, festival list, price effect, bill photos | Only after 2 to 3 months of real sales |
-| 12 Code quality | Smaller files, API documents, more tests, SQL Server practice | Yes. Customers will not notice it |
-
-## 3. What can go wrong
-
-| Risk | How we prevent it |
+| Risk | What we do |
 | --- | --- |
-| Someone tricks the shop into resetting another person's password | The code is sent only to the number on the account. It works once, for 30 minutes, with 5 tries |
-| Staff mark a wrong number as checked | The screen says to compare the sender's number. The app keeps who did it and when |
-| An error report leaks customer data | Phone numbers, emails, codes and keys are removed before sending. A test checks it |
-| Policy pages promise something the shop does not do | They describe only what the app does now. You read them before release |
-| Free server sleeps; first visit takes about a minute | Uptime check keeps watch; a paid server is the only full fix |
-| A free limit runs out (AI, database, server hours) | The app keeps working without AI. We check database and server use each month |
-| Two offline counters sell the last 1 kg | Bills are never lost; the app shows the shortage for the owner to correct |
-| The same offline bill is uploaded twice | Every bill already has its own number that the server accepts once |
-| AI gives advice from too little data | It stays off, or says "not enough data", until there is enough |
-| A new version breaks the live shop | Tests, a pull request, your yes, nightly backup, and going back to the old version |
-| A database change fails | Only new tables and columns are added. Old migrations are never edited |
+| The free server is slow or stops | The uptime check warns. Counter bills also work without internet |
+| More customers than the free plans can carry | We look at the limits every month, and decide before it gets full |
+| A free plan is taken away | Everything is in our own code and in the backups, so we can move. We moved the database once already |
+| Too many features, a confusing app | A new thing gets a place only when it takes work away from somebody |
+| A promise the shop cannot keep | The owner agrees on every promise before it is written |
+| Somebody else uses the name TazaTokri | Before printing bags: look it up in the [trade mark register](https://tmrsearch.ipindia.gov.in/). Not done yet |
 
-## 4. Steps
+## 6. Later, when the shop earns it
 
-**Phase 7: Safety**
+Not now. Each needs its own yes, and today's price first.
 
-- [x] 7.1 Password reset with a one-time code from the owner
-- [x] 7.2 Phone check for new customers
-- [x] 7.3 Crash alerts through Sentry's free plan
-- [x] 7.4 Privacy, terms, refund and contact pages in three languages
-- [x] 7.5 Other websites cannot embed ours
-- [x] 7.6 Health check in Render is `/actuator/health/liveness` (was `/actuator/health`, which also asks the database: a
-  short database problem would have restarted the app)
-
-**Phase 8: Correct stock**
-
-- [x] 8.1 Daily count of the 10 riskiest items
-- [x] 8.2 Counter reserve
-- [x] 8.3 "If not available": replace, call me or remove
-- [x] 8.4 Each vegetable's real wastage in its price
-
-**Phase 9: More trust, more orders**
-
-- [x] 9.1 New-order alert on the owner's phone
-- [x] 9.2 Order updates for customers
-- [x] 9.3 Daily price poster for WhatsApp Status
-- [x] 9.4 "Arrived today" label from purchases
-- [x] 9.5 Quick refund request with a photo
-- [x] 9.6 Cash order limit for new customers (0 = off until the owner sets it)
-
-**Phase 10: Speed and weak internet**
-
-- [x] 10.1 Vegetable list kept in memory for 30 to 60 seconds
-- [x] 10.2 Offline counter billing
-
-**Phase 11: Smarter AI (needs real sales first)**
-
-- [x] 11.1 Demand forecast by weekday (built; it starts only after 60 days with sales, and only if it beats the average)
-- [x] 11.2 Festival buy list (built; extra is 0% until the owner picks it; dates are filled in for 2027 only)
-- [x] 11.3 Price effect (built; needs 10 cheaper and 10 dearer days of a vegetable)
-- [x] 11.4 Bill photo score (built; photo reading stays off until 10 to 15 real bills are tested)
-- [x] 11.5 Fixed AI question test (built; run it on the live app after a release, it needs the real key)
-
-**Phase 12: Code quality and learning**
-
-- [x] 12.1 Split `DeliveryService` (1,162 lines became 479, plus four small files; no behaviour changed)
-- [x] 12.2 API documents ([docs/api](api/ENDPOINTS.md); a test keeps them the same as the code)
-- [x] 12.3 MySQL tests on the PC (Testcontainers; GitHub uses the same starter)
-- [x] 12.4 Browser tests from 3 to 8; libraries with security notes updated
-- [x] 12.5 SQL Server on the branch `practice-sql-server`, never live (tables, sample data and queries; the app itself
-  does not run on it)
+| What | What it changes | When it is worth it |
+| --- | --- | --- |
+| Own address (.in) | `tazatokri.in` instead of `pages.dev` | Before printing many bags |
+| Server that is not free | More memory, no monthly limit of hours | More than about 50 orders a day |
+| WhatsApp messages by the app itself | Order news without the owner's phone. Each message costs money | When sending by hand takes half an hour a day |
+| Real online payment | Razorpay live, with its fee per payment | When customers ask for it |
+| App in the Play Store | One payment to Google | After the first 100 regular customers |

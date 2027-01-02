@@ -216,20 +216,24 @@ describe('the dishes of the day', () => {
     expect(ids('2027-01-20')).not.toContain('bhogi')
   })
 
+  it('puts modak first in the week before Ganesh Chaturthi, whose date moves', () => {
+    expect(ids('2027-08-28')[0]).toBe('modak')
+    expect(ids('2027-09-04')[0]).toBe('modak')
+    expect(ids('2027-08-27')[0]).not.toBe('modak')
+    expect(ids('2027-09-05')[0]).not.toBe('modak')
+    expect(dishSign(dish('modak'), NOW, '2027-09-04')).toBe('FESTIVAL')
+    expect(dishSign(dish('modak'), NOW, '2027-12-01')).toBeNull()
+  })
+
   it('only shows what can be cooked with the vegetables in stock', () => {
     const today = bySlug([ONION, POTATO])
-    expect(new Set(ids('2026-12-27', today))).toEqual(
-      new Set([
-        'pohe',
-        'batata-bhaji',
-        'batata-vada',
-        'misal-pav',
-        'pithla',
-        'sabudana-khichdi',
-        'sabudana-vada',
-        'thalipeeth',
-      ]),
-    )
+    const shown = dishesOfTheDay(today, '2026-12-27')
+    expect(shown.length).toBeGreaterThan(4)
+    for (const dish of shown) {
+      const missing = dish.parts.filter(([slug]) => !today.has(slug))
+      expect(missing, dish.id).not.toContain(dish.parts[0])
+      expect(missing.length, dish.id).toBeLessThanOrEqual(dish.parts.length / 3)
+    }
     expect(ids('2026-12-27', bySlug([]))).toEqual([])
   })
 

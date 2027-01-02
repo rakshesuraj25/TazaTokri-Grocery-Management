@@ -11,38 +11,38 @@ export function AuthBrandPanel() {
 
   const benefits = [
     {
-      icon: <Sprout className="text-turmeric size-4" aria-hidden />,
+      icon: <Sprout className="text-rani size-4" aria-hidden />,
       title: t('landing.features.freshTitle'),
       body: t('landing.features.freshBody'),
     },
     {
-      icon: <Scale className="text-turmeric size-4" aria-hidden />,
+      icon: <Scale className="text-rani size-4" aria-hidden />,
       title: t('landing.features.honestTitle'),
       body: t('landing.features.honestBody'),
     },
     {
-      icon: <Banknote className="text-turmeric size-4" aria-hidden />,
+      icon: <Banknote className="text-rani size-4" aria-hidden />,
       title: t('landing.features.fastTitle'),
       body: t('landing.features.fastBody'),
     },
   ]
 
   return (
-    <aside className="dark on-green bg-background relative hidden flex-col justify-between overflow-hidden rounded-2xl p-8 lg:flex">
+    <aside className="on-leaf bg-background relative hidden flex-col justify-between overflow-hidden rounded-2xl p-8 lg:flex">
       <div className="relative space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Logo size="md" showDevanagari className="[&_.text-muted-foreground]:text-white/75" />
-          <p className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
-            <Sprout className="text-turmeric mr-1.5 size-3.5" aria-hidden />
+          <Logo size="md" showDevanagari className="" />
+          <p className="inline-flex items-center rounded-full bg-card px-3 py-1 text-xs font-semibold">
+            <Sprout className="text-rani mr-1.5 size-3.5" aria-hidden />
             {t('landing.badge')}
           </p>
         </div>
 
         <div className="space-y-2">
-          <h2 className="font-display text-5xl leading-[1.02] font-extrabold text-white">
+          <h2 className="font-display text-5xl leading-[1.02] font-extrabold text-foreground">
             {t('landing.title')}
           </h2>
-          <p className="text-sm leading-relaxed text-white/80">{t('landing.subtitle')}</p>
+          <p className="text-sm leading-relaxed text-foreground/85">{t('landing.subtitle')}</p>
         </div>
 
         <PassingVegetables />
@@ -50,13 +50,13 @@ export function AuthBrandPanel() {
       </div>
 
       <div className="relative mt-6 space-y-4">
-        <div className="space-y-3 rounded-xl bg-black/15 p-4">
+        <div className="space-y-3 bg-card/75 rounded-xl p-4">
           {benefits.map((b) => (
             <div key={b.title} className="flex items-start gap-2.5">
               <span className="mt-0.5 shrink-0">{b.icon}</span>
               <div>
-                <p className="text-sm font-bold text-white">{b.title}</p>
-                <p className="text-xs leading-relaxed text-white/80">{b.body}</p>
+                <p className="text-sm font-bold text-foreground">{b.title}</p>
+                <p className="text-xs leading-relaxed text-foreground/85">{b.body}</p>
               </div>
             </div>
           ))}

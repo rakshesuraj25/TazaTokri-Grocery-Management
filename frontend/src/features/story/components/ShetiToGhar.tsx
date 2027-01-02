@@ -25,7 +25,7 @@ export function ShetiToGhar({
   return (
     <section
       data-testid="sheti-to-ghar"
-      className="dark on-green bg-background text-foreground space-y-5 overflow-hidden rounded-2xl p-4 sm:p-6"
+      className="on-leaf bg-background text-foreground space-y-5 overflow-hidden rounded-2xl p-4 sm:p-6"
     >
       <div>
         <h2 className="font-display text-primary text-3xl leading-tight sm:text-4xl">

@@ -5,8 +5,16 @@ import type { PublicVegetable } from '@/features/catalog/types'
 import { vegetableSlug } from '@/features/catalog/vegetableImages'
 import { todayIST } from '@/lib/dates'
 import { dec, sumMoney } from '@/lib/money'
+import { FESTIVE_DAYS } from '@/features/story/festivals'
 import { matchesVegetableSearch } from '@/utils/vegetable-search'
-import { DISHES, HEALTHY_KINDS, MAHARASHTRIAN, type Dish, type DishKind, type DishPart } from './dishes'
+import {
+  DISHES,
+  HEALTHY_KINDS,
+  MAHARASHTRIAN,
+  type Dish,
+  type DishKind,
+  type DishPart,
+} from './dishes'
 
 /** The amounts in the list are for a family of this size. */
 const FAMILY = 4
@@ -126,6 +134,16 @@ function isInSeason({ months, days }: Dish, today: string): boolean {
   return !months || months.includes(Number(day.slice(0, 2)))
 }
 
+const WEEK_MS = 7 * 86_400_000
+
+/** A dish of the festival that is today or within a week. */
+const isForFestival = ({ days, festival }: Dish, today: string) =>
+  days !== undefined ||
+  FESTIVE_DAYS.some(
+    ({ greeting, from, to }) =>
+      greeting === festival && today <= to && Date.parse(from) - Date.parse(today) <= WEEK_MS,
+  )
+
 /** Why somebody may want this dish just now; the strongest reason only. */
 export type DishSign = 'FESTIVAL' | 'CHEAPER' | 'SEASON'
 
@@ -135,8 +153,12 @@ function isCheaper(dish: Dish, vegetables: VegetablesBySlug): boolean {
   return veg !== undefined && isCheaperNow(veg)
 }
 
-export function dishSign(dish: Dish, vegetables: VegetablesBySlug): DishSign | null {
-  if (dish.days) return 'FESTIVAL'
+export function dishSign(
+  dish: Dish,
+  vegetables: VegetablesBySlug,
+  today = todayIST(),
+): DishSign | null {
+  if (isForFestival(dish, today)) return 'FESTIVAL'
   if (isCheaper(dish, vegetables)) return 'CHEAPER'
   return dish.months ? 'SEASON' : null
 }
@@ -158,7 +180,7 @@ export function dishesOfTheDay(vegetables: VegetablesBySlug, today = todayIST())
   return DISHES.map((dish, nth) => {
     const rank =
       luck(today, nth) -
-      (dish.days ? 9 : 0) -
+      (isForFestival(dish, today) ? 9 : 0) -
       (dish.months ? 0.35 : 0) -
       (isCheaper(dish, vegetables) ? 0.2 : 0)
     return { dish, rank }
@@ -193,10 +215,7 @@ export const dishesOfKinds = (
   )
 
 /** The famous dishes of Maharashtra that can be cooked today, the most famous first. */
-export const maharashtrianDishes = (
-  vegetables: VegetablesBySlug,
-  today = todayIST(),
-): Dish[] =>
+export const maharashtrianDishes = (vegetables: VegetablesBySlug, today = todayIST()): Dish[] =>
   MAHARASHTRIAN.flatMap((id) => dishById(id) ?? []).filter(
     (dish) => isInSeason(dish, today) && canCook(dish, vegetables),
   )
