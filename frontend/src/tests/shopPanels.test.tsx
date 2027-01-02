@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
@@ -72,7 +72,11 @@ const openShop = (at = '/shop') =>
 const where = () => screen.getByTestId('where').textContent
 const cart = () => useCartStore.getState().items.map((i) => [i.nameEn, i.unitLabel, i.count])
 
+afterEach(() => void vi.useRealTimers())
+
 beforeEach(async () => {
+  // The dishes of the day change every day, so the day is fixed.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-01T10:00:00+05:30') })
   localStorage.clear()
   await i18n.changeLanguage('en')
   useCartStore.getState().clearCart()
