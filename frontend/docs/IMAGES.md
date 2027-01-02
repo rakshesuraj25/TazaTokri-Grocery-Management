@@ -67,7 +67,7 @@ Every vegetable image must be self-hosted at `public/vegetables/<slug>.jpg` (**s
 | 51 | `spiny-gourd` | Spiny Gourd (Kartoli) | photo | Wikimedia Commons (cropped) | Bhaskaranaidu | https://commons.wikimedia.org/wiki/File:Aakaakara_kaayalu.JPG | CC BY-SA 3.0 | 2026-12-26 | no |
 | 52 | `long-beans` | Long Beans (Chavli) | photo | Wikimedia Commons (cropped) | Vis M | https://commons.wikimedia.org/wiki/File:Achinga_-_asparagus_bean.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
 | 53 | `flat-beans` | Flat Beans (Ghevda) | photo | Wikimedia Commons (cropped) | Caduser2003 | https://commons.wikimedia.org/wiki/File:Amarakka-001.jpg | CC BY-SA 2.5 | 2026-12-26 | no |
-| 54 | `double-beans` | Double Beans | photo | Wikimedia Commons (cropped) | Jud McCranie | https://commons.wikimedia.org/wiki/File:Speckled_butterbeans.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
+| 54 | `double-beans` | Double Beans | photo | Wikimedia Commons (cropped) | দিব্য দত্ত | https://commons.wikimedia.org/wiki/File:Lima_bean_(Assam).jpg | CC BY-SA 4.0 | 2027-01-03 | no |
 | 55 | `kohlrabi` | Kohlrabi (Navalkol) | photo | Wikimedia Commons (cropped) | IgorCalzone1 | https://commons.wikimedia.org/wiki/File:Kohlrabi_IMG_20220618_162716.jpg | CC BY-SA 4.0 | 2026-12-26 | no |
 | 56 | `broccoli` | Broccoli | photo | Unsplash (cropped) | Katherine Jenswold | https://unsplash.com/photos/TL6bTnQWMbk | Unsplash | 2026-12-30 | no |
 | 57 | `red-cabbage` | Red Cabbage | photo | Wikimedia Commons (cropped) | Agência Brasília | https://commons.wikimedia.org/wiki/File:Agricultura_familiar_fornece_alimentos_a_669_escolas_da_rede_p%C3%BAblica_do_DF_(52419247374).jpg | CC BY 2.0 | 2026-12-26 | no |
@@ -128,9 +128,10 @@ To add or replace one (a photo taken at home is always the best one):
    also shows meat and fish. Never a photo marked Unsplash+.
 3. Run `npm run images:small` for the phone-size copy.
 
-Still without a photo (17), because no free one was found that surely shows this dish:
-`bhogi`, `shepu`, `math`, `alu-bhaji`, `kairi-dal`, `tondli-bhat`, `gharge`, `suran`, `chavli`, `harbhara-usal`,
-`ambadi`, `takatla-palak`, `kandyachi-pat`, `mirchi-thecha`, `veg-kolhapuri`, `mula-koshimbir`, `shevga-soup`.
+Still without a photo (21), because no free one was found that surely shows this dish, and surely without meat or egg:
+`bhogi`, `shepu`, `math`, `alu-bhaji`, `kairi-dal`, `tondli-bhat`, `gharge`, `chavli`, `harbhara-usal`, `ambadi`,
+`takatla-palak`, `kandyachi-pat`, `mirchi-thecha`, `mula-koshimbir`, `shevga-soup`, `akkha-masoor`, `bharli-mirchi`,
+`veg-pulao`, `veg-biryani`, `veg-sandwich`, `muthia`. A photo from our own kitchen is the best one for these.
 
 ---
 

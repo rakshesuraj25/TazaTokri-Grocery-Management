@@ -162,7 +162,7 @@ export function StaffLayout() {
         data-testid="staff-sidebar"
         data-collapsed={collapsed ? 'true' : 'false'}
         className={cn(
-          'dark on-green bg-background sticky top-0 hidden h-dvh shrink-0 flex-col md:flex',
+          'on-leaf bg-surface-subtle sticky top-0 hidden h-dvh shrink-0 flex-col md:flex',
           collapsed ? 'w-16' : 'w-60',
         )}
       >
@@ -239,7 +239,7 @@ export function StaffLayout() {
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         <header
           className={cn(
-            'dark on-green bg-background sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 px-3 pb-2 sm:px-4 lg:px-5 2xl:px-6',
+            'on-leaf bg-background sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 px-3 pb-2 sm:px-4 lg:px-5 2xl:px-6',
           )}
         >
           <div className="flex min-w-0 items-center gap-2">
@@ -312,7 +312,7 @@ export function StaffLayout() {
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent
           side="left"
-          className="dark on-green bg-background flex w-[86vw] max-w-xs flex-col gap-0 rounded-r-3xl p-0"
+          className="on-leaf bg-surface-subtle flex w-[86vw] max-w-xs flex-col gap-0 rounded-r-3xl p-0"
         >
           <SheetHeader className="border-border shrink-0 border-b px-4 py-3">
             <SheetTitle>

@@ -44,7 +44,7 @@ export function CartBar({
       <button
         type="button"
         onClick={onOpen}
-        className="dark on-green bg-background hover:bg-secondary ring-border relative flex min-h-14 w-full items-center gap-3 overflow-hidden rounded-xl px-4 py-2.5 text-left shadow-[var(--shadow-floating)] ring-1 transition-colors"
+        className="on-leaf bg-background hover:bg-secondary ring-border relative flex min-h-14 w-full items-center gap-3 overflow-hidden rounded-xl px-4 py-2.5 text-left shadow-[var(--shadow-floating)] ring-1 transition-colors"
       >
         <span className="bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
           <ShoppingBasket className="size-5" aria-hidden />

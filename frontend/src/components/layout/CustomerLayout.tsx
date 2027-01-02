@@ -103,7 +103,7 @@ export function CustomerLayout() {
 
   return (
     <div className="group/page storefront-theme bg-background text-foreground flex min-h-dvh flex-col">
-      <header className="dark on-green bg-background sticky top-0 z-40">
+      <header className="on-leaf bg-background sticky top-0 z-40">
         <div className="mx-auto flex h-14 max-w-[120rem] items-center justify-between gap-2 px-3 pb-2 sm:px-4 lg:px-5 2xl:px-6">
           <Link to="/shop" className="touch-target flex shrink-0 items-center">
             {/* Very small phones: basket mark only, so the buttons fit; the name stays for screen readers. */}

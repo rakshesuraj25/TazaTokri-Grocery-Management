@@ -22,10 +22,10 @@ const FONT = "'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Nirmala UI', system-
 const DISPLAY = `'Rozha One', ${FONT}`
 // The colours of TazaTokri, as in globals.css.
 const INK = '#2c1f00'
-const PEACOCK = '#0c4a50'
-const PAPER = '#f3f8f7'
-const GOLD = '#f0b63a'
-const RANI = '#a3195b'
+const LEAF = '#0f6230'
+const PAPER = '#fbfdf4'
+const GOLD = '#ffc72c'
+const RANI = '#c2185b'
 const HEAD = 320
 
 function loadPhoto(url: string): Promise<HTMLImageElement | null> {
@@ -132,7 +132,7 @@ export async function drawPoster(items: PosterItem[], text: PosterText): Promise
 
   ctx.fillStyle = PAPER
   ctx.fillRect(0, 0, POSTER_WIDTH, POSTER_HEIGHT)
-  ctx.fillStyle = PEACOCK
+  ctx.fillStyle = LEAF
   ctx.fillRect(0, 0, POSTER_WIDTH, HEAD)
   drawZari(ctx, HEAD)
   ctx.textAlign = 'center'
@@ -202,7 +202,7 @@ export async function drawPoster(items: PosterItem[], text: PosterText): Promise
 
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = PEACOCK
+  ctx.fillStyle = LEAF
   text.footer.forEach((line, i) => {
     ctx.fillText(fit(ctx, line, 1000, 40, 26, 700), POSTER_WIDTH / 2, bottom + 58 + i * 58)
   })

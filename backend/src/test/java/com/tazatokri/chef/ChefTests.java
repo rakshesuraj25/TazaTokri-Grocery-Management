@@ -95,7 +95,7 @@ class ChefTests {
 
 	@Test
 	void everyRecipeOfOursIsCompleteInThreeLanguages() {
-		assertEquals(88, book.recipes().size());
+		assertEquals(133, book.recipes().size());
 		book.recipes().forEach((id, r) -> {
 			for (String lang : List.of("en", "mr", "hi")) {
 				ChefService.Page page = chef().page(id, lang);

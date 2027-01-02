@@ -120,7 +120,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn('font-display text-foreground leading-none whitespace-nowrap', className)}>
       Taza
-      <span className="text-rani in-[.on-green]:text-primary in-data-board:text-tag">Tokri</span>
+      <span className="text-rani in-data-board:text-tag">Tokri</span>
     </span>
   )
 }

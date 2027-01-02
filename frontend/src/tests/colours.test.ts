@@ -32,10 +32,10 @@ const dark = { ...light, ...coloursOf('.dark {') }
 const THEMES: [string, Colours][] = [
   ['light', light],
   ['dark', dark],
-  ['the green bars', { ...dark, ...coloursOf('.dark.on-green {') }],
+  ['the leaf bars', { ...light, ...coloursOf('.on-leaf {') }],
   [
-    'the green bars at night',
-    { ...dark, ...coloursOf('.dark.on-green {'), ...coloursOf('.dark .dark.on-green {') },
+    'the leaf bars at night',
+    { ...dark, ...coloursOf('.dark .on-leaf {') },
   ],
 ]
 
@@ -70,7 +70,8 @@ describe('text colours', () => {
   })
 
   it.each(THEMES)('are easy to read on the strong yellow sign: %s', (theme, colours) => {
-    const text = theme === 'light' ? 'turmeric-foreground' : 'turmeric-light'
+    const isNight = theme === 'dark' || theme.endsWith('at night')
+    const text = isNight ? 'turmeric-light' : 'turmeric-foreground'
     expect(contrast(colours[text], colours.turmeric)).toBeGreaterThan(4.5)
   })
 

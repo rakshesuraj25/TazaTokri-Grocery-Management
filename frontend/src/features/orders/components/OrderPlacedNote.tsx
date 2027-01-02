@@ -30,7 +30,7 @@ export function OrderPlacedNote({
     <div
       role="status"
       data-testid="order-placed"
-      className="dark on-green bg-background text-foreground relative mb-7 rounded-xl p-4 sm:p-6"
+      className="on-leaf bg-background text-foreground relative mb-7 rounded-xl p-4 sm:p-6"
     >
       <div className="flex items-start gap-3">
         <span className="animate-pop bg-primary text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-full">

@@ -117,8 +117,9 @@ Every screen must work on all of these, in English, Marathi and Hindi:
   to a few letters.
 - Buttons and links people tap are at least 44 × 44 px (`touch-target`).
 - Dark mode works on every screen (`ThemeSwitcher`).
-- All colours, shadows and letters come from `globals.css`; never write a colour in a page. Peacock is the brand,
-  gold is for prices, and rani pink (`variant="rani"`) is only for the one step that matters most.
+- All colours, shadows and letters come from `globals.css`; never write a colour in a page. Young leaf
+  green (`on-leaf`) is for the bars, methi green for buttons, haldi yellow for prices, and rani pink (`variant="rani"`)
+  only for the one step that matters most. `colours.test.ts` checks that every pair can be read, by day and at night.
 - Our own signs: the woven border (`Zari`), the Warli drawings (`WarliScene`, `WarliStep`) and the tokri. Customers read
   "tokri", never "cart".
 - Say only what the shop can prove. No "picked this morning", no "directly from farmers", no invented village, farmer or
