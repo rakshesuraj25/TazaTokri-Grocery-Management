@@ -207,7 +207,7 @@ describe('the owner', () => {
     show(<SettingHistoryCard />)
     expect(await screen.findByText('Last order time')).toBeInTheDocument()
     expect(screen.getByText('16:00')).toBeInTheDocument()
-    expect(screen.getByText(/Sample Owner · 02 Jan 2027/)).toBeInTheDocument()
+    expect(screen.getByText(/Sample Owner · 02 Jan 2027, 9:14 PM/)).toBeInTheDocument()
     expect(screen.getByText('On')).toBeInTheDocument()
   })
 })
